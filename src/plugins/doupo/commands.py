@@ -2551,8 +2551,39 @@ async def cmd_use(store, qq, name) -> str:
     return out
 
 
-#: 连服回执最多逐枚列几条（防 99 枚刷屏；超出只报仍有几枚生效）。
-PILL_RECEIPT_DISPLAY_CAP = 8
+def _pill_total_line(p: dict, before: dict, fallback: str) -> str:
+    """连服多枚 → 一行合计值（用户 2026-11-29：「展示合计值就够了」）。
+
+    数值只从玩家存档前后差算，不解析回执文本：文本是展示层，存档是真源。
+    算不出合计（破境/兽火/丹纹赐福这类一次性事件）就回退到最后一枚回执，
+    但压平为单行，绝不再逐枚铺开刷屏。
+    """
+    parts: list[str] = []
+    hp_gain = int(p.get("hp", 0)) - int(before["hp"])
+    if hp_gain:
+        parts.append(f"气血 +{hp_gain}（{int(p.get('hp', 0))}/{core.stats(p)['体力']}）")
+    mp_gain = int(p.get("mp", 0)) - int(before["mp"])
+    if mp_gain:
+        parts.append(f"斗气 +{mp_gain}（{int(p.get('mp', 0))}/{core.mp_max(p)}）")
+    exp_gain = int(p.get("exp", 0)) - int(before["exp"])
+    if exp_gain:
+        parts.append(f"修为 +{exp_gain}")
+    luck_gain = int(p.get("luck", 0)) - int(before["luck"])
+    if luck_gain:
+        parts.append(f"机缘 +{luck_gain}（现 {int(p.get('luck', 0))}）")
+    after_bonus = {str(k): int(v or 0) for k, v in (p.get("bonus") or {}).items()}
+    for key, label in cfg.PCT_BONUS.values():
+        d = int(after_bonus.get(key, 0)) - int(before["bonus"].get(key, 0))
+        if d:
+            parts.append(f"{label} +{d}%")
+    for key in ("力量", "敏捷", "斗气", "防御", "体力"):
+        d = int(after_bonus.get(key, 0)) - int(before["bonus"].get(key, 0))
+        if d:
+            parts.append(f"{key} +{d}")
+    ascend_gain = int(p.get("ascend", 0) or 0) - int(before["ascend"])
+    if ascend_gain:
+        parts.append(f"本源帝气 +{ascend_gain}")
+    return "、".join(parts) or str(fallback or "").replace("\n", " ")
 
 
 async def _use_one(store, qq, p, name: str, count: int) -> str:
@@ -2581,9 +2612,15 @@ async def _use_one(store, qq, p, name: str, count: int) -> str:
     # 提前停的条件：没货了(none) / 满血满气(full) / 非口服(notuse/need_puppet)——
     # 这些 core 都**拦在扣物之前**，停了不浪费；抗性(resisted)丹已扣则继续下一枚。
     succeeded = 0
-    # 2026-11-28 用户实机反馈「服丹 气修丹 3 只提示一枚效果，实际生效三枚」：
-    # 旧版只用 last_msg 保留最后一枚，这里改为**逐枚收集真实回执**。
-    receipts: list[str] = []
+    # 2026-11-29 用户纠正「别搞那么多，展示合计值就够了」：
+    # 逐枚回执只作兜底；正常多枚用存档前后差算一行合计（见 _pill_total_line）。
+    before = {
+        "hp": int(p.get("hp", 0)), "mp": int(p.get("mp", 0)),
+        "exp": int(p.get("exp", 0)), "luck": int(p.get("luck", 0)),
+        "ascend": int(p.get("ascend", 0) or 0),
+        "bonus": {str(k): int(v or 0) for k, v in (p.get("bonus") or {}).items()},
+    }
+    ineffective = 0
     last_msg = ""
     stop_reason = ""
     for _ in range(count):
@@ -2596,17 +2633,12 @@ async def _use_one(store, qq, p, name: str, count: int) -> str:
             if reason in ("none", "full", "notuse", "need_puppet", "flame_max", "flame_dup"):
                 stop_reason = reason
                 break
-            # resisted / 其它：药已扣、有回执文案，记下后继续（连服抗性丹会连扣）
-            _msg = str(res.get("msg") or "")
-            if _msg:
-                receipts.append(_msg)
-                last_msg = _msg
+            # resisted / 其它：药已扣但没再生效，只记次数，不逐条刷屏。
+            ineffective += 1
+            last_msg = str(res.get("msg") or last_msg)
             continue
         succeeded += 1
-        _msg = str(res.get("msg") or "")
-        if _msg:
-            receipts.append(_msg)
-            last_msg = _msg
+        last_msg = str(res.get("msg") or last_msg)
     await store.put_player(p)
 
     # 一枚都没成功：按最后那次失败原因给出明确去向（与单枚版口径一致）。
@@ -2635,21 +2667,17 @@ async def _use_one(store, qq, p, name: str, count: int) -> str:
     # 丹纹赐福的限时增益不累加由底层 temp_buff.add 保证（同名同源刷新取最长，
     # 不乘枚数）；连服多枚不会把增益时长叠起来——见 tests/test_doupo_temp_buff。
     head = f"💊 连服【{hit}】{succeeded} 枚" if succeeded > 1 else f"💊 服下【{hit}】"
-    if succeeded <= 1:
-        body = last_msg
-    else:
-        shown = receipts[:PILL_RECEIPT_DISPLAY_CAP]
-        body = "\n".join(f"　{i}. {m}" for i, m in enumerate(shown, 1)) or last_msg
-        if len(receipts) > len(shown):
-            body += f"\n　……其余 {len(receipts) - len(shown)} 枚同样生效（合计 {succeeded} 枚）"
+    body = (last_msg if succeeded <= 1
+            else _pill_total_line(p, before, last_msg))
+    if ineffective:
+        body += f"（其中 {ineffective} 枚未再生效）"
     if succeeded > 1 and count > succeeded:
         # 想多吃但没货/满了，说清楚实际只吃了几枚
-        body += f"\n　（本想吃 {count} 枚，只服下 {succeeded} 枚）"
+        body += f"（本想吃 {count} 枚，只服下 {succeeded} 枚）"
     guzzle = txt.pill_guzzle(succeeded)
     if guzzle:
         body += "\n　" + guzzle
-    # 2026-11-28：多枚回执已经逐枚编号，头行别再用逗号黏住第 1 枚。
-    sep = "\n" if succeeded > 1 else "，"
+    sep = "，"
     # 2026-11-26：服完最顺手的下一步是「再服一枚 / 看这味丹的详情 / 回包裹」。
     _arm_use_buttons(hit)
     if hit in cfg.MATERIAL_BY_NAME:

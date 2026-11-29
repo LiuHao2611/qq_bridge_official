@@ -2,7 +2,7 @@
 """2026-11-28 三项玩家可见反馈的守门：
 
 1. 「斗技」卡要看到当前焚血散数量 + 每门升下一级的焚血散消耗；
-2. 「服丹 气修丹 3」实际生效三枚，回包不能只显示最后一枚；
+2. 「服丹 气修丹 3」实际生效三枚，回包只显示一行合计值（2026-11-29 用户改口径）；
 3. 自动爬塔结算不能只说「宝箱 N 次」，要说清宝箱和层数奖励开出了什么。
 
 运行：python tests/test_three_player_visible_fixes_20261128.py
@@ -108,14 +108,18 @@ def test_learned_card_shows_material_and_cost():
           f"up_cost={full.get('up_cost')} chips={full['chips']}")
 
 
-def test_multi_pill_reply_shows_every_effect():
+def test_multi_pill_reply_shows_aggregate_only():
     p = _p("PILL1")
     p["mp"] = 0
     core.add_item(p, "气修丹", 3)
     store = MemStore(p)
     out = asyncio.run(commands.cmd_use(store, "PILL1", "气修丹 3"))
-    check("连服三枚逐枚显示真实效果",
-          out.count("斗气 +") == 3 and "连服【气修丹】3 枚" in out, out[:400])
+    check("连服只显示一行合计值（不再逐枚刷屏）",
+          out.count("斗气 +") == 1 and "斗气 +4200（4200/" in out
+          and "连服【气修丹】3 枚" in out, out[:400])
+    check("回包没有编号逐条列表",
+          not any(line.strip().startswith(("1.", "2.", "3."))
+                  for line in out.splitlines()), out[:400])
     check("三枚丹药确实都生效（不是只改文案）",
           int(store.p.get("mp") or 0) >= 3 * 1400,
           f"mp={store.p.get('mp')}")
@@ -150,7 +154,7 @@ def test_auto_tower_settlement_lists_loot():
 
 def main():
     for fn in (test_learned_card_shows_material_and_cost,
-               test_multi_pill_reply_shows_every_effect,
+               test_multi_pill_reply_shows_aggregate_only,
                test_auto_tower_settlement_lists_loot):
         try:
             fn()
