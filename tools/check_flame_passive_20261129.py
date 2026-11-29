@@ -170,8 +170,59 @@ def sec_d() -> None:
         fp.PASSIVE["青莲地心火"]["skill_dmg"] = saved
 
 
+def sec_e() -> None:
+    print("[E] 21 朵工具火被动补偿（第二批 2026-11-29）")
+    tools = fp.TOOL_FLAMES
+    check("E1 工具火 21 朵齐", len(tools) == 21 and len(set(tools)) == 21)
+    check("E2 工具火全在 PASSIVE 且有文案",
+          all(n in fp.PASSIVE and fp.passive_lines(n) for n in tools))
+    check("E3 工具火不给 skill_dmg（无主动技载体）",
+          all("skill_dmg" not in (fp.PASSIVE.get(n) or {}) for n in tools))
+    # E4 全集 33 = 12 主线 + 21 工具，无重叠无遗漏
+    universe = set(fv.all_flame_names())
+    covered = set(fs.FLAME_SKILLS) | set(tools)
+    check("E4 全集 33 朵全覆盖", covered == universe,
+          "缺=%s 多=%s" % (universe - covered, covered - universe))
+    # E5 每朵工具火查看文案都含新增补偿；无空分号；无「已实现」注记
+    bad = []
+    for n in tools:
+        act, pv = fv._effect_of(n)
+        if "；" not in pv or pv.startswith("被动：；") or "已实现" in pv:
+            bad.append("%s -> %s" % (n, pv))
+    check("E5 工具火文案含补偿且无空分号/注记", not bad, str(bad[:3]))
+    # E6 新生异火 desc 能读到（修 FUSION_BY_NAME 误判）
+    n1 = fv._effect_of("琉璃莲心火")[1]
+    check("E6 新生异火读到攻击老维度", "攻击每级" in n1, n1)
+    # E7 升级成长：丹纹火/吸血火/傀儡火各一朵，1→MAX 严格涨。
+    # 用 .get 防御性取值——若 PASSIVE 漏配某火，这里报 FAIL 而不是 KeyError 崩掉，
+    # 否则变异测试/回归时守门无法给出清晰的失败清单。
+    def _dim(name: str, dim: str, lv: int) -> float:
+        return float((fp.PASSIVE.get(name) or {}).get(dim, 0.0)) * lv
+
+    check("E7a 九幽风炎丹纹随级涨",
+          _dim("九幽风炎", "danwen", cfg.FLAME_MAX_LV) > _dim("九幽风炎", "danwen", 1))
+    check("E7b 血妖焰火吸血随级涨",
+          _dim("血妖焰火", "lifesteal", cfg.FLAME_MAX_LV) > _dim("血妖焰火", "lifesteal", 1))
+    check("E7c 龟灵地火脱战回血随级涨",
+          _dim("龟灵地火", "regen_hp", cfg.FLAME_MAX_LV) > _dim("龟灵地火", "regen_hp", 1))
+    check("E7d 九幽风炎炼药CD随级降",
+          _dim("九幽风炎", "craft_cd", cfg.FLAME_MAX_LV) > _dim("九幽风炎", "craft_cd", 1))
+    # E7e 接线真接：工具火的补偿进聚合函数（danwen_roll 的 bonus 来源）
+    check("E7e 工具火丹纹进聚合函数",
+          fp.danwen_bonus({"flames": {"九幽风炎": cfg.FLAME_MAX_LV}}) > 0
+          and fp.lifesteal_bonus({"flames": {"血妖焰火": cfg.FLAME_MAX_LV}}) > 0)
+    # E8 反证：抽掉工具火丹纹维度 → 聚合丹纹率归零
+    saved = (fp.PASSIVE.get("九幽风炎") or {}).pop("danwen", None)
+    try:
+        check("E8 抽掉工具火丹纹真源→聚合归零",
+              fp.danwen_bonus({"flames": {"九幽风炎": cfg.FLAME_MAX_LV}}) == 0.0)
+    finally:
+        if saved is not None and "九幽风炎" in fp.PASSIVE:
+            fp.PASSIVE["九幽风炎"]["danwen"] = saved
+
+
 def main() -> int:
-    sec_a(); sec_b(); sec_c(); sec_d()
+    sec_a(); sec_b(); sec_c(); sec_d(); sec_e()
     print("=" * 60)
     print("FLAME_PASSIVE_GATE FAILS=%d" % len(FAILS))
     if FAILS:

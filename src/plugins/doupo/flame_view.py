@@ -106,11 +106,16 @@ def _effect_of(name: str) -> tuple[str, str]:
     # 数值火/兽火/新生异火：无主动技，被动读 config desc 里的加成句
     d = (cfg.FLAME_BY_NAME.get(name) or
          getattr(cfg, "BONUS_FLAME_BY_NAME", {}).get(name) or
-         getattr(cfg, "BEAST_FLAME_BY_NAME", {}).get(name) or {})
+         getattr(cfg, "OTHER_FLAME_BY_NAME", {}).get(name) or {})
     desc = str(d.get("desc") or "")
     # 取最后一句（都是"...每级 +N%"的加成句）
     tail = desc.rsplit("。", 2)
     eff = tail[-2].strip() if len(tail) >= 2 and tail[-2].strip() else desc
+    # 2026-11-29 第二批：21 朵工具火的被动补偿（脱战回复/丹纹/CD/吸血）也拼进来，
+    # 否则「真接了但玩家查看时看不见」等于没做。老维度(desc)与新维度(passive)不重复。
+    extra = fp.passive_lines(name)
+    if extra:
+        eff = (eff + "；" if eff else "") + "，".join(extra)
     return ("主动：无（数值型火焰）", "被动：" + eff)
 
 
