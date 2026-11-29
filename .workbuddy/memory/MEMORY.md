@@ -3,7 +3,10 @@
 
 ## A. 手机服务器（小米6/sagit，唯一生产环境）
 - 红线原话：「就在这个手机上部署纯linux…别再让我选其他的东西…别再让我装这个装那个…直接给我一次弄好」⇒ 只此机、真·纯 Linux 直跑（非 Android/Termux）；不给换机/LineageOS 选择题、不让装 apk/买硬件；障碍自查，仅物理不可逆操作时找用户。
-- 分区：boot=sde40、system=sde43(5G)、userdata=sda17(120G **绝不动**)。WiFi `FourSeasons_Plus_XA` 仅 5GHz ⇒ `802-11-wireless.band` 必须留空(auto)，钉 bg 永连不上。
+- 分区：boot=sde40、system=sde43(5G)、userdata=sda17(112.1G，LABEL=data)。根 `/` 是 loop0p2 挂 sde43 只有 4.6G ⇒ **2026-11-29 起 sda17 已正式启用**：fstab `UUID=cb80bfe3-... /mnt/data17 ext4 defaults,nofail 0 2` + `rc-update add localmount boot`（pmOS 默认没启用 localmount，不加它 fstab 等于摆设；放 boot 阶段才早于 default 的 qq-*）。脚本 `deploy/phone/data17-mount.sh`。现根分区 72%（1.2G 可用），数据盘 105G 可用。WiFi `FourSeasons_Plus_XA` 仅 5GHz ⇒ `802-11-wireless.band` 必须留空(auto)，钉 bg 永连不上。
+- 🚨 **qq-login 必须以 pmos 身份启动 QQ**（`deploy/phone/qq-login.init`）：root 跑 QQ 会 ① `$HOME=/root` 里没有登录态 → QQ 秒退（qq.log 只剩 `not mini app.`）② snowluma-native（pmos）ptrace 注入 root 进程读不到 `/proc/<pid>/environ` → `EACCES ... COMPONENT_LOAD_FAILED` → 个人 bot 掉线。改法 `setsid su -s /bin/sh pmos -c "exec env DISPLAY/LD_LIBRARY_PATH ... qq"`，日志重定向留 su 外层。
+- 🚨 **QQ 冷启动到「消息通道可用」要 4~6 分钟**（进程 12~40s 就起，别混）。这期间 snowluma 打 `awaiting readiness` / `private-message reporting unavailable status=-1` 是**正常等待，别重启 QQ**（打断握手白等一轮）。hotUpdate 会下 956.6M 包（`deploy/phone/qq-clear-update.sh` 删 zip 省 566M 不触发重下）。
+- 🚨 **不能迁/不能杀的**：`debian-root` 1.3G 是 QQ 程序目录；`debian-root` + `.config/QQ`（已迁 `/mnt/data17/pmos-store/QQ-config`）+ `snowluma-native` 全绑 QQ 登录态，动它们就要重新扫码。`qq-login` 服务 status 显示 stopped ≠ QQ 死了（QQ 由 ptrace 注入方接管继续跑），`snowluma-native` init 第 6-8 行原话「绝不重启/杀 QQ」。
 - 产物 `D:/AI/tools/pmdocker/output/`：`boot.img e2b6eb87`、`boot-rndis.img c4f6ae59`（唯一 usb0=172.16.42.1/16，SSH 救急入口）、`pmos-xiaomi-sagit.zip d7caba3c`。pmOS v26.06=Alpine+OpenRC+6.0.0。
 - 网络：WiFi 静态 `192.168.0.50/24`(gw .1,DNS 223.5.5.5)+`cloned-mac-address=02:53:41:47:49:54`（不固定则开机随机 MAC 被路由当新设备）；USB RNDIS `172.16.42.1`(电脑侧 .2)。sudo=123456。无 RTC 开机回 1970 ⇒ `/etc/local.d/50-wifi.start` 拉网+校时（不校时 TLS 全红）。
 - ✅ A-MSDU 停摆根治：ath10k 分片补丁编进 `ath10k_core.ko.xz`(md5 913e7eb3c007b9fd613a2dfa75f3eba0)开机自动加载；断连解药=`nmcli connection up`(8~12s)，**不是** rebind/重启/reapply。日常不插 USB。
