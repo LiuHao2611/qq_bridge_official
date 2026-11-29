@@ -224,6 +224,36 @@ async def test_git_failure_emits_error():
 
 
 @pytest.mark.anyio
+async def test_git_failure_reported_once_not_every_tick():
+    """同一个「仓库查不动」只报一次，别每轮巡检都推一条（2026-11-29 线上实锤）。
+
+    线上现象：手机上的机器人实例 OPS_GIT_REPO 还是 Windows 路径
+    `D:\\AI\\manju_agent`，每轮巡检必然失败，于是**每 30 分钟**给主人私聊推
+    一条「开发机仓库状态查不动了」——一晚上五条，既骚扰又招风控。
+    契约：同一错误只推一次；错误文本变了再推；恢复后再坏也要能再推。
+    """
+    one = "仓库目录不存在：D:\\AI\\manju_agent"
+    wd = _wd(FakeGit(raises=one))
+    for _ in range(3):
+        await wd.check_once()
+    n = len([e for e in wd._events if e.kind == "repo_query_failed"])
+    assert n == 1, "同一故障推了 %d 次（应只 1 次）" % n
+
+    # 换了一种故障 → 是真变化，要再报
+    wd.git._raises = "git 命令超时（30s）"
+    await wd.check_once()
+    assert len([e for e in wd._events if e.kind == "repo_query_failed"]) == 2
+
+    # 恢复正常 → 重新武装
+    wd.git._raises = None
+    await wd.check_once()
+    # 再坏回去 → 必须能再报（不是永久静音）
+    wd.git._raises = one
+    await wd.check_once()
+    assert len([e for e in wd._events if e.kind == "repo_query_failed"]) == 3
+
+
+@pytest.mark.anyio
 async def test_check_command_failure_and_recovery():
     wd = _wd(FakeGit(dirty=0))
     old = Config.OPS_WATCH_CHECKS

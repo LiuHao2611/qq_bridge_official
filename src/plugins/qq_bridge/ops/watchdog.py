@@ -12,6 +12,8 @@
   - 脏改动数 / 未推送数 / 检查命令退出码 → 组装事件；
   - **状态变化才推送**（上次脏 0 个 → 现在 5 个才通知；没变化静默）——
     防刷屏比限流更重要（watchdog 是定时器，LLM 转述有成本）；
+  - 仓库查不动（路径不存在/超时）同样按「变化」算：同一错误只推一次，
+    错误变了或恢复后再坏才再推（2026-11-29 实测漏了这条，30 分钟刷一条）；
   - 事件推 NotificationHub（由调用方注入），本模块不直发。
 
 本模块不 import nonebot / 不 import 主包：可裸单测（git/检查执行可注入）。
@@ -45,6 +47,10 @@ class RepoWatchdog:
         self._last_dirty: int | None = None
         self._last_unpushed: int | None = None
         self._last_check_fail: str | None = None
+        #: 上次「查不动」的错误文本（变化检测；null=上轮是好的）
+        #: 2026-11-29 事故：这一段没做去重，仓库路径不存在时每轮都推一条
+        #: 「开发机仓库状态查不动了」——默认 30 分钟一条，一晚上刷了五条私聊。
+        self._last_query_fail: str | None = None
 
     @property
     def enabled(self) -> bool:
@@ -71,14 +77,24 @@ class RepoWatchdog:
             snap["unpushed"] = int(st["unpushed"])
         except GitInfoError as e:
             snap["ok"] = False
-            snap["check_fail"] = str(e)[:200]
+            fail = str(e)[:200]
+            snap["check_fail"] = fail
             log.warning(jlog("watch_git_failed", detail=str(e)[:160]))
-            await self._emit("repo_query_failed",
-                             "开发机仓库状态查不动了",
-                             detail=str(e)[:300], level=LEVEL_ERROR)
+            # 同一个故障只推一次（与脏改动/未推送同款「状态变化才推」纪律）。
+            # 只报一次不是永久静音：错误文本变了会再推，恢复后再次故障也会再推。
+            if fail != self._last_query_fail:
+                await self._emit("repo_query_failed",
+                                 "开发机仓库状态查不动了",
+                                 detail=str(e)[:300], level=LEVEL_ERROR)
+                self._last_query_fail = fail
+            else:
+                log.info(jlog("watch_git_fail_repeat", detail=fail[:80]))
             self._last_dirty = None
             self._last_unpushed = None
             return snap
+
+        # 查询恢复正常 → 重新武装故障告警（否则坏了先好后坏就永远不再报）
+        self._last_query_fail = None
 
         # 变化检测：脏改动从无到有 / 变多
         if self._last_dirty is not None and snap["dirty"] > self._last_dirty:
