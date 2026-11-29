@@ -39,6 +39,7 @@ from . import skill_rank as rank_mod
 from . import danwen as dw
 from . import flame_view as fview
 from . import flame_passive as fp
+from . import flame_appearance as fapp
 from . import flame_milestone as milestone
 
 log = logging.getLogger("qq_bridge.doupo.card")
@@ -884,13 +885,21 @@ def _flame_skill_note(name: str) -> str:
 
     招式火：统一走 flame_view._effect_of（剥「已实现」注记、含新增补偿），
     与「查看 <火名>」详情同源，杜绝「卡面说老文案、详情说新数值」两张皮。
-    数值火（B 线/兽火/新生火）：卡面 sub 已印完整 desc（末尾就是老维度
-    「攻击/炼药每级 +N%」），这里**只补新增补偿**，否则同一数字说两遍、卡更乱。
+    数值火（B 线/兽火/新生火）：2026-11-29 二次修正——sub 已改成**纯原著外观**
+    （flame_appearance，不再印技能数值），所以老维度「攻击/炼药每级 +N%」现在
+    只能靠这一行承载。直接吃 _effect_of 的 passive（= desc 老数值句 + 新补偿），
+    一次说全；不再像旧版那样只补新补偿、把老数值留在 sub 造成「描述/技能」重叠。
     """
     active, passive = fview._effect_of(name)
     if active.startswith("主动：无"):
-        lines = fp.passive_lines(name)
-        return ("被动：" + "，".join(lines)) if lines else ""
+        # _effect_of 的数值火 passive = desc 倒数第二句 + 新补偿。desc 那句前半段
+        # 本是外观（如「万兽之魂血脉凝结，常现万兽模样；炼药成功率每级 +2%」），
+        # sub 已改纯外观，note 再带外观就又和 sub 重复——只留含「每级」的数值分句。
+        body = passive.split("：", 1)[-1]
+        parts = [s.strip() for s in
+                 body.replace("；", ",").replace(";", ",").replace("，", ",").split(",")]
+        nums = [s for s in parts if "每级" in s]
+        return ("被动：" + "；".join(nums)) if nums else passive
     return active + " ｜ " + passive
 
 
@@ -945,7 +954,7 @@ def build_flames_data(p: dict) -> dict:
         if name == cfg.FLAME_DIYAN:
             if not p.get("diyan"):
                 continue
-            owned.append({"title": name, "right": "已得", "sub": f["desc"],
+            owned.append({"title": name, "right": "已得", "sub": fapp.appearance_of(name),
                           "note": _flame_skill_note(name), "image": name})
             continue
         lv = int(fl.get(name, 0))
@@ -956,7 +965,7 @@ def build_flames_data(p: dict) -> dict:
         _need = _need_note(lv, int(f["need"]))
         _skill = _flame_skill_note(name)
         _note = _skill + ("　" + _need if _need else "")
-        owned.append({"title": name, "right": _lv_right(lv), "sub": f["desc"],
+        owned.append({"title": name, "right": _lv_right(lv), "sub": fapp.appearance_of(name),
                       "note": _note, "image": name})
 
     # ①-b 剧情/隐藏异火（虚无吞炎等 7 朵）：不在 cfg.FLAMES，早先整段漏列。
@@ -968,7 +977,7 @@ def build_flames_data(p: dict) -> dict:
         _skill = _flame_skill_note(name)
         _note = _skill + ("　" + _need if _need else "")
         owned.append({"title": name, "right": _lv_right(lv),
-                      "sub": rec.get("desc", ""), "note": _note, "image": name})
+                      "sub": fapp.appearance_of(name), "note": _note, "image": name})
 
     # ② 数值异火（B 线） / ③ 兽火+新生异火：desc 本身已写明「炼药成功率每级 +N%」，
     #    不再额外拼一行加成前缀（拼了就是同一个数字说两遍，卡面更乱）。
@@ -980,7 +989,7 @@ def build_flames_data(p: dict) -> dict:
         _skill = _flame_skill_note(f["name"])
         _note = _skill + ("　" + _need if _need else "")
         owned.append({"title": f["name"], "right": _lv_right(lv),
-                      "sub": f["desc"], "note": _note,
+                      "sub": fapp.appearance_of(f["name"]), "note": _note,
                       "image": f["name"]})
 
     if owned:
