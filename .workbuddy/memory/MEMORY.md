@@ -38,3 +38,5 @@
 ## E. 斗破玩家可见反馈口径
 - **连服丹只给合计值**（2026-11-29 用户纠正「别搞那么多，展示合计值就够了」）：`commands.py::_pill_total_line` 从存档前后差算 hp/mp/exp/luck/PCT_BONUS/五维/ascend，一行输出；破境/兽火/丹纹等一次性事件才回退最后一枚且压平单行。禁 `receipts[]` 逐枚编号列表。真回包 `💊 连服【气修丹】3 枚，斗气 +4200（4200/17400）`。守门 `tests/test_three_player_visible_fixes_20261128.py` 8/8（M4 逐枚编号回潮红 2）。
 - 「我的斗技」卡顶显示焚血散持有量，每行 chip 走 `core.skill_up_cost/core.skill_max` 真源（满级「已满」）；自动爬塔结算同时列「层数奖励」+「宝箱开出」具体名称×数量。
+- **周副本一条口令自动连打 7 层**（2026-11-29 用户「改成自动挑战，口令和展示都不变，只调后台」）：`commands.py::cmd_weekly` 单调用内循环 1~7 层直到通关/失败，每层重新派生 rng+傀儡（战损跨层生效），文案逐字沿用、只去掉「发周副本挑战第 N 层」提示；失败仍清暂存+力竭扣血、通关仍一次性 commit。禁退回单层手打。守门 `tests/test_doupo_weekly.py::test_command_auto_clears_all_seven_floors_in_one_call`。
+- **canonical 口令是「纳戒」不是「背包」**（2026-11-29 用户「背包改成纳戒，包括所有按钮也要改」）：菜单 MENU_GROUPS / 按钮 cmd+label / CARD_SELF / _PLAN / REPLY_CARD_KEY / 卡面标题 / 全部玩家回执一律「纳戒」；`背包/包裹/行囊` 只作手打输入别名（matcher+REPLY_ALIAS+CARD_ALIASES），**禁再进按钮全集 ALL_BUTTON_CMDS**（零双份口令）。守门 `tests/test_doupo_buttons.py::test_bag_renamed_to_najie_canonical_with_legacy_aliases`。
