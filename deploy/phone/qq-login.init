@@ -50,7 +50,12 @@ start() {
         setsid su -s /bin/sh pmos -c \
             "exec env DISPLAY=:99 LD_LIBRARY_PATH='$LIB:$QROOT' '$QROOT/qq' --no-sandbox --disable-gpu" \
             >/home/pmos/napcat/qq.log 2>&1 < /dev/null &
-        # QQ 冷启动（glibc 全库加载 + Qt 初始化）可能 >12s；轮询最多 40s
+        # QQ 冷启动（glibc 全库加载 + Qt 初始化）可能 >12s；轮询最多 40s 只为拿到 pid，
+        # 不代表「已登录就绪」。整机重启后 QQ 到「消息通道可用」实测约 4~6 分钟
+        # （2026-11-29 三次重启实测：22:19 进程起 → 22:24 SnowLuma 才 session started）。
+        # 这期间 snowluma-native 会打 "awaiting login / login identity discovered;
+        # awaiting readiness"，是**正常等待，不是卡死**，别据此重启 QQ——
+        # 重启会打断它的握手，反而再等一轮 5 分钟。
         for attempt in 1 2 3 4 5 6 7 8; do
             sleep 5
             qpid=$(pgrep -x qq | head -1)
