@@ -181,3 +181,90 @@ def test_official_voice_send_failure_raises_for_fallback(monkeypatch):
     monkeypatch.setattr("src.plugins.qq_bridge.channel.get_channel", lambda ch: _FakeChannel())
     with pytest.raises(RuntimeError, match="voice send rejected"):
         _run(send_record({"channel": "official", "user_id": "1"}, b"ID3fake"))
+
+
+# ---------------------------------------------------------------- 群聊 @ + 语音关键词
+def test_match_voice_keyword_prefix_and_longest_first(monkeypatch):
+    """关键词前缀提取：长词优先、去空白、非命中返回空。"""
+    monkeypatch.setattr(Config, "VOICE_KEYWORDS", ("语音", "语音问", "说出来", "念出来"))
+    assert M._match_voice_keyword("语音问 今天天气怎么样") == "今天天气怎么样"
+    assert M._match_voice_keyword("语音  讲个笑话") == "讲个笑话"
+    assert M._match_voice_keyword("说出来 你好") == "你好"
+    assert M._match_voice_keyword("语音") == "", "只有关键词没问题 → 空（走用法提示）"
+    assert M._match_voice_keyword("随便聊聊天") == "", "不命中关键词"
+
+
+def test_voice_chat_group_uses_voice_then_falls_back(monkeypatch):
+    """群聊语音问答：AI 回答 → 语音播报；语音失败回落文字，内容不丢。"""
+    import types as _t
+
+    async def fake_chat(scope, question, user_id, **kw):
+        return "这是 AI 的回答内容", ""
+
+    monkeypatch.setattr(M.ai_chatter, "chat", fake_chat)
+    monkeypatch.setattr(M, "_try_voice_reply", lambda ctx, text: _ok(True))
+    ev = _t.SimpleNamespace(is_group=True, user_id=1, scope_key="g:1",
+                            raw_text="语音问 讲个笑话", group_id=1, channel="official")
+    spoken = []
+    async def say(ctx, text):
+        spoken.append(text)
+    monkeypatch.setattr(M, "_say", say)
+    _run(M._handle_voice_chat(ev, "t1"))
+    assert spoken == [], "语音成功时不再发文字"
+
+
+def _ok(v):
+    async def _c():
+        return v
+    return _c()
+
+
+def test_voice_chat_group_falls_back_to_text_on_voice_fail(monkeypatch):
+    """语音失败 → 回落文字，AI 回答绝不丢。"""
+    import types as _t
+
+    async def fake_chat(scope, question, user_id, **kw):
+        return "这是 AI 的回答内容", ""
+
+    monkeypatch.setattr(M.ai_chatter, "chat", fake_chat)
+    monkeypatch.setattr(M, "_try_voice_reply", lambda ctx, text: _ok(False))
+    ev = _t.SimpleNamespace(is_group=True, user_id=1, scope_key="g:1",
+                            raw_text="语音 讲个笑话", group_id=1, channel="official")
+    spoken = []
+    async def say(ctx, text):
+        spoken.append(text)
+    monkeypatch.setattr(M, "_say", say)
+    _run(M._handle_voice_chat(ev, "t2"))
+    assert spoken == ["这是 AI 的回答内容"], "语音失败必须回落 AI 原文"
+
+
+def test_voice_chat_empty_question_shows_usage(monkeypatch):
+    """@机器人+仅关键词（无问题）→ 回用法提示，不调 AI、不烧 TTS。"""
+    import types as _t
+    called = []
+
+    async def fake_chat(*a, **kw):
+        called.append(1)
+        return "", ""
+
+    monkeypatch.setattr(M.ai_chatter, "chat", fake_chat)
+    ev = _t.SimpleNamespace(is_group=True, user_id=1, scope_key="g:1",
+                            raw_text="语音", group_id=1, channel="official")
+    spoken = []
+    async def say(ctx, text):
+        spoken.append(text)
+    monkeypatch.setattr(M, "_say", say)
+    _run(M._handle_voice_chat(ev, "t3"))
+    assert called == [], "没问题不应调 AI"
+    assert spoken and "用法" in spoken[0]
+
+
+def test_route_group_voice_keyword_dispatched_before_ai_mode(monkeypatch):
+    """群聊语音口令必须在 AI 模式块之前被路由截获（否则被陪聊吞掉）。"""
+    import inspect
+    src = inspect.getsource(M._route)
+    vi = src.index("群聊语音问答")
+    ai = src.index("if ai_mode_store.is_on")
+    gate = src.index("if Config.KEYWORD_GATE")
+    assert vi < ai < gate, "语音口令分支须在 AI 模式与关键词门禁之前"
+    assert "_handle_voice_chat(ev, trace_id)" in src

@@ -107,6 +107,11 @@ class Config:
     DRAW_KEYWORDS: tuple = _as_str_tuple(
         os.environ.get("DRAW_KEYWORDS"), ("生图", "画图", "作画", "生成图片", "draw")
     )
+    # 语音问答关键词（2026-11-29）：群里 @机器人 + 这些词 + 问题 → AI 回答并语音播报。
+    # 作为前缀命中，其后内容作为问题；与 DRAW/TEST 词表互不重叠。
+    VOICE_KEYWORDS: tuple = _as_str_tuple(
+        os.environ.get("VOICE_KEYWORDS"), ("语音", "语音问", "说出来", "念出来")
+    )
 
     # ---- 自定义触发口令（2026-09-16 新增：管理页可配置，热生效）----
     # 每行一条 `口令 => /命令`（整句触发）；口令以 ! 结尾 → 前缀触发（口令后接描述）。

@@ -2410,6 +2410,66 @@ async def _try_voice_reply(ctx: dict, text: str) -> bool:
     return True
 
 
+def _match_voice_keyword(text: str) -> str:
+    """群里「@机器人 + 语音关键词 + 问题」→ 返回去掉关键词后的问题；不命中返回 ""。
+
+    关键词按长度降序匹配（"语音问" 要先于 "语音" 命中），其后内容 strip 后为问题。
+    纯函数、不碰 I/O（可单测）。
+    """
+    body = (text or "").strip()
+    if not body:
+        return ""
+    for kw in sorted(
+            (str(k).strip() for k in getattr(Config, "VOICE_KEYWORDS", ()) if str(k).strip()),
+            key=len, reverse=True):
+        if body == kw:
+            return ""                    # 只有关键词、没有问题
+        if body.startswith(kw):
+            # 关键词后必须是空白（或紧贴中文），取剩余部分为问题
+            rest = body[len(kw):].strip()
+            return rest
+    return ""
+
+
+async def _handle_voice_chat(ev, trace_id: str) -> None:
+    """群聊语音问答：AI 回答用户问题，再用语音播报（2026-11-29）。
+
+    触发：群里 @机器人 + 语音关键词 + 问题。语音发送失败 / 超长 → 回落文字，内容绝不丢。
+    """
+    ctx = _ctx(ev)
+    sess = session_store.get(ev.user_id)
+    question = _match_voice_keyword(ev.raw_text)
+    if not question:
+        kws = " / ".join(str(k) for k in getattr(Config, "VOICE_KEYWORDS", ()))
+        await _say(ctx, "用法：@本喵 %s <你想问的问题>，本喵念给你听。" % kws)
+        return
+    # 入站安全（与 AI 聊天同款词表）
+    ok, _why = safety.check_prompt(question)
+    if not ok:
+        await _say(ctx, "这内容本喵可不接，换个别的吧（微笑）。")
+        return
+
+    scope = ev.scope_key
+    reply, err = await ai_chatter.chat(scope, question, ev.user_id)
+    if err == "cooldown":
+        return  # 冷却中静默，不刷屏
+    if err == "no_key":
+        await _say(ctx, "AI 还没配 API Key 喵——先去配置页填好再使唤本喵。")
+        return
+    if err:
+        log.warning(jlog("voice_chat_ai_failed", err=err, user_id=ev.user_id,
+                         trace_id=trace_id))
+        await _say(ctx, "AI 喘不上气了：%s" % err)
+        return
+
+    log.info(jlog("voice_chat_ask", user_id=ev.user_id, chars=len(question),
+                  reply_chars=len(reply), trace_id=trace_id))
+    # 语音优先；失败/超长由 _try_voice_reply 返回 False → 回落文字（内容不丢）
+    voiced = await _try_voice_reply(ctx, reply)
+    if not voiced:
+        await _say(ctx, reply)
+
+
 def _persona_sticker_map() -> dict:
     """当前人设情绪→表情分类映射（配置优先，空/坏则用内置本喵默认）。"""
     try:
@@ -6714,6 +6774,14 @@ async def _route(ev, trace_id: str) -> None:
     if _ai_cmd is not None:
         await _handle_ai_command(ev, _ai_cmd, trace_id)
         return
+
+    # ---- 群聊语音问答（2026-11-29）：@机器人 + 语音关键词 + 问题 → AI 回答并语音播报 ----
+    # 位置：AI 模式块之前、关键词门禁之前——语音口令不与 KEYWORD_GATE / AI 陪聊冲突。
+    # 仅群聊（私聊不需要口令，私聊走 AI_VOICE_REPLY 被动语音）；仅命中 VOICE_KEYWORDS 前缀。
+    if ev.is_group and _match_voice_keyword(ev.raw_text):
+        await _handle_voice_chat(ev, trace_id)
+        return
+
     if ai_mode_store.is_on(ev.scope_key):
         _ai_raw = (ev.raw_text or "").strip()
         # 女仆暗号（自然语言指令，如「历史 / 图库 / 相册 / 我的图」）→ 翻译为内部
