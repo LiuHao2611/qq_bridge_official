@@ -1791,7 +1791,9 @@ def build_item_detail_data(p: dict, name: str) -> dict | None:
         sub = "药材 · 宝库 %d 金" % int(herb.get("price", 0) or 0)
         if held:
             sub += " · 纳戒 ×%d" % held
-        return {"title": raw, "subtitle": sub, "groups": groups,
+        # 2026-11-29 接图：药材也有美术了（125 种材料图一并落盘）。模板查不到图
+        # 会整段不画，所以这里永远带 image，不用先判有没有。
+        return {"title": raw, "subtitle": sub, "image": raw, "groups": groups,
                 "tip": "买 <药材> <数量> 补货 · 炼药时按丹方自动扣"}
 
     # ---- 三、天材地宝（可直接服用） ----------------------------------------
@@ -1825,7 +1827,7 @@ def build_item_detail_data(p: dict, name: str) -> dict | None:
         sub = "天材地宝 · %s阶" % (mtier or "?")
         if held:
             sub += " · 纳戒 ×%d" % held
-        return {"title": raw, "subtitle": sub, "groups": groups,
+        return {"title": raw, "subtitle": sub, "image": raw, "groups": groups,
                 "tip": "服丹 %s 直接炼化 · 也可留着当丹方引子" % raw}
 
     # ---- 四、系统杂项 -------------------------------------------------------
@@ -1834,12 +1836,13 @@ def build_item_detail_data(p: dict, name: str) -> dict | None:
         groups.append({"name": "本效", "rows": list(misc["rows"])})
         groups.append({"name": "从何而来", "rows": [misc["kind"]]})
         sub = misc["kind"] + ((" · 纳戒 ×%d" % held) if held else "")
-        return {"title": raw, "subtitle": sub, "groups": groups, "tip": misc["tip"]}
+        return {"title": raw, "subtitle": sub, "image": raw, "groups": groups,
+                "tip": misc["tip"]}
 
     # 傀儡材料里有名字不在天材地宝表的（魔核按阶命名、躯体/残魂等）
     if raw in cfg.PUPPET_MATERIALS or (raw.endswith("魔核") and len(raw) <= 12):
         sub = "傀儡材料" + ((" · 纳戒 ×%d" % held) if held else "")
-        return {"title": raw, "subtitle": sub,
+        return {"title": raw, "subtitle": sub, "image": raw,
                 "groups": [{"name": "本效",
                             "rows": ["傀儡的一件料，不入口；凑齐配方即开炉",
                                      "品阶越高，成傀档位与魔核加成越好"]},

@@ -10,8 +10,10 @@
 ① **素材齐**：图鉴目录里的文件名集合 == 游戏真源集合（每味丹药、每朵异火都能
    按名字查到图，且没有对不上物品的孤儿文件）；新增丹药忘配图 → 立刻红，
    不许"悄悄回退纯文字"糊过去；
-② **详情卡带图**：丹药返回 ``image``，带纹丹回落到**基础丹名**的美术；药材 /
-   材料 / 系统物本来没图，**不许**塞一个假名字进去；
+② **详情卡带图**：丹药返回 ``image``，带纹丹回落到**基础丹名**的美术；带纹丹/材料
+   也一样。**2026-11-29 起 125 种材料（基础药材/原著药材/天材地宝/傀儡材料/杂项）
+   全部接图**，五类详情卡都必须带自己的 ``image``——早先「材料没图，塞了假名就是 bug」
+   的口径已作废，别再照抄；
 ③ **详情卡几何**：``icon`` 盒在卡内、在信息框之上、不与任何文本盒重叠；
    卡片高度 = 无图版本 + 头像行高度（**差一像素都算错**）；
 ④ **背包格子**：``image`` 一路带到行数据；只有真有图的行才出现 ``g*.art`` 盒；
@@ -115,12 +117,22 @@ def _overlaps(boxes, label: str) -> list[tuple]:
 # ① 素材齐
 # ---------------------------------------------------------------------------
 def wanted_names() -> set[str]:
-    """游戏真源里**所有需要图的物品名**（第二套独立实现，只读 config）。"""
+    """游戏真源里**所有需要图的物品名**（第二套独立实现，只读 config）。
+
+    2026-11-29 材料接图后，集合必须包含五类材料，否则它们的图会被当成
+    「孤儿图」误报，或者反过来缺图也发现不了。
+    """
     want = {str(r["name"]) for r in cfg.RECIPES}
     # 2026-11-29：查看火焰走全集 33 朵（flame_view.all_flame_names），
     # 不能再只按“可持有 26 朵”配图，否则虚无吞炎/骨灵冷火等剧情火详情卡会空图。
     want |= {str(n) for n in fview.all_flame_names()}
     want.add(str(cfg.FLAME_DIYAN))
+    # 125 种材料：基础药材 + 原著药材（cfg.HERBS 已合并）+ 天材地宝 +
+    # 傀儡材料（含按阶命名的 X魔核）+ 系统杂项
+    want |= {str(h["name"]) for h in cfg.HERBS}
+    want |= {str(n) for n in cfg.MATERIAL_NAMES}
+    want |= {str(n) for n in cfg.PUPPET_MATERIALS}
+    want |= {str(n) for n in cfg.MISC_ITEMS}
     return want
 
 
@@ -161,13 +173,14 @@ def gate_detail_data() -> list[str]:
     if not d2 or d2.get("image") != "青灵丹":
         probs.append("带纹丹（%s）没回落到基础丹名美术：%r"
                      % (dw, (d2 or {}).get("image")))
-    # 本来就没图的类别：不许塞假名
+    # 2026-11-29：三类材料都接图了，必须带**自己的**名字（不能塞假名、不能空）
     for nm in ("凝血草", "火属性魔核", "药渣"):
         d3 = card.build_item_detail_data(p, nm)
         if not d3:
             probs.append("%s 查不到详情卡（守门失效）" % nm)
-        elif d3.get("image"):
-            probs.append("%s 本来没图，却带了 image=%r" % (nm, d3["image"]))
+        elif d3.get("image") != nm:
+            probs.append("%s 详情卡 image 不对：%r（应为 %r）"
+                         % (nm, d3.get("image"), nm))
     return probs
 
 
@@ -178,7 +191,9 @@ def gate_detail_geometry(style: str = "light") -> list[str]:
     tpl = _tpl("doupo_item")
     probs = []
     p = core.create_player("icon_geo", "图测", "g1")
-    for nm, wants_icon in (("青灵丹", True), ("聚气散", True), ("凝血草", False)):
+    # 2026-11-29：第三例由「本来没图的药材」换成「已接图的药材」，无图回退改由
+    # 下面的 ``no_art``（人工 pop 掉 image）验证，仍然守得住「没图就不画」。
+    for nm, wants_icon in (("青灵丹", True), ("聚气散", True), ("凝血草", True)):
         data = card.build_item_detail_data(p, nm)
         if not data:
             probs.append("%s 无详情数据" % nm)
@@ -210,6 +225,9 @@ def gate_detail_geometry(style: str = "light") -> list[str]:
             if H - H2 != expect:
                 probs.append("%s 卡高增量 %s ≠ 头像行 %s（测画不同源）"
                              % (nm, H - H2, expect))
+            # 去掉 image 后必须整段不画（无图回退逐像素不变的前提）
+            if [b for b in _b2 if b[0] == "icon"]:
+                probs.append("%s 去掉 image 后仍画了 icon 盒（无图回退失效）" % nm)
         else:
             if icons:
                 probs.append("%s 本来没图，却画了 icon 盒" % nm)
@@ -224,8 +242,10 @@ def _bag_player():
     p["bag"] = {
         "青灵丹": 2,                              # 有图
         cfg.danwen_name("聚气散", 3): 1,          # 有图 + 右上「三纹」角标
-        "凝血草": 3,                              # 无图
-        "冰晶石": 4,                              # 无图
+        "凝血草": 3,                              # 2026-11-29 起有图
+        "冰晶石": 4,                              # 2026-11-29 起有图
+        # 图标目录里根本不存在的名字：守「没图就不画图盒」这条，别删
+        "子虚乌有草": 1,
     }
     return p
 
@@ -259,15 +279,26 @@ def gate_bag_geometry(style: str = "light") -> list[str]:
     art = {b[0].split(".")[0]: b for b in boxes if str(b[0]).endswith(".art")}
     names = {b[0]: b for b in boxes if str(b[0]).startswith("g")
              and "." not in str(b[0])}
-    if len(names) != 4:
-        probs.append("格子名称盒数量 %d ≠ 4（守门失效）" % len(names))
-    # 只有真有图的两格才该有 art 盒
-    want_art = {k for k, v in names.items()}
+    rows = d["rows"]
+    if len(names) != len(rows):
+        probs.append("格子名称盒 %d 个 ≠ 行数 %d（守门失效）" % (len(names), len(rows)))
+    # 该不该有图，按**文件系统实况**判（第二套独立实现，不看模板自述）：
+    # 有 png 的格必须有 art 盒，没 png 的格绝不能有。
+    ic = _tpl("item_icons")
+    want_art, no_art = set(), set()
+    for i, r in enumerate(rows):
+        key = "g%d" % i
+        png = os.path.join(ic.ICON_DIR, str(r.get("image") or "") + ".png")
+        (want_art if os.path.isfile(png) else no_art).add(key)
+    if not no_art:
+        probs.append("样本里没有无图行（守门失效：无图分支没被测到）")
     got = set(art)
     if not got:
         probs.append("背包格子完全没有物品图盒")
-    elif len(got) >= len(want_art):
-        probs.append("无图物品也画了图盒：art=%s names=%s" % (sorted(got), sorted(want_art)))
+    if got - want_art:
+        probs.append("无图物品也画了图盒：%s" % sorted(got - want_art))
+    if want_art - got:
+        probs.append("有图物品没画图盒：%s" % sorted(want_art - got))
     for k, b in art.items():
         if b[1] < 0 or b[2] < 0 or b[3] > W or b[4] > H:
             probs.append("%s 图盒越界：%s" % (k, b))
