@@ -62,9 +62,15 @@ def _p(lv=60):
 
 
 def test_every_flame_has_unique_active_and_passive():
-    assert set(fs.FLAME_SKILLS) == set(cfg.FLAME_NAMES), "技能表未覆盖全部养成异火"
+    # 2026-11-29：12 朵异火（可养 5 + 剧情/隐藏 7）都有主动技。
+    # 剧情火真源在 flame_passive.STORY_FLAMES；cfg.FLAME_NAMES 仍是入道可养 5 朵
+    # （存档/收服口径不变，不往 config 塞——那里只剩 ~70B）。
+    import flame_passive as fp
+    expect = set(cfg.FLAME_NAMES) | set(fp.STORY_FLAMES)
+    assert set(fs.FLAME_SKILLS) >= expect, "技能表未覆盖全部 12 朵异火：缺 %s" % (
+        expect - set(fs.FLAME_SKILLS))
     names = [r["active"]["name"] for r in fs.FLAME_SKILLS.values() if r.get("active")]
-    assert len(names) == len(cfg.FLAME_NAMES) == len(set(names)), "主动技不够独特（有缺失或重名）"
+    assert len(names) == len(fs.FLAME_SKILLS) == len(set(names)), "主动技不够独特（有缺失或重名）"
     for flame, rec in fs.FLAME_SKILLS.items():
         a, pv = rec["active"], rec["passive"]
         for k in ("name", "desc", "source", "novel", "brief", "dmg", "kind", "scope"):

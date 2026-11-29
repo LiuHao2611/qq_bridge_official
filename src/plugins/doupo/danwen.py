@@ -63,16 +63,20 @@ def get(bid: str) -> dict | None:
     return _BY_ID.get(str(bid))
 
 
-def roll(grade: str, rng=None) -> int:
+def roll(grade: str, rng=None, bonus: float = 0.0) -> int:
     """按品阶掷纹数：返回 **0=不出纹 / 1=一纹 / 2=二纹 / 3=三纹**。
 
     默认用独立源 ``_R``（不动注入的成败 rng，既有序列逐字节不变）；单测传 rng 可钉死。
     档位分布取 ``config.DANWEN_TIER_W``（70%/25%/5%），只在出纹之后才掷第二颗骰子。
     config 延迟 import 避免环。
+
+    ``bonus``（2026-11-29 异火丹纹补偿）：出纹率加成绝对值，与品阶率相加后夹到
+    ``DANWEN_CAP``；默认 0 → 旧调用逐字节不变。
     """
     from . import config as cfg
     r = _R.random if rng is None else rng
-    if r() >= cfg.danwen_rate(grade):
+    rate = min(float(cfg.DANWEN_CAP), float(cfg.danwen_rate(grade)) + max(0.0, float(bonus)))
+    if r() >= rate:
         return 0
     x = r()
     acc = 0.0

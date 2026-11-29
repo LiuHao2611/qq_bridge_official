@@ -20,9 +20,11 @@ from __future__ import annotations
 try:
     from . import config as cfg
     from . import flame_skills as fsk
+    from . import flame_passive as fp
 except (ImportError, ValueError):  # 单文件直载兜底
     import config as cfg  # type: ignore[no-redef]
     import flame_skills as fsk  # type: ignore[no-redef]
+    import flame_passive as fp  # type: ignore[no-redef]
 
 #: 逐朵获取途径（玩家口径，据 config 投放真源）。key 必须覆盖全部 33 朵。
 #: 分号分隔多条途径；措辞与代码里的实际发放入口对齐，不写没有的获取方式。
@@ -94,6 +96,11 @@ def _effect_of(name: str) -> tuple[str, str]:
         # 玩家可见文本剥掉括号注记，只留效果本身。
         import re
         eff = re.sub(r"（[^）]*已实现[^）]*）", "", str(pv["effect"])).strip()
+        # 2026-11-29 新增补偿维度（脱战回复/炼药 CD/丹纹/吸血/技能伤害）走
+        # flame_passive 唯一真源，拼在本朵被动后面，杜绝「卡面说 +N%、实际另算」。
+        extra = fp.passive_lines(name)
+        if extra:
+            eff += "；" + "，".join(extra)
         return ("主动【%s】%s" % (a["name"], a["brief"]),
                 "被动【%s】%s" % (pv["name"], eff))
     # 数值火/兽火/新生异火：无主动技，被动读 config desc 里的加成句

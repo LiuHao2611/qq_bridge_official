@@ -49,9 +49,11 @@ def problems(idx: dict | None = None) -> list[str]:
     cites = valid_cites(idx)
     bad: list[str] = []
 
-    if set(fs.FLAME_SKILLS) != set(cfg.FLAME_NAMES):
-        bad.append("异火技能表与 config.FLAME_NAMES 不一致：%s" %
-                   (set(cfg.FLAME_NAMES) ^ set(fs.FLAME_SKILLS)))
+    # 2026-11-29：12 朵（可养 5 + 剧情/隐藏 7）都入册；剧情火真源在 flame_passive。
+    import flame_passive as fp
+    expect = set(cfg.FLAME_NAMES) | set(fp.STORY_FLAMES)
+    if not expect <= set(fs.FLAME_SKILLS):
+        bad.append("异火技能表未覆盖全部 12 朵：缺 %s" % (expect - set(fs.FLAME_SKILLS)))
 
     seen_active: set[str] = set()
     for name, rec in fs.FLAME_SKILLS.items():

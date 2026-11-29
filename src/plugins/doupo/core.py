@@ -18,7 +18,7 @@ import time
 
 from . import config as cfg
 from . import doupo_text as txt
-from . import flame_bonus as _flame_bonus, temp_buff as tb, danwen as dw
+from . import flame_bonus as _flame_bonus, temp_buff as tb, danwen as dw, flame_passive as fp
 from . import flame_drop as _fdrop
 from . import flame_milestone as _milestone
 from . import econ  # 出售定价单一真源（2026-11-27 背包商品出售）
@@ -856,8 +856,8 @@ def regen(p, elapsed: float) -> dict:
     ticks = int(elapsed // float(cfg.REGEN_TICK_SEC))
     if ticks <= 0:
         return {"ticks": 0, "hp": 0, "mp": 0, "consumed": 0.0, "touched": False}
-    hp_add = min(hp_max - hp, ticks * int(hp_max * float(cfg.REGEN_HP_PCT)))
-    mp_add = min(mp_cap - mp, ticks * int(mp_cap * float(cfg.REGEN_MP_PCT)))
+    hp_add = min(hp_max - hp, ticks * fp.regen_hp(p, hp_max, cfg.REGEN_HP_PCT))
+    mp_add = min(mp_cap - mp, ticks * fp.regen_mp(p, mp_cap, cfg.REGEN_MP_PCT))
     if hp_add > 0:
         p["hp"] = hp + hp_add
     if mp_add > 0:
@@ -2985,7 +2985,7 @@ def enhance_preview(p) -> dict:
 # ---------------------------------------------------------------------------
 def craft_cd_left(p, now_ts=None) -> int:
     now_ts = time.time() if now_ts is None else now_ts
-    left = int(cfg.CRAFT_CD_SEC - (now_ts - float(p.get("last_craft", 0))))
+    left = int(cfg.CRAFT_CD_SEC - fp.craft_cd_bonus(p) - (now_ts - float(p.get("last_craft", 0))))
     return max(0, left)
 
 
@@ -3076,7 +3076,7 @@ def craft(p, name, rng=random.random, now_ts=None, has_puppet=False) -> dict:
         # 2026-11-25 补洞：必须先过 `cfg.danwen_allowed` —— 焚血散这类「升技材料/
         # 引火/养魂」丹根本没有注册带纹版，掷出来就是一枚吃不了也锁不了的死物品
         # （线上实测抓到 `焚血散·一纹`）。
-        if cfg.danwen_allowed(rec) and (_t := dw.roll(rec.get("grade", ""))):
+        if cfg.danwen_allowed(rec) and (_t := dw.roll(rec.get("grade", ""), bonus=fp.danwen_bonus(p))):
             add_item(p, cfg.danwen_name(name, _t), 1)
             res["danwen"] = _t
         # 丹雷（2026-11-27）：七品以上成丹引雷、扣血；低阶 plan 返回 None 零改动。
@@ -3183,7 +3183,7 @@ def craft_batch(p, name, n, rng=random.random, now_ts=None, has_puppet=False) ->
             exp += int(cfg.CRAFT_EXP * exp_factor)
             # 丹纹：每炉成功独立掷，命中额外产带纹丹（纹数 1~3 各自成物）
             # 同单发 craft：升技材料/引火/养魂丹没有带纹版，不许掷（会成死物品）
-            if cfg.danwen_allowed(rec) and (_t := dw.roll(rec.get("grade", ""))):
+            if cfg.danwen_allowed(rec) and (_t := dw.roll(rec.get("grade", ""), bonus=fp.danwen_bonus(p))):
                 add_item(p, cfg.danwen_name(name, _t), 1)
                 n_danwen += 1
         else:
@@ -3676,7 +3676,7 @@ def feed_flame(p, name, amount=None) -> dict:
         return {"ok": False, "reason": "nofire"}  # 空火无火可养
     # 可养五火 + B 线异火 + 新生异火 + 兽火，共用一张查表口径。
     fl = (cfg.FLAME_BY_NAME.get(name) or getattr(cfg, "BONUS_FLAME_BY_NAME", {}).get(name)
-          or getattr(cfg, "OTHER_FLAME_BY_NAME", {}).get(name))
+          or getattr(cfg, "OTHER_FLAME_BY_NAME", {}).get(name) or fp.flame_rec(name))
     if not fl:
         return {"ok": False, "reason": "noflame"}
     if name == cfg.FLAME_DIYAN:

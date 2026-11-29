@@ -25,6 +25,7 @@ from . import config as cfg
 from . import danwen as dw
 from . import skill_effects as fx
 from . import sect_mechanics as sm
+from . import flame_passive as fp
 from . import core as _core
 
 
@@ -157,6 +158,7 @@ def fight(p, mon, rng=random.random, aid=None, roll_aid=True, tower_mod=None,
     crit_add = float(tm.get("crit_add", 0))
     lifesteal = 0.02 * int((p.get("flames") or {}).get("三千焱炎火", 0))
     lifesteal += sm.venom_lifesteal(p)  # 毒宗吸血×根基
+    lifesteal += fp.lifesteal_bonus(p)  # 2026-11-29 异火新增吸血补偿（虚无吞炎等）
     heal_mult = float(tm.get("heal_mult", 1.0))
     self_effects = list(tm.get("self_effects") or [])
     reflect = float(tm.get("reflect", 0))
