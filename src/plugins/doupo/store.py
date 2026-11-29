@@ -573,7 +573,7 @@ class Store:
                 bag_a.update(before_a)
                 bag_b.clear()
                 bag_b.update(before_b)
-                raise StoreError("赠送写盘失败，双方包裹已回滚（%s）：%s"
+                raise StoreError("赠送写盘失败，双方纳戒已回滚（%s）：%s"
                                  % (type(e).__name__, str(e)[:200])) from e
             self._snap["players"][src_qq] = sa
             self._snap["players"][dst_qq] = sb
@@ -647,7 +647,7 @@ class Store:
                     rows = con.execute(
                         "SELECT name FROM item_lock WHERE qq=?", (str(qq),)).fetchall()
             except Exception as e:  # noqa: BLE001
-                raise StoreError("背包锁定读取失败（%s）：%s"
+                raise StoreError("纳戒锁定读取失败（%s）：%s"
                                  % (type(e).__name__, str(e)[:200])) from e
         return {str(r[0]) for r in rows}
 
@@ -668,7 +668,7 @@ class Store:
                             "DELETE FROM item_lock WHERE qq=? AND name=?",
                             (str(qq), str(name)))
             except Exception as e:  # noqa: BLE001
-                raise StoreError("背包锁定写入失败（%s）：%s"
+                raise StoreError("纳戒锁定写入失败（%s）：%s"
                                  % (type(e).__name__, str(e)[:200])) from e
         return bool(locked) != bool(had)
 
@@ -695,7 +695,7 @@ class Store:
                         "INSERT OR IGNORE INTO item_lock(qq, name, locked_at) "
                         "VALUES(?,?,?)", (str(qq), new, time.time()))
             except Exception as e:  # noqa: BLE001
-                raise StoreError("背包锁定改名失败（%s）：%s"
+                raise StoreError("纳戒锁定改名失败（%s）：%s"
                                  % (type(e).__name__, str(e)[:200])) from e
         return True
 

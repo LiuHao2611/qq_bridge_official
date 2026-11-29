@@ -474,7 +474,7 @@ async def main():
     p = await store.get_player(A)
     check("服丹后回血", int(p["hp"]) > 1, f"hp={p['hp']}")
     bag = await commands.cmd_bag(store, A)
-    check("背包 有内容", "包裹" in bag and "×" in bag)
+    check("纳戒 有内容", "纳戒" in bag and "×" in bag)
 
     # ------------------------------------------------------------------
     # 10. 任务

@@ -349,7 +349,7 @@ async def e2e():
     core.add_item(pa, "寒铁", 1)
     await store.put_player(pa)
     txt = await commands.cmd_gift(store, A, B, "寒铁", 1, pdb)
-    check("傀儡材料" not in txt and "包裹" not in txt.split("\n")[0],
+    check("傀儡材料" not in txt and "纳戒" not in txt.split("\n")[0],
           "同名时应收背包里的那份，实得：%s" % txt.replace("\n", " / ")[:70])
     check(core.count_item(await store.get_player(A), "寒铁") == 0,
           "同名时背包里那份必须真的扣掉")

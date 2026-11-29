@@ -1087,7 +1087,7 @@ def build_bag_data(p: dict, locked=None) -> dict:
             row["corner_tl"] = "锁"
         rows.append(row)
     return {
-        "icon": "diamond", "title": "包裹",
+        "icon": "diamond", "title": "纳戒",
         "subtitle": (f"{len(items)} 种物品 · 丹药优先 · 金币 {int(p.get('gold', 0))}"),
         # 用户「背包别搞翻页，延长」：4 列网格一卡到底，行数随物品数自然增长。
         "columns": 4,
@@ -1098,7 +1098,7 @@ def build_bag_data(p: dict, locked=None) -> dict:
 
 
 async def render_bag(p: dict, locked=None) -> bytes | None:
-    return await _render_list("doupo_list", build_bag_data(p, locked), "斗破背包",
+    return await _render_list("doupo_list", build_bag_data(p, locked), "斗破纳戒",
                               qq=p.get("qq"))
 
 
@@ -1730,9 +1730,9 @@ def build_item_detail_data(p: dict, name: str) -> dict | None:
         if tier:
             sub += " · %s" % cfg.danwen_prefix(tier)
         if held:
-            sub += " · 背包 ×%d" % held
+            sub += " · 纳戒 ×%d" % held
         else:
-            sub += " · 背包暂无"
+            sub += " · 纳戒暂无"
 
         eff = [impl] if impl else []
         lore = str(rec.get("desc") or "").strip()
@@ -1790,7 +1790,7 @@ def build_item_detail_data(p: dict, name: str) -> dict | None:
         groups.append({"name": "从何而来", "rows": src})
         sub = "药材 · 宝库 %d 金" % int(herb.get("price", 0) or 0)
         if held:
-            sub += " · 背包 ×%d" % held
+            sub += " · 纳戒 ×%d" % held
         return {"title": raw, "subtitle": sub, "groups": groups,
                 "tip": "买 <药材> <数量> 补货 · 炼药时按丹方自动扣"}
 
@@ -1824,7 +1824,7 @@ def build_item_detail_data(p: dict, name: str) -> dict | None:
         groups.append({"name": "从何而来", "rows": src or ["来历不详"]})
         sub = "天材地宝 · %s阶" % (mtier or "?")
         if held:
-            sub += " · 背包 ×%d" % held
+            sub += " · 纳戒 ×%d" % held
         return {"title": raw, "subtitle": sub, "groups": groups,
                 "tip": "服丹 %s 直接炼化 · 也可留着当丹方引子" % raw}
 
@@ -1833,12 +1833,12 @@ def build_item_detail_data(p: dict, name: str) -> dict | None:
     if misc:
         groups.append({"name": "本效", "rows": list(misc["rows"])})
         groups.append({"name": "从何而来", "rows": [misc["kind"]]})
-        sub = misc["kind"] + ((" · 背包 ×%d" % held) if held else "")
+        sub = misc["kind"] + ((" · 纳戒 ×%d" % held) if held else "")
         return {"title": raw, "subtitle": sub, "groups": groups, "tip": misc["tip"]}
 
     # 傀儡材料里有名字不在天材地宝表的（魔核按阶命名、躯体/残魂等）
     if raw in cfg.PUPPET_MATERIALS or (raw.endswith("魔核") and len(raw) <= 12):
-        sub = "傀儡材料" + ((" · 背包 ×%d" % held) if held else "")
+        sub = "傀儡材料" + ((" · 纳戒 ×%d" % held) if held else "")
         return {"title": raw, "subtitle": sub,
                 "groups": [{"name": "本效",
                             "rows": ["傀儡的一件料，不入口；凑齐配方即开炉",

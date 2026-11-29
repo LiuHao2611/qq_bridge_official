@@ -196,6 +196,42 @@ def test_command_failure_clears_staged_including_weapon():
         ws.STORE._data.clear()
 
 
+def test_command_auto_clears_all_seven_floors_in_one_call():
+    """自动连续挑战：一次 cmd_weekly 打完 1~7 层并一次性 commit。
+
+    2026-11-29 用户「周副本改成自动连续挑战」：
+    把循环改回「每次只打一层、提示玩家再发口令」，本断言必须红
+    （回包只到第 1 层、没有通关行、weekly_cleared_week 未写）。
+    prove-it 变异：只改这一处循环即可让本测试失败。
+    """
+    from doupo import commands
+
+    tmp = tempfile.mkdtemp(prefix="wk_auto_")
+    saved_path = ws.STORE._path
+    ws.STORE._path = os.path.join(tmp, "weekly_session.json")
+    ws.STORE._data.clear()
+    ws.STORE._expired.clear()
+    try:
+        # lv50 真人 + 新手快照怪 → 七层可通关（实测全胜）
+        p = _player(50, qq="auto")
+        p["weekly_snapshot"] = {"week": wd.week_key(), "profile": dict(wd.ROOKIE_PROFILE)}
+        gold0, exp0 = p["gold"], p["exp"]
+        store = _MemStore({"auto": p})
+        msg = asyncio.run(commands.cmd_weekly(store, "auto"))
+        # 七层全部出现在同一次回包（真自动连打，不是提示玩家再发口令）
+        for floor in range(1, 8):
+            assert f"第 {floor}/7 层" in msg, "缺第 %d 层：%s" % (floor, msg[:400])
+        assert "挑战第" not in msg and "从第 1 层重来" not in msg, \
+            "还在提示手动续打：%s" % msg[-400:]
+        assert p["weekly_cleared_week"] == wd.week_key(), "自动通关后未写通关标记"
+        assert p["gold"] > gold0 and p["exp"] > exp0, "通关奖励未一次性入账"
+        assert ws.STORE.get("auto") is None, "通关后必须清会话"
+        assert "本周已通关" in msg, msg[-400:]
+    finally:
+        ws.STORE._path = saved_path
+        ws.STORE._data.clear()
+
+
 def _main():
     fns = [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]
     failed = 0

@@ -191,7 +191,7 @@ def test_other_list_cards_render_and_export():
     other["lv"] = 62
     cases = [
         ("05_flames.png", card.build_flames_data(p), "斗破异火"),
-        ("06_bag.png", card.build_bag_data(p), "斗破背包"),
+        ("06_bag.png", card.build_bag_data(p), "斗破纳戒"),
         ("07_rank.png", card.build_rank_data(core.rank([p, other])[:10]), "斗破排行"),
     ]
     for fn, data, cname in cases:

@@ -189,7 +189,7 @@ def test_baseline_sane():
     for must in ("斗破菜单", "入道", "人物", "修炼", "突破", "战斗", "强化",
                  "斗技", "学斗技", "斗技详情", "升级", "上阵", "宗门", "转宗",
                  "异火", "收服", "养火", "宝库", "买", "炼药", "炼制", "服丹",
-                 "背包", "任务", "接任务", "交任务", "领主线", "排行", "抢",
+                 "纳戒", "任务", "接任务", "交任务", "领主线", "排行", "抢",
                  "切磋", "应战", "拒战", "爬塔", "自动爬塔", "塔层", "塔结算", "装备", "送",
                  "周副本", "周本状态", "战斗回看", "战斗评价",
                  "锁定", "解锁", "入塔", "出塔", "火能", "换卡", "主题"):
@@ -243,7 +243,7 @@ def test_each_card_buttons_are_relevant_family():
         "skills": {"上阵", "升级", "异火", "斗技详情"},
         "faction": {"转宗", "斗技", "异火"},
         "flames": {"养火", "上阵", "斗技详情"},
-        "shop": {"买", "炼药", "背包"},
+        "shop": {"买", "炼药", "纳戒"},
         "bag": {"服丹", "炼药", "宝库", "装备"},
         "rank": {"战斗", "修炼", "爬塔", "塔层"},
         "recipes": {"服丹", "养火", "宝库"},
@@ -256,7 +256,7 @@ def test_each_card_buttons_are_relevant_family():
         # 傀儡图鉴卡（2026-11-26）：照方炼 / 换出战 / 回名录
         "codex": {"炼制傀儡", "傀儡出战", "傀儡"},
         # 2026-11-25 物品详情卡（看完详情：吃掉 / 去炼 / 再逛）
-        "item": {"服丹", "炼药", "宝库", "背包"},
+        "item": {"服丹", "炼药", "宝库", "纳戒"},
         # 2026-11-25 战斗**纯文本**回包按钮组（用户 Q2：文本+按钮同条）。
         # 与上面的 "battle"（战斗回看卡）刻意分开：那张卡只挂「战斗评价」。
         "fight_text": {"战斗回看", "战斗评价", "战斗", "任务"},
@@ -281,15 +281,15 @@ def test_each_card_buttons_are_relevant_family():
         "flame_text": {"养火", "异火", "人物"},
         "buy_text": {"买", "炼药", "宝库"},
         # 2026-11-27 卖出回执（「卖 血灵草 5」）
-        "sell_text": {"背包", "宝库", "炼药"},
-        "craft_text": {"炼药", "服丹", "背包"},
-        "use_text": {"背包", "炼药", "查看"},
-        "shop_text": {"买", "宝库", "背包"},
+        "sell_text": {"纳戒", "宝库", "炼药"},
+        "craft_text": {"炼药", "服丹", "纳戒"},
+        "use_text": {"纳戒", "炼药", "查看"},
+        "shop_text": {"买", "宝库", "纳戒"},
         "enter_text": {"人物", "修炼", "战斗"},
         "puppet_text": {"傀儡", "炼制傀儡", "傀儡遗迹"},
         # 2026-11-25 晚：按钮设置回执（隐藏口令）。配完就回去玩，给三个常用入口，
         # 绝不给「斗破菜单」那套默认主菜单按钮。
-        "setup_text": {"人物", "背包", "战斗"},
+        "setup_text": {"人物", "纳戒", "战斗"},
         # 2026-11-26：「尚未开放」提示回执（签到/炼器/驯兽/擂台/成就/战力/闭关/
         # 主线任务）。此前零映射 → 回执挂主菜单按钮，玩家点了原地打转。
         "tip_text": {"战斗", "修炼", "宝库"},
@@ -520,7 +520,7 @@ def test_reply_card_key_for_inbound_mapping():
         "战斗": "fight_text", "斗破菜单": "menu", "人物": "panel", "帮助": "help",
         "斗技": "skills", "宗门斗技": "faction", "宗门": "faction", "转宗": "skill_text",
         "异火": "flames", "宝库": "shop", "炼药": "recipes", "查看": "use_text",
-        "背包": "bag", "排行": "rank", "抢": "rank", "送": "bag", "换卡": "tower_energy_text",
+        "纳戒": "bag", "排行": "rank", "抢": "rank", "送": "bag", "换卡": "tower_energy_text",
         "切磋": "duel_text", "应战": "duel_text", "拒战": "duel_text",
     }
     for inbound, want in cases.items():
@@ -599,7 +599,7 @@ def test_item_detail_dynamic_buttons():
     assert "doupo:cbtn:炼制 破厄丹" in cmds, "丹药卡缺炼制按钮：%s" % cmds
     assert any(c.startswith("doupo:cbtn:买 ") for c in cmds), \
         "丹药卡缺买材料按钮：%s" % cmds
-    assert "炼药" in cmds and "背包" in cmds
+    assert "炼药" in cmds and "纳戒" in cmds
     need = _cfg_need("破厄丹")
     assert sum(1 for c in cmds if c.startswith("doupo:cbtn:买 ")) == len(need), \
         "每味材料一颗买齐按钮（材料 %d）：%s" % (len(need), cmds)
@@ -849,6 +849,44 @@ def test_reply_alias_points_to_real_key():
     for word, want in (("打怪", "fight_text"), ("包裹", "bag"), ("商店", "shop")):
         got = db.reply_card_key_for(word)
         assert got == want, "%s → %r，应为 %r" % (word, got, want)
+
+
+def test_bag_renamed_to_najie_canonical_with_legacy_aliases():
+    """2026-11-29 用户「背包改成纳戒，包括所有按钮也要改」。
+
+    canonical 真口令/按钮/label/card 一律「纳戒」；旧词只作**手打输入别名**，
+    不再出现在按钮与菜单里。把任一处改回「背包」当 canonical 本测试必红。
+    """
+    real = set(_baseline_real_commands())
+    plan = _baseline_dispatch_plan()
+    # ① canonical：菜单唯一源必须是「纳戒」，旧词不许再占 canonical 位
+    assert "纳戒" in real, "MENU_GROUPS 缺 canonical「纳戒」"
+    assert "背包" not in real, "旧词「背包」不能仍是 canonical 口令"
+    # ② 按钮：卡按钮用「纳戒」，cmd 与 label 都是它；旧词不得出现在任何按钮
+    for card, acts in db.CARD_ACTIONS.items():
+        assert "背包" not in acts, "卡 %s 按钮还留着旧词「背包」" % card
+        for b in db.buttons_for_card(card):
+            if b.cmd in ("纳戒", "背包"):
+                assert b.cmd == "纳戒" and b.label == "纳戒", \
+                    "卡 %s 的纳戒按钮 label/cmd 错：%r" % (card, b)
+    assert db.CARD_SELF["bag"] == "纳戒"
+    assert "纳戒" in db.ALL_BUTTON_CMDS and "背包" not in db.ALL_BUTTON_CMDS
+    assert db.reply_card_key_for("纳戒") == "bag"
+    # ③ dispatch：按钮点击「纳戒」仍落到 cmd_bag（点了有反应）
+    assert plan["纳戒"][0] == "cmd_bag", "纳戒按钮没有 dispatch 条目"
+    assert "背包" not in plan, "旧词不该再进按钮 dispatch 空间"
+    # ④ 旧词仅作输入别名：手打「背包/包裹/行囊」仍派生到同一张卡
+    for old in ("背包", "包裹", "行囊"):
+        assert db.reply_card_key_for(old) == "bag", \
+            "旧词 %r 不再兜住（玩家老习惯失效）" % old
+    # ⑤ 文案真源：菜单/卡面/回执已换成「纳戒」，canonical 触发词已注册
+    menu_src = _CMD_PY.read_text(encoding="utf-8")
+    card_src = (_DOUPO / "card.py").read_text(encoding="utf-8")
+    init_src = (_DOUPO / "__init__.py").read_text(encoding="utf-8")
+    assert '("纳戒", "纳戒：丹药优先' in menu_src, "菜单说明没换成纳戒"
+    assert '"title": "纳戒"' in card_src and '"斗破纳戒"' in card_src, \
+        "卡面标题没换成纳戒"
+    assert "纳戒|背包|包裹|行囊" in init_src, "手打触发词没登记「纳戒」"
 
 
 def test_source_contract_interaction_routes_doupo():

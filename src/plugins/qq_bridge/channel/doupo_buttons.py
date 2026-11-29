@@ -245,7 +245,7 @@ CARD_ACTIONS = {
     "skills": ("上阵", "升级", "异火", "斗技详情"),
     "faction": ("转宗", "斗技", "异火"),
     "flames": ("养火", "上阵", "斗技详情"),
-    "shop": ("买", "炼药", "背包"),
+    "shop": ("买", "炼药", "纳戒"),
     "bag": ("服丹", "炼药", "宝库", "装备"),
     "rank": ("战斗", "修炼", "爬塔", "塔层"),
     "recipes": ("服丹", "养火", "宝库"),
@@ -263,7 +263,7 @@ CARD_ACTIONS = {
     # 2026-11-26 傀儡图鉴卡：看完配方，下一步照方炼 / 换上阵 / 回名录看已有傀儡
     "codex": ("炼制傀儡", "傀儡出战", "傀儡"),
     # 2026-11-25 物品详情卡：看完详情最自然的下一步是「吃掉/去炼/再逛逛」
-    "item": ("服丹", "炼药", "宝库", "背包"),
+    "item": ("服丹", "炼药", "宝库", "纳戒"),
     # 2026-11-25 战斗**纯文本**回包（用户 Q2 拍板：文本+按钮同一条发）。
     # ⚠️ 与 "battle" 语义不同、绝不共用键："battle" 是「战斗回看卡」自己的
     # 下钻按钮（只挂战斗评价），这里是「刚打完这一场」的功能组
@@ -291,19 +291,19 @@ CARD_ACTIONS = {
     "skill_text": ("斗技", "上阵", "人物"),                     # 学斗技/升级/上阵回执
     "flame_text": ("养火", "异火", "人物"),                      # 收服/养火回执
     "buy_text": ("买", "炼药", "宝库"),                         # 购买回执（区别于 shop）
-    # 2026-11-27「卖 <物品> [数量]」回执：下一步继续卖（背包看存货）/ 查买价（宝库）/ 去炼（炼药）。
-    # 按钮绝不含「卖」自己（self 检查）；组合也不复用 shop 的 (买,炼药,背包)。
-    "sell_text": ("背包", "宝库", "炼药"),                      # 卖出回执
-    "craft_text": ("炼药", "服丹", "背包"),                     # 炼丹回执
-    "use_text": ("背包", "炼药", "查看"),                       # 服丹回执
-    "shop_text": ("买", "宝库", "背包"),                        # 商店文字回执
+    # 2026-11-27「卖 <物品> [数量]」回执：下一步继续卖（纳戒看存货）/ 查买价（宝库）/ 去炼（炼药）。
+    # 按钮绝不含「卖」自己（self 检查）；组合也不复用 shop 的 (买,炼药,纳戒)。
+    "sell_text": ("纳戒", "宝库", "炼药"),                      # 卖出回执
+    "craft_text": ("炼药", "服丹", "纳戒"),                     # 炼丹回执
+    "use_text": ("纳戒", "炼药", "查看"),                       # 服丹回执
+    "shop_text": ("买", "宝库", "纳戒"),                        # 商店文字回执
     "enter_text": ("人物", "修炼", "战斗"),                     # 入道/主题回执
     "puppet_text": ("傀儡", "炼制傀儡", "傀儡遗迹"),             # 傀儡子命令回执（区别于其他傀儡卡）
     # 2026-11-25 晚：切磋/应战/拒战回执（不惩罚切磋，最自然下一步是打一场或看人物）。
     "duel_text": ("战斗", "人物"),
     # 按钮设置/自定义按钮的回执（隐藏口令，不进菜单）。配完就该回去玩，
     # 给三个不重叠的常用入口；绝不给「斗破菜单」那一套主菜单按钮。
-    "setup_text": ("人物", "背包", "战斗"),
+    "setup_text": ("人物", "纳戒", "战斗"),
     # 2026-11-26「尚未开放」提示回包（签到/炼器/驯兽/擂台/成就/战力/闭关/主线任务
     # 这 8 个词在 __init__.py 里有正则、点了只会回一句「暂未开放」）。此前它们
     # 一条按钮都没登记 → 官方群兜底成主菜单按钮（入道/人物/修炼/战斗/宝库），
@@ -370,7 +370,7 @@ REPLY_CARD_KEY: dict[str, str] = {
     "战斗": "fight_text",                      # ★「继续战斗」按钮点完必须还带战斗按钮
     "斗技": "skills", "宗门斗技": "faction", "宗门": "faction",
     "转宗": "skill_text", "异火": "flames",
-    "宝库": "shop", "炼药": "recipes", "查看": "use_text", "背包": "bag",
+    "宝库": "shop", "炼药": "recipes", "查看": "use_text", "纳戒": "bag",
     "排行": "rank", "抢": "rank",
     "切磋": "duel_text", "应战": "duel_text", "拒战": "duel_text",
     "送": "bag", "换卡": "tower_energy_text",
@@ -409,7 +409,9 @@ REPLY_ALIAS: dict[str, str] = {
     "布阵": "上阵", "配置斗技": "上阵", "详情": "斗技详情",
     # 物品族
     "吃药": "服丹", "用丹": "服丹", "丹方": "炼药",
-    "包裹": "背包", "行囊": "背包", "赠送": "送",
+    # 2026-11-29 用户「背包改成纳戒」：canonical 是「纳戒」，旧词降级为输入别名，
+    # 玩家照旧手打「背包/包裹/行囊」仍能落到同一张卡与同一组按钮（不制造双份口令）。
+    "背包": "纳戒", "包裹": "纳戒", "行囊": "纳戒", "赠送": "送",
     # 商店 / 排行族
     "商店": "宝库", "坊市": "宝库",
     "排行榜": "排行", "战力榜": "排行", "抢夺": "抢", "掠夺": "抢",
@@ -432,7 +434,7 @@ CARD_SELF = {
     "faction": "宗门",
     "flames": "异火",
     "shop": "宝库",
-    "bag": "背包",
+    "bag": "纳戒",
     "rank": "排行",
     "recipes": "炼药",
     "help": "帮助",
@@ -472,7 +474,7 @@ PROMPT_CARD_KEYS = frozenset({"auto_tower_prompt", "btn_sample"})
 #: （type=1）。这一组把三种混在一张键盘里，玩家点一遍就能看清区别：
 #:
 #:   ① ``人物``  callback/灰     —— 点它回传事件，出人物卡（现有全部按钮的样子）
-#:   ② ``背包``  callback/蓝     —— 同上，但 ``style=1`` 是主色（primary）
+#:   ② ``纳戒``  callback/蓝     —— 同上，但 ``style=1`` 是主色（primary）
 #:   ③ ``爬塔``  command         —— 指令按钮：把「@我 爬塔」填进输入框（群聊）
 #:   ④ ``跳转·文档`` link        —— 只打开网页，不产生任何游戏事件
 #:   ⑤ ``自动爬塔·是`` callback 带参 —— data 是 ``doupo:cbtn:…``，点一下直接开自动爬塔
@@ -480,7 +482,7 @@ PROMPT_CARD_KEYS = frozenset({"auto_tower_prompt", "btn_sample"})
 #: 五行刚好用满平台上限（每行≤5 按钮、≤5 行）。
 SAMPLE_BUTTONS: tuple[Btn, ...] = (
     Btn("人物", "doupo:panel", False, kind="callback"),
-    Btn("背包", "doupo:bag", True, kind="callback"),
+    Btn("纳戒", "doupo:bag", True, kind="callback"),
     Btn("爬塔", "爬塔", False, kind="command"),
     Btn("跳转·文档", "https://bot.q.qq.com/wiki/", False, kind="link"),
     Btn("自动爬塔·是", DOUPO_CUSTOM_PREFIX + "自动爬塔 是", False, kind="callback"),
@@ -565,7 +567,7 @@ def craft_mat_buttons(dan: str, pairs, furnace: int = 1) -> tuple[Btn, ...]:
 
 
 def _item_detail_buttons(name: str) -> tuple[Btn, ...]:
-    """查看物品详情卡：丹药给「每味材料买齐 + 炼制此丹 + 炼药/背包」，非丹药给通用按钮。
+    """查看物品详情卡：丹药给「每味材料买齐 + 炼制此丹 + 炼药/纳戒」，非丹药给通用按钮。
 
     按钮 data 用 custom 前缀带参（``doupo:cbtn:炼制 <丹名>``），点击走
     ``dispatch_custom`` → ``commands.cmd_craft(arg)``，直接开炉这味丹，不用玩家
@@ -576,7 +578,7 @@ def _item_detail_buttons(name: str) -> tuple[Btn, ...]:
     数量（点一下买 1 份，缺 3 份就得点三次、还得自己记数），现在**每味一颗**、
     数量就是该丹单炉用量，一键买齐。
     """
-    base = CARD_ACTIONS.get("item", ("服丹", "炼药", "宝库", "背包"))
+    base = CARD_ACTIONS.get("item", ("服丹", "炼药", "宝库", "纳戒"))
     if not name:
         return tuple(Btn(c, c, False) for c in base)
     try:
@@ -607,13 +609,13 @@ def _item_detail_buttons(name: str) -> tuple[Btn, ...]:
     except Exception:  # noqa: BLE001 — 派生失败退回通用按钮，绝不阻断出图
         return tuple(Btn(c, c, False) for c in base)
     if not need:
-        # 非丹药（药材/天材地宝/傀儡料）：给通用「炼药/宝库/背包」，不加炼制按钮。
+        # 非丹药（药材/天材地宝/傀儡料）：给通用「炼药/宝库/纳戒」，不加炼制按钮。
         return tuple(Btn(c, c, False) for c in base)
-    # 每味材料一颗「买X×N」（N=单炉用量），再挂「炼制此丹」+「炼药」「背包」。
+    # 每味材料一颗「买X×N」（N=单炉用量），再挂「炼制此丹」+「炼药」「纳戒」。
     # 药材最多 6 味 → 最多 9 颗；qq_keyboard.wrap_button_rows 自动切成多行（≤5 行）。
     acts: list[Btn] = list(craft_mat_buttons(name, tuple(need.items()), 1))
     acts.append(Btn("炼药", "炼药", False))
-    acts.append(Btn("背包", "背包", False))
+    acts.append(Btn("纳戒", "纳戒", False))
     return tuple(acts)
 
 
@@ -666,7 +668,7 @@ def reply_card_key_for(inbound_text: str) -> str:
 
     取首个非空词；「上阵 1 3」「炼制 回灵丹」这类带参口令取首词。
     先查 ``REPLY_CARD_KEY``（主口令），查不到再经 ``REPLY_ALIAS`` 归到主口令上——
-    同一张卡的各种说法（「打怪/历练」「包裹/行囊/背包」）不能一半有按钮一半没有。
+    同一张卡的各种说法（「打怪/历练」「背包/包裹/行囊/纳戒」）不能一半有按钮一半没有。
     """
     s = str(inbound_text or "").strip()
     if not s:

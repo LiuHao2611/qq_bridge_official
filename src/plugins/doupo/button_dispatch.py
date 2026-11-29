@@ -84,7 +84,9 @@ _PLAN: dict[str, tuple[str, str, str]] = {
     # 2026-11-25 自动爬塔确认按钮（custom 带参：自动爬塔 是/否）。
     "自动爬塔": ("cmd_auto_tower", "qq_str", "auto_tower_prompt"),
     "服丹": ("cmd_use", "qq_str", "use_text"),
-    "背包": ("cmd_bag", "qq", "bag"),
+    # 2026-11-29「背包改纳戒」：canonical 按钮口令为「纳戒」；旧词走手打 matcher，
+    # 不进按钮空间（ALL_BUTTON_CMDS 派生自 CARD_ACTIONS，只保留一份真口令）。
+    "纳戒": ("cmd_bag", "qq", "bag"),
     # 2026-11-18 傀儡：按钮点击走同一套 cmd_*，不另写业务逻辑
     "炼制傀儡": ("cmd_craft_puppet", "qq", "puppet_text"),
     # shape="ruin"：先跑战斗并把战况收进 report，再把战况并进同一张卡（只发一条）。

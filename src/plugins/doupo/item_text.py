@@ -54,10 +54,10 @@ def resolve_sell_target(p, raw: str) -> tuple[str, str]:
     """
     bag = [name for name, _n in bagview.sorted_items(p)]
     if not bag:
-        return "", "🎒 背包空空，没东西可卖。"
+        return "", "🎒 纳戒空空，没东西可卖。"
     want = norm_item_text(raw)
     if not want:
-        return "", "用法：卖 血灵草 5　（发「背包」看货）"
+        return "", "用法：卖 血灵草 5　（发「纳戒」看货）"
 
     # ① 精确命中
     for name in bag:
@@ -79,4 +79,4 @@ def resolve_sell_target(p, raw: str) -> tuple[str, str]:
     if len(plain) > 1:
         return "", "「%s」对上了好几样：%s。请写全名。" % (raw, "、".join(plain[:5]))
 
-    return "", f"🎒 背包里没有【{raw}】。发「背包」看货。"
+    return "", f"🎒 纳戒里没有【{raw}】。发「纳戒」看货。"

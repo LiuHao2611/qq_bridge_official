@@ -409,7 +409,8 @@ CASES = [
     dict(id="15_recipes", text="炼药", img="png", must=[], ban=[]),
     dict(id="16_craft", text="炼制 回灵丹", img=None, must=["丹成", "炼制失败"],
          ban=["材料不足", "丹炉尚温"], prep="craft"),
-    dict(id="17_bag", text="背包", img="png", must=[], ban=[]),
+    # 2026-11-29「背包改纳戒」：菜单 canonical 为「纳戒」；旧词仍走 alias（见 e2e）。
+    dict(id="17_bag", text="纳戒", img="png", must=[], ban=[]),
     dict(id="18_use", text="服丹 回灵丹", img=None, must=["服下"],
          ban=["你没有", "无法服用"], prep="use"),
     dict(id="19_tasks", text="任务", img=None, must=["【主线"], ban=[]),
@@ -489,9 +490,9 @@ CASES = [
     # 48~53：2026-11-19 背包锁定 + 后期天焚炼气塔（聚火壶）。
     # 顺序有依赖：先锁定/解锁，再入塔 → 火能（塔中状态）→ 换卡（火能不足）→ 出塔。
     dict(id="48_lock", text="锁定 回灵丹", img=None,
-         must=["已锁定", "回灵丹"], ban=["用法", "包裹里没有", "尚未踏入"]),
+         must=["已锁定", "回灵丹"], ban=["用法", "纳戒里没有", "尚未踏入"]),
     dict(id="49_unlock", text="解锁 回灵丹", img=None,
-         must=["已解锁", "回灵丹"], ban=["用法", "包裹里没有", "尚未踏入"]),
+         must=["已解锁", "回灵丹"], ban=["用法", "纳戒里没有", "尚未踏入"]),
     dict(id="50_tower_in", text="入塔", img=None,
          must=["踏入塔中", "火能"], ban=["用法", "尚未踏入"]),
     dict(id="51_tower_fire", text="火能", img=None,

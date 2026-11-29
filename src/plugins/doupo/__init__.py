@@ -921,7 +921,9 @@ async def _(event: Event):
                       card_key="craft_text")
 
 
-bag = on_regex(_pat(r"(?:背包|包裹|行囊)"), priority=PRI, block=True, rule=_mode_is("doupo"))
+# 2026-11-29 用户「背包改成纳戒」：纳戒为 canonical 触发词，旧词保留为输入别名，
+# 玩家照旧手打「背包/包裹/行囊」仍出同一张卡（按钮与卡面一律显示「纳戒」）。
+bag = on_regex(_pat(r"(?:纳戒|背包|包裹|行囊)"), priority=PRI, block=True, rule=_mode_is("doupo"))
 
 
 @bag.handle()
@@ -1387,6 +1389,7 @@ register_keywords("doupo", [
     "丹方",
     "炼制",
     "炼丹",
+    "纳戒",
     "背包",
     "包裹",
     "行囊",

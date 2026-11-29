@@ -160,7 +160,7 @@ def test_build_and_render_list_cards():
     # （那是翻页时代的上限写法，现在写反而是假承诺）。改为守新契约：
     # 有物品种数、无「N/M」式容量分数、无「格」字上限。
     _sub_bg = str(d_bg["subtitle"])
-    assert d_bg["title"] == "包裹", d_bg["title"]
+    assert d_bg["title"] == "纳戒", d_bg["title"]
     assert "种物品" in _sub_bg and "/" not in _sub_bg and "格" not in _sub_bg, \
         "背包副标题应为「N 种物品 · 金币 X」口径（不翻页、无格数上限）: %r" % _sub_bg
 

@@ -274,7 +274,7 @@ def list_buttons(p: dict[str, Any]) -> dict[str, tuple[tuple[str, str], ...]]:
 #: 显式列出而非直接引用，避免 channel 层与业务层耦合；新增卡时同步这里。
 CARD_LABELS = {
     "panel": "人物卡", "roster": "斗技名册", "skills": "斗技卡", "faction": "宗门卡",
-    "flames": "异火卡", "shop": "宝库卡", "bag": "背包卡", "rank": "排行卡",
+    "flames": "异火卡", "shop": "宝库卡", "bag": "纳戒卡", "rank": "排行卡",
     "recipes": "炼药卡", "battle": "战斗回看卡", "item": "物品详情卡",
 }
 
@@ -287,7 +287,9 @@ CARD_ALIASES = {
     "宗门": "faction", "宗门卡": "faction", "faction": "faction",
     "异火": "flames", "异火卡": "flames", "flames": "flames",
     "宝库": "shop", "商店": "shop", "宝库卡": "shop", "shop": "shop",
-    "背包": "bag", "背包卡": "bag", "bag": "bag",
+    "纳戒": "bag", "纳戒卡": "bag", "bag": "bag",
+    # 旧词保留为输入别名：玩家照旧打「背包/背包卡」仍能配同一张卡。
+    "背包": "bag", "背包卡": "bag",
     "排行": "rank", "排行榜": "rank", "rank": "rank",
     "炼药": "recipes", "丹方": "recipes", "炼药卡": "recipes", "recipes": "recipes",
     "战斗回看": "battle", "战斗回看卡": "battle", "battle": "battle",

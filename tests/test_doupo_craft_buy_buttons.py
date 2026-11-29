@@ -111,7 +111,7 @@ def test_item_card_all_materials():
     for mat, qty in need.items():
         want = "%s买 %s %d @%s 1" % (db.DOUPO_CUSTOM_PREFIX, mat, qty, name)
         check(want in cmds, "查看%s：%s×%d 有买齐按钮" % (name, mat, qty))
-    check("炼药" in cmds and "背包" in cmds, "查看丹药卡保留炼药/背包")
+    check("炼药" in cmds and "纳戒" in cmds, "查看丹药卡保留炼药/纳戒")
     check("%s炼制 %s" % (db.DOUPO_CUSTOM_PREFIX, name) in cmds, "查看丹药卡有炼制按钮")
     check(len(btns) == len(need) + 3,
           "按钮数=材料数+炼制+炼药+背包（实际 %d，材料 %d）" % (len(btns), len(need)))

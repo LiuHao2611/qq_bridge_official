@@ -411,14 +411,14 @@ MENU_GROUPS = (
         ("宝库", "随身商店：药材 + 炎星石，看价"),
         ("买 血灵草 2", "买 2 份血灵草"),
         # 2026-11-27「背包商品出售」：卖价按材料成本给利润，与买价拉开差价
-        ("卖 血灵草 5", "卖背包存货换金币；药材按买价 5 折、丹药按材料成本 2 倍回收"),
+        ("卖 血灵草 5", "卖纳戒存货换金币；药材按买价 5 折、丹药按材料成本 2 倍回收"),
         ("炼药", "看丹方：帝品 / 五品 / 四品"),
         ("炼制 回灵丹", "开炉炼丹；「炼制 回灵丹 5次」连炼5炉，失败得药渣"),
         ("服丹 回灵丹", "服用丹药，可连服「服丹 回灵丹 10」或混着吃；带纹丹写成「服丹 二纹破厄丹」"),
         ("查看 破厄丹", "看物品详情：本效、丹纹各档概率与赐福、从何而来"),
-        # 2026-11-25：背包已改「不翻页、一卡到底」，旧文案还写着「24 格一页 / 背包2 翻页」，
+        # 2026-11-25：纳戒已改「不翻页、一卡到底」，旧文案还写着「24 格一页 / 背包2 翻页」，
         # 玩家照着发「背包2」只会拿到同一张满包卡 —— 菜单不许承诺做不到的事。
-        ("背包", "包裹：丹药优先、一卡到底不翻页；格子上「锁」=已锁定，战斗不自动服用"),
+        ("纳戒", "纳戒：丹药优先、一卡到底不翻页；格子上「锁」=已锁定，战斗不自动服用"),
         ("锁定 回灵丹", "锁定物品：只拦「战斗自动服药」，手动服丹照旧"),
         ("解锁 回灵丹", "解除锁定，恢复自动服用"),
     )),
@@ -1961,13 +1961,13 @@ async def cmd_sell(store, qq, args) -> str:
         return NOT_ENTERED
     raw = (args or "").strip()
     if not raw:
-        return "用法：卖 血灵草 5　（发「背包」看货）"
+        return "用法：卖 血灵草 5　（发「纳戒」看货）"
     name_part, n = parse_use_count(raw)
     # parse_use_count 会把 0 夹成 1（服丹「吃 0 个」当成吃 1 个无害），但卖东西
     # 不能这样——「卖 血灵草 0」必须报错，替他卖一枚就是偷。这里单独看一眼原串。
     _m = _USE_COUNT_RE.match(raw.strip())
     if _m and (_m.group(1) or "").strip() and int(_m.group(2)) <= 0:
-        return "数量至少 1 个 —— 发「卖 血灵草 5」这样卖（发「背包」看存货）。"
+        return "数量至少 1 个 —— 发「卖 血灵草 5」这样卖（发「纳戒」看存货）。"
     n = max(1, min(cfg.SHOP_BUY_MAX, n))
     real, err = item_text.resolve_sell_target(p, name_part)
     if err:
@@ -1985,7 +1985,7 @@ async def cmd_sell(store, qq, args) -> str:
         if reason == "unsellable":
             return f"🏦 商店不收【{shown}】。"
         if reason == "none":
-            return f"🎒 背包里没有【{shown}】。发「背包」看货。"
+            return f"🎒 纳戒里没有【{shown}】。发「纳戒」看货。"
         if reason == "short":
             return f"🎒【{shown}】只有 {res['have']} 个，卖不了 {res['need']} 个。"
         if reason == "badcount":
@@ -2063,7 +2063,7 @@ async def cmd_bag(store, qq) -> str:
     locked = await store.item_locks(str(qq))
     # 2026-11-24：用户「背包别搞翻页，延长」—— 一次列全，丹药优先排前，
     # 带纹丹显示基础丹名 + 括号纹数（不出现「·三纹」这种后缀）。
-    out = [f"🎒 包裹（{len(items)} 种物品 · 丹药优先）　💰 {p['gold']}"]
+    out = [f"🎒 纳戒（{len(items)} 种物品 · 丹药优先）　💰 {p['gold']}"]
     # 包裹里的丹药同样只显示「本作真会发生的事」，不印原著承诺。
     # 2026-11-23：按 RECIPE_BY_NAME 遍历，别名（复紫灵丹）也有说明，不会在包裹里变哑巴。
     known = {n: (cfg.recipe_impl(r) or r.get("desc", ""))
@@ -2339,7 +2339,7 @@ async def cmd_view(store, qq, arg: str = "") -> str:
                    if arg in n or n in arg), None)
         if fn:
             return _fview.view_text(fn)
-        return ("没找到「%s」这件东西。\n　发「包裹」看自己有什么 · 发「宝库」看药材 · "
+        return ("没找到「%s」这件东西。\n　发「纳戒」看自己有什么 · 发「宝库」看药材 · "
                 "发「炼药」看能炼的丹方" % arg)
     return _view_text(name)
 
@@ -2355,7 +2355,7 @@ async def cmd_lock(store, qq, name, on: bool = True) -> str:
     if not hit:
         return "用法：锁定 回灵丹　/　解锁 回灵丹"
     if core.count_item(p, hit) <= 0:
-        return f"包裹里没有【{hit}】。"
+        return f"纳戒里没有【{hit}】。"
     changed = await store.set_item_lock(str(qq), hit, bool(on))
     locks = await store.item_locks(str(qq))
     verb = "已锁定" if on else "已解锁"
@@ -2699,7 +2699,7 @@ def _arm_use_buttons(hit: str) -> None:
         db.arm_dynamic("use_text", (
             db.Btn(db._fit_label("再服", hit), pre + "服丹 " + hit, False),
             db.Btn(db._fit_label("查看", hit), pre + "查看 " + hit, False),
-            db.Btn("背包", "背包", False),
+            db.Btn("纳戒", "纳戒", False),
         ))
     except Exception:  # noqa: BLE001 — 按钮是增强项，失败不影响回执
         return
@@ -3118,7 +3118,7 @@ async def cmd_gift(store, qq, target, item, n=1, pstore=None) -> str:
         mats = await pstore.materials(str(qq))
         mat = _gift_material_name(mats, item)
     if not hit and not mat:
-        return ("包裹与傀儡材料里都没有【%s】。发「背包」「傀儡 材料」看现有物品；"
+        return ("纳戒与傀儡材料里都没有【%s】。发「纳戒」「傀儡 材料」看现有物品；"
                 "送金币用「送 100 @某人」。" % str(item or "").strip())
     if hit:
         have = core.count_item(p, hit)
@@ -3140,7 +3140,7 @@ async def cmd_gift(store, qq, target, item, n=1, pstore=None) -> str:
         left = int((await pstore.materials(str(qq))).get(mat, 0))
     if not ok:
         # 走到这里说明 get 与 transfer 之间状态变了（对方掉档 / 物品被别处扣掉）
-        return "赠送失败：对方存档或你的%s已变动，请重试。" % ("包裹" if hit else "材料")
+        return "赠送失败：对方存档或你的%s已变动，请重试。" % ("纳戒" if hit else "材料")
     return (txt.give_ok(item="%s×%d%s" % (hit or mat, int(n), kind))
             + "\n　余 %d 个%s" % (left, "" if left else "（已送空）"))
 
@@ -3267,7 +3267,7 @@ async def cmd_tower(store, qq, arg="") -> str:
             st.setdefault("chests", []).extend([{"floor": r["floor"], **c} for c in chest])
             for c in chest:
                 if c["type"] == "weapon":
-                    lines.append(f"🎁 宝箱开出神兵【{c['name']}】！已入背包，发「装备 {c['name']}」佩戴。")
+                    lines.append(f"🎁 宝箱开出神兵【{c['name']}】！已入纳戒，发「装备 {c['name']}」佩戴。")
                 elif c.get("comp"):
                     lines.append(f"🎁 无加成补偿：{c['name']}×{c['n']}")
                 else:
@@ -3435,7 +3435,7 @@ async def cmd_btn_sample(store, qq) -> str:
     return (
         "📱 按钮样例 · 点一遍就懂（同一张键盘上五种按钮）\n"
         "　① 人物 · 灰　　回传按钮：只把标记回传给我，由我出人物卡\n"
-        "　② 背包 · 蓝　　同样是回传，改用主色标出（样式差别）\n"
+        "　② 纳戒 · 蓝　　同样是回传，改用主色标出（样式差别）\n"
         "　③ 爬塔 · 灰　　指令按钮：把「@我 爬塔」填进输入框，你按发送才发出\n"
         "　④ 跳转·文档　　跳转按钮：只打开网页，不影响游戏\n"
         "　⑤ 自动爬塔·是　带参回传：一条按钮自带完整参数\n"
@@ -3638,7 +3638,19 @@ def _weekly_expired_line(st: dict) -> str:
 
 
 async def cmd_weekly(store, qq) -> str:
-    """周副本：无参开新轮/继续下一层。7 层一命通关，中途失败奖励全清。"""
+    """周副本：一条口令自动连打 7 层（7 层一命通关，中途失败奖励全清）。
+
+    2026-11-29 用户「周副本改成自动连续挑战，口令和展示给玩家的都不变，
+    只是后台调整」：原先一次口令只打一层、要玩家反复发「周副本」续打；
+    现在本函数内部把 1~7 层一次打完（中途失败即止）。
+    * 每层仍走**同一套** core.weekly_floor / weekly_stage / weekly_open_chest /
+      weekly_commit / writeback_exhaustion，玩法数值口径一个字不改；
+    * 每层的玩家可见文案（第 x/7 层、气血、本层奖励、宝箱暂存、暂存合计）
+      与通关/失败文案**逐字沿用**，只是不再穿插「发『周副本』挑战第 N 层」
+      这种手动续打提示；
+    * 每层重新派生 rng 与出战傀儡（与玩家逐层手打同口径：傀儡战损跨层生效，
+      难度按当周快照锁定），失败仍清暂存+力竭扣血、通关仍一次性 commit。
+    """
     p = await _player(store, qq)
     if not p:
         return NOT_ENTERED
@@ -3666,75 +3678,80 @@ async def cmd_weekly(store, qq) -> str:
             return "请先选战利品。"
         header = (stale_line + "\n") if stale_line else ""
 
-    floor = int(st.get("floor", 0))
-    if floor >= wd.WEEKLY_FLOORS:
-        # 理论上不含这种会话（通关即 clear），兜底：放行重开提示
-        ws.STORE.clear(qq)
-        return header + "本周已通关，发「周副本」下周再来。"
-
     snap = core.weekly_snapshot(p, week)
-    rng = ws.STORE.rng(qq)
-    # 出战傀儡（2026-11-20 第二轮）：周本也带。怪血锚当周快照（难度锁定），
-    # 傀儡击锚真人 —— 见 core.weekly_floor 的 docstring。
-    _pu, _pu_n, _pu_fm = await _puppet_ctx(qq, p)
-    r = core.weekly_floor(p, snap, st, rng,
-                          puppet=_pu, formation_n=_pu_n,
-                          puppet_flame_mult=_pu_fm)
-    await _finalize_battle(
-        p, qq, r, "周副本", opponent=f"第{r['floor']}/7层 {r['name']}",
-        extra={"floor": int(r["floor"]), "week": week, "kind_tag": str(r.get("kind") or "")},
-        puppet=_pu,
-    )
+    lines: list[str] = []
+    while True:
+        floor = int(st.get("floor", 0))
+        if floor >= wd.WEEKLY_FLOORS:
+            # 理论上不含这种会话（通关即 clear），兜底：放行重开提示
+            ws.STORE.clear(qq)
+            lines.append("本周已通关，发「周副本」下周再来。")
+            break
 
-    kind_tag = {"normal": "普通", "elite": "精英", "boss": "BOSS"}[r["kind"]]
-    aff = ("｜" + "、".join(r["affixes"])) if r["affixes"] else ""
-    head = f"{header}🗼 第 {r['floor']}/7 层【{kind_tag}】{r['name']}{aff}\n　{r['rounds']} 回合交锋"
+        # 每层重新派生 rng / 傀儡：与「玩家逐层手打」逐字同口径。
+        rng = ws.STORE.rng(qq)
+        # 出战傀儡（2026-11-20 第二轮）：周本也带。怪血锚当周快照（难度锁定），
+        # 傀儡击锚真人 —— 见 core.weekly_floor 的 docstring。
+        _pu, _pu_n, _pu_fm = await _puppet_ctx(qq, p)
+        r = core.weekly_floor(p, snap, st, rng,
+                              puppet=_pu, formation_n=_pu_n,
+                              puppet_flame_mult=_pu_fm)
+        await _finalize_battle(
+            p, qq, r, "周副本", opponent=f"第{r['floor']}/7层 {r['name']}",
+            extra={"floor": int(r["floor"]), "week": week, "kind_tag": str(r.get("kind") or "")},
+            puppet=_pu,
+        )
 
-    if not r["win"]:
-        # 一命通关：失败 → 暂存奖励整段丢弃（含武器），会话清空，从头再来。
-        lost = _staged_line(st)
-        ws.STORE.clear(qq)
-        # 2026-11-26：力竭真扣血（与无限塔同一入口，见 core.writeback_exhaustion）。
-        core.writeback_exhaustion(p, r)
-        await store.put_player(p)   # 快照已更新，但奖励一律不入账
-        return (head + "\n　" + txt.tower_down(int(r["floor"]))
-                + f"\n　气血 {p['hp']}/{core.stats(p)['体力']}　先「服丹」或「调息」再战。"
-                f"\n　本轮暂存奖励（{lost}）全部清空，含神兵。"
-                f"\n　发「周副本」从第 1 层重来。")
+        kind_tag = {"normal": "普通", "elite": "精英", "boss": "BOSS"}[r["kind"]]
+        aff = ("｜" + "、".join(r["affixes"])) if r["affixes"] else ""
+        head = f"{header}🗼 第 {r['floor']}/7 层【{kind_tag}】{r['name']}{aff}\n　{r['rounds']} 回合交锋"
+        header = ""   # 开场说明只在第一层带一次
 
-    # 胜利：奖励入暂存区（不写永久），开宝箱也只入暂存
-    core.weekly_stage(st, r)
-    chest = core.weekly_open_chest(p, snap, st, int(r["floor"]), rng)
-    st["temp_hp"], st["temp_mp"] = r["hp"], r["mp"]
-    st["floor"] = int(r["floor"])
+        if not r["win"]:
+            # 一命通关：失败 → 暂存奖励整段丢弃（含武器），会话清空，从头再来。
+            lost = _staged_line(st)
+            ws.STORE.clear(qq)
+            # 2026-11-26：力竭真扣血（与无限塔同一入口，见 core.writeback_exhaustion）。
+            core.writeback_exhaustion(p, r)
+            await store.put_player(p)   # 快照已更新，但奖励一律不入账
+            lines.append(head + "\n　" + txt.tower_down(int(r["floor"]))
+                          + f"\n　气血 {p['hp']}/{core.stats(p)['体力']}　先「服丹」或「调息」再战。"
+                          f"\n　本轮暂存奖励（{lost}）全部清空，含神兵。"
+                          f"\n　发「周副本」从第 1 层重来。")
+            break
 
-    lines = [
-        head,
-        f"　气血 {r['hp']}/{core.stats(p)['体力']}"
-        + (f"（歇息 +{r['rest_heal']}）" if r.get("rest_heal") else ""),
-        f"　本层 +{r['reward']['gold']} 金币 / +{r['reward']['exp']} 修为（暂存，通关才到账）",
-    ]
-    if chest:
-        for c in chest:
-            lines.append("　🎁 宝箱暂存：" + (f"神兵【{c['name']}】" if c["type"] == "weapon"
-                                      else f"{c['name']}×{c['n']}"))
-    lines.append(f"　【暂存合计】{_staged_line(st)}")
+        # 胜利：奖励入暂存区（不写永久），开宝箱也只入暂存
+        core.weekly_stage(st, r)
+        chest = core.weekly_open_chest(p, snap, st, int(r["floor"]), rng)
+        st["temp_hp"], st["temp_mp"] = r["hp"], r["mp"]
+        st["floor"] = int(r["floor"])
 
-    if r["floor"] >= wd.WEEKLY_FLOORS:
-        # 通关：一次性 commit 到永久存档（含武器）
-        res = core.weekly_commit(p, st)
-        p["weekly_cleared_week"] = week
-        ws.STORE.clear(qq)
-        await store.put_player(p)
-        lines.append("　" + txt.weekly_clear() + f"+{res['gold']} 金币、+{res['exp']} 修为"
-                     + (f"，神兵 {('、'.join(res['weapons']))} 入包" if res["weapons"] else "")
-                     + "。")
-        lines.append("　本周已通关，下周再来挑战自己的新快照。")
-    else:
+        lines.extend([
+            head,
+            f"　气血 {r['hp']}/{core.stats(p)['体力']}"
+            + (f"（歇息 +{r['rest_heal']}）" if r.get("rest_heal") else ""),
+            f"　本层 +{r['reward']['gold']} 金币 / +{r['reward']['exp']} 修为（暂存，通关才到账）",
+        ])
+        if chest:
+            for c in chest:
+                lines.append("　🎁 宝箱暂存：" + (f"神兵【{c['name']}】" if c["type"] == "weapon"
+                                          else f"{c['name']}×{c['n']}"))
+        lines.append(f"　【暂存合计】{_staged_line(st)}")
+
+        if r["floor"] >= wd.WEEKLY_FLOORS:
+            # 通关：一次性 commit 到永久存档（含武器）
+            res = core.weekly_commit(p, st)
+            p["weekly_cleared_week"] = week
+            ws.STORE.clear(qq)
+            await store.put_player(p)
+            lines.append("　" + txt.weekly_clear() + f"+{res['gold']} 金币、+{res['exp']} 修为"
+                         + (f"，神兵 {('、'.join(res['weapons']))} 入包" if res["weapons"] else "")
+                         + "。")
+            lines.append("　本周已通关，下周再来挑战自己的新快照。")
+            break
+
         ws.STORE.save(qq, st)
         await store.put_player(p)   # 本周快照落盘（难度锁定）
-        lines.append(f"　发「周副本」挑战第 {r['floor'] + 1} 层；"
-                     f"中途失败则暂存奖励（含神兵）全部清零。")
     return "\n".join(lines)
 
 

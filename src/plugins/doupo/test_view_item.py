@@ -134,7 +134,7 @@ def test_cmd_view_text_fallback():
     check("空参给用法", "查看 <物品名>" in asyncio.run(commands.cmd_view(None, "x", "")),
           asyncio.run(commands.cmd_view(None, "x", ""))[:80])
     miss = asyncio.run(commands.cmd_view(None, "x", "不存在的东西"))
-    check("查无此物给引导", "没找到" in miss and "包裹" in miss, miss[:80])
+    check("查无此物给引导", "没找到" in miss and "纳戒" in miss, miss[:80])
     txt = asyncio.run(commands.cmd_view(None, "x", "破厄丹"))
     check("文本兜底给本效", "本效" in txt and "丹纹" in txt, txt[:120])
 
