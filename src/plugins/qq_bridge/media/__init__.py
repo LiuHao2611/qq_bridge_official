@@ -240,9 +240,18 @@ async def send_record(ctx: dict, data: bytes, at_user: bool = False) -> None:
     if not data:
         raise ValueError("send_record 收到空音频数据")
     if _foreign_channel(ctx):
-        # 官方通道不支持语音段 → 发文字提示，不静默丢弃音频
-        await send_text(ctx, "（语音合成好了，但当前通道发不了语音消息）",
-                        at_user=at_user)
+        # 官方通道（2026-11-29）：走富媒体 file_audio 真发语音。
+        # 与 _send_via_channel 不同：这里**把发送结果抛给调用方**（不再只记日志），
+        # 让 _try_voice_reply 能据实回落文字，绝不「假装已发语音」。
+        from ..channel import get_channel
+        from ..channel.base import Outgoing
+
+        ch = _foreign_channel(ctx)
+        ret = await get_channel(ch).send(ctx, Outgoing(voice=data, at_user=at_user))
+        if not ret.get("ok"):
+            raise RuntimeError("official voice send rejected: %s"
+                               % str(ret.get("reason", ""))[:120])
+        log.info(jlog("media_record_sent", bytes=len(data), channel=ch))
         return
     payload = "base64://" + base64.b64encode(data).decode("ascii")
     await _send(ctx, str(MessageSegment.record(payload)), at_user=at_user)

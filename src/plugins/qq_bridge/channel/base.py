@@ -65,6 +65,7 @@ class Outgoing:
     image_urls: list[str] = field(default_factory=list)   # 图片 URL（主项目产出）
     images: list[bytes] = field(default_factory=list)     # 内存图片（自绘图/表情包）
     video: str = ""                                       # 视频 URL / 本地路径
+    voice: bytes = b""                                    # 语音字节（TTS 产物，官方通道走 file_audio）
     at_user: bool = False                                 # 是否 @发起人
     # 官方通道消息按钮（2026-11-11）：当前回复所属口令。official.py::send 据此
     # 在图片/文本卡片后追加一条「快捷命令按钮」消息；NapCat 通道忽略此字段。

@@ -82,6 +82,19 @@ def _sample_rate() -> int:
         return 24000
 
 
+def _speech_rate() -> int:
+    """语速：-50(慢) ~ 50(快)，0=模型默认，越界收敛到边界。
+
+    实测刻度非线性：+10 已明显加快，+20/+30 收益很小；且描述里的「语速放慢」
+    会与参数互相抵消，所以调语速时描述要同步去掉慢速措辞。
+    """
+    try:
+        v = int(getattr(Config, "SEED_TTS_SPEECH_RATE", 0) or 0)
+    except (TypeError, ValueError):
+        return 0
+    return max(-50, min(50, v))
+
+
 def build_text_prompt(text: str, voice_desc: str | None = None) -> str:
     """把音色描述与用户文本拼成 seed-audio 的 text_prompt。"""
     desc = (voice_desc if voice_desc is not None else _voice_desc()).strip()
@@ -149,7 +162,7 @@ class SeedAudioClient:
                 "format": "mp3",
                 "sample_rate": _sample_rate(),
                 "pitch_rate": 0,
-                "speech_rate": 0,
+                "speech_rate": _speech_rate(),
                 "loudness_rate": 0,
             },
             "watermark": {},

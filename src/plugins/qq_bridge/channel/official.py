@@ -508,6 +508,14 @@ class OfficialChannel(Channel):
                 m += QQSegment.file_video(data, file_name="video.mp4")
                 segments.append((m, "video"))
 
+        # 语音（2026-11-29）：TTS 产物走富媒体 file_audio（msg_type=7）。
+        # 官方富媒体支持 silk/mp3/wav/ogg；seed-audio 返回 mp3，若平台拒收
+        # 会带 err_code 返回，由 send_record 抛给调用方回落文字（不静默吞）。
+        if out.voice:
+            m = QQMessage()
+            m += QQSegment.file_audio(out.voice, file_name="voice.mp3")
+            segments.append((m, "voice"))
+
         # btn_cmd / has_buttons 已在文本段之前算好（2026-11-25 第四轮上移），
         # 这里不再重复计算——重复会让文本段与图片段用不同的按钮口令。
 

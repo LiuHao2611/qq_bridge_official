@@ -148,14 +148,22 @@ def test_send_record_blocked_does_not_write_history(monkeypatch):
     assert out_records == [], "blocked 发送不应写 outgoing 历史"
 
 
-def test_send_record_foreign_channel_degrades_to_text(monkeypatch):
-    """官方通道不支持语音段 → 降级发文字提示，绝不静默丢音频。"""
+def test_send_record_foreign_channel_uses_voice_not_cqrecord(monkeypatch):
+    """官方通道（2026-11-29 起）走富媒体 file_audio 真发语音，不发 NapCat CQ:record。"""
+    from src.plugins.qq_bridge.channel.base import Outgoing
     calls, _ = _capture_sends(monkeypatch)
-    # channel="official" 走 _foreign_channel 分支 → send_text → _send_via_channel。
-    # 这里只需证明：不会产生 CQ:record，而是转给通道层（判据：无 record 出站）。
+    got = {}
+
+    class _FakeOfficial:
+        async def send(self, ctx, out):
+            got["out"] = out
+            return {"ok": True}
+
+    monkeypatch.setattr("src.plugins.qq_bridge.channel.get_channel",
+                        lambda ch: _FakeOfficial())
     _run(send_record({"user_id": 1, "group_id": 0, "channel": "official"}, b"AUDIO"))
-    # 官方通道经 get_channel("official").send → 可能无 NapCat call_action；
-    # 关键断言是**没有**把 record 段按 NapCat 方式发出去。
+    # 核心判据：转给通道层的是 Outgoing.voice，绝不按 NapCat CQ:record 出站。
+    assert isinstance(got.get("out"), Outgoing) and got["out"].voice == b"AUDIO"
     assert all("[CQ:record" not in (p.get("message") or "") for _, p in calls), \
         "官方通道不应发 NapCat CQ:record 段"
 

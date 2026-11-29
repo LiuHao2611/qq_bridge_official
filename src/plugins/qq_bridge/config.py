@@ -731,6 +731,15 @@ class Config:
     SEED_TTS_MAX_CHARS: int = _as_int(os.environ.get("SEED_TTS_MAX_CHARS"), 300)
     # 采样率：16000/24000/32000/48000，非法值由客户端回退 24000
     SEED_TTS_SAMPLE_RATE: int = _as_int(os.environ.get("SEED_TTS_SAMPLE_RATE"), 24000)
+    # 语速：-50(慢)~50(快)，0=模型默认；实测 +10 已明显加快，描述勿写「放慢」
+    SEED_TTS_SPEECH_RATE: int = _as_int(os.environ.get("SEED_TTS_SPEECH_RATE"), 0)
+
+    # ---- 语音对话（2026-11-28）：AI 聊天回复直接发语音（从个人机器人迁移）----
+    # 开 = 私聊里的 AI 回复先合成语音再发 record；TTS 报错 / 超长 / 发送失败
+    # 一律显式记日志并回落文字连发（内容绝不丢）。群里永不语音（群闸本就关闭）。
+    AI_VOICE_REPLY: bool = _as_bool(os.environ.get("AI_VOICE_REPLY"), False)
+    # 单条语音字数上限：超过改发文字（生成式 TTS 按字数计费且单次 7~22s）
+    AI_VOICE_MAX_CHARS: int = _as_int(os.environ.get("AI_VOICE_MAX_CHARS"), 300)
 
     # ---- 群风格学习（2026-10-21 M5：学群梗/群用语/氛围，注入人设）----
     # 安全口径：只学群**公开语境**的风格（梗/口头禅/氛围/忌讳），不抽个体隐私；

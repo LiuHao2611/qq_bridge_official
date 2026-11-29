@@ -2383,6 +2383,33 @@ async def _send_burst(ctx: dict, text: str, mood: str | None = None) -> None:
     log.info(jlog("ai_burst_sent", parts=len(parts), mood=mood or ""))
 
 
+async def _try_voice_reply(ctx: dict, text: str) -> bool:
+    """AI 回复改发语音（Config.AI_VOICE_REPLY 开启时，仅私聊）。
+
+    返回 True = 语音已发出；False = 没发语音（超长 / TTS 失败 / 发送失败），
+    调用方据此回落到原有文字连发——内容绝不丢，失败原因一律进日志。
+    """
+    body = (text or "").strip()
+    if not body:
+        return False
+    limit = int(getattr(Config, "AI_VOICE_MAX_CHARS", 300) or 300)
+    if len(body) > limit:
+        log.warning(jlog("ai_voice_skip_long", chars=len(body), limit=limit))
+        return False
+    try:
+        data = await media_manager.speak(body)
+    except AudioError as e:
+        log.warning(jlog("ai_voice_tts_failed", error=str(e)[:160]))
+        return False
+    try:
+        await send_record(ctx, data)
+    except Exception as e:  # noqa: BLE001 — 发送失败显式记，回落文字
+        log.warning(jlog("ai_voice_send_failed", error=type(e).__name__))
+        return False
+    log.info(jlog("ai_voice_sent", chars=len(body), bytes=len(data)))
+    return True
+
+
 def _persona_sticker_map() -> dict:
     """当前人设情绪→表情分类映射（配置优先，空/坏则用内置本喵默认）。"""
     try:
@@ -3123,8 +3150,20 @@ async def _handle_ai_chat(ev, trace_id: str) -> None:
                              error=type(e).__name__))
     # reply 已被 chat() 剥掉 [表情:分类] marker；mood 从 last_mood 取
     mood = ai_chatter.last_mood.get(scope)
-    # ---- 连发（概率拆 2~3 条 + 条间拟人延迟 + 中间夹表情包）----
-    await _send_burst(ctx, reply, mood)
+    # ---- 语音对话（2026-11-28）：AI_VOICE_REPLY 开启时私聊回复直接发语音 ----
+    # 2026-11-29 官方机器人迁移：官方通道已支持 file_audio 富媒体语音，
+    # 故白名单同时放 napcat / official；其它通道（web 等）仍只发文字。
+    _voice_ok = False
+    _voice_ch = str(getattr(ev, "channel", "napcat") or "napcat").strip().lower()
+    if (getattr(Config, "AI_VOICE_REPLY", False) and not ev.is_group
+            and _voice_ch in ("napcat", "official")):
+        _voice_ok = await _try_voice_reply(ctx, reply)
+    if _voice_ok:
+        log.info(jlog("ai_voice_reply", scope=scope, user_id=ev.user_id,
+                      chars=len(reply)))
+    else:
+        # ---- 连发（概率拆 2~3 条 + 条间拟人延迟 + 中间夹表情包）----
+        await _send_burst(ctx, reply, mood)
     log.info(jlog("ai_chat_done", scope=scope, user_id=ev.user_id,
                   reply_len=len(reply), elapsed_ms=_ms, trace_id=trace_id,
                   game=gs.game if gs else "", mood=mood or ""))
