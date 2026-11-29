@@ -1,0 +1,116 @@
+#!/sbin/openrc-run
+# 手机裸 Linux 上用 Debian glibc 用户空间跑真实 Linux QQ（登录/扫码用）
+# 不依赖 Docker / Android proot。Xvfb 虚拟显示 + noVNC 供电脑浏览器扫码。
+name="qq-login"
+description="Linux QQ (glibc via debian-root) on Xvfb + noVNC"
+
+QROOT="/home/pmos/debian-root/opt/QQ"
+LIB="/home/pmos/debian-root/usr/lib/aarch64-linux-gnu"
+NOVNC="/usr/share/novnc"
+
+pidfile="/run/qq-login.pid"
+command_background="yes"
+
+depend() {
+    need net
+    after NetworkManager
+    use dns
+}
+
+start_pre() {
+    # Debian glibc 全套库必须齐（缺失则 QQ 起不来）
+    if [ ! -x "$QROOT/qq" ]; then
+        eerror "QQ 二进制不存在：$QROOT/qq"
+        return 1
+    fi
+    if [ ! -e "$LIB/ld-linux-aarch64.so.1" ]; then
+        eerror "glibc loader 不存在：$LIB/ld-linux-aarch64.so.1"
+        return 1
+    fi
+    mkdir -p /home/pmos/.config/QQ
+}
+
+start() {
+    einfo "启动 Xvfb :99 ..."
+    if ! pgrep -x Xvfb >/dev/null; then
+        setsid Xvfb :99 -screen 0 1280x800x24 -ac >/home/pmos/napcat/xvfb.log 2>&1 < /dev/null &
+        sleep 2
+    fi
+
+    einfo "启动 Linux QQ（Debian glibc 环境，pmos 身份）..."
+    local qpid="" attempt
+    if ! pgrep -x qq >/dev/null; then
+        cd "$QROOT" || return 1
+        # ★ 必须切成 pmos 身份跑（2026-11-29 定案，别改回 root）：
+        #   1) 登录态在 /home/pmos/.config/QQ；root 的 $HOME=/root 里没有，QQ 起来秒退，
+        #      症状就是本服务报「QQ 未启动成功」而 qq.log 只剩 "not mini app." 一行；
+        #   2) snowluma-native 以 pmos 身份 ptrace 注入 QQ，root 的进程 pmos 读不到
+        #      /proc/<pid>/environ，注入必报 EACCES ... COMPONENT_LOAD_FAILED，个人机器人掉线。
+        #   日志重定向留在 su 外面：由 root 打开 fd，pmos 继承句柄写入，不受文件属主限制。
+        setsid su -s /bin/sh pmos -c \
+            "exec env DISPLAY=:99 LD_LIBRARY_PATH='$LIB:$QROOT' '$QROOT/qq' --no-sandbox --disable-gpu" \
+            >/home/pmos/napcat/qq.log 2>&1 < /dev/null &
+        # QQ 冷启动（glibc 全库加载 + Qt 初始化）可能 >12s；轮询最多 40s
+        for attempt in 1 2 3 4 5 6 7 8; do
+            sleep 5
+            qpid=$(pgrep -x qq | head -1)
+            [ -n "$qpid" ] && break
+        done
+    else
+        qpid=$(pgrep -x qq | head -1)
+    fi
+
+    einfo "启动 x11vnc :5900 ..."
+    if ! pgrep -x x11vnc >/dev/null; then
+        setsid x11vnc -display :99 -forever -shared -nopw -noshm -localhost \
+            -rfbport 5900 >/home/pmos/napcat/x11vnc.log 2>&1 < /dev/null &
+        sleep 2
+    fi
+
+    einfo "启动 noVNC 0.0.0.0:6081 ..."
+    # 若 6081 被上一次残留的 forkserver 子进程占着，先按端口清干净再起
+    if netstat -ltn 2>/dev/null | grep -q ':6081'; then
+        if ! wget -q -O - -T 3 http://127.0.0.1:6081/vnc.html >/dev/null 2>&1; then
+            einfo "清理 6081 残留进程 ..."
+            fuser -k 6081/tcp 2>/dev/null
+            sleep 1
+        fi
+    fi
+    if ! netstat -ltn 2>/dev/null | grep -q ':6081'; then
+        setsid websockify --web="$NOVNC" 0.0.0.0:6081 127.0.0.1:5900 \
+            >/home/pmos/napcat/websockify.log 2>&1 < /dev/null &
+        sleep 2
+    fi
+
+    # 写 pidfile（用 QQ 主进程 pid）
+    [ -n "$qpid" ] || qpid=$(pgrep -x qq | head -1)
+    if [ -n "$qpid" ]; then
+        echo "$qpid" > "$pidfile"
+        einfo "qq-login started, QQ pid=$qpid, noVNC http://192.168.0.50:6081/vnc.html"
+        return 0
+    fi
+    eerror "QQ 未启动成功，查看 /home/pmos/napcat/qq.log"
+    return 1
+}
+
+stop() {
+    # 关键：绝不杀 Xvfb。Xvfb 是无状态虚拟显示，重启它会导致 QQ 与之竞争、
+    # 登录窗口重建/二维码丢失。保留 Xvfb 让 restart 只重起 QQ 与转发层。
+    einfo "停止 QQ / x11vnc / websockify（保留 Xvfb :99）..."
+    for p in $(pgrep -x qq); do kill "$p" 2>/dev/null; done
+    for p in $(pgrep -x x11vnc); do kill "$p" 2>/dev/null; done
+    # websockify 用 multiprocessing forkserver：pgrep -x 只杀得到主进程，
+    # 子进程(comm=python3)仍持 6081 端口导致重启 Address in use。
+    # fuser 按端口杀可一次清干净，且不依赖命令行匹配(不会误杀自己)。
+    fuser -k 6081/tcp 2>/dev/null
+    rm -f "$pidfile"
+}
+
+status() {
+    if pgrep -x qq >/dev/null && netstat -ltn 2>/dev/null | grep -q ':6081'; then
+        einfo "status: started (QQ + noVNC)"
+        return 0
+    fi
+    einfo "status: stopped"
+    return 3
+}
