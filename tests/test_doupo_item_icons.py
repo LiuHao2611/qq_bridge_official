@@ -4,7 +4,7 @@
 用户：「丹药和火焰的图补齐了，你看看没问题就补到游戏里，直接上线吧」，
 并在确认落点时选了「详情卡 + 背包都加图（物品详情卡、异火卡、背包格子全部带图标）」。
 
-本文件守六道硬门，全部走**第二套独立实现**（自己扫文件系统、自己量真实 PNG 与
+本文件守七道硬门，全部走**第二套独立实现**（自己扫文件系统、自己量真实 PNG 与
 ``boxes`` 包围盒），不信任被测模块的自述：
 
 ① **素材齐**：图鉴目录里的文件名集合 == 游戏真源集合（每味丹药、每朵异火都能
@@ -18,7 +18,9 @@
    图在名称上方、不与名称/角标重叠；同一行各图的中心 x 一致（居中不漂）；
 ⑤ **异火卡**：``row_icon`` 为真、每条非分类行都带 ``image``；图盒不压标题/副行；
 ⑥ **反证**：把「少一张图」「行不带 image」「图挪到压文字的位置」三类改坏，
-   对应闸必须真红（证明这些断言不是摆设）。
+   对应闸必须真红（证明这些断言不是摆设）；
+⑦ **查看火焰详情素材**：33 朵全集逐朵都必须带 ``image`` 且真有 PNG——
+   2026-11-29 抓到「可持有 26 朵有图、剧情/隐藏 7 朵没图」的口径缺口。
 
 运行：python tests/test_doupo_item_icons.py
       pytest tests/test_doupo_item_icons.py -q
@@ -65,7 +67,7 @@ def _stub():
 
 _stub()
 
-from doupo import card, core, config as cfg  # noqa: E402
+from doupo import card, core, config as cfg, flame_view as fview  # noqa: E402
 
 
 def _pic():
@@ -115,7 +117,9 @@ def _overlaps(boxes, label: str) -> list[tuple]:
 def wanted_names() -> set[str]:
     """游戏真源里**所有需要图的物品名**（第二套独立实现，只读 config）。"""
     want = {str(r["name"]) for r in cfg.RECIPES}
-    want |= {str(n) for n in cfg.OWNED_FLAME_NAMES}
+    # 2026-11-29：查看火焰走全集 33 朵（flame_view.all_flame_names），
+    # 不能再只按“可持有 26 朵”配图，否则虚无吞炎/骨灵冷火等剧情火详情卡会空图。
+    want |= {str(n) for n in fview.all_flame_names()}
     want.add(str(cfg.FLAME_DIYAN))
     return want
 
@@ -334,7 +338,31 @@ def gate_flames_geometry(style: str = "light") -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# ⑥ 反证
+# ⑥ 查看火焰详情素材（全集 33 朵，2026-11-29）
+# ---------------------------------------------------------------------------
+def gate_flame_detail_assets(missing: set[str] | None = None) -> list[str]:
+    """「查看 <火名>」详情卡：33 朵逐朵带 image 且素材真存在。
+
+    ``missing`` 仅供 selftest 注入反例，生产过程恒为 None。
+    """
+    ic = _tpl("item_icons")
+    p = core.create_player("icon_fire_detail", "火详", "g1")
+    missing = set(missing or ())
+    probs: list[str] = []
+    for nm in fview.all_flame_names():
+        d = card.build_flame_detail_data(p, nm)
+        if not d:
+            probs.append("查看火焰没有详情数据：%s" % nm)
+            continue
+        if d.get("image") != nm:
+            probs.append("查看火焰 image 不对：%s -> %r" % (nm, d.get("image")))
+        if nm in missing or not ic.icon_path(nm):
+            probs.append("查看火焰声明 image=%s，但素材不存在" % nm)
+    return probs
+
+
+# ---------------------------------------------------------------------------
+# ⑦ 反证
 # ---------------------------------------------------------------------------
 def selftest() -> bool:
     ok = True
@@ -355,6 +383,12 @@ def selftest() -> bool:
     hit = bool(_overlaps(fake, "icon"))
     print(("PASS" if hit else "FAIL"), "反证3 图压文字 → 几何闸必红")
     ok &= hit
+
+    probe = fview.all_flame_names()[0]
+    probs = gate_flame_detail_assets(missing={probe})
+    hit = any("素材不存在" in p for p in probs)
+    print(("PASS" if hit else "FAIL"), "反证4 查看火焰缺素材 → 详情素材闸必红")
+    ok &= hit
     return ok
 
 
@@ -364,6 +398,7 @@ TESTS_COMMON = [
     ("详情数据闸", gate_detail_data),
     ("背包数据闸", gate_bag_data),
     ("异火数据闸", gate_flames_data),
+    ("查看火焰素材闸", gate_flame_detail_assets),
 ]
 
 
@@ -407,6 +442,10 @@ def test_flames_geometry_game():
     assert gate_flames_geometry("game") == []
 
 
+def test_flame_detail_assets():
+    assert gate_flame_detail_assets() == []
+
+
 def test_selftest():
     assert selftest()
 
@@ -423,6 +462,7 @@ if __name__ == "__main__":
         ("异火数据闸", gate_flames_data()),
         ("异火几何闸(light)", gate_flames_geometry("light")),
         ("异火几何闸(game)", gate_flames_geometry("game")),
+        ("查看火焰素材闸", gate_flame_detail_assets()),
     ]
     fail = False
     for name, probs in checks:
