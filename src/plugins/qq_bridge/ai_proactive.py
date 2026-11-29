@@ -147,7 +147,7 @@ def compute_activity(scene: str, peer_id: int, messages: list,
     bot_ratio = n_bot / len(window) if window else 0.0
     texts = []
     for m in window[-10:]:
-        who = "本喵" if str(m.get("direction") or "in") == "out" else (
+        who = "我" if str(m.get("direction") or "in") == "out" else (
             m.get("card") or m.get("nickname") or "群友")
         t = str(m.get("text") or "").strip()
         if t:

@@ -21,11 +21,11 @@ from .. import decor, widgets as w
 #: 一般菜单（所有人可见）—— (icon, 标题, 描述) 或 {"section": "分组名"}。
 #: 口径与 intent.HELP_TEXT 保持一致（人话，别打斜杠）。
 GENERAL_ITEMS = (
-    ("wand", "生图", "发一句话，本喵给你画出来"),
+    ("wand", "生图", "发一句话，我给你画出来"),
     ("image", "改图", "先发张图，再说怎么改"),
     ("arrow_up", "高清放大", "把糊图放大变清晰"),
     ("square", "扩图", "往左/右/上/下扩一块"),
-    ("triangle", "视频", "给句描述，本喵给你生成"),
+    ("triangle", "视频", "给句描述，我给你生成"),
     {"section": "游戏工具箱"},
     ("question", "角色图鉴", "角色 卡卡罗 鸣潮 —— 五款二游图鉴"),
     ("round_square", "配队推荐", "配队 忌炎 —— 五款二游主流队"),
@@ -68,11 +68,11 @@ OWNER_ITEMS = (
 DEFAULT_ITEMS = GENERAL_ITEMS
 
 #: 标题 / 副标题 / 页脚默认文案
-DEFAULT_TITLE = "本喵能干啥"
+DEFAULT_TITLE = "我能干啥"
 DEFAULT_SUBTITLE = "直接说人话就行，别老打斜杠"
 DEFAULT_FOOTER = "闲聊免开尊口，要图直说就完事儿喵~"
 DEFAULT_OWNER_SUBTITLE = "主人菜单 · 说人话就行，别老打斜杠"
-DEFAULT_OWNER_FOOTER = "这些都是主人专属活儿，别人使唤不动本喵~"
+DEFAULT_OWNER_FOOTER = "这些都是主人专属活儿，别人使唤不动我~"
 
 
 def parse_items(spec: str):

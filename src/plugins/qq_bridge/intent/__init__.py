@@ -224,14 +224,14 @@ def all_intents() -> dict:
             "maid_raw": getattr(Config, "MAID_ALIASES", "") or ""}
 
 
-HELP_TEXT = """哟，本喵能干的活儿，直接说就行（别老打 / 了，本喵听得懂人话）：
+HELP_TEXT = """哟，我能干的活儿，直接说就行（别老打 / 了，我听得懂人话）：
 · 直接发文字 → 文生图（别指望我陪聊）
 · 发图片 + 文字 → 图生图（改你的图）
 · 高清放大 / 放大这张 [+图] → 高清放大
 · 往左扩 / 往右扩 / 往上扩 / 往下扩 [+图] → 扩图
 · 给我拍个视频 描述 → 生成视频
 · 切视频 / 切生图 → 切换默认模式
-· /ai on|off → AI 陪聊模式（仅主人；开启后这个群里所有消息都由在线大模型纯文字回复；说「玩成语接龙」「来个海龟汤」开局文字游戏，每轮倒计时超时会催你；冷场了本喵还会自己起话头；/ai game 看游戏列表；/ai sticker 看表情库；/ai proactive 主动发言开关）
+· /ai on|off → AI 陪聊模式（仅主人；开启后这个群里所有消息都由在线大模型纯文字回复；说「玩成语接龙」「来个海龟汤」开局文字游戏，每轮倒计时超时会催你；冷场了我还会自己起话头；/ai game 看游戏列表；/ai sticker 看表情库；/ai proactive 主动发言开关）
 · 你咋样 / 任务进度 → 看当前任务进度（发进度条图）
 · 资源 / 硬件占用 → 看本地 CPU/内存/磁盘/GPU 实时占用
 · 硬件行情 / 装机行情 / 硬件价格 / 电脑硬件 / diy行情 → 今日硬件行情（大盘价格指数 + 闲鱼二手涨跌榜，在售挂单中位价）
@@ -240,7 +240,7 @@ HELP_TEXT = """哟，本喵能干的活儿，直接说就行（别老打 / 了�
 · 剩几次 / 今天额度 → 看今日还剩几次（发配额图）
 · 换深色 / 换浅色 / 自动主题 → 切换出图配色（深色霓虹 / 极简白底）
 · 你能干啥 → 把这份破清单再发一遍
-· 在吗 → 测活（看本喵死没死）
+· 在吗 → 测活（看我死没死）
 
 · 我的任务 / 任务 <号> → 查任务进度与结果（顺带显示主项目后台在跑啥；「再看 <号>」重发结果图）
 · 历史 / 图库 → 翻出图历史（九宫格缩略图，回复编号看原图；「历史 文生图」「历史 图生图」分类，「历史 2」或「下一页」翻页）
@@ -255,9 +255,9 @@ HELP_TEXT = """哟，本喵能干的活儿，直接说就行（别老打 / 了�
 · 抽签 / 猜数字 / 24点 / 答题 / 接龙 → 摸鱼小游戏（加 # 前缀也认，如 #配队 胡桃）
 
 生图还能带参数：描述后面加 --尺寸 1024 --比例 16:9 --数量 4 --步数 20
-（本地显卡 6GB，数量最多 8 张，多了本喵要炸）
+（本地显卡 6GB，数量最多 8 张，多了我要炸）
 
-私聊冷却 10s，群聊 5s，提示词限 300 字。超了别怪本喵不理你哈。"""
+私聊冷却 10s，群聊 5s，提示词限 300 字。超了别怪我不理你哈。"""
 
 # 扩图方向 → /t2i/edit 的 left/top 参数偏移（文档 §6 未规定数值，按常规取 128）
 OUTPAINT_OFFSETS = {
@@ -310,7 +310,7 @@ def parse_draw_args(text: str) -> tuple[str, dict, str]:
     import re
     raw = (text or "").strip()
     if not raw:
-        return "", {}, "光说「生图」不给词，本喵画什么？"
+        return "", {}, "光说「生图」不给词，我画什么？"
 
     params: dict = {}
     # 形如 --尺寸 1024 / --比例 16:9 / --种子 -1
@@ -345,7 +345,7 @@ def parse_draw_args(text: str) -> tuple[str, dict, str]:
             try:
                 iv = int(v)
             except ValueError:
-                return prompt, {}, "--%s 得是数字，你给的 %r 本喵看不懂" % (label, v)
+                return prompt, {}, "--%s 得是数字，你给的 %r 我看不懂" % (label, v)
             if field == "count" and not (1 <= iv <= 8):
                 return prompt, {}, "--%s 限 1~8（本地显卡 6GB，太多要炸），你给了 %d" % (label, iv)
             if field == "steps" and not (1 <= iv <= 150):
@@ -469,7 +469,7 @@ def route(ev: QQEvent, sess: Session) -> Route:
             return Route(kind="reply", text="__MODE_VIDEO__")
         if arg in ("image", "img", "图片", "生图"):
             return Route(kind="reply", text="__MODE_IMAGE__")
-        return Route(kind="reply", text="用法：/mode image 或 /mode video（切个模式还要本喵教？）")
+        return Route(kind="reply", text="用法：/mode image 或 /mode video（切个模式还要我教？）")
 
     # ---- 任务中心（2026-09-08：监控 / 查看 / 排队 / 取消 / 预览）----
     # 约定：`__CMD__@@<arg>` —— 占位符 + `@@` 分隔参数，由入口 _handle_reply 解析。
@@ -543,7 +543,7 @@ def route(ev: QQEvent, sess: Session) -> Route:
     if low.startswith(("/video", "/视频")):
         prompt = _strip_cmd(text, "video")
         if not prompt:
-            return Route(kind="reply", text="用法：/video 一段夕阳下的城市航拍（描述写清楚点，别让本喵猜）")
+            return Route(kind="reply", text="用法：/video 一段夕阳下的城市航拍（描述写清楚点，别让我猜）")
         return Route(kind="video", api="/qq/video-generate", payload={"prompt": prompt})
 
     # ---- 图生图类（需要源图）----
@@ -587,7 +587,7 @@ def route(ev: QQEvent, sess: Session) -> Route:
 
     # ---- 纯文本 → 按会话默认模式 ----
     if not text:
-        return Route(kind="reply", text="发段描述本喵才画，光@我不给词算什么意思？/help 看你能使唤本喵干啥。")
+        return Route(kind="reply", text="发段描述我才画，光@我不给词算什么意思？/help 看你能使唤我干啥。")
 
     # 显式生图词优先于会话默认视频模式（P3：/mode video 后发「生图 x」仍走生图）
     if getattr(ev, "force_t2i", False):

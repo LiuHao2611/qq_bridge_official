@@ -99,7 +99,7 @@ def test_help_falls_back_to_text(rec, monkeypatch):
     monkeypatch.setattr(M.pic_mod, "render", _boom)
     _run(M._handle_reply(_ev(), Session(10001), HELP_TEXT, 0, 50))
     assert rec.pics == []
-    assert len(rec.texts) == 1 and "本喵能干的活儿" in rec.texts[0]
+    assert len(rec.texts) == 1 and "我能干的活儿" in rec.texts[0]
 
 
 def test_status_with_task_sends_progress(rec, monkeypatch):

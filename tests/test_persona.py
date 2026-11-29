@@ -2,13 +2,14 @@
 """多人设库验收（2026-10-21，persona.py）。
 
 覆盖：
-  1. 默认人设 = benmiao，且正文与 Config 内置默认**逐字一致**（换库不换默认行为）
+  1. 默认人设 = benmiao，正文＝天津味管家（称用户老板、无猫自称），且与 Config 同一份
   2. 人设库能加载抓取来的 10 个外部人设（data/personas/*.json）
   3. 切换：set_scope 后 prompt_for 跟着变；clear_scope 回全局
   4. custom id → 沿用 Config.AI_SYSTEM_PROMPT（向后兼容老用法）
   5. 未知 id → 给默认人设（记日志），不崩、不伪装成请求的人设
   6. 写入/删除：内置不可覆盖不可删；导入的可存可删（用临时目录，不碰真实库）
-  7. sticker_hint 随人设变（不再是硬编码「猫管家」）
+  7. sticker_hint / notice 随人设变（不再是硬编码的默认人设口癖）
+  8. 群聊 scope 不受 active.json 里的私聊人设覆盖影响
 
 机器判定：pytest assert + 非零退出码。
 运行：cd qq_bridge && .venv/Scripts/python.exe -m pytest tests/test_persona.py -v
@@ -29,9 +30,48 @@ from qq_bridge.persona import (  # noqa: E402
     BUILTINS, CUSTOM_ID, DEFAULT_ID, Persona, PersonaStore)
 
 
-def test_default_persona_matches_config_default():
-    """内置 benmiao 正文必须与 Config 内置默认逐字一致（防两份漂移）。"""
-    assert BUILTINS[DEFAULT_ID].prompt == Config._AI_SYSTEM_DEFAULT
+def test_default_persona_is_tianjin_and_calls_user_boss():
+    """默认人设 = 天津味儿 + 管用户叫「老板」+ 不用猫自称（2026-11-29 用户要求）。
+
+    这是用户一耳朵能听出来的东西：把「自称本喵」放回去，这条必须红。
+    正文只有一份（persona 直接引用 Config._AI_SYSTEM_DEFAULT），所以顺带守住
+    「改一处漏一处」的老坑——两份文本已经不存在了。
+    """
+    prompt = BUILTINS[DEFAULT_ID].prompt
+    assert prompt, "默认人设正文不能为空"
+    assert prompt is Config._AI_SYSTEM_DEFAULT, "必须引用同一份正文，不许本地另抄"
+    assert "老板" in prompt, "必须管用户叫老板"
+    assert "天津" in prompt, "必须声明天津口音"
+    assert "本喵" not in prompt, "不许再自称本喵"
+    assert "喵" not in prompt, "不许留猫腔（喵星人/喵喵叫之类）"
+
+
+def test_no_benmiao_self_reference_anywhere():
+    """机器人**所有**硬编码文案里都不许再出现「本喵」（2026-11-29 用户要求）。
+
+    人设正文只是一半：用户日常看到的是这些写死的话术（权限提示、语音用法、
+    AI 模式开关、生图排队…）。漏一句就穿帮，所以整棵 qq_bridge 源码一起扫。
+    人设正文已经在上一例里单独守；这里守的是散落各处的回执文案。
+    """
+    base = ROOT / "src" / "plugins" / "qq_bridge"
+    hits = []
+    for p in sorted(base.rglob("*.py")):
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if "本喵" in line:
+                hits.append("%s:%d" % (p.relative_to(ROOT), i))
+    assert not hits, "还有硬编码「本喵」：%s" % hits[:5]
+
+
+def test_group_scope_uses_default_persona_not_private_override():
+    """群里落到默认天津人设：active.json 里的私聊覆盖不能串到群聊。
+
+    真实踩点：active.json 有 {"u:<QQ号>": "luna"}，只对那个私聊会话生效；
+    群聊 scope（g:...）必须还是默认人设，否则群里会突然变成露娜。
+    """
+    store = PersonaStore()
+    Config.AI_PERSONA = DEFAULT_ID
+    assert store.current_id("g:123456") == DEFAULT_ID
+    assert store.prompt_for("g:123456") == BUILTINS[DEFAULT_ID].prompt
 
 
 def test_library_loads_scraped_personas():
@@ -110,10 +150,10 @@ def test_sticker_hint_follows_persona(tmp_path):
     store.save(Persona(id="tmp_c", name="临时C", tagline="测试标语",
                        prompt="我是C", sticker_hint="人设一致性：我是C。"))
     Config.AI_PERSONA = DEFAULT_ID
-    assert "猫管家" in store.hint_for("g:1")  # 默认人设自己的句子
+    assert "天津" in store.hint_for("g:1")  # 默认人设自己的句子
     store.set_scope("g:1", "tmp_c")
     assert store.hint_for("g:1") == "人设一致性：我是C。"
-    assert "猫管家" not in store.hint_for("g:1")
+    assert "天津" not in store.hint_for("g:1")
     store.clear_scope("g:1")
 
 
@@ -121,13 +161,13 @@ def test_notice_follows_persona(tmp_path):
     """慢任务探路话必须跟着人设走（2026-11-18 用户：人设也要符合）。
 
     真实场景：源码问答要跑二三十秒，机器人得先开口说一句。
-    那句话是**机器人本人**在说话，不能是客服腔，也不能换了人设还带猫管家的口癖。
+    那句话是**机器人本人**在说话，不能是客服腔，也不能换了人设还带别人家的口癖。
     """
     store = PersonaStore(tmp_path)
     Config.AI_PERSONA = DEFAULT_ID
-    # 默认人设：本喵自己的说法（有脾气、短）
+    # 默认人设：自己的说法（有脾气、短、不带猫自称）
     notice = store.notice_for("g:1")
-    assert "本喵" in notice
+    assert "本喵" not in notice and "喵" not in notice
     assert "稍等" not in notice and "正在" not in notice, "别用客服腔"
     assert 10 <= len(notice) <= 30, "探路话要短：%r" % notice
 

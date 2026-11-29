@@ -77,7 +77,7 @@ def image_to_data_uri(path_or_bytes, mime: str | None = None) -> str:
         raw = p.read_bytes()
         mt = mime or (mimetypes.guess_type(p.name)[0] or "image/jpeg")
     if len(raw) > MAX_IMAGE_MB * 1048576:
-        raise VisionError("图片太大（%.1f MB > %d MB），本喵送不动"
+        raise VisionError("图片太大（%.1f MB > %d MB），我送不动"
                           % (len(raw) / 1048576, MAX_IMAGE_MB))
     return "data:%s;base64,%s" % (mt, base64.b64encode(raw).decode("ascii"))
 

@@ -185,7 +185,7 @@ class DownloadManager:
         kind = classify(text)
         if not kind:
             raise DownloadError(
-                "这链接本喵不认识喵——支持 http/https/ftp 直链、magnet: 磁力、"
+                "这链接我认不出来——支持 http/https/ftp 直链、magnet: 磁力、"
                 "本地 .torrent 路径、以及 B站/抖音/YouTube 等视频页链接")
         item = self._norm({
             "id": uuid.uuid4().hex[:8], "kind": kind, "url": text[:2000],

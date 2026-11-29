@@ -195,7 +195,7 @@ async def send_file(ctx: dict, file: str, at_user: bool = False) -> None:
         except Exception:  # noqa: BLE001
             size = 0
         if size > 500 * 1024 * 1024:
-            await send_text(ctx, "这文件 %d MB 太大了，本喵不敢往 QQ 塞（怕把通道撑爆）。"
+            await send_text(ctx, "这文件 %d MB 太大了，我不敢往 QQ 塞（怕把通道撑爆）。"
                             % (size // 1024 // 1024), at_user=at_user)
             return
     try:
@@ -219,7 +219,7 @@ async def send_video_link(ctx: dict, link: str, cover: str = "", at_user: bool =
             text="视频画好了，去「任务中心」页面看吧（QQ 官方通道不让贴链接，见谅）。",
             image_urls=[cover] if cover else [], at_user=at_user))
         return
-    msg = "视频画好了，下载链接：%s（慢点下，别又来烦本喵）。" % link
+    msg = "视频画好了，下载链接：%s（慢点下，别又来烦我）。" % link
     if cover:
         msg += str(MessageSegment.image(cover))
     await _send(ctx, msg, at_user=at_user)

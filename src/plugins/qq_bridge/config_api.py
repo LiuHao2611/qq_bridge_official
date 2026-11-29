@@ -269,10 +269,10 @@ SCHEMA: list[tuple] = [
      "预设：gpt-4o-mini（默认）｜ deepseek-chat ｜ moonshot-v1-8k ｜ qwen-plus ｜ glm-4.6，以所用服务商文档为准（热生效）",
      "gpt-4o-mini", "gpt-4o-mini", False),
     ("常规·AI 模式", "AI_SYSTEM_PROMPT", "AI 人设（系统提示词）", "textarea", None, False,
-     "留空 = 用内置「本喵」腹黑猫管家人设（热生效）。本项仅在「当前人设 = custom」时作为"
+     "留空 = 用内置默认人设（天津味管家，热生效）。本项仅在「当前人设 = custom」时作为"
      "手搓人设生效；否则以人设库为准（/人设 列表看全部、/人设 用 <id> 切换）", "", "", False),
     ("常规·AI 模式", "AI_PERSONA", "当前人设（人设库 id）", "text", None, False,
-     "人设库 id：benmiao=内置本喵｜custom=沿用上面手搓的系统提示词｜其余为导入的人设"
+     "人设库 id：benmiao=内置默认（天津味管家）｜custom=沿用上面手搓的系统提示词｜其余为导入的人设"
      "（如 luna 露娜、michiyo 三千代）。发「/人设 列表」看全部可选；会话级切换用"
      "「/人设 用 <id>」（热生效，不用重启）", "benmiao", "benmiao", False),
     ("常规·AI 模式", "AI_TEMPERATURE", "采样温度", "float", None, False,
@@ -302,7 +302,7 @@ SCHEMA: list[tuple] = [
     ("常规·AI 模式", "AI_STICKER_MAX", "表情库容量上限", "int", None, False,
      "收集库超过此数量滚动淘汰最旧最少用的；内置库不受限（热生效）", "300", "", False),
     ("常规·AI 模式", "AI_STICKER_MAP", "人设情绪→表情映射", "textarea", None, False,
-     "格式：`情绪=分类1,分类2;情绪=分类`（分号或换行分隔）。本喵默认：生气=阴阳怪气,无语"
+     "格式：`情绪=分类1,分类2;情绪=分类`（分号或换行分隔）。默认：生气=阴阳怪气,无语"
      "（腹黑人设生气不发怒图发阴阳怪气图）。可用分类：开心/搞笑/愤怒/无语/阴阳怪气/安慰/庆祝/疑问/爱心/劳累/通用（热生效）",
      "", "", False),
     ("常规·AI 模式", "AI_STICKER_VLM", "VLM 视觉分类表情包", "bool", None, False,
@@ -612,7 +612,7 @@ SCHEMA: list[tuple] = [
      "已完成/过期的日程超此天数滚动清理（OPS-02）（热生效）",
      "30.0", "", False),
     ("情感关系", "EMO_AUTO_JUDGE", "情感自动判定", "bool", None, False,
-     "开=每轮复用 AI 自表达的 [表情:分类] marker（免费信号）自动更新本喵心情；不认识的分类静默跳过（不伪造）。关=只在 /情感 手动调（热生效）",
+     "开=每轮复用 AI 自表达的 [表情:分类] marker（免费信号）自动更新当前心情；不认识的分类静默跳过（不伪造）。关=只在 /情感 手动调（热生效）",
      "true", "", False),
     # ---- 多模态 + 语音（2026-10-20 M4）----
     ("多模态语音", "MM_ENABLE", "多模态总开关", "bool", None, False,
@@ -620,7 +620,7 @@ SCHEMA: list[tuple] = [
      "true", "", False),
     ("多模态语音", "AI_VISION_MODEL", "视觉模型", "text", None, False,
      "图理解/视频抽帧用的模型（必须支持图片输入，如 gpt-4o-mini、qwen-vl-max）。"
-     "**不配就不能看图**——文本模型看不了图，本喵不拿它凑（热生效）",
+     "**不配就不能看图**——文本模型看不了图，不拿它凑（热生效）",
      "", "gpt-4o-mini", False),
     ("多模态语音", "AI_VISION_FRAMES", "视频抽帧数", "int", None, False,
      "视频理解抽几帧（1~6，ffmpeg 抽帧后逐帧送视觉模型）（热生效）",
@@ -742,7 +742,7 @@ SCHEMA: list[tuple] = [
     # 全部 core=false：渲染时实时读 Config 类属性 → 改完立即生效，无需重启 bridge。
     # 文案留空=用内置默认（见 pic/templates/menu.py 的 DEFAULT_*）。
     ("常规·菜单与帮助", "PIC_MENU_TITLE", "菜单标题", "text", None, False,
-     "帮助菜单图的大标题。留空=「本喵能干啥」", "", "本喵能干啥", False),
+     "帮助菜单图的大标题。留空=「我能干啥」", "", "我能干啥", False),
     ("常规·菜单与帮助", "PIC_MENU_OWNER_TITLE", "主人菜单标题", "text", None, False,
      "主人专属菜单的大标题。留空=跟随「菜单标题」", "", "", False),
     ("常规·菜单与帮助", "PIC_MENU_SUBTITLE", "菜单副标题", "text", None, False,
@@ -752,7 +752,7 @@ SCHEMA: list[tuple] = [
     ("常规·菜单与帮助", "PIC_MENU_OWNER_SUBTITLE", "主人菜单副标题", "text", None, False,
      "主人菜单的副标题。留空=内置默认", "", "主人菜单 · 说人话就行，别老打斜杠", False),
     ("常规·菜单与帮助", "PIC_MENU_OWNER_FOOTER", "主人菜单页脚", "text", None, False,
-     "主人菜单的页脚小字。留空=内置默认", "", "这些都是主人专属活儿，别人使唤不动本喵~", False),
+     "主人菜单的页脚小字。留空=内置默认", "", "这些都是主人专属活儿，别人使唤不动我~", False),
     ("常规·菜单与帮助", "PIC_MENU_SHOW_OWNER", "主人可见专属菜单", "bool", None, False,
      "开启：主人能看到「主人专属」那一段（主项目任务/生图监听/监控/插队/清空队列）；"
      "关闭：主人也只看到一般菜单", "true", "", False),

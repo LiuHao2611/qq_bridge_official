@@ -74,7 +74,7 @@ AI_GAMES: dict[str, dict] = {
     "成语接龙": {
         "aliases": ("接龙",),
         "timeout": 90,
-        "intro": "来，成语接龙！你出一个本喵接一个，同音就算接上。接不上就乖乖认输喵～",
+        "intro": "来，成语接龙！你出一个我接一个，同音就算接上。接不上就乖乖认输喵～",
         "system": (
             "你在和群友玩【成语接龙】。规则：群友出一个成语，你接一个以上个成语"
             "最后一个字（同音即可）开头的新成语，轮流进行。每轮只回一个成语，"
@@ -85,7 +85,7 @@ AI_GAMES: dict[str, dict] = {
     "数字炸弹": {
         "aliases": ("炸弹",),
         "timeout": 60,
-        "intro": "数字炸弹来了！本喵心里默想一个 1-100 的整数，你猜，本喵只告诉你大了小了。炸了算你输喵～",
+        "intro": "数字炸弹来了！我心里默想一个 1-100 的整数，你猜，我只告诉你大了小了。炸了算你输喵～",
         "system": (
             "你在和群友玩【数字炸弹】。你在心里默想一个1-100的整数（绝不说出来），"
             "群友每猜一个数，你只回「大了」或「小了」（可附一句短评），直到被猜中——"
@@ -95,7 +95,7 @@ AI_GAMES: dict[str, dict] = {
     "二十四点": {
         "aliases": ("24点",),
         "timeout": 120,
-        "intro": "二十四点！本喵出四个数字，你用加减乘除凑出 24。算不出来可以求本喵给提示～",
+        "intro": "二十四点！我出四个数字，你用加减乘除凑出 24。算不出来可以求我给提示～",
         "system": (
             "你在和群友玩【二十四点】。你随机出4个1-10的整数，群友给出算式凑24。"
             "群友发来算式后你验证：对就夸一句并出下一组；错就指出错哪。"
@@ -105,7 +105,7 @@ AI_GAMES: dict[str, dict] = {
     "海龟汤": {
         "aliases": (),
         "timeout": 120,
-        "intro": "海龟汤开局！本喵出题面，你提问，本喵只答是/不是/无关。揭开真相算你赢～",
+        "intro": "海龟汤开局！我出题面，你提问，我只答是/不是/无关。揭开真相算你赢～",
         "system": (
             "你在和群友玩【海龟汤】（情境猜谜）。你出一个简短的谜题汤面（一两句话），"
             "群友通过提问还原真相，你只回答「是」「不是」「无关」或「是也不是」，"
@@ -115,7 +115,7 @@ AI_GAMES: dict[str, dict] = {
     "谁是卧底": {
         "aliases": ("卧底",),
         "timeout": 90,
-        "intro": "谁是卧底！本喵给你发一个词，别人拿一个相近的词。描述但不能说出词本身，找出卧底！",
+        "intro": "谁是卧底！我给你发一个词，别人拿一个相近的词。描述但不能说出词本身，找出卧底！",
         "system": (
             "你在和群友玩【谁是卧底】文字版。你分配两个相近的词（如「牛奶」「豆浆」），"
             "你自己是平民持其中一个词，群友依次描述自己的词（不能说出词本身），"
@@ -125,7 +125,7 @@ AI_GAMES: dict[str, dict] = {
     "二十个问题": {
         "aliases": ("二十问",),
         "timeout": 60,
-        "intro": "二十个问题！你心里想一个东西，本喵来问，最多二十个是/否问题，本喵猜它是什么～",
+        "intro": "二十个问题！你心里想一个东西，我来问，最多二十个是/否问题，我猜它是什么～",
         "system": (
             "你在和群友玩【二十个问题】。群友心里想一个任意事物，你每次只问一个"
             "可以用「是/否」回答的问题，根据回答逐步缩小范围，最后给出猜测。"
@@ -427,7 +427,7 @@ class AIChatter:
         self.history.append(scope, "assistant", content)
         self._mark(scope, user_id)
         if len(content) > Config.AI_MAX_REPLY_LEN:
-            content = content[: Config.AI_MAX_REPLY_LEN] + "……（太长，本喵省略）"
+            content = content[: Config.AI_MAX_REPLY_LEN] + "……（太长，我省略）"
         return content
 
     async def chat(self, scope: str, user_text: str, user_id=0,
@@ -583,7 +583,7 @@ def parse_sticker_marker(text: str) -> tuple[str, str | None]:
 #   来源：github.com/Ruins996/MaiMBot → src/plugins/chat/utils.py 的
 #   calculate_typing_time / split_into_sentences_w_remove_punctuation，
 #   以及 utils.process_llm_response 的编排（错别字→拆条→数量守卫）。
-#   仅人设文案按本喵适配（守卫降级文案），参数默认值对齐其线上值。
+#   仅人设文案按默认人设适配（守卫降级文案），参数默认值对齐其线上值。
 # ===========================================================================
 
 def calculate_typing_time(input_string: str, chinese_time: float = 0.2,
@@ -688,7 +688,7 @@ def process_llm_response(text: str, typo: bool = True) -> list[str]:
     返回的每个元素 = 一个气泡；长度为 1 = 单条发送。
 
     ★ 本地化改动（2026-11-18，与上游 MaiMBot **故意不同**）：
-      上游在这两处守卫里是「超长就回一句『懒得说』」「拆太多就回『本喵不知道哦』」
+      上游在这两处守卫里是「超长就回一句『懒得说』」「拆太多就回『不知道哦』（带猫自称）」
       —— 拿**内容**换防刷屏。那是聊天搭子的取舍（闲聊说长句确实烦人），但本机
       的 AI 模式还要回答「爬塔 37 层爆装备概率是多少」「这个判定有哪些分支」，
       答案天然是长文本：一旦被换成『懒得说』，用户拿到的就是**内容和数字全丢**，
@@ -717,5 +717,5 @@ def process_llm_response(text: str, typo: bool = True) -> list[str]:
     sentences = split_into_sentences_w_remove_punctuation(typoed_text)
     if len(sentences) > max(2, int(Config.AI_BURST_MAX_PARTS)):
         log.info(jlog("burst_parts_passthrough", parts=len(sentences)))
-        return [text]  # 原版返回 ['本喵不知道哦']（丢内容）；本机改成整段发
+        return [text]  # 原版返回 ['不知道哦']（带猫自称，丢内容）；本机改成整段发
     return sentences

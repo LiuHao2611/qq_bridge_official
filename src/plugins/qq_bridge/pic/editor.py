@@ -247,7 +247,7 @@ def register(app) -> None:
         elif template == "quota":
             kw.setdefault("used", 18)
             kw.setdefault("quota", 50)
-            kw.setdefault("user_label", title or "本喵的配额")
+            kw.setdefault("user_label", title or "我的配额")
         elif template == "guide":
             # 战甲卡预览示例：技能/集团卡气泡 + 市场表格 + 来源小字（2026-09-17）
             kw.setdefault("body", (

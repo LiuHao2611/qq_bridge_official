@@ -372,7 +372,7 @@ async def _timed_handle_message(bot: Bot, event: MessageEvent) -> None:
             ev = normalize(event, self_id=str(bot.self_id), trace_id=new_trace_id())
             if ev:
                 await _reply(_ctx(ev), session_store.get(ev.user_id),
-                             "本喵想了 60 秒还没搞定这条，喵再试一次？（超时保护兜底）",
+                             "我想了 60 秒还没搞定这条，我再试一次？（超时保护兜底）",
                              title="超时")
         except Exception:
             pass
@@ -2440,13 +2440,15 @@ async def _handle_voice_chat(ev, trace_id: str) -> None:
     sess = session_store.get(ev.user_id)
     question = _match_voice_keyword(ev.raw_text)
     if not question:
-        kws = " / ".join(str(k) for k in getattr(Config, "VOICE_KEYWORDS", ()))
-        await _say(ctx, "用法：@本喵 %s <你想问的问题>，本喵念给你听。" % kws)
+        kws = [str(k) for k in getattr(Config, "VOICE_KEYWORDS", ()) if str(k)]
+        first = kws[0] if kws else "语音"
+        await _say(ctx, "得嘞，这么使唤我：@机器人 发「%s 今天几号」，我念给你听。"
+                        "（关键词：%s）" % (first, " / ".join(kws) or first))
         return
     # 入站安全（与 AI 聊天同款词表）
     ok, _why = safety.check_prompt(question)
     if not ok:
-        await _say(ctx, "这内容本喵可不接，换个别的吧（微笑）。")
+        await _say(ctx, "这内容我可不接，换个别的吧（微笑）。")
         return
 
     scope = ev.scope_key
@@ -2454,7 +2456,7 @@ async def _handle_voice_chat(ev, trace_id: str) -> None:
     if err == "cooldown":
         return  # 冷却中静默，不刷屏
     if err == "no_key":
-        await _say(ctx, "AI 还没配 API Key 喵——先去配置页填好再使唤本喵。")
+        await _say(ctx, "还没配 AI 的 API Key 呢——先去「机器人配置」页填好，再使唤我。")
         return
     if err:
         log.warning(jlog("voice_chat_ai_failed", err=err, user_id=ev.user_id,
@@ -2471,7 +2473,7 @@ async def _handle_voice_chat(ev, trace_id: str) -> None:
 
 
 def _persona_sticker_map() -> dict:
-    """当前人设情绪→表情分类映射（配置优先，空/坏则用内置本喵默认）。"""
+    """当前人设情绪→表情分类映射（配置优先，空/坏则用内置默认）。"""
     try:
         m = parse_persona_map(Config.AI_STICKER_MAP)
         return m or DEFAULT_PERSONA_MAP
@@ -2646,13 +2648,13 @@ async def _handle_ai_proactive_cmd(ev, trace_id: str) -> None:
     arg = _ai_proactive_arg(ev).strip().lower()
     if arg in ("off", "关", "关闭"):
         proactive_engine.set_off(scope, True)
-        await _reply(ctx, sess, "这个%s的 AI 主动发言已关——本喵之后只搭话不主动，"
+        await _reply(ctx, sess, "这个%s的 AI 主动发言已关——我之后只搭话不主动，"
                                 "除非你喊「/ai proactive on」。" % ("群" if ev.is_group else "私聊"),
                      title="AI 主动·关")
         return
     if arg in ("on", "开", "开启"):
         proactive_engine.set_off(scope, False)
-        await _reply(ctx, sess, "这个%s的 AI 主动发言已开——冷场了本喵会自己找话题，"
+        await _reply(ctx, sess, "这个%s的 AI 主动发言已开——冷场了我会自己找话题，"
                                 "早晚安也照旧。" % ("群" if ev.is_group else "私聊"),
                      title="AI 主动·开")
         return
@@ -2772,19 +2774,19 @@ async def _handle_ai_command(ev, action: str, trace_id: str) -> None:
     if not Config.AI_MODE_ENABLE:
         await _reply(ctx, sess,
                      "AI 模式功能被总开关关掉了（AI_MODE_ENABLE=false），"
-                     "去「机器人配置」页打开再使唤本喵。", title="AI 模式")
+                     "去「机器人配置」页打开再使唤我。", title="AI 模式")
         return
     if action == "on":
         ai_mode_store.set(scope, True)
         await _reply(ctx, sess,
-                     "AI 模式已开启喵——接下来这个%s里你们说什么本喵都接，"
+                     "得嘞，AI 模式开了——接下来这个%s里你们说嘛我都接，"
                      "由在线大模型（%s）陪聊，默认纯文字回复。\n"
                      "· 让它闭嘴：/ai off\n"
                      "· 想看图直接说「生图 + 描述」，照常给你画\n"
                      "· / 和 # 开头的命令仍走原功能（查战甲那些不耽误）\n"
                      "· 说「玩成语接龙」「来个海龟汤」开局文字游戏，每轮有倒计时，"
-                     "超时本喵会催喵\n"
-                     "· 冷场了本喵会自己起话头，早晚安也一样；嫌吵喊 /ai proactive off\n"
+                     "超时我催你\n"
+                     "· 冷场了我会自己起话头，早晚安也一样；嫌吵喊 /ai proactive off\n"
                      "· 换 Key/模型：「机器人配置 → 常规·AI 模式」"
                      % (where, Config.AI_MODEL), title="AI 模式·开")
     elif action == "off":
@@ -2792,7 +2794,7 @@ async def _handle_ai_command(ev, action: str, trace_id: str) -> None:
         _cancel_game_timer(scope)  # 游戏会话随之解散（/ai off = 全剧终）
         game_sessions.end(scope)
         await _reply(ctx, sess,
-                     "AI 模式已关，恢复老规矩：@本喵或者带命令前缀才理你。",
+                     "AI 模式关了，恢复老规矩：@我或者带命令前缀，我才理你。",
                      title="AI 模式·关")
     elif action == "toggle":
         on = not ai_mode_store.is_on(scope)
@@ -2875,9 +2877,9 @@ def _build_ai_menu_groups(on: bool, cur_label: str) -> list:
             ("question", "/ai game", "文字小游戏：接龙/炸弹/海龟汤/卧底…"),
             ("image", "/ai sticker", "发随机表情包（收集/分类/智能选用）"),
             ("globe", "工具总线", "让 AI 联网查天气/资讯（配置开 FC）"),
-            ("book", "/记忆 我｜更正｜事件", "教本喵记住你的画像与长期偏好"),
+            ("book", "/记忆 我｜更正｜事件", "教我记住你的画像与长期偏好"),
             ("tag", "/风格 学｜看｜加梗", "学群梗、管群忌讳，注入人设"),
-            ("arrow_right", "/ai proactive on｜off", "让本喵主动找你聊（冷场/早晚安）"),
+            ("arrow_right", "/ai proactive on｜off", "让我主动找你聊（冷场/早晚安）"),
             ("cross", "/ai 清空", "清空当前会话的 AI 聊天记忆"),
         ]},
         {"name": "生活助手", "items": [
@@ -2991,7 +2993,7 @@ async def _end_ai_game(ev, gs, trace_id: str) -> None:
         "一句话以内，不要提'系统'二字。）",
         ev.user_id, extra_system=g.get("system"))
     if err or not reply:
-        reply = "行吧，这局就到这。想玩了再喊本喵～"
+        reply = "行吧，这局就到这。想玩了再喊我～"
     game_sessions.end(scope)
     _cancel_game_timer(scope)
     await _say(ctx, reply)
@@ -3025,7 +3027,7 @@ async def _handle_ai_chat(ev, trace_id: str) -> None:
     # ---- 入站安全（与生图链路同款词表）：违规内容不送模型 ----
     ok, why = safety.check_prompt(text)
     if not ok:
-        await _say(ctx, "这内容本喵可不接，换个别的吧（微笑）。")
+        await _say(ctx, "这内容我可不接，换个别的吧（微笑）。")
         return
 
     # ---- 游戏会话：结束识别 → 开局识别 → 游戏中注入 ----
@@ -3160,7 +3162,7 @@ async def _handle_ai_chat(ev, trace_id: str) -> None:
         await _reply(ctx, sess,
                      "还没配 AI 的 API Key 喵——去「机器人配置 → 常规·AI 模式」"
                      "填上 base_url / key / 模型（OpenAI 兼容协议，DeepSeek、"
-                     "Moonshot、百炼、智谱都能用）再使唤本喵。",
+                     "Moonshot、百炼、智谱都能用）再使唤我。",
                      title="AI 模式·未配置")
         return
     if err:
@@ -3602,7 +3604,7 @@ async def _pc_send_shot(ctx: dict) -> None:
         return
     if len(png) > max(1, int(Config.PC_SHOT_MAX_MB)) * 1024 * 1024:
         await _reply(ctx, None, "截屏太大了（%.1f MB），超过 %d MB 上限，"
-                                "本喵不敢往 QQ 里塞。" % (len(png) / 1048576,
+                                "我不敢往 QQ 里塞。" % (len(png) / 1048576,
                                                        int(Config.PC_SHOT_MAX_MB)),
                      title="截图失败")
         return
@@ -3790,7 +3792,7 @@ async def _pc_send_file(ctx: dict, sess, path: str) -> None:
                      "原生部署：/dl 发我 D:\\AI\\notes.txt", title="文件互传")
         return
     if not _pc_disk_allowed(path):
-        await _reply(ctx, sess, "这个路径不在白名单里，本喵不敢乱读。"
+        await _reply(ctx, sess, "这个路径不在白名单里，我不敢乱读。"
                      "容器部署可用 /downloads、/app/data、/app/tmp；原生部署用 PC_DISK_ROOTS。",
                      title="文件互传")
         return
@@ -3804,7 +3806,7 @@ async def _pc_send_file(ctx: dict, sess, path: str) -> None:
     size = info["size"]
     max_mb = max(1, int(getattr(Config, "PC_FILE_MAX_MB", 100)))
     if size > max_mb * 1024 * 1024:
-        await _reply(ctx, sess, "「%s」有 %d MB，超过 %d MB 上限，本喵不传这么大。"
+        await _reply(ctx, sess, "「%s」有 %d MB，超过 %d MB 上限，我不传这么大。"
                      % (info["name"], size // 1048576, max_mb), title="文件互传")
         return
     # 跨容器直传：本地路径 NapCat 读不到 → 只能 base64 内嵌。WS 单帧 ~16MB，
@@ -3858,7 +3860,7 @@ async def _pc_receive_files(ev, trace_id: str) -> None:
         # 本地路径（ret.file）落在 snowluma 容器里，bridge 读不到，本拓扑不使用。
         data, src_desc = await _pc_fetch_file_bytes_by_handle(fid, url, trace_id)
         if not data:
-            await _reply(ctx, sess, "「%s」本喵取不到内容（协议端文件服务不可达？），跳过。"
+            await _reply(ctx, sess, "「%s」我取不到内容（协议端文件服务不可达？），跳过。"
                          "大文件/异常可等共享卷底座就绪后再试。" % name, title="文件互传")
             log.warning(jlog("pc_file_no_bytes", name=name, src=src_desc, trace_id=trace_id))
             continue
@@ -3895,13 +3897,13 @@ async def _pc_save_last_file(ev, trace_id: str) -> None:
     inbox = _pc_inbox_dir()
     h = _pc_last_file_get(ev.user_id)
     if not h:
-        await _reply(ctx, sess, "本喵这儿没有待保存的文件（先发个文件给我，再『保存到 <路径>』）。",
+        await _reply(ctx, sess, "我这儿没有待保存的文件（先发个文件给我，再『保存到 <路径>』）。",
                      title="文件互传")
         return
     rel = _extract_save_path(ev.raw_text or "")
     data, src_desc = await _pc_fetch_file_bytes_by_handle(h["fid"], h["url"], trace_id)
     if not data:
-        await _reply(ctx, sess, "「%s」本喵取不到内容（协议端文件服务不可达？）。"
+        await _reply(ctx, sess, "「%s」我取不到内容（协议端文件服务不可达？）。"
                      % h["name"], title="文件互传")
         log.warning(jlog("pc_file_no_bytes", name=h["name"], src=src_desc, trace_id=trace_id))
         return
@@ -3998,7 +4000,7 @@ async def _handle_persona_command(ev, trace_id: str) -> None:
     # ---- 切换 / 重置（仅主人）----
     if low in ("用", "切换", "切", "换", "use", "switch", "set"):
         if not _is_owner(ev.user_id):
-            await _reply(ctx, sess, "换人设是主人的权限喵（怕群友把本喵改得乱七八糟）。",
+            await _reply(ctx, sess, "换人设是主人的权限喵（怕群友把我改得乱七八糟）。",
                          title="权限不足")
             return
         pid = rest.strip()
@@ -4014,7 +4016,7 @@ async def _handle_persona_command(ev, trace_id: str) -> None:
         p = store.get(pid)
         await _reply(ctx, sess,
                      "本会话已切成 %s，立刻生效（不用重启）。\n"
-                     "表情包、记忆、情感、工具总线这些协议不受影响，只是本喵换个性格说话。"
+                     "表情包、记忆、情感、工具总线这些协议不受影响，只是我换个性格说话。"
                      % (p.label() if p else pid), title="人设已切换")
         return
 
@@ -4042,7 +4044,7 @@ async def _handle_pc_command(ev, trace_id: str) -> None:
     if not _pc_guard(ev):
         # 群聊静默（不暴露功能存在）；私聊非主人明确拒绝
         if not ev.is_group:
-            await _reply(ctx, sess, "宿主机管家是主人的私享功能，本喵只认主人喵。",
+            await _reply(ctx, sess, "宿主机管家是主人的私享功能，我只认主人喵。",
                          title="权限不足")
         return
     body = (ev.raw_text or "").strip()
@@ -4293,7 +4295,7 @@ async def _handle_pc_command(ev, trace_id: str) -> None:
         if not text:
             await _reply(ctx, sess, "用法：/pc notify <通知文字>", title="桌面通知")
             return
-        await _reply(ctx, sess, pc_mod.desktop_notify("本喵管家", text), title="桌面通知")
+        await _reply(ctx, sess, pc_mod.desktop_notify("津味管家", text), title="桌面通知")
         return
     if low.startswith("find"):
         kw = sub[4:].strip()
@@ -4373,7 +4375,7 @@ async def _handle_pc_command(ev, trace_id: str) -> None:
                  "· 文件：/pc find <关键词>（搜索）｜ /pc disk [路径]（速览，限白名单）｜ /pc get <文件完整路径>（PC→QQ 发文件）\n"
                  "· 高危（需确认）：/pc kill <PID|名> ｜ /pc move|copy|rename|del <路径>（限白名单，删除进回收站可恢复）\n"
                  "· 电源（高危）：/pc lock ｜ /pc sleep ｜ /pc power 关机 ｜ /pc power 重启（需确认+5s可取消）\n"
-                 "· 传文件给本喵：直接在私聊里发文件，自动存到收件箱（限主人、超 %d MB 拒）\n"
+                 "· 传文件给我：直接在私聊里发文件，自动存到收件箱（限主人、超 %d MB 拒）\n"
                  "自然语言也能用：电脑咋样 / 截个图 / 硬件温度 / 谁占CPU / 剪贴板 / 锁屏 / 睡眠 / 屏幕上的字" % int(getattr(Config, "PC_FILE_MAX_MB", 100)),
                  title="宿主机管家")
 
@@ -5797,7 +5799,7 @@ async def _handle_memory_command(ev, trace_id: str) -> None:
         except MemoryError as e:
             await _reply(ctx, sess, str(e), title="记忆")
             return
-        await _reply(ctx, sess, text, title="本喵对你的了解")
+        await _reply(ctx, sess, text, title="我对你的了解")
         return
 
     # ---- 更正：结构化画像更正（override 优先）----
@@ -5874,7 +5876,7 @@ async def _handle_memory_command(ev, trace_id: str) -> None:
     # ---- 帮助 ----
     await _reply(ctx, sess,
                  "记忆命令族：\n"
-                 "· /记忆 我 —— 本喵对你的了解（画像）\n"
+                 "· /记忆 我 —— 我对你的了解（画像）\n"
                  "· /记忆 更正 <字段> <值> —— 你说的话优先（覆盖自动抽取）\n"
                  "· /记忆 忘记 <字段> —— 删一条\n"
                  "· /记忆 事件 —— 本会话长期记忆（主人）\n"
@@ -6015,7 +6017,7 @@ async def _handle_emotion_command(ev, trace_id: str) -> None:
             return
         if not items:
             await _reply(ctx, sess, "没记着你的安排（聊天里提到面试/考试之类"
-                                    "本喵会自己记下）", title="日程")
+                                    "我会自己记下）", title="日程")
             return
         lines = ["记着的安排："]
         now = time.time()
@@ -6206,7 +6208,7 @@ async def _handle_image_message(ev, trace_id: str) -> None:
         await _reply(ctx, sess, "看图时出岔子了（%s）" % type(e).__name__,
                      title="看图")
         return
-    await _reply(ctx, sess, desc, title="本喵看到了")
+    await _reply(ctx, sess, desc, title="我看到了")
     log.info(jlog("mm_image_described", scope=ev.scope_key,
                   user_id=ev.user_id, trace_id=trace_id))
 
@@ -6347,7 +6349,7 @@ async def _handle_media_command(ev, trace_id: str) -> None:
         except (VisionError, AlbumError) as e:
             await _reply(ctx, sess, str(e), title="看图")
             return
-        await _reply(ctx, sess, desc, title="本喵看到了")
+        await _reply(ctx, sess, desc, title="我看到了")
         return
 
     # ---- 说：TTS（仅主人）----
@@ -6458,7 +6460,7 @@ async def _handle_style_command(ev, trace_id: str) -> None:
             return
         if not (s.get("memes") or s.get("taboo") or s.get("atmosphere")):
             await _reply(ctx, sess, "这个" + ("群" if ev.is_group else "会话")
-                         + "还没风格数据。发「/风格 学」让本喵从聊天里归纳"
+                         + "还没风格数据。发「/风格 学」让我从聊天里归纳"
                            "（群聊里用）", title="群风格")
             return
         lines = ["【群风格·当前】" if ev.is_group else "【风格·当前】"]
@@ -6582,7 +6584,7 @@ CHECKIN_RULES = (
     "· 累计里程碑：累计 3 / 7 / 15 / 30 天各送 30 / 80 / 200 / 500 喵币\n"
     "· 补签：/签到 补 花 20 喵币修复最近一次断签\n"
     "· 排行榜：/签到 榜 看本会话喵币前 10\n"
-    "· 喵币是虚拟积分（本喵发行），用于排名攀比与连续打卡成就，不计真实金额"
+    "· 喵币是虚拟积分（我发行），用于排名攀比与连续打卡成就，不计真实金额"
 )
 
 
@@ -7124,7 +7126,7 @@ async def _cmd_task(ev, sess, arg: str) -> None:
     if not arg:
         items = queue_mgr.recent(user_id=ev.user_id, limit=5)
         if not items:
-            await _reply(ctx, sess, "你还没投过任务。发段描述本喵就给你画（本地通道会自动排队）。",
+            await _reply(ctx, sess, "你还没投过任务。发段描述我就给你画（本地通道会自动排队）。",
                          title="我的任务")
             return
         body = "\n".join(_fmt_job_line(j) for j in items)
@@ -7244,7 +7246,7 @@ async def _cmd_again(ev, sess, arg: str) -> None:
     if j.get("state") != "done":
         state_zh = {"queued": "排队中", "running": "生成中",
                     "failed": "失败", "canceled": "已取消"}.get(j.get("state"), j.get("state"))
-        await _reply(ctx, sess, "#%s 还没完成（当前：%s），出图后本喵会主动发给你。"
+        await _reply(ctx, sess, "#%s 还没完成（当前：%s），出图后我会主动发给你。"
                      % (j.get("seq"), state_zh), title="还没好")
         return
     imgs = j.get("images") or []
@@ -7376,11 +7378,11 @@ async def _cmd_monitor(ev, sess, enable: bool) -> None:
         return
     if enable:
         await _reply(ctx, sess,
-                     "监控已打开：任务失败 / 超时 / 平台持续繁忙时本喵私聊提醒你。\n"
+                     "监控已打开：任务失败 / 超时 / 平台持续繁忙时我私聊提醒你。\n"
                      "轮询间隔 %s 秒，可在「机器人配置 → 常规·任务队列」调。"
                      % getattr(Config, "MONITOR_INTERVAL", 30.0), title="监控已开")
     else:
-        await _reply(ctx, sess, "监控已关闭，本喵不打扰你了。", title="监控已关")
+        await _reply(ctx, sess, "监控已关闭，我不打扰你了。", title="监控已关")
 
 
 def _manju_api_base() -> str:
@@ -7540,7 +7542,7 @@ async def _cmd_mlisten(ev, sess, enable: bool) -> None:
         return
     if enable:
         await _reply(ctx, sess,
-                     "生图监听已打开：主项目开始生图 / 生图完成，本喵私聊提醒你（完成还补发结果图）。\n"
+                     "生图监听已打开：主项目开始生图 / 生图完成，我私聊提醒你（完成还补发结果图）。\n"
                      "轮询间隔 %s 秒，可在「机器人配置 → 常规·任务队列」调。"
                      % getattr(Config, "TASK_LISTEN_INTERVAL", 15.0), title="生图监听已开")
     else:
@@ -7626,7 +7628,7 @@ async def _handle_reply(ev, sess, text: str, used: int, quota: int) -> None:
             # 队列通道兜底：正在跑 → 排队等待（busy 退避期间只有 queued）
             info = queue_mgr.running_status() or queue_mgr.pending_status()
         if info is None:
-            await _reply(ctx, sess, "闲着呢，没活儿干（你倒是给本喵找点事啊）。",
+            await _reply(ctx, sess, "闲着呢，没活儿干（你倒是给我找点事啊）。",
                          title="任务状态")
             return
         if info.get("state") == "queued":
@@ -7636,7 +7638,7 @@ async def _handle_reply(ev, sess, text: str, used: int, quota: int) -> None:
             await _reply(
                 ctx, sess,
                 "还有 %d 条排队没画呢（最早那条是群友 %d 的，已等 %d 秒）。\n"
-                "主项目那边还占着（本地出图串行，一次一张），等它腾出手本喵接着画。"
+                "主项目那边还占着（本地出图串行，一次一张），等它腾出手我接着画。"
                 % (int(info.get("queued_behind") or 0),
                    int(info.get("user_id") or 0), waited),
                 title="队列排队中",
@@ -7659,21 +7661,21 @@ async def _handle_reply(ev, sess, text: str, used: int, quota: int) -> None:
             # 发起人问自己：报自己的进度
             await _reply(
                 ctx, sess,
-                "你那单%s还在画呢（已等 %d 秒，trace=%s%s），急也没用，画完本喵会叫你的。" % (kind_zh, elapsed, trace_short, behind_txt),
+                "你那单%s还在画呢（已等 %d 秒，trace=%s%s），急也没用，画完我会叫你的。" % (kind_zh, elapsed, trace_short, behind_txt),
                 title="任务进度",
             )
         else:
             # 旁观者问：报"群里有谁的任务在跑"（拿不到昵称就用 user_id，诚实）
             await _reply(
                 ctx, sess,
-                "群友 %d 的%s还在画（已等 %d 秒，trace=%s%s），等他画完本喵才能接你的活。" % (
+                "群友 %d 的%s还在画（已等 %d 秒，trace=%s%s），等他画完我才能接你的活。" % (
                     int(info.get("user_id") or 0), kind_zh, elapsed, trace_short, behind_txt,
                 ),
                 title="任务进度",
             )
         return
     if text == "__MODE_VIDEO__":
-        await _reply(ctx, sess, "切视频模式了，直接发描述本喵就给你生成。", title="模式已切换")
+        await _reply(ctx, sess, "切视频模式了，直接发描述我就给你生成。", title="模式已切换")
         return
     if text == "__MODE_IMAGE__":
         await _reply(ctx, sess, "切回生图模式了。", title="模式已切换")
@@ -7776,7 +7778,7 @@ async def _queue_notifier(event: str, job: dict) -> None:
             # 提交成功 → 连续繁忙计数归零（监控用）
             monitor_mgr.note_submitted()
             await _reply(ctx, None,
-                         "轮到你的活了（%s · %s），本喵开始画。\n平台任务号 %s"
+                         "轮到你的活了（%s · %s），我开始画。\n平台任务号 %s"
                          % (tag, short, str(job.get("task_id") or "")[:8]),
                          title="开始生成")
         elif event == "busy":
@@ -7830,7 +7832,7 @@ async def _handle_queue_submit(ev, sess, r, used: int, quota: int, trace_id: str
     prompt, was_truncated = truncate_prompt(prompt)
     if was_truncated:
         try:
-            await _say(ctx, "你的描述超了 %d 字上限，本喵按句末截到 %d 字继续排队。"
+            await _say(ctx, "你的描述超了 %d 字上限，我按句末截到 %d 字继续排队。"
                        % (Config.PROMPT_MAX_LEN, len(prompt)))
         except Exception:  # noqa: BLE001
             pass
@@ -7885,7 +7887,7 @@ async def _execute_route_flow(ev: QQEvent, sess, forced_channel, trace_id: str) 
     # ---- §3.5 入站内容安全 ----
     ok, why = safety.check_prompt(ev.raw_text)
     if not ok:
-        await _say(_ctx(ev), "这内容本喵可不接，换个别的吧（微笑）。")
+        await _say(_ctx(ev), "这内容我可不接，换个别的吧（微笑）。")
         return
 
     # 本条带图 → 更新待编辑源图（§3.8：先发图后发文字也能关联）
@@ -7906,11 +7908,11 @@ async def _execute_route_flow(ev: QQEvent, sess, forced_channel, trace_id: str) 
     if not is_free_cmd:
         ok, retry_after = rate_limiter.allow(ev.scope_key, action="gen")
         if not ok:
-            await _say(_ctx(ev), "急什么，%.0f 秒后再来烦本喵。" % retry_after)
+            await _say(_ctx(ev), "急什么，%.0f 秒后再来烦我。" % retry_after)
             return
         ok, used, quota = rate_limiter.quota_allow(ev.user_id)
         if not ok:
-            await _say(_ctx(ev), "今天额度被你造光了（%d/%d），明天再来吧，本喵下班了。" % (used, quota))
+            await _say(_ctx(ev), "今天额度被你造光了（%d/%d），明天再来吧，我下班了。" % (used, quota))
             return
     else:
         used, quota = rate_limiter.peek_quota(ev.user_id)
@@ -7946,7 +7948,7 @@ async def _execute_route_flow(ev: QQEvent, sess, forced_channel, trace_id: str) 
         try:
             await _say(
                 _ctx(ev),
-                "你的描述 %d 字超了 %d 字上限，本喵按句末截到 %d 字继续画（想完整就精简重发）。"
+                "你的描述 %d 字超了 %d 字上限，我按句末截到 %d 字继续画（想完整就精简重发）。"
                 % (len(raw_prompt), Config.PROMPT_MAX_LEN, len(trunc_prompt)),
             )
         except Exception as e:  # noqa: BLE001
@@ -7960,7 +7962,7 @@ async def _execute_route_flow(ev: QQEvent, sess, forced_channel, trace_id: str) 
     # ---- §3.4 提交任务 ----
     ctx = _ctx(ev)
     try:
-        await _say(ctx, "行了，本喵这就去画，等着（trace=%s）。" % trace_id[:8])
+        await _say(ctx, "行了，我这就去画，等着（trace=%s）。" % trace_id[:8])
     except Exception as e:
         log.warning(jlog("ack_send_failed", error=type(e).__name__, trace_id=trace_id))
 
@@ -7977,7 +7979,7 @@ async def _execute_route_flow(ev: QQEvent, sess, forced_channel, trace_id: str) 
         rate_limiter.quota_refund(ev.user_id)  # CLOSE-04
         err = result.get("error") or "未知错误"
         log.warning(jlog("task_failed", kind=result.get("kind"), error=err[:200], trace_id=trace_id))
-        await _say(ctx, "画崩了：%s，别赖本喵，重发一次试试。" % err)
+        await _say(ctx, "画崩了：%s，别赖我，重发一次试试。" % err)
         return
 
     # ---- §3.7 媒体回传 ----

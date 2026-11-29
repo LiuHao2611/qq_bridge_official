@@ -112,7 +112,7 @@ class MemoryManager:
         prof = self.store.get_profile(scope, user_id)
         view = prof.get("view") or {}
         if not view and not prof.get("relation"):
-            return "本喵对你还没有什么了解（多聊聊天就熟了）"
+            return "我对你还没有什么了解（多聊聊天就熟了）"
         lines = []
         if prof.get("relation"):
             lines.append("关系：%s" % prof["relation"])

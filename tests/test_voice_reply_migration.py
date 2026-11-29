@@ -256,7 +256,8 @@ def test_voice_chat_empty_question_shows_usage(monkeypatch):
     monkeypatch.setattr(M, "_say", say)
     _run(M._handle_voice_chat(ev, "t3"))
     assert called == [], "没问题不应调 AI"
-    assert spoken and "用法" in spoken[0]
+    # 提示必须告诉用户「怎么触发」：@机器人 + 关键词（不抠具体措辞，换文案不该红）
+    assert spoken and "@机器人" in spoken[0] and "语音" in spoken[0]
 
 
 def test_route_group_voice_keyword_dispatched_before_ai_mode(monkeypatch):

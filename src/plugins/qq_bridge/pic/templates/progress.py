@@ -59,7 +59,7 @@ def build(
                    size=t.fs(w.FS_BODY), color=t.text_sub, anchor="lm")
             y += 26
 
-    foot = "画完本喵会叫你，别催。" if state == "ok" else "这单有点悬，盯紧点。"
+    foot = "画完我会叫你，别催。" if state == "ok" else "这单有点悬，盯紧点。"
     if trace_id:
         foot += "（trace=%s）" % trace_id[:8]
     w.footer(c, t, pad_in, h - pad - 28, foot)

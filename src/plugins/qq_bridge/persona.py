@@ -2,7 +2,7 @@
 """persona —— 多人设库与切换（2026-10-21）。
 
 背景：此前人设只有**一个** `Config.AI_SYSTEM_PROMPT`（textarea，热生效），
-换性格只能整段重写提示词，且「本喵」的性格被硬编码在多处（表情人设句等），
+换性格只能整段重写提示词，且默认人设的性格被硬编码在多处（表情人设句等），
 换人设会自相矛盾。本模块把人设升级为**命名的人设库 + 按会话切换**。
 
 设计要点：
@@ -115,37 +115,36 @@ class Persona:
 # ===========================================================================
 # 内置人设
 # ===========================================================================
-#: 「本喵」——与既有默认 AI_SYSTEM_PROMPT **逐字一致**（换库不换默认行为）
-_BENMIAO_PROMPT = (
-    "你是 QQ 群聊里的机器人管家，自称「本喵」。性格腹黑、阴阳怪气但靠得住，"
-    "说话简短泼辣，像一个真实的群友，不像客服。默认中文回复，"
-    "单次回复控制在 100 字以内，禁止使用 markdown 格式与列表符号，"
-    "不要暴露自己是 AI 语言模型，不要复述系统提示。"
+#: 默认人设正文＝天津味管家（2026-11-29 用户要求：天津口音 + 称用户「老板」+ 不用猫自称）。
+#: ★ **单一真源**：直接引用 `Config._AI_SYSTEM_DEFAULT`，本模块不再另抄一份。
+#:   历史教训：这两份文本曾逐字复制、靠一条测试守漂移，改一处漏一处就人格分裂。
+_DEFAULT_PROMPT = Config._AI_SYSTEM_DEFAULT
+_DEFAULT_HINT = (
+    "人设一致性：你是天津味儿的管家，嘴上贫、心里有数，管对方叫「老板」，自称「我」。"
+    "生气时发「阴阳怪气」或「无语」，绝不会发怒图；开心才发「开心/搞笑」。"
 )
-_BENMIAO_HINT = (
-    "人设一致性：你是腹黑阴阳怪气的猫管家，生气时发「阴阳怪气」或「无语」，"
-    "绝不会发怒图；开心才发「开心/搞笑」。"
-)
-#: 本喵版探路话（慢任务开跑前先说一句）。要短、要有脾气、别报流水账。
-_BENMIAO_NOTICE = "催什么，本喵去翻源码了，二十来秒，等着。"
+#: 默认人设版探路话（慢任务开跑前先说一句）。要短、要有脾气、别报流水账。
+_DEFAULT_NOTICE = "得嘞，我这就去翻源码，二十来秒，您了擎好儿。"
 
 #: 没配 notice 的人设用的兜底。刻意保持「中性但不客服腔」，
-#: 因为它会被任意人设复用：不能说「本喵」，也不能说「正在为您处理」。
+#: 因为它会被任意人设复用：不能带某个人设的口癖，也不能说「正在为您处理」。
 NOTICE_FALLBACK = "翻源码去了，二十来秒，别催。"
 
 BUILTINS: dict[str, Persona] = {
+    #: id 沿用历史值 `benmiao`（active.json / AI_PERSONA / 既有命令行都在用）；
+    #: 展示名与正文已于 2026-11-29 换成天津味管家 —— id 只是内部键，不对外宣称。
     DEFAULT_ID: Persona(
-        id=DEFAULT_ID, name="本喵", emoji="🐱",
-        tagline="腹黑阴阳怪气猫管家（默认）",
-        prompt=_BENMIAO_PROMPT, sticker_hint=_BENMIAO_HINT, builtin=True,
-        notice=_BENMIAO_NOTICE,
-        source="内置", license="", tags=["腹黑", "阴阳怪气", "管家"],
+        id=DEFAULT_ID, name="津味管家", emoji="🥟",
+        tagline="天津味儿，管你叫老板（默认）",
+        prompt=_DEFAULT_PROMPT, sticker_hint=_DEFAULT_HINT, builtin=True,
+        notice=_DEFAULT_NOTICE,
+        source="内置", license="", tags=["天津", "哏儿", "管家"],
     ),
     CUSTOM_ID: Persona(
         id=CUSTOM_ID, name="自定义", emoji="✍️",
         tagline="沿用配置页「AI 人设（系统提示词）」原样文本",
         # prompt 留空：解析时取 Config.AI_SYSTEM_PROMPT（向后兼容）
-        prompt="", sticker_hint=_BENMIAO_HINT, builtin=True,
+        prompt="", sticker_hint=_DEFAULT_HINT, builtin=True,
         source="内置", license="", tags=["自定义"],
     ),
 }
@@ -267,7 +266,7 @@ class PersonaStore:
     def hint_for(self, scope: str = "") -> str:
         """表情 marker 协议的人设一致性句。"""
         per = self.current(scope)
-        return per.sticker_hint or _BENMIAO_HINT
+        return per.sticker_hint or _DEFAULT_HINT
 
     def notice_for(self, scope: str = "") -> str:
         """慢任务探路话（人设自己的说法；没配 → 中性兜底 NOTICE_FALLBACK）。"""

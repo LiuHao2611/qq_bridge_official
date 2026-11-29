@@ -101,7 +101,7 @@ def build_attr_payload(entity_id: str, expr: str) -> tuple[str, dict]:
     """`brightness=128` → (HA 服务名, 负载 dict)。**纯函数，可裸单测**。
 
     纪律：越界/类型不符一律**显式 HaError，不夹取不舍入**——用户说 300 就
-    得告诉他 300 不行，本喵不能偷偷改成 255 说"好了"（禁止降级/兜底）。
+    得告诉他 300 不行，我不能偷偷改成 255 说"好了"（禁止降级/兜底）。
     """
     raw = (expr or "").strip()
     if "=" not in raw:

@@ -1,5 +1,8 @@
 # ===== 密钥与环境（绝不入库） =====
 .env
+# .env 的备份同名带时间戳（.env.bak-voice-20261129 等），同样是明文密钥，必须忽略。
+# 2026-11-29 实测：只写 .env 时这些备份是 untracked 未忽略状态，一次 git add -A 就入库。
+.env.bak*
 .env.example
 .venv/
 napcat/

@@ -238,7 +238,7 @@ def kill_process(target: str) -> str:
     """按 PID 或进程名结束进程。**高危：调用方必须先过确认流。**"""
     target = (target or "").strip()
     if not target:
-        return "告诉本喵杀哪个（PID 或名字）。"
+        return "告诉我杀哪个（PID 或名字）。"
     killed = []
     if target.isdigit():
         pid = int(target)
@@ -353,7 +353,7 @@ def temperatures() -> str:
     elif not lines:
         return ("温度看不了：GPU 没读到（非 NVIDIA？），CPU 温度要装 "
                 "LibreHardwareMonitor 并开着（它把数据挂在 127.0.0.1:8085）。"
-                "本喵不编数据。")
+                "我不编数据。")
     elif not cpu:
         lines.append("CPU 温度要装 LibreHardwareMonitor 并开着才能读。")
     return "\n".join(lines)
@@ -755,7 +755,7 @@ def _do_power(action: str) -> str:
 # ---------------------------------------------------------------------------
 def launch_app(target: str) -> str:
     if not target:
-        return "告诉本喵启动啥。"
+        return "告诉我启动啥。"
     import os
     import subprocess
     try:

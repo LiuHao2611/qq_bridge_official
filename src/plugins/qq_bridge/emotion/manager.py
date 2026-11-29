@@ -159,7 +159,7 @@ class EmotionManager:
         fav = self.store.get_favor(scope, user_id)
         from .mood import relation_stage
         stage = fav.get("relation") or relation_stage(fav["favor"])
-        lines = ["本喵现在的心情：%s（愉悦 %.2f / 兴奋 %.2f）" % (
+        lines = ["我现在的心情：%s（愉悦 %.2f / 兴奋 %.2f）" % (
             st.text, st.valence, st.arousal),
             "对你的好感度：%d/100（%s）" % (fav["favor"], stage)]
         scheds = self.store.list_schedules(scope)
