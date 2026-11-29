@@ -37,6 +37,7 @@ from . import battle_verdict as _verdict
 from . import flame_drop as _fdrop
 from . import flame_skills as fs
 from . import flame_view as _fview
+from . import flame_passive as _fp
 from . import skill_book as book
 from . import skill_rank as rank_mod
 from . import tower_data as td
@@ -1722,13 +1723,29 @@ async def cmd_flames(store, qq) -> str:
         else:
             need = int(f["need"]) * (lv + 1)
             out.append(f"　{f['icon']} {name}　{lv}/{cfg.FLAME_MAX_LV} 级　下级需 {_fmt(need)} 药渣")
-        a = fs.active_of(name)
-        pv = fs.passive_of(name)
-        if a:
-            out.append(f"　　主动【{a['name']}】{a['brief']}")
-        if pv:
-            out.append(f"　　被动【{pv['name']}】{pv['effect']}")
+        # 2026-11-29：统一走 flame_view._effect_of——被动含新增补偿维度
+        # （脱战回复/丹纹/CD/吸血），杜绝「面板说老文案、实际另算」两张皮。
+        _act, _pv = _fview._effect_of(name)
+        out.append("　　" + _act)
+        out.append("　　" + _pv)
         # 招式章节引文（a["novel"]）只作内部考据，不印——玩家看主动/被动说明就够。
+    # 剧情/隐藏异火（虚无吞炎等 7 朵，2026-11-29 起可养、有主动技）：只列已收服。
+    # 它们不在 cfg.FLAMES 里，早先面板整段漏列——本轮补齐，与主火同源展示主动/被动。
+    story_owned = [n for n in _fp.STORY_FLAMES if int(fl.get(n, 0)) > 0]
+    if story_owned:
+        out.append("　剧情 · 隐藏异火（收服后可养，主动技可上阵）：")
+        for name in story_owned:
+            lv = int(fl.get(name, 0))
+            rec = _fp.STORY_FLAMES[name]
+            if lv >= cfg.FLAME_MAX_LV:
+                state = "圆满"
+            else:
+                need = int(rec["need"]) * (lv + 1)
+                state = f"{lv}/{cfg.FLAME_MAX_LV} 级　下级需 {_fmt(need)} 药渣"
+            out.append(f"　{rec.get('icon', '火')} {name}　{state}")
+            _act, _pv = _fview._effect_of(name)
+            out.append("　　" + _act)
+            out.append("　　" + _pv)
     # B 线数值异火：只列已收服（新号 1 朵 starter），无招式特效、只给数值加成。
     b_owned = [f for f in getattr(cfg, "BONUS_FLAMES", [])
                if int(fl.get(f["name"], 0)) > 0]
@@ -1738,8 +1755,12 @@ async def cmd_flames(store, qq) -> str:
             name = f["name"]
             lv = int(fl.get(name, 0))
             kind = "炼药" if f["kind"] == "alchemy" else "傀儡"
-            out.append(f"　　{f['icon']} {name}　{lv}/{cfg.FLAME_MAX_LV} 级"
-                       f"　{kind}+{int(round(float(f['value']) * 100))}%/级")
+            line = f"　　{f['icon']} {name}　{lv}/{cfg.FLAME_MAX_LV} 级" \
+                   f"　{kind}+{int(round(float(f['value']) * 100))}%/级"
+            extra = _fp.passive_lines(name)   # 2026-11-29 新增补偿（丹纹/CD/脱战回复…）
+            if extra:
+                line += "；" + "，".join(extra)
+            out.append(line)
     # 兽火 + 新生异火（九星掉落 / 兽火单方）：只列已收服。
     o_owned = [f for f in getattr(cfg, "OTHER_FLAMES", [])
                if int(fl.get(f["name"], 0)) > 0]
@@ -1751,8 +1772,12 @@ async def cmd_flames(store, qq) -> str:
             kind = "兽火" if name in cfg.BEAST_FLAME_NAMES else "异火"
             stat = {"alchemy": "炼药", "atk": "攻击", "hp": "气血"}.get(
                 f["bonus"], "数值")
-            out.append(f"　　{f['icon']} {name}（{kind}）　{lv}/{cfg.FLAME_MAX_LV} 级"
-                       f"　{stat}+{int(round(float(f['value']) * 100))}%/级")
+            line = f"　　{f['icon']} {name}（{kind}）　{lv}/{cfg.FLAME_MAX_LV} 级" \
+                   f"　{stat}+{int(round(float(f['value']) * 100))}%/级"
+            extra = _fp.passive_lines(name)   # 2026-11-29 新增补偿（吸血/脱战回复/丹纹…）
+            if extra:
+                line += "；" + "，".join(extra)
+            out.append(line)
     out.append("")
     out.append("　收服后主动技可用「上阵 <技名>」放进四槽，「斗技详情 <技名>」看全文与出处")
     out.append("　" + flame_usage_hint(p))

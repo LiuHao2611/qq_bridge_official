@@ -38,6 +38,7 @@ from . import skill_effects as fx
 from . import skill_rank as rank_mod
 from . import danwen as dw
 from . import flame_view as fview
+from . import flame_passive as fp
 from . import flame_milestone as milestone
 
 log = logging.getLogger("qq_bridge.doupo.card")
@@ -878,6 +879,21 @@ async def render_faction(p: dict) -> bytes | None:
     """「宗门」出图：宗门概览 / 斗技统计 / 代表人物 / 传承异火 / 可转宗门。"""
     return await _render_list("doupo_faction", build_faction_data(p), "斗破宗门", qq=p.get("qq"))
 
+def _flame_skill_note(name: str) -> str:
+    """异火卡每行的「主动/被动」提示行（2026-11-29）。
+
+    招式火：统一走 flame_view._effect_of（剥「已实现」注记、含新增补偿），
+    与「查看 <火名>」详情同源，杜绝「卡面说老文案、详情说新数值」两张皮。
+    数值火（B 线/兽火/新生火）：卡面 sub 已印完整 desc（末尾就是老维度
+    「攻击/炼药每级 +N%」），这里**只补新增补偿**，否则同一数字说两遍、卡更乱。
+    """
+    active, passive = fview._effect_of(name)
+    if active.startswith("主动：无"):
+        lines = fp.passive_lines(name)
+        return ("被动：" + "，".join(lines)) if lines else ""
+    return active + " ｜ " + passive
+
+
 def build_flames_data(p: dict) -> dict:
     """异火列表 → doupo_list 模板参数（2026-11-26 整体重构：只列已收服）。
 
@@ -929,14 +945,30 @@ def build_flames_data(p: dict) -> dict:
         if name == cfg.FLAME_DIYAN:
             if not p.get("diyan"):
                 continue
-            owned.append({"title": name, "right": "已得",
-                          "sub": f["desc"], "note": "", "image": name})
+            owned.append({"title": name, "right": "已得", "sub": f["desc"],
+                          "note": _flame_skill_note(name), "image": name})
             continue
         lv = int(fl.get(name, 0))
         if lv <= 0:
             continue
+        # 2026-11-29：note 拼上主动/被动（flame_view 同源），玩家在异火卡上
+        # 就能看到技能与新增补偿，不必再点进「查看 <火名>」才知道。
+        _need = _need_note(lv, int(f["need"]))
+        _skill = _flame_skill_note(name)
+        _note = _skill + ("　" + _need if _need else "")
         owned.append({"title": name, "right": _lv_right(lv), "sub": f["desc"],
-                      "note": _need_note(lv, int(f["need"])), "image": name})
+                      "note": _note, "image": name})
+
+    # ①-b 剧情/隐藏异火（虚无吞炎等 7 朵）：不在 cfg.FLAMES，早先整段漏列。
+    for name, rec in fp.STORY_FLAMES.items():
+        lv = int(fl.get(name, 0))
+        if lv <= 0:
+            continue
+        _need = _need_note(lv, int(rec["need"]))
+        _skill = _flame_skill_note(name)
+        _note = _skill + ("　" + _need if _need else "")
+        owned.append({"title": name, "right": _lv_right(lv),
+                      "sub": rec.get("desc", ""), "note": _note, "image": name})
 
     # ② 数值异火（B 线） / ③ 兽火+新生异火：desc 本身已写明「炼药成功率每级 +N%」，
     #    不再额外拼一行加成前缀（拼了就是同一个数字说两遍，卡面更乱）。
@@ -944,8 +976,11 @@ def build_flames_data(p: dict) -> dict:
         lv = int(fl.get(f["name"], 0))
         if lv <= 0:
             continue
+        _need = _need_note(lv, int(f["need"]))
+        _skill = _flame_skill_note(f["name"])
+        _note = _skill + ("　" + _need if _need else "")
         owned.append({"title": f["name"], "right": _lv_right(lv),
-                      "sub": f["desc"], "note": _need_note(lv, int(f["need"])),
+                      "sub": f["desc"], "note": _note,
                       "image": f["name"]})
 
     if owned:
