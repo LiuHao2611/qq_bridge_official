@@ -481,6 +481,18 @@ def test_non_damage_skill_shows_multiplier_only():
     assert "期望单击" in " ".join(_rows(d2, "各重威力"))
 
 
+def test_effect_lines_have_no_leading_dot():
+    """效果行的 value 不许带 chip 分隔符「·」——线上「眩晕：·1回合」实拍抓到。"""
+    # 造一个只有时长没有比例的效果（fx.effect_chips 会给出「·N回合」）
+    lines = sv.effect_lines({"effects": [{"t": "stun", "d": 1}]})
+    assert lines, lines
+    assert "眩晕：1回合" in lines, "时长效果没规范化：%s" % lines
+    assert not any("：·" in ln for ln in lines), "效果行仍有重复标点：%s" % lines
+    # 带比例的 chip 不能被误伤
+    pct = sv.effect_lines({"effects": [{"t": "pierce_def", "v": 0.2}]})
+    assert pct and "·" not in pct[0], pct
+
+
 def test_no_zero_width_glyphs():
     """卡面每一个字都必须有字形宽度 —— 零宽字符会**无声消失**。
 
@@ -583,6 +595,7 @@ TESTS = [test_lookup_three_ways, test_lookup_keeps_owned_across_factions,
          test_render_three_skills_two_themes, test_two_themes_really_differ,
          test_unlearned_skill_wording, test_locked_skill_shows_real_threshold,
          test_non_damage_skill_shows_multiplier_only,
+         test_effect_lines_have_no_leading_dot,
          test_no_zero_width_glyphs, test_cur_level_marker_present_and_visible,
          test_render_returns_png_bytes,
          test_manual_command_wiring, test_button_wiring, test_skill_card_buttons]

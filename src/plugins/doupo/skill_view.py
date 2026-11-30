@@ -136,7 +136,11 @@ def effect_lines(entry: dict) -> list[str]:
     lines = []
     for c in chips:
         label = str(c.get("label") or "").strip()
-        val = str(c.get("value") or "").strip()
+        # ``fx.effect_chips`` 的 value 可能以「·」开头（只有时长、没有比例时，
+        # 如 stun 的「·1回合」）——那个中点是给 chip 分栏用的分隔符。这里拼成
+        # 「标签：值」后它就变成「眩晕：·1回合」，标点重复（2026-11-30 线上
+        # 「查看 帝印决」实拍抓到）。只在本层规范化，不动共用的 chip 函数。
+        val = str(c.get("value") or "").strip().lstrip("·").strip()
         lines.append(("%s：%s" % (label, val)) if val else label)
     if not lines:
         lines.append("此技没有附加效果，威力全在基础倍率上。")
