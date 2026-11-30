@@ -22,6 +22,7 @@ _DEFAULT_CARD_BINDS: dict[str, str] = {
     # 必须内置绑定：Config.PIC_THEME 默认 neon，不绑定则拿到深色霓虹装饰。
     # 两个 render 调用点（game_tools/__init__.py:1347/1393）均传此 card 名。
     "星际战甲·紫卡全面分析": "light",
+    "星际战甲·紫卡排行": "light",
 }
 
 

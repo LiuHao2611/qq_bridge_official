@@ -161,6 +161,7 @@ HELP = """🛠 游戏工具箱（# 开头，或直接说口令）
 #紫卡趋势 <武器> —— 本地采样中位价走势（非成交价，首次只有 1 个点）
 #词条价差 <武器> —— 正面词条同分位溢价排行（即时 WFM 挂牌）
 #紫卡融合 [武器] —— 紫卡融合机制 + 融合费用表（Wiki 公式）+ 真实中位价（武器可空）
+#紫卡排行 [-N] —— 紫卡热度排行榜（主武/副武/近战/空战，0洗/已洗 中位+热度+参考价，-N 翻页）
 #接龙 <成语> —— 成语接龙
 #24点 —— 出题，用「#24 表达式」作答
 #答题 —— 二游知识问答，用「#答 A」作答
@@ -196,6 +197,7 @@ GUIDE_TITLES = {
     "倾向": "星际战甲·紫卡倾向",
     "紫卡趋势": "星际战甲·紫卡趋势", "词条价差": "星际战甲·紫卡词条价差",
     "紫卡融合": "星际战甲·紫卡融合",
+    "紫卡排行": "星际战甲·紫卡排行", "紫卡热度": "星际战甲·紫卡排行",
     "赤毒": "星际战甲·市价", "信条": "星际战甲·市价",
     "wiki": "星际战甲·Wiki", "翻译": "星际战甲·翻译",
     "赏金": "星际战甲·赏金", "钢铁赏金": "星际战甲·钢铁之路赏金",
@@ -246,6 +248,8 @@ NATURAL_CMDS = (
     "紫卡融合", "riven融合",
     # ---- 紫卡全面分析（2026-11-06，像素级复刻 Rabbit 完整分析卡）----
     "紫卡全面", "紫卡全面分析", "全面分析", "紫卡完整", "完整分析",
+    # ---- 紫卡热度排行榜（2026-11-30，四大板块 0洗/已洗 中位+热度+参考价）----
+    "紫卡排行", "紫卡热度", "紫卡热度榜", "紫卡热度排行", "riven排行",
 )
 ZERO_ARG_OK = {
     "抽签", "运势", "猜数字", "24点", "答题",
@@ -266,6 +270,7 @@ ZERO_ARG_OK = {
     "猎杀", "archon", "Archon",
     "紫卡融合", "riven融合",
     "紫卡全面", "紫卡全面分析", "全面分析",
+    "紫卡排行", "紫卡热度", "紫卡热度榜", "紫卡热度排行", "riven排行",
 }
 NATURAL_ARG_MAX = 30
 
@@ -1414,6 +1419,44 @@ async def _send_riven_trend(bot: Bot, event: MessageEvent,
         await bot.send(event, "紫卡趋势出图失败：%s：%s" % (type(e).__name__, str(e)[:110]))
 
 
+async def _send_riven_rank(bot: Bot, event: MessageEvent, arg: str) -> None:
+    """紫卡热度排行榜卡：DE 官方周报真数据，四大板块 0洗/已洗 中位+热度+参考价。
+
+    ``arg`` 支持 ``-N`` 翻页（如「紫卡排行 -2」）；失败把原因写进卡面（不编数）。
+    """
+    from .. import pic as pic_mod
+    from ..media import send_pic
+    from . import riven_rank as rr
+
+    ctx = {
+        "user_id": getattr(event, "user_id", 0),
+        "group_id": getattr(event, "group_id", 0),
+        "channel": getattr(event, "channel", "napcat"),
+    }
+    page = 1
+    a = (arg or "").strip()
+    m = __import__("re").search(r"-\s*(\d+)\s*$", a)
+    if m:
+        page = max(1, int(m.group(1)))
+    title = "星际战甲·紫卡排行"
+    try:
+        data = await asyncio.wait_for(rr.rank_data(page=page), timeout=20.0)
+    except Exception as e:  # noqa: BLE001 — 显式失败态，不填「暂无」/估算
+        logger.warning(f"gt_riven_rank_failed: {type(e).__name__}: {e}")
+        _flog.warning(_jlog("gt_riven_rank_failed",
+                            err=type(e).__name__, detail=str(e)[:160]))
+        data = {"status": "error",
+                "error": "获取失败：%s：%s" % (type(e).__name__, str(e)[:110])}
+    try:
+        png = await asyncio.wait_for(
+            pic_mod.render("riven_rank", theme_name=None, card=title,
+                           data=data), timeout=20.0)
+        await asyncio.wait_for(send_pic(ctx, png), timeout=20.0)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"gt_riven_rank_render_failed: {type(e).__name__}: {e}")
+        await bot.send(event, "紫卡排行出图失败：%s：%s" % (type(e).__name__, str(e)[:110]))
+
+
 
 # ---------------------------------------------------------------------------
 # 紫卡全面分析（2026-11-06）：655x1920 像素级复刻 Warframe Rabbit 完整分析卡
@@ -2313,6 +2356,16 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
     if cmd in _full_words:
         await _send_riven_full(bot, event, _full_arg)
         return
+    # 紫卡热度排行榜（2026-11-30）：DE 官方周报，四大板块 0洗/已洗 排行；支持 -N 翻页
+    _rank_words = ("紫卡排行", "紫卡热度", "紫卡热度榜", "紫卡热度排行", "riven排行")
+    _rank_arg = arg
+    if cmd in ("wf", "WF", "星际战甲", "战甲") and arg.split():
+        _rhead, _rtail = arg.split()[0], " ".join(arg.split()[1:])
+        if _rhead in _rank_words:
+            cmd, _rank_arg = "紫卡排行", _rtail
+    if cmd in _rank_words:
+        await _send_riven_rank(bot, event, _rank_arg)
+        return
     if not reply:
         _flog.info(_jlog("gt_dispatch_empty", cmd=cmd))
         return
@@ -2459,6 +2512,10 @@ async def dispatch(cmd: str, arg: str, sk: str) -> str:
     if cmd in ("紫卡全面", "紫卡全面分析", "全面分析"):
         return ("紫卡全面分析：#紫卡全面 <武器> / #紫卡全面 样例 / 发紫卡截图 + #紫卡全面\n"
                 "输出 655×1920 完整分析卡；词条依赖截图 OCR，不编造数值。")
+    if cmd in ("紫卡排行", "紫卡热度", "紫卡热度榜", "紫卡热度排行", "riven排行"):
+        return ("紫卡热度排行榜：发「紫卡排行」出图（主武/副武/近战/空战，"
+                "0洗/已洗 中位+热度+参考价，按 0洗热度降序）\n"
+                "「紫卡排行 -N」翻页（如「紫卡排行 -2」）。")
     if cmd in ("倾向",):
         return await warframe.riven_disposition_text(arg)
     if cmd in ("赤毒", "信条"):
@@ -2853,6 +2910,8 @@ async def _wf_dispatch(arg: str) -> str:
         return "紫卡融合请直接发「#紫卡融合 [武器]」出图（WFM 真实中位价 + Wiki 融合费用表，武器可空）。"
     if sub in ("紫卡全面", "紫卡全面分析", "全面分析", "紫卡完整", "完整分析"):
         return "紫卡全面分析：发紫卡截图 + #紫卡全面，或 #紫卡全面 样例（非实时数据）。"
+    if sub in ("紫卡排行", "紫卡热度", "紫卡热度榜", "紫卡热度排行", "riven排行"):
+        return "紫卡排行请直接发「紫卡排行」出图；「紫卡排行 -N」翻页。"
     if sub in ("推荐", "词条推荐", "洗卡推荐", "紫卡推荐"):
         # 出图命令在主 handler 拦截；此处仅作纯文本入口的用法提示
         return ("紫卡洗卡词条推荐：#洗卡推荐 <武器>（如 #洗卡推荐 执法者）\n"
