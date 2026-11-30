@@ -36,6 +36,7 @@ from . import factions as fac
 from . import realm_lore
 from . import skill_effects as fx
 from . import skill_rank as rank_mod
+from . import skill_view as sv
 from . import danwen as dw
 from . import flame_view as fview
 from . import flame_passive as fp
@@ -1913,6 +1914,140 @@ async def render_flame_detail(p: dict, name: str) -> bytes | None:
     if not data:
         return None
     return await _render_list("doupo_item", data, CARD_FLAME_NAME, qq=p.get("qq"))
+
+
+CARD_SKILL_NAME = "斗破斗技详情"
+
+
+def build_skill_detail_data(p: dict, name: str) -> dict | None:
+    """「查看 八极崩」斗技详情卡参数（2026-11-30 用户：
+
+    「查看斗技功能，比如查看 八极崩，就展示斗技来源描述，和斗技数值效果，
+    还有0级满级数值等等」）。
+
+    与丹药/火焰详情共用 ``doupo_item`` 模板（同一套分段语言）。斗技**没有美术图**，
+    所以不出头像格 —— 模板查不到 ``image`` 就整段不画，这是既有的降级路径，
+    不拿品阶几何图充数（那会让玩家以为漏了图）。
+
+    内容顺序按用户点名要的三件排：数值效果 → **各重威力阶梯** → 来源描述。
+    阶梯就是「0 级到满级」在数值上的真身：游戏里学即 Lv1（没有 Lv0，
+    ``skill_mult`` 与 ``p["skills"]`` 缺省都是 1 起），所以给 Lv1 → 满级的完整表。
+
+    数值口径：``skill_view.dmg_at``（= 战斗取招的 ``sk_mod.skill_mult`` × 暴击期望），
+    与「我的斗技」卡同源，**未计目标防御**——卡面必须写明，否则玩家会拿卡面数字
+    跟战斗实际掉血对不上。
+    """
+    hit, lookup = sv.skill_lookup(p, name)
+    if not hit:
+        return None
+    lv = sv.level_of(p, hit)
+    mx = sv.rank_max(hit)
+    owned = sv.owned_names(p)
+    state = sv.state_of(p, hit, owned)
+    # 没领悟的技等级只是「学了就是 Lv1」，写「当前 Lv1」会让玩家以为自己已经会了
+    # （2026-11-30 实拍抓到：疾风刺 未领悟，卡面写「当前 Lv1」「修为到 Lv1 后学」）。
+    learned = hit["name"] in owned
+    cur_tag = "当前" if learned else "领悟后"
+    table = sv.level_table(p, hit, lv)
+    cur_mult = float(hit["dmg"]) * (1 + 0.2 * (lv - 1))
+    max_mult = float(hit["dmg"]) * (1 + 0.2 * (mx - 1))
+    cur_dmg = sv.dmg_at(p, hit, lv)
+    max_dmg = sv.dmg_at(p, hit, mx)
+
+    groups: list[dict] = []
+
+    # ---- 一、数值效果 ------------------------------------------------------
+    mp_pct = int(round(cfg.skill_mp_frac(hit["tier"], int(p.get("lv", 1))) * 100))
+    num_rows = ["斗气 气海 %d%% ｜ 冷却 %s 回合 ｜ 基础倍率 %d%%"
+                % (mp_pct, hit.get("cd", "-"), int(round(float(hit["dmg"]) * 100)))]
+    #: 真打得出去的技才谈「单击伤害」；身法/增益/技艺的倍率不是伤害，
+    #: 拿它乘属性算出的「期望单击」是假数字（2026-11-30 真档实拍：风雷动是身法，
+    #: 数值段写着「不看倍率看效果」，下一段却列出 21 万「期望单击」，自相矛盾）。
+    dmg_skill = hit.get("kind") in ("攻击", "控制", "召唤", "秘法")
+    if dmg_skill:
+        if lv >= mx:
+            num_rows.append("%s Lv%d 已圆满：倍率 %d%% · 期望单击 %s"
+                            % (cur_tag, mx, int(round(max_mult * 100)),
+                               sv.money(max_dmg)))
+        else:
+            num_rows.append("%s Lv%d：倍率 %d%% · 期望单击 %s"
+                            % (cur_tag, lv, int(round(cur_mult * 100)),
+                               sv.money(cur_dmg)))
+            num_rows.append("满级 Lv%d：倍率 %d%% · 期望单击 %s（再升 %d 重，倍率 +%d%%）"
+                            % (mx, int(round(max_mult * 100)), sv.money(max_dmg),
+                               mx - lv,
+                               int(round((max_mult / max(cur_mult, 1e-6) - 1) * 100))))
+    else:
+        num_rows.append("非直接伤害技（增益/功能），不看倍率看效果")
+    groups.append({"name": "数值", "rows": num_rows})
+
+    # ---- 二、各重威力（Lv1 → 满级完整阶梯） --------------------------------
+    # ⚠️ 只用 17px 有字形的记号：初版这里是「◀」，实测该字符在正文字体里**零宽**
+    # （``UI.tw("◀",17,"regular")==0``），渲出来直接消失 —— 玩家看到的「你当前在
+    # 哪一重」标识无声丢掉了。``▲``/``满`` 均有字形，且记号含义写在下面注脚里。
+    # 没领悟的技不标 ▲：那是「学了才在 Lv1」，不是玩家已经在的位置。
+    # 非伤害技只列倍率，标题也从「威力」改成「倍率」——不印看不懂的假伤害。
+    cells = []
+    for r in table:
+        if dmg_skill:
+            s = "Lv%d %s" % (r["lv"], sv.money(r["dmg"]))
+        else:
+            s = "Lv%d %d%%" % (r["lv"], int(round(r["mult"] * 100)))
+        if r["cur"] and learned:
+            s += "▲"
+        if r["maxed"]:
+            s += "满"
+        cells.append(s)
+    step_rows = ["   ｜   ".join(cells[i:i + 3]) for i in range(0, len(cells), 3)]
+    # 用户问的是「0 级到满级」：本作学即 Lv1，没有 0 级（skill_mult 与存档缺省都是
+    # 1 起）。这一行必须写死，否则玩家会以为漏了一行 Lv0。
+    step_rows.append("▲ 你当前所在重数 ｜ 满 = 满级（看阶位：黄5·玄6·地7·天8）")
+    step_rows.append("学即 Lv1（本作无 0 级），每重 +20%")
+    if dmg_skill:
+        step_rows.append("期望单击按你当前属性算，未计目标防御")
+    else:
+        step_rows.append("非伤害技只看倍率，实战效果见「效果」段")
+    groups.append({"name": "各重威力" if dmg_skill else "各重倍率",
+                   "rows": step_rows})
+
+    # ---- 三、效果（结构化词条 + 代价） -------------------------------------
+    groups.append({"name": "效果", "rows": sv.effect_lines(hit)})
+
+    # ---- 四、施展（原著描写，去掉末尾「限制：」因为代价已单列） ------------
+    body = fx.desc_without_gate(str(hit.get("desc") or "")).strip()
+    if body:
+        groups.append({"name": "施展", "rows": [body]})
+
+    # ---- 五、来历 ----------------------------------------------------------
+    src = sv.clean_source(hit.get("source"))
+    if src:
+        groups.append({"name": "来历", "rows": [src]})
+
+    sub = " · ".join([str(hit.get("rank") or ""), str(hit.get("kind") or ""),
+                      str(hit.get("scope") or ""),
+                      "Lv%d/%d" % (lv, mx), state])
+    if learned and lv < mx:
+        tip = ("升级 %s 需 %s ×%d ｜ 发「斗技」看名录 · 发「上阵」换四槽"
+               % (hit["name"], cfg.SKILL_UP_ITEM,
+                  core.skill_up_cost(lv, hit)))
+    elif learned:
+        tip = "已到 %d 级圆满 ｜ 发「斗技」看名录 · 发「上阵」换四槽" % mx
+    elif hit.get("unlocked"):
+        # 已解锁但没学：别再写「修为到 Lv1」（实拍抓到的假门槛），那是已满足的条件。
+        tip = "尚未领悟：发「学斗技」随机领悟 ｜ 发「斗技」看名录"
+    else:
+        tip = ("未解锁：修为到 Lv%d 后可学 ｜ 发「斗技」看名录"
+               % int(hit.get("unlock", 1) or 1))
+    return {"title": hit["name"], "subtitle": sub,
+            "groups": groups, "tip": tip}
+
+
+async def render_skill_detail(p: dict, name: str) -> bytes | None:
+    """「查看 <技名>」出图入口；不是斗技或渲染失败返回 None（调用方给文本引导）。"""
+    data = build_skill_detail_data(p, name)
+    if not data:
+        return None
+    return await _render_list("doupo_item", data, CARD_SKILL_NAME, qq=p.get("qq"))
 
 
 async def render_craft_for(report: dict | None, qq: str | None = None) -> bytes | None:

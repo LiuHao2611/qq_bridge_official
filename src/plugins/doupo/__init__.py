@@ -38,6 +38,7 @@ from . import commands
 from . import card
 from . import avatar
 from . import core
+from . import skill_view as sv
 from . import store as store_mod
 from . import puppet_store as puppet_store_mod
 
@@ -891,8 +892,20 @@ async def _(event: Event):
     if not name and arg:
         flame_name = next((n for n in commands._fview.all_flame_names()
                            if arg in n or n in arg), "")
+    # 2026-11-30 用户「查看斗技功能，比如查看 八极崩，就展示斗技来源描述，和斗技
+    # 数值效果，还有 0 级满级数值等等」：斗技名既不在物品表也不在火焰全集，上面
+    # 两条都会落空。命中斗技池就出详情卡，与丹药/火焰同一套 doupo_item 版式。
+    # 查找/定级/算伤害全部走 skill_view（唯一真源），这里只负责接线。
+    p = None
     try:
         p = await store.get_player(qq)
+    except Exception as e:  # noqa: BLE001 — 取档失败按「没有玩家」处理，下面自然走文本
+        logger.warning("斗破详情取档异常，降级纯文本：%s: %s", type(e).__name__, e)
+    skill_name = ""
+    if p and not name and not flame_name and arg:
+        hit, _ = sv.skill_lookup(p, arg)
+        skill_name = str((hit or {}).get("name") or "")
+    try:
         if p and name:
             png = await card.render_item_detail(p, name)
             card_key = "item:%s" % name
@@ -900,12 +913,20 @@ async def _(event: Event):
             png = await card.render_flame_detail(p, flame_name)
             if png:
                 card_key = "flame:%s" % flame_name
+        elif p and skill_name:
+            png = await card.render_skill_detail(p, skill_name)
+            if png:
+                card_key = "skill:%s" % skill_name
     except Exception as e:  # noqa: BLE001
         logger.warning("斗破详情卡渲染异常，降级纯文本：%s: %s",
                        type(e).__name__, e)
     if png:
         await finish_card(view_cmd, event, png, card_key, "doupo_item.png")
         return
+    if skill_name:
+        # 出图失败也得给真内容：斗技详情的文本与卡面同源（都走 skill_view），
+        # 不能退到 cmd_view 那句「没找到这件东西」——技明明存在，只是没渲出来。
+        txt = await commands.cmd_skill_info(store, qq, skill_name)
     await view_cmd.finish(txt)
 
 

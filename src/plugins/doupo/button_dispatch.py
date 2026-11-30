@@ -310,6 +310,7 @@ async def dispatch_button(bot: Any, full_ctx: dict, cmd: str,
     # qq_interaction 调用时 nonebot 已初始化、doupo 已加载。
     from . import commands as cmd_mod  # noqa: PLC0415
     from . import card as card_mod  # noqa: PLC0415
+    from . import skill_view as sv  # noqa: PLC0415
     # ⚠️ 必须 from .store import STORE，不能 from . import store：
     # doupo/__init__.py 里有模块级 `store = store_mod.STORE`，包属性 `store`
     # 已被 Store 实例遮蔽，`from . import store` 会拿到实例而非子模块。
@@ -410,11 +411,29 @@ async def dispatch_button(bot: Any, full_ctx: dict, cmd: str,
             elif card_key == "use_text" and cmd == "查看":
                 # 手打「查看 X」出物品详情卡；点「查看」按钮不能只回一段文字
                 # （同一个动作两种结果，玩家会以为按钮坏了）。
-                _nm = cmd_mod.item_lookup((arg_override or "").strip())
+                # 2026-11-30：手打路径已扩到「物品 → 火焰 → 斗技」三段（见
+                # __init__.view_cmd），按钮这条必须同序同结果，否则同一次点击
+                # 手打能出卡、点按钮只出文字。
+                _a = (arg_override or "").strip()
+                _nm = cmd_mod.item_lookup(_a) if _a else ""
                 if _nm and p:
                     png = await card_mod.render_item_detail(p, _nm)
                     if png:
                         send_key = "item:%s" % _nm
+                elif _a and p:
+                    _f = next((n for n in cmd_mod._fview.all_flame_names()
+                               if _a in n or n in _a), "")
+                    if _f:
+                        png = await card_mod.render_flame_detail(p, _f)
+                        if png:
+                            send_key = "flame:%s" % _f
+                    else:
+                        _hit, _ = sv.skill_lookup(p, _a)
+                        _s = str((_hit or {}).get("name") or "")
+                        if _s:
+                            png = await card_mod.render_skill_detail(p, _s)
+                            if png:
+                                send_key = "skill:%s" % _s
             else:
                 renderer = getattr(card_mod, _CARD_RENDER.get(card_key, "render_" + card_key), None)
                 if p and renderer is not None:

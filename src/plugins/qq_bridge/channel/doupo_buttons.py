@@ -636,6 +636,17 @@ def buttons_for_card(card_key: str) -> tuple[Btn, ...]:
     # card_key = "item:<丹名>" → 按该丹配方生成带参按钮；非丹药走普通 item。
     if k.startswith("item:"):
         return _item_detail_buttons(k[len("item:"):].strip())
+    # 2026-11-30 斗技详情卡（card_key = "skill:<技名>"）：看完这门技最自然的下一步
+    # 就是升它 / 装上四槽 / 回名录挑下一门。三颗都带参走 custom 哨兵
+    # （「升级 <技名>」在 button_dispatch._PLAN 已登记 → dispatch_custom 带参分发），
+    # 不进 CARD_ACTIONS 的零编造守门；未知技名/空名一律退回空按钮，不猜。
+    if k.startswith("skill:"):
+        _sk = k[len("skill:"):].strip()
+        if not _sk:
+            return ()
+        return (Btn(_fit_label("升级", _sk), DOUPO_CUSTOM_PREFIX + "升级 " + _sk, False),
+                Btn("上阵", "上阵", False),
+                Btn("斗技", "斗技", False))
     # 2026-11-25 自动爬塔确认卡：两个带参按钮（随机加成/无加成）。
     # 不经 CARD_ACTIONS 的零编造守门（data 是 custom 哨兵，非 canonical 口令）；
     # head「自动爬塔」在 button_dispatch._PLAN 登记，点击走 dispatch_custom 带参。

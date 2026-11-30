@@ -40,6 +40,7 @@ from . import flame_view as _fview
 from . import flame_passive as _fp
 from . import skill_book as book
 from . import skill_rank as rank_mod
+from . import skill_view as sv
 from . import tower_data as td
 from . import tower_session as ts
 from . import weekly_data as wd
@@ -1287,37 +1288,24 @@ async def cmd_skill_info(store, qq, name) -> str:
     if not p:
         return NOT_ENTERED
     name = (name or "").strip()
-    pool = core.skill_pool(p)
-    # 2026-11-26：已领悟的跨宗技（转宗保留）与异火技必须能看细节；
-    # 旧代码只查本宗池，斗技卡明明列着「帝印决」，详情却说「不属于你的宗门」。
-    owned = core.equippable_entries(p)
-    lookup = owned + [e for e in pool if e["name"] not in {x["name"] for x in owned}]
+    # 查找/定级/算伤害全部走 skill_view（唯一真源）。2026-11-26 事故：斗技卡里
+    # 明明白白列着「帝印决」，详情却说「不属于你的宗门」——两处各写一份池子造成的。
+    hit, lookup = sv.skill_lookup(p, name)
     if not lookup:
         return "你还没有斗技。"
     if not name:
         return ("用法：斗技详情 <技名>\n可选：" + "、".join(e["name"] for e in lookup))
-
-    hit = next((e for e in lookup if e["name"] == name), None) or next(
-        (e for e in lookup if name in e["name"] or e["name"] in name), None)
     if not hit:
         book_hit = book.get(name)
         if book_hit is None:
             return "无此斗技。可查看：" + "、".join(e["name"] for e in lookup)
         return f"【{book_hit['name']}】不属于你的宗门，尚未领悟，无法查看细节。"
 
-    lv = int((p.get("skills") or {}).get(hit["name"], 1))
-    st = core.stats(p)
-    raw = (st["力量"] * 0.5 + st["斗气"] * 1.5) * float(hit["dmg"]) * (1 + 0.2 * (lv - 1))
-    dmg = int(round(raw * (1 + core.crit_rate(p) / 100.0 * 0.5)))
+    lv = sv.level_of(p, hit)
+    dmg = sv.dmg_at(p, hit, lv)
     # 状态口径与「斗技」卡逐字同源：已领悟但未上阵的技不能再写「可学」，
     # 否则玩家刚在卡上看到「已领悟」，详情又说「可学」，又是一对前后矛盾。
-    owned_names = {e["name"] for e in owned}
-    if hit.get("equipped"):
-        state = "★上阵"
-    elif hit["name"] in owned_names:
-        state = "已领悟（未上阵）"
-    else:
-        state = "可学（未领悟）" if hit.get("unlocked") else "未解锁"
+    state = sv.state_of(p, hit)
 
     # 只有真打得出去的技才显示伤害系数；功法/增益/技艺的 130% 是倍率不是伤害，写出来会误导
     nfmt = (f"斗气 {int(round(cfg.skill_mp_frac(hit['tier'], int(p.get('lv', 1))) * 100))}%·气海"
