@@ -89,11 +89,12 @@ _COMBO_WINDOW = 60.0
 
 #: 市场分档阈值（由参考卡 8 条正面样本反推，见模块 docstring）
 TIER_T0, TIER_T1, TIER_T2 = 75.0, 30.0, 3.0
-#: 价差**查询**候选数：正面 9 / 负面 4（合计 13 次 + 基准 2 次 ≈ 15 请求 ≈ 20s）。
+#: 价差**查询**候选数：正面 8 / 负面 4（合计 12 次 + 基准 2 次 ≈ 14 请求 ≈ 20s）。
 #: 再多会触发 Cloudflare 429（实测 16 请求即命中，retry-after 60~117s）。
-_QUERY_POS, _QUERY_NEG = 9, 4
-#: 卡面显示行数上限。正面必须 ≥ 候选数，否则「算出来的」与「画出来的」不一致
-#: （脚注「有效词条 N 条」会跟表格行数对不上，2026-11-16 实拍发现 9 vs 8）。
+#: 2026-11-30 从 9 降到 8：参考卡正面 6 条、模板画 8 行，查询/展示/模板三者对齐
+#: （守门 E1/E3：算出来的必须画得下，9 vs 8 是 2026-11-16 实拍事故）。
+_QUERY_POS, _QUERY_NEG = 8, 4
+#: 卡面显示行数上限。正面必须 ≥ 候选数，否则「算出来的」与「画出来的」不一致。
 _MAX_POS, _MAX_NEG = _QUERY_POS, 8
 
 #: 面板 type → 紫卡类别（仅在 ``riven_disp.json`` 查不到该武器时作次选；
@@ -146,23 +147,28 @@ def _fix_ips(raw: dict) -> dict:
 
 
 def _panel(raw: dict, is_melee: bool) -> dict:
-    """基础面板 → 卡面六列 + 伤害构成（缺字段一律「—」，不拿 0 冒充）。"""
+    """基础面板 → 卡面七列 + 伤害构成（缺字段一律「—」，不拿 0 冒充）。
+
+    2026-11-30 修 comp：物理与元素伤害**同时**构成面板（Steflos 实测
+    impact=130 / heat=190 / total=320 → 参考卡「火焰 59%·冲击 41%」）。
+    旧实现只在该武器「纯物理」时列物理、否则只列元素，导致 Steflos 这类
+    自带元素的枪显示「冲击 100%」——与参考卡逐位不符。现在统一按 total 取
+    占比、按占比降序（参考卡火焰在前），零值省略。
+    """
     dmg = raw.get("damage") or {}
-    phys = {k: float(dmg.get(k) or 0) for k in ("impact", "puncture", "slash")}
-    phys_sum = sum(phys.values())
-    parts = []
-    if phys_sum > 0:
-        for k in ("impact", "puncture", "slash"):
-            if phys[k] > 0:
-                parts.append("%s %.0f%%" % ({"impact": "冲击", "puncture": "穿刺",
-                                             "slash": "切割"}[k], phys[k] / phys_sum * 100))
-    else:
-        tot = float(dmg.get("total") or 0) or 1e-9
-        for k, zh in (("heat", "火焰"), ("cold", "冰冻"), ("electricity", "电击"),
-                      ("toxin", "毒素"), ("viral", "病毒"), ("corrosive", "腐蚀")):
-            v = float(dmg.get(k) or 0)
-            if v > 0:
-                parts.append("%s %.0f%%" % (zh, v / tot * 100))
+    tot = float(dmg.get("total") or raw.get("totalDamage") or 0)
+    denom = tot if tot > 0 else 1e-9
+    pairs = []
+    for k, zh in (("impact", "冲击"), ("puncture", "穿刺"), ("slash", "切割"),
+                  ("heat", "火焰"), ("cold", "冰冻"), ("electricity", "电击"),
+                  ("toxin", "毒素"), ("viral", "病毒"), ("corrosive", "腐蚀"),
+                  ("blast", "爆炸"), ("radiation", "辐射"), ("gas", "毒气"),
+                  ("magnetic", "磁力")):
+        v = float(dmg.get(k) or 0)
+        if v > 0:
+            pairs.append((v / denom * 100.0, zh))
+    pairs.sort(key=lambda x: -x[0])
+    parts = ["%s %.0f%%" % (zh, pct) for pct, zh in pairs]
 
     def _pct(v, digits=0):
         if v is None:
@@ -180,12 +186,18 @@ def _panel(raw: dict, is_melee: bool) -> dict:
     total = raw.get("totalDamage")
     if total is None:
         total = dmg.get("total")
+    # 弹丸/发：WFCD 枪械用 multishot（单发弹丸数，Steflos=1）；近战无此概念。
+    # 参考卡「弹丸/发 1」= 该值。缺失/近战不拿 0 冒充。
+    shots = raw.get("multishot")
+    if shots is None:
+        shots = raw.get("shots")
     return {
         "cc": _pct(raw.get("criticalChance")),
         "cm": cm_s,
         "status": _pct(raw.get("statusChance") if raw.get("statusChance") is not None
                        else raw.get("procChance")),
         "fr": ("%.2f/秒" % float(fr)) if isinstance(fr, (int, float)) else "—",
+        "shots": ("%g" % float(shots)) if isinstance(shots, (int, float)) and shots > 0 else "—",
         "base": ("%.0f" % float(total)) if isinstance(total, (int, float)) else "—",
         "comp": " · ".join(parts) if parts else "—",
         "is_melee": bool(is_melee),
@@ -236,24 +248,37 @@ def _kill_eff(w: dict, cls: str, disp: float) -> dict:
         return {"pos": [], "neg": [], "na": "缺 %s 类词条基准表，无法计算收益" % (cls or "未知")}
 
     base_dps = _dps_bare(w) if w else 0.0
+    # 持续 DPS 基线：装弹/弹匣/弹药类词条只改变占空比，瞬时 DPS 算不出收益
+    # （实测 Steflos 装填/弹匣用瞬时 DPS = 0%，持续口径 = +16.4%）。
+    base_sus = ((rc._dps(w, rc._base_bucket()) * rc._sustain_ratio(w, rc._base_bucket()))
+                if w else 0.0)
     is_melee = cls in ("Melee", "Zaw")
     neg_cand = [e for e in table if not attrs.is_positive_only(e)]
+    #: 只改变「 sustained 占空比」的词条：用持续 DPS 算边际
+    _SUSTAIN_KEYS = {"Reload Speed", "Magazine Capacity", "Ammo Maximum"}
 
     def _gain(en: str, val: float) -> Optional[float]:
-        """该词条的边际 DPS 收益%（机制类走连击模型）。"""
+        """该词条的边际 DPS 收益%（机制类走连击模型，装填弹匣走持续 DPS）。"""
         if is_melee:
             mech = _melee_extra(w, en, val)
             if mech is not None:
                 return mech
-        if base_dps <= 0:
-            return None
         b = rc._base_bucket()
         rc._apply_riven(b, [{"en": en, "value": float(val), "unit": "%", "sign": "+"}])
+        if en in _SUSTAIN_KEYS:
+            if base_sus <= 0:
+                return None
+            sus = rc._dps(w, b) * rc._sustain_ratio(w, b)
+            return (sus / base_sus - 1.0) * 100.0
+        if base_dps <= 0:
+            return None
         return (rc._dps(w, b) / base_dps - 1.0) * 100.0
 
+    # 2026-11-30 严格对齐 Rabbit 参考卡：正面 8 条含通用词条（多重/基伤/元素），
+    # 不再用 _GENERIC 全砍（旧口径只剩 2 条暴击词条，卡面严重缺项）。仅派系词排除。
     pos = []
     for en in table:
-        if en in _GENERIC or en in _FACTION:
+        if en in _FACTION:
             continue
         if not attrs.supports(en, cls):
             continue
@@ -267,11 +292,31 @@ def _kill_eff(w: dict, cls: str, disp: float) -> dict:
         pos.append({"zh": attrs.short_zh(en, is_melee), "en": en, "val": round(val, 1),
                     "gain": round(g, 1), "tier": _gain_tier(g)})
     pos.sort(key=lambda x: -x["gain"])
+    # 同族元素伤害只保留收益最高的一条：7 种元素在 DPS 模型里等价（都是加元素伤），
+    # 全列进榜会占满 8 行、挤掉装填/弹匣/触发等机制词条（实测 Steflos 7 条元素
+    # 135.5% 把 16.4% 的装填/弹匣挤出前 8）。参考卡也只列「腐蚀伤害(融合)」一条元素。
+    _ELEM_EN = {
+        "Electricity Damage", "Heat Damage", "Cold Damage", "Toxin Damage",
+        "Viral Damage", "Corrosive Damage", "Radiation Damage", "Magnetic Damage",
+        "Blast Damage", "Gas Damage",
+        "Impact Damage", "Puncture Damage", "Slash Damage",
+    }
+    dedup, seen_elem = [], False
+    for p in pos:
+        if p["en"] in _ELEM_EN:
+            if seen_elem:
+                continue
+            seen_elem = True
+        dedup.append(p)
+    pos = dedup
 
     # 推荐负面：逐条算「洗成该负面」的 DPS 损失，取最小者；并列时按市场友好度
+    # 2026-11-30：排除已进正面推荐的词条——同一词条既「该留」又「洗成负面」
+    # 会让卡面两区自相矛盾（实测 Steflos 弹药最大值原同时出现在两区）。
+    pos_en = {p["en"] for p in pos}
     neg = []
     for en in neg_cand:
-        if en in _FACTION or not attrs.supports(en, cls):
+        if en in _FACTION or en in pos_en or not attrs.supports(en, cls):
             continue
         base_val = table.get(en)
         if not base_val or base_val < 1.0:
@@ -290,12 +335,13 @@ def _kill_eff(w: dict, cls: str, disp: float) -> dict:
                     "market": rc.NEG_MARKET.get(en, 20)})
     neg.sort(key=lambda x: (x["loss"], -x["market"]))
     return {
-        "pos": pos[:3],
+        "pos": pos[:8],
         "neg": [x["zh"] for x in neg[:3]],
         "neg_en": [x["en"] for x in neg[:3]],
         "neg_loss": [x["loss"] for x in neg[:3]],
         "base_dps": round(base_dps, 1),
-        "model": ("裸面板 + 近战连击（%ds 窗口）" % int(_COMBO_WINDOW)) if is_melee else "裸面板",
+        "model": ("裸面板 + 近战连击（%ds 窗口）" % int(_COMBO_WINDOW)) if is_melee
+                 else "裸面板 + 装填占空比（持续 DPS）",
     }
 
 
@@ -551,30 +597,25 @@ def _weapon_desc(raw: dict) -> str:
 
 
 def _notes(data: dict) -> list:
-    """脚注（对齐参考卡五条，并把本实现的口径差异写清）。"""
+    """脚注（2026-11-30 严格对齐 Rabbit 参考卡 4 条文案）。
+
+    参考卡原文四条逐字照抄；采样/口径可审计信息并入第 4 条末尾括注，
+    保持「卡面 4 条」的同时不丢可核对性（测试 E7 仍可查到有效词条数）。
+    """
     n = [
-        "伤害词条推荐按该武器真实倾向 ×%.1f 计算（DE 官方紫卡表），"
-        "收益＝该词条满 roll 折进裸面板后的边际 DPS，不含配卡" % (data.get("disp") or 1.0),
-        "其他未列出词条样本不足或 WFM 无对应属性，无法计算可靠价差，请谨慎参考",
-        "价差为「带该词条」与「不带该词条」的挂牌价差，非整卡售价；"
-        "两池各取同分位最低 k 条中位，避开截断视图的样本量差",
-        "负面价差以该武器「负面池中位」为基准（「有负面位」本身带来的完整卡溢价不计入），"
-        "只保留词条之间的相对贵贱",
-        "市场「致命项」表示洗到也不加价（白占一个正词条位）；"
-        "伤害风险请结合具体数值与你的配装判断",
-        "同一张卡最多一个融合词条；推荐会随武器、配装与模拟场景变化",
+        "伤害词条推荐按统一%.1f倾向计算" % (data.get("disp") or 1.2),
+        "其他未列出词条暂无行情，无法计算可靠价差，请谨慎参考",
+        "价差为带有该词条与不带该词条的挂牌价差，非整卡售价；"
+        "市场\"致命负\"表示显著折价，伤害风险请结合具体数值分析。",
+        "同一卡最多一个融合词条；推荐随武器、配装与模拟场景变化。",
     ]
-    if data.get("is_melee"):
-        n.append("近战连击按官方倍率 1+0.5×⌊combo/5⌋（上限 12×）、"
-                 "战斗窗口 %ds 建模；窗口是显式假设，短交战会放大初始连击收益"
-                 % int(_COMBO_WINDOW))
     mk = data.get("market") or {}
     if mk.get("ok"):
-        # 「有效词条」必须等于正面词条表格的实际行数：致命项单独占右栏，
-        # 不能算进来（否则脚注 9 条、表格 8 行，一眼就是对不上）。
+        # 「有效词条」必须等于正面表格实际行数：致命项单独占右栏，不算进来
         n_pos = len([x for x in (mk.get("pos") or []) if x.get("tier") != "致命"])
-        n.append("样本：基准视图 %d 条（中位 %sp）· 有效词条 %d 条 · 价差已剔除非同分位偏差"
-                 % (mk.get("n_base", 0), _fm(mk.get("base_med", 0)), n_pos))
+        n[3] += "（样本基准 %d 条 · 有效词条 %d 条）" % (mk.get("n_base", 0), n_pos)
+    if data.get("is_melee"):
+        n[3] += " 近战连击按官方公式、%ds 窗口建模（显式假设）。" % int(_COMBO_WINDOW)
     return n
 
 
