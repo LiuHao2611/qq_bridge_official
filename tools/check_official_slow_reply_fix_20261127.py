@@ -62,6 +62,22 @@ def main() -> int:
         has_try = any(isinstance(n, ast.Try) for n in ast.walk(fns["warm_once"]))
         check(has_try, "warm_once 内部有 try 兜底异常")
 
+    # --- A2. 失败降噪（2026-11-30：告警面板被 keepwarm_fail 糊满）---
+    print("[A2] 失败降噪与单轮重试")
+    check("_COLD_RETRY" in d and "_RETRY_DELAY" in d,
+          "单轮内短重试（线上 12.8% 失败是单发丢包，重试即救回）")
+    check("_RETRY_BACKOFF" in d,
+          "重试带退避（0.25s 固定等待实测不够，会撞在同一个失败窗口里）")
+    check("_warn_after" in d and "OFFICIAL_DNS_KEEPWARM_WARN_AFTER" in d,
+          "连续失败阈值可配（默认 3 轮 ≈2.25min 才算真故障）")
+    check("official_dns_keepwarm_miss" in d,
+          "偶发失败降为 INFO(keepwarm_miss)，不再污染 WARN/ERROR 面板")
+    check("official_dns_keepwarm_recovered" in d, "恢复时补一条 recovered，日志自证故障结束")
+    check("streak" in d, "升级告警时携带连续失败轮数")
+    # WARN 事件只有一个产出点（_report 的升级分支）；start 失败那条属另一件事，另算
+    check(d.count("official_dns_keepwarm_fail") == 1,
+          "fail 事件只有一个产出点（升级分支），没有第二处无节制告警")
+
     # --- B. 插件生命周期挂钩 ---
     print("[B] startup/shutdown 挂钩")
     ini = src(INIT)

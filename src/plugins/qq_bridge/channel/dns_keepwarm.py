@@ -25,6 +25,8 @@
 契约：
   * 只做域名解析（getaddrinfo），**不建 TCP、不鉴权、不发消息、不碰账号**；
   * 任何异常只记日志，绝不让保活任务把事件循环搞崩；
+  * 失败先单轮短重试；**连续 3 轮**（≈2.25min）才升 WARNING，偶发降 INFO ——
+    见下方「失败降噪与单轮重试」注释块（线上 12.8% 的失败是单发丢包，不是故障）；
   * 可用 ``OFFICIAL_DNS_KEEPWARM=false`` 一键关闭；周期可配。
 """
 from __future__ import annotations
@@ -78,22 +80,108 @@ def keepwarm_interval() -> float:
     return min(3600.0, max(10.0, val))
 
 
+# ---------------------------------------------------------------------------
+# 失败降噪与单轮重试（2026-11-30 加，起因：告警面板被这条 WARN 糊满）
+#
+# 线上实测（service.err.log，本次进程生命周期）：5343 轮 tick、1365 条 WARN，
+# 约 12.8% 的解析瞬时失败，全是 ``[Errno -3] Try again``（EAI_AGAIN）。
+# 而同一时期的 ``official_send_connect_retry`` 只有 29 次 —— 说明**业务没受影响**：
+# 缓存由每 45s 的那 87% 成功轮次维持着，单轮丢一拍根本等不到 TTL 过期。
+#
+# 为什么会瞬时失败：NetworkManager 起 dnsmasq 时带 ``--clear-on-reload``，
+# 链路一有风吹草动（WiFi 省电、漫游、上游 223.5.5.5 偶发丢包）就清缓存再向上游
+# 重查；恰好那一包 UDP 丢了，musl 直接回 EAI_AGAIN。属**单发丢包型**，重试即好。
+#
+# 所以两个动作，都不碰业务路径：
+#   1. 单轮内短等退避重试两次（0.4s → 1.2s）—— 熬过常见丢包/重传窗口；
+#   2. 只有「连续 N 轮都失败」才升 WARNING（默认 3 轮 ≈ 2.25 分钟真故障），
+#      其余降 INFO（事件名 keepwarm_miss，不进告警面板）。
+# 恢复时补一条 recovered，让日志能自证「故障已结束」，不用人去数行。
+# ---------------------------------------------------------------------------
+
+#: 单轮内额外重试次数（2 = 失败后最多再试两次）
+_COLD_RETRY = 2
+#: 第一次重试前等待（秒）。第一版是 0.25s，上线实测发现不够：11:04:17 那条 miss
+#: 就是 0.25s 后又撞在同一个失败窗口里（下轮 tick 才恢复）。放宽到 0.4s 起退避。
+_RETRY_DELAY = 0.4
+#: 退避倍数：第二次重试前等 _RETRY_DELAY * _RETRY_BACKOFF = 1.2s。
+#: 最坏情况单域名 1.6s、单轮 3.2s —— 都在后台任务里串行等待，45s 周期下可忽略。
+_RETRY_BACKOFF = 3.0
+
+
+def _warn_after() -> int:
+    """连续失败到第几轮才升 WARNING（OFFICIAL_DNS_KEEPWARM_WARN_AFTER，默认 3）。"""
+    try:
+        val = int(os.environ.get("OFFICIAL_DNS_KEEPWARM_WARN_AFTER", "3"))
+    except (TypeError, ValueError):
+        return 3
+    return max(1, min(100, val))
+
+
+#: 各域名当前连续失败轮数（成功即清零）。模块级，跨 tick 累计。
+_fail_streak: dict[str, int] = {}
+
+
+async def _resolve_once(domain: str, loop: Any) -> tuple[bool, str, str]:
+    """解析一次域名（失败按 _COLD_RETRY 短等重试）。
+
+    返回 ``(ok, 异常类名, 异常摘要)``；成功时后两项为空串。
+    **只做 getaddrinfo**，不建立任何 TCP 连接 —— 这是本模块的硬契约。
+    """
+    err_name = ""
+    err_detail = ""
+    for attempt in range(_COLD_RETRY + 1):
+        try:
+            await loop.getaddrinfo(domain, 443, type=1)  # type 1 = SOCK_STREAM
+            return True, "", ""
+        except Exception as e:  # noqa: BLE001 — 单域名失败不升级
+            err_name = type(e).__name__
+            err_detail = str(e)[:120]
+            if attempt < _COLD_RETRY:
+                # 逐次退避：0.4s → 1.2s，够熬过常见的丢包/重传窗口
+                await asyncio.sleep(_RETRY_DELAY * (_RETRY_BACKOFF ** attempt))
+    return False, err_name, err_detail
+
+
+def _report(domain: str, ok: bool, err_name: str, err_detail: str) -> None:
+    """按连续失败轮数决定日志级别：偶发降 INFO，真故障才 WARNING。"""
+    if ok:
+        was = _fail_streak.get(domain, 0)
+        _fail_streak[domain] = 0
+        if was:
+            log.info(jlog("official_dns_keepwarm_recovered", domain=domain, after=was))
+        return
+
+    streak = _fail_streak.get(domain, 0) + 1
+    _fail_streak[domain] = streak
+    if streak >= _warn_after():
+        log.warning(jlog("official_dns_keepwarm_fail", domain=domain, error=err_name,
+                         detail=err_detail, streak=streak))
+    else:
+        # 已重试过仍失败，但还没到「连续 N 轮」——先记 INFO，不惊动告警面板
+        log.info(jlog("official_dns_keepwarm_miss", domain=domain, error=err_name,
+                      detail=err_detail, streak=streak))
+
+
 async def warm_once(loop: Any = None) -> dict[str, bool]:
     """解析一遍所有域名，返回 ``{domain: ok}``。
 
     用 ``loop.getaddrinfo``（线程池执行，不阻塞事件循环）。单个域名失败不
-    影响其它域名；逐条记日志（失败只 warning，不抛）。
+    影响其它域名；失败先退避重试两次，仍失败才按连续轮数决定 INFO/WARNING，
+    任何异常都不外抛（保活任务绝不能把事件循环搞崩）。
     """
     loop = loop or asyncio.get_running_loop()
     result: dict[str, bool] = {}
     for domain in DOMAINS:
         try:
-            await loop.getaddrinfo(domain, 443, type=1)  # type 1 = SOCK_STREAM
-            result[domain] = True
-        except Exception as e:  # noqa: BLE001 — 保活失败绝不影响事件循环
-            result[domain] = False
-            log.warning(jlog("official_dns_keepwarm_fail", domain=domain,
-                             error=type(e).__name__, detail=str(e)[:120]))
+            ok, err_name, err_detail = await _resolve_once(domain, loop)
+        except Exception as e:  # noqa: BLE001 — 连重试逻辑都炸了也要兜住
+            ok, err_name, err_detail = False, type(e).__name__, str(e)[:120]
+        result[domain] = ok
+        try:
+            _report(domain, ok, err_name, err_detail)
+        except Exception:  # noqa: BLE001 — 日志本身失败更不能影响主流程
+            pass
     ok = sum(1 for v in result.values() if v)
     log.info(jlog("official_dns_keepwarm_tick", ok=ok, total=len(result),
                   domains=",".join(DOMAINS)))
@@ -128,6 +216,7 @@ class DNSKeepWarm:
         if self._task is not None and not self._task.done():
             return False
         self._stop.clear()
+        _fail_streak.clear()  # 新一轮服务从 0 计：别把上次进程的连续失败带过来
         try:
             self._task = asyncio.create_task(self.run(), name="official-dns-keepwarm")
         except RuntimeError as e:  # 无运行中事件循环（如离线单测）
@@ -146,6 +235,7 @@ class DNSKeepWarm:
             except (asyncio.TimeoutError, asyncio.CancelledError):
                 self._task.cancel()
             self._task = None
+        _fail_streak.clear()
         log.info(jlog("official_dns_keepwarm_stopped"))
 
 
