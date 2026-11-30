@@ -24,6 +24,7 @@ _DEFAULT_CARD_BINDS: dict[str, str] = {
     "星际战甲·紫卡全面分析": "light",
     "星际战甲·紫卡排行": "light",
     "星际战甲·紫卡市场": "light",
+    "星际战甲·紫卡词条范围": "light",
 }
 
 
