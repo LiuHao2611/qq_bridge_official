@@ -162,6 +162,7 @@ HELP = """🛠 游戏工具箱（# 开头，或直接说口令）
 #词条价差 <武器> —— 正面词条同分位溢价排行（即时 WFM 挂牌）
 #紫卡融合 [武器] —— 紫卡融合机制 + 融合费用表（Wiki 公式）+ 真实中位价（武器可空）
 #紫卡排行 [-N] —— 紫卡热度排行榜（主武/副武/近战/空战，0洗/已洗 中位+热度+参考价，-N 翻页）
+wm <武器>紫卡 [-N] —— WFM 紫卡市场在售拍卖（紫卡名/段数/洗练/槽位/词条/一口价/卖家，-N 翻页）
 #接龙 <成语> —— 成语接龙
 #24点 —— 出题，用「#24 表达式」作答
 #答题 —— 二游知识问答，用「#答 A」作答
@@ -1457,6 +1458,45 @@ async def _send_riven_rank(bot: Bot, event: MessageEvent, arg: str) -> None:
         await bot.send(event, "紫卡排行出图失败：%s：%s" % (type(e).__name__, str(e)[:110]))
 
 
+async def _send_wm_market(bot: Bot, event: MessageEvent, arg: str) -> None:
+    """WFM 紫卡市场卡：``wm 暗杀者紫卡`` → Rabbit 参考卡 4 条在售拍卖。
+
+    ``-N`` 翻页必须在武器名之后（如「wm 暗杀者紫卡 -2」）；抓不到拍卖把原因
+    写进卡面，不编造挂牌。
+    """
+    from .. import pic as pic_mod
+    from ..media import send_pic
+    from . import wm_market as wmm
+
+    ctx = {
+        "user_id": getattr(event, "user_id", 0),
+        "group_id": getattr(event, "group_id", 0),
+        "channel": getattr(event, "channel", "napcat"),
+    }
+    a = (arg or "").strip()
+    page = 1
+    m = re.search(r"-\s*(\d+)\s*$", a)
+    if m:
+        page = max(1, int(m.group(1)))
+        a = a[:m.start()].strip()
+    title = "星际战甲·紫卡市场"
+    try:
+        data = await asyncio.wait_for(wmm.market_data(a, page=page), timeout=20.0)
+    except Exception as e:  # noqa: BLE001 — 显式失败态，不填假挂牌
+        logger.warning(f"gt_wm_market_failed: {type(e).__name__}: {e}")
+        _flog.warning(_jlog("gt_wm_market_failed",
+                            err=type(e).__name__, detail=str(e)[:160]))
+        data = {"status": "error", "msg": "WFM 拍卖获取失败：%s：%s"
+                % (type(e).__name__, str(e)[:110])}
+    try:
+        png = await asyncio.wait_for(
+            pic_mod.render("wm_market", theme_name=None, card=title,
+                           data=data), timeout=20.0)
+        await asyncio.wait_for(send_pic(ctx, png), timeout=20.0)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"gt_wm_market_render_failed: {type(e).__name__}: {e}")
+        await bot.send(event, "紫卡市场出图失败：%s：%s" % (type(e).__name__, str(e)[:110]))
+
 
 # ---------------------------------------------------------------------------
 # 紫卡全面分析（2026-11-06）：655x1920 像素级复刻 Warframe Rabbit 完整分析卡
@@ -2366,6 +2406,17 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
     if cmd in _rank_words:
         await _send_riven_rank(bot, event, _rank_arg)
         return
+    # WFM 紫卡市场卡（2026-11-30）：`wm 暗杀者紫卡` 走拍卖列表；
+    # 普通 `wm 充沛` 仍走原物品市价，靠「紫卡」二字分流，不吞老口令。
+    _wm_riven = cmd in ("wm", "WM") and "紫卡" in (arg or "")
+    if cmd in ("wf", "WF", "星际战甲", "战甲") and arg.split():
+        _wh, _wt = arg.split()[0].lower(), " ".join(arg.split()[1:])
+        _wm_riven = _wh in ("wm", "wm紫卡") and "紫卡" in _wt
+        if _wm_riven:
+            arg = _wt
+    if _wm_riven:
+        await _send_wm_market(bot, event, arg)
+        return
     if not reply:
         _flog.info(_jlog("gt_dispatch_empty", cmd=cmd))
         return
@@ -2490,6 +2541,9 @@ async def dispatch(cmd: str, arg: str, sk: str) -> str:
         return ("钢铁之路（Steel Path）：通关全部星图节点后解锁，敌人 +100 等级与修正，\n"
                 " 掉落带钢铁精华（Steel Essence），可换 Teshin 商店物品。\n"
                 "当前数据源未直接暴露钢铁之路活动，详情 #wiki 钢铁之路")
+    if cmd in ("wm", "WM") and "紫卡" in (arg or ""):
+        return ("WFM 紫卡市场需出图：发「wm 暗杀者紫卡」查看在售拍卖卡；"
+                "「wm 暗杀者紫卡 -2」翻到第 2 页。")
     if cmd in ("价格", "市价", "wm", "WM", "市场"):
         _m = (arg or "").strip()
         if _m in ("分类", "类别", "category"):
@@ -2890,6 +2944,8 @@ async def _wf_dispatch(arg: str) -> str:
     }
     if sub in m:
         return m[sub]
+    if sub in ("wm", "WM") and "紫卡" in (rest or ""):
+        return "WFM 紫卡市场需出图：发「wm 暗杀者紫卡」查看在售拍卖卡；「-N」翻页。"
     if sub in ("价格", "市价", "price", "wm"):
         if (rest or "").strip() in ("分类", "类别", "category"):
             return warframe.categories_text()
