@@ -48,13 +48,16 @@ C_DIV = "#E8E8E8"       # 分隔线 浅灰
 PAD = 24
 L = 48
 R = W - L                 # 752
-# 六列：武器左对齐 + 中间四列中心 + 参考价右锚定
-COL_WEAPON = L
-COL_MID0 = 260            # 0洗中位 中心
-COL_HEAT0 = 370           # 0洗热度 中心
-COL_MID1 = 480            # 已洗中位 中心
-COL_HEAT1 = 590           # 已洗热度 中心
-COL_REF = R               # 参考价 右锚定
+# 六列右边界网格（card-design §3：数值列右对齐、列边界固定，行尾不随内容宽度漂移）
+#   武器列左对齐 L=48；四个数值列各自右锚定到 *_R；参考价右锚定到卡片右缘 R=752。
+#   旧写法是「图标+数字整块居中」，数字宽窄不同 → 小数点与左缘全错位，已废弃。
+COL_WEAPON = L            # 武器名 左对齐
+COL_MID0_R = 336          # 0洗中位 右边界
+COL_HEAT0_R = 432         # 0洗热度 右边界
+COL_MID1_R = 528          # 已洗中位 右边界
+COL_HEAT1_R = 624         # 已洗热度 右边界
+COL_REF_R = R             # 参考价 右边界（=752）
+COL_GAP = 16              # 列间最小间距 token（4 的倍数）
 
 FS_TITLE = 28
 FS_SEC = 20
@@ -111,14 +114,16 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
     def hline(label, x0, y, x1):
         rules.append((label, "hline", (int(x0), int(y), int(x1))))
 
-    def price_cell(label, cx, y_cy, value):
-        """价格单元：白金图标 + 数字，整体居中于列中心 cx。"""
+    def price_cell(label, right, y_cy, value):
+        """价格单元：白金图标 + 数字，**数字右缘右锚定到列右边界 right**。
+
+        card-design §3：数值列右对齐、行尾元素右锚定，不随自身宽度或前文漂移。
+        图标贴在数字左缘外一个 ICON_GAP，保证「图标—数字」间距全卡一致。
+        """
         txt = str(value or "—")
         nw = _w(txt, FS_ROW, "bold")
-        total = ICON_S + ICON_GAP + nw
-        x0 = cx - total / 2
-        picon(label + ".icon", x0 + ICON_S / 2, y_cy)
-        emit_l(label + ".num", x0 + ICON_S + ICON_GAP, y_cy, txt, FS_ROW, C_PRICE, "bold")
+        picon(label + ".icon", right - nw - ICON_GAP - ICON_S / 2, y_cy)
+        emit_r(label + ".num", right, y_cy, txt, FS_ROW, C_PRICE, "bold")
 
     # ---------------- 错误态 ----------------
     if data.get("status") != "ok":
@@ -160,28 +165,30 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
         emit_l("sec%d.name" % si, L + 12, y + FS_SEC / 2, sec_name, FS_SEC, C_TITLE, "bold")
         y += FS_SEC + 14
 
-        # 表头（中间四列居中，参考价右对齐）
+        # 表头：与数据同列、同对齐方式（右对齐到同一列右边界）
         emit_l("h%d.weapon" % si, COL_WEAPON, y + FS_HEAD / 2, "武器", FS_HEAD, C_HEAD, "bold")
-        emit_c("h%d.mid0" % si, COL_MID0, y + FS_HEAD / 2, "0洗中位", FS_HEAD, C_HEAD, "bold")
-        emit_c("h%d.heat0" % si, COL_HEAT0, y + FS_HEAD / 2, "0洗热度", FS_HEAD, C_HEAD, "bold")
-        emit_c("h%d.mid1" % si, COL_MID1, y + FS_HEAD / 2, "已洗中位", FS_HEAD, C_HEAD, "bold")
-        emit_c("h%d.heat1" % si, COL_HEAT1, y + FS_HEAD / 2, "已洗热度", FS_HEAD, C_HEAD, "bold")
-        emit_r("h%d.ref" % si, COL_REF, y + FS_HEAD / 2, "参考价", FS_HEAD, C_HEAD, "bold")
+        emit_r("h%d.mid0" % si, COL_MID0_R, y + FS_HEAD / 2, "0洗中位", FS_HEAD, C_HEAD, "bold")
+        emit_r("h%d.heat0" % si, COL_HEAT0_R, y + FS_HEAD / 2, "0洗热度", FS_HEAD, C_HEAD, "bold")
+        emit_r("h%d.mid1" % si, COL_MID1_R, y + FS_HEAD / 2, "已洗中位", FS_HEAD, C_HEAD, "bold")
+        emit_r("h%d.heat1" % si, COL_HEAT1_R, y + FS_HEAD / 2, "已洗热度", FS_HEAD, C_HEAD, "bold")
+        emit_r("h%d.ref" % si, COL_REF_R, y + FS_HEAD / 2, "参考价", FS_HEAD, C_HEAD, "bold")
         y += FS_HEAD + 6
         hline("div.%d.hdr" % si, L, int(y), R)
         y += 8
 
-        # 数据行
+        # 数据行（数值列一律右对齐；武器名按「最宽价格实测宽 + 图标 + gap」反推截断上限）
+        _max_num_w = _w("99999.5", FS_ROW, "bold")
+        name_max = int((COL_MID0_R - _max_num_w - ICON_GAP - ICON_S) - COL_WEAPON - COL_GAP)
         for ri, row in enumerate(sec.get("rows") or []):
             rcy = y + ROW_H / 2
             name = _ellipsis(row.get("zh") or row.get("en") or "—",
-                             FS_ROW, "regular", COL_MID0 - COL_WEAPON - 48)
+                             FS_ROW, "regular", name_max)
             emit_l("s%d.r%d.name" % (si, ri), COL_WEAPON, rcy, name, FS_ROW, C_WEAPON)
-            price_cell("s%d.r%d.mid0" % (si, ri), COL_MID0, rcy, row.get("mid0"))
-            emit_c("s%d.r%d.heat0" % (si, ri), COL_HEAT0, rcy, row.get("heat0"), FS_ROW, C_HEAT, "bold")
-            price_cell("s%d.r%d.mid1" % (si, ri), COL_MID1, rcy, row.get("mid1"))
-            emit_c("s%d.r%d.heat1" % (si, ri), COL_HEAT1, rcy, row.get("heat1"), FS_ROW, C_HEAT, "bold")
-            price_cell("s%d.r%d.ref" % (si, ri), COL_REF, rcy, row.get("ref"))
+            price_cell("s%d.r%d.mid0" % (si, ri), COL_MID0_R, rcy, row.get("mid0"))
+            emit_r("s%d.r%d.heat0" % (si, ri), COL_HEAT0_R, rcy, row.get("heat0"), FS_ROW, C_HEAT, "bold")
+            price_cell("s%d.r%d.mid1" % (si, ri), COL_MID1_R, rcy, row.get("mid1"))
+            emit_r("s%d.r%d.heat1" % (si, ri), COL_HEAT1_R, rcy, row.get("heat1"), FS_ROW, C_HEAT, "bold")
+            price_cell("s%d.r%d.ref" % (si, ri), COL_REF_R, rcy, row.get("ref"))
             y += ROW_H
         y += 4
 

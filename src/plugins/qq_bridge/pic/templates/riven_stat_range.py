@@ -41,19 +41,32 @@ ROW_H = 25.0
 FS_TITLE, FS_CAT, FS_CHIP, FS_TAB = 17, 10.0, 10.0, 11.0
 FS_HEAD, FS_ROW, FS_NOTE = 9.6, 9.5, 9.0
 
+#: 双列表面板内的垂直节奏（相对面板顶，单位=设计坐标）。
+#: 旧写法把标题基线放在 ``at+4``（字号 11 ⇒ 字顶在 ``at-7``，压在面板边框上），
+#: 首行 ``at+37`` 只比表头 ``at+23`` 低 14px（行距却是 25px），底部却空出 34px
+#: —— 肉眼看到的就是「标题压线 + 表头贴首行 + 下方空一大块」。
+#: 现在表头→首行步进严格等于 ``ROW_H``，面板顶/底留白都是同一 token。
+TAB_TITLE_Y = 18.0        # 面板顶 → 标题基线（字号 11 ⇒ 字顶≈7）
+TAB_RULE1_Y = 28.0        # 标题分隔线
+TAB_HEAD_Y = 43.0         # 表头基线
+TAB_RULE2_Y = 50.0        # 表头分隔线
+TAB_ROW0_Y = 68.0         # 首行基线（68 - 43 == ROW_H，与行距同步进）
+TAB_BOTTOM = 12.0         # 末行字底 → 面板底
+
 
 def _font(role: str, size: float):
     return fonts.load(role, max(4, int(size)))
 
 
 def build(t: Theme, data: dict | None = None, width: int | None = None,
-          boxes: list | None = None, **kw) -> Canvas:
+          boxes: list | None = None, panels: list | None = None, **kw) -> Canvas:
     data = data or {}
     width = int(width or getattr(t, "width", 800) or 800)
     S = width / BASE_W
     c = Canvas(width, int(DESIGN_H * S), C_BG, theme=t)
     d = c.draw
     _boxes = boxes if boxes is not None else []
+    _panels = panels if panels is not None else []
 
     def P(v: float) -> int:
         return int(round(v * S))
@@ -155,29 +168,49 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
         rows_l = cols.get("left") or []
         rows_r = cols.get("right") or []
         nrow = max(len(rows_l), len(rows_r))
-        th = 38.0 + nrow * ROW_H + 8.0
+        th = TAB_ROW0_Y + max(0, nrow - 1) * ROW_H + TAB_BOTTOM
         c.rounded_rect((P(PAD), P(at), P(BASE_W - PAD), P(at + th)), radius=P(6),
                        fill=C_BG, outline=C_LINE, width=max(1, P(0.9)))
-        T(PAD + 8, at + 4, title, FS_TAB, color, "bold", label="tbl.%s.title" % key)
-        c.line((P(PAD + 8), P(at + 18), P(BASE_W - PAD - 8), P(at + 18)),
+        # 面板矩形登记给门禁：查「标题压线」「末行贴底」这类肉眼问题
+        _panels.append(("tbl.%s.panel" % key, P(PAD), P(at), P(BASE_W - PAD), P(at + th)))
+        T(PAD + 8, at + TAB_TITLE_Y, title, FS_TAB, color, "bold",
+          label="tbl.%s.title" % key)
+        c.line((P(PAD + 8), P(at + TAB_RULE1_Y), P(BASE_W - PAD - 8), P(at + TAB_RULE1_Y)),
                fill=C_LINE, width=max(1, P(0.6)))
-        lx, rx = PAD + 8, PAD + 8 + 296.0
-        heads = ((lx, "词条名", "h0"), (lx + 116, "波动范围", "h1"),
-                 (rx, "词条名", "h2"), (rx + 116, "波动范围", "h3"))
-        for hx, txt, tag in heads:
-            T(hx, at + 23, txt, FS_HEAD, C_TITLE, "bold",
+        # 双列等宽网格（card-design §3）：内容区 24..576 均分两半，半区之间留 HALF_GAP；
+        # 每半区 = 「词条名列（宽度内容驱动） + 波动范围列右对齐到半区右边界」。
+        # 旧写法右半区固定 rx=320（左半 296 / 右半 256）→ 左右不对称，范围列左对齐参差。
+        # 名称列宽度**由内容实测反推**：写死 108 时「收起武器时的弹匣每秒自动装填」这类
+        # 长词条被折成两行（第 2 行压在下一行字顶），而右侧范围列其实空着一大片。
+        HALF_GAP = 8.0
+        RANGE_NAME_GAP = 12.0                                # 名称列 ↔ 范围列 最小间距 token
+        half_w = (BASE_W - 2 * PAD - 16 - HALF_GAP) / 2      # 272
+        max_range_w = max(
+            [tw(r.get("range") or "", FS_ROW, "regular")
+             for r in (rows_l + rows_r)] or [0.0])
+        NAME_W = max(72.0, half_w - max_range_w - RANGE_NAME_GAP)
+        lx = PAD + 8
+        rx = lx + half_w + HALF_GAP
+        l_range_r = lx + half_w            # 左半区范围列右边界
+        r_range_r = rx + half_w            # 右半区范围列右边界
+        heads = ((lx, "词条名", "h0", "ls"), (l_range_r, "波动范围", "h1", "rs"),
+                 (rx, "词条名", "h2", "ls"), (r_range_r, "波动范围", "h3", "rs"))
+        for hx, txt, tag, anc in heads:
+            T(hx, at + TAB_HEAD_Y, txt, FS_HEAD, C_TITLE, "bold", anchor=anc,
               label="tbl.%s.%s" % (key, tag))
-        c.line((P(PAD + 8), P(at + 33), P(BASE_W - PAD - 8), P(at + 33)),
+        c.line((P(PAD + 8), P(at + TAB_RULE2_Y), P(BASE_W - PAD - 8), P(at + TAB_RULE2_Y)),
                fill=C_LINE, width=max(1, P(0.6)))
-        for side, rows, x0 in (("L", rows_l, lx), ("R", rows_r, rx)):
+        for side, rows, x0, range_r in (("L", rows_l, lx, l_range_r),
+                                        ("R", rows_r, rx, r_range_r)):
             for i, row in enumerate(rows):
-                yy = at + 37 + i * ROW_H
-                lines = wrap(row.get("name") or "", FS_ROW, "regular", 108.0, 2)
+                yy = at + TAB_ROW0_Y + i * ROW_H
+                lines = wrap(row.get("name") or "", FS_ROW, "regular", NAME_W - 8, 2)
                 for j, ln in enumerate(lines):
                     T(x0, yy + j * 11, ln, FS_ROW, C_INK, "regular",
                       label="%s.%s.%d.%d" % (key, side, i, j))
-                T(x0 + 116, yy, row.get("range") or "", FS_ROW, color, "regular",
-                  label="%s.%s.%d.range" % (key, side, i))
+                # 范围列右对齐到半区右边界：整列末位成一条线，不随数值宽窄漂移
+                T(range_r, yy, row.get("range") or "", FS_ROW, color, "regular",
+                  anchor="rs", label="%s.%s.%d.range" % (key, side, i))
         mark(at + th)
         return at + th + 8.0
 

@@ -229,11 +229,12 @@ _zh_lookup: dict | None = None         # zh -> [en_lower]（反向）
 _aliases: dict | None = None           # en_lower -> {en, zh, aliases, cat}
 _alias_lookup: dict | None = None      # 中文名/外号/英文 -> en_lower
 _weapons: dict | None = None           # en_lower -> 武器面板+倾向
+_norm_lookup: dict | None = None       # 归一化名(去间隔号/空格) -> en_lower（精确匹配全 miss 时兜底）
 
 
 def _load_translate_data() -> None:
     """懒加载翻译数据（幂等）。数据文件缺失时静默降级为小词表模式。"""
-    global _zh_map, _zh_lookup, _aliases, _alias_lookup
+    global _zh_map, _zh_lookup, _aliases, _alias_lookup, _norm_lookup
     if _zh_map is not None:
         return
     _zh_map, _zh_lookup, _aliases, _alias_lookup = {}, {}, {}, {}
@@ -252,6 +253,10 @@ def _load_translate_data() -> None:
                 _alias_lookup[a.lower()] = en_low
     except Exception as e:  # noqa: BLE001
         logger.warning(f"wf_aliases_load_failed: {type(e).__name__}: {e}")
+    # 归一化兜底表：把「信条·典客」与用户手打的「信条典客」映射到同一 en_lower。
+    # 精确匹配优先，这里只服务于全 miss 后的反查（见 _resolve_weapon 第 4 步）。
+    from .weapon_name_norm import build_norm_lookup as _bnl
+    _norm_lookup = _bnl(_alias_lookup, _zh_lookup)
 
 
 # ===========================================================================
@@ -423,7 +428,14 @@ def _resolve_weapon(q: str) -> dict | None:
     _load_weapons()
     if _weapons and low in _weapons:
         return _weapons[low]
-    # 4) 别名表里存在但非武器（战甲等）→ 返回 None 提示
+    # 4) 归一化兜底：忽略间隔号（·／・／•）与空格后再查一次。
+    #    官方中文名是「信条·典客」，用户手打常写成「信条典客」→ 上面精确键全 miss。
+    if _norm_lookup:
+        from .weapon_name_norm import norm_name as _nn
+        _hit = _norm_lookup.get(_nn(q))
+        if _hit and _weapons and _hit in _weapons:
+            return _weapons[_hit]
+    # 5) 别名表里存在但非武器（战甲等）→ 返回 None 提示
     return None
 
 

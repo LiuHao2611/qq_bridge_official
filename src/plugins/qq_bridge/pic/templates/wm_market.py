@@ -57,13 +57,14 @@ def _font(role: str, size: float):
 
 
 def build(t: Theme, data: dict | None = None, width: int | None = None,
-          boxes: list | None = None, **kw) -> Canvas:
+          boxes: list | None = None, pills: list | None = None, **kw) -> Canvas:
     data = data or {}
     width = int(width or getattr(t, "width", 800) or 800)
     S = width / BASE_W
     c = Canvas(width, int(DESIGN_H * S), C_BG, theme=t)
     d = c.draw
     _boxes = boxes if boxes is not None else []
+    _pills = pills if pills is not None else []
 
     def P(v: float) -> int:
         return int(round(v * S))
@@ -93,6 +94,21 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
 
     def mark(y):
         bottom[0] = max(bottom[0], float(y))
+
+    #: 胶囊统一几何（相对行基线的上/下偏移）。**所有胶囊必须走 pill()**，
+    #: 旧写法把文字基线直接放在 ``y+1``、胶囊画在 ``y-5..y+18``：字号 9.6 的字顶
+    #: 落在 ``y-4``，比胶囊上边框还高 1px —— 放大后能看到中文被上边框横穿。
+    PILL_TOP, PILL_BOT = -5.0, 18.0
+
+    def pill(bx, cy, w, h, fill, edge, text, color, role="regular", label="pill"):
+        """画一枚胶囊 + 垂直居中的文字，并登记矩形给门禁查「文字穿出胶囊」。"""
+        y0, y1 = cy - h / 2.0, cy + h / 2.0
+        c.rounded_rect((P(bx), P(y0), P(bx + w), P(y1)),
+                       radius=P(min(h, w) / 2.0), fill=fill, outline=edge,
+                       width=max(1, P(1.0)))
+        T(bx + (w - tw(text, FS_CHIP, role)) / 2.0, cy, text, FS_CHIP, color, role,
+          anchor="lm", label=label)
+        _pills.append((label + ".rect", P(bx), P(y0), P(bx + w), P(y1)))
 
     def header():
         """标题 + 分隔线（正常态/错误态共用，避免同一张卡两种外观）。"""
@@ -169,17 +185,15 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
         chip = fit(chip, FS_CHIP, "regular", BASE_W - 2 * PAD - 140.0 - nw - 12)
         cw = tw(chip, FS_CHIP, "regular") + 20.0
         cx = PAD + 12 + nw + 9.0
-        c.rounded_rect((P(cx), P(y - 5), P(cx + cw), P(y + 18)), radius=P(10),
-                       fill=C_BG, outline=C_CHIP_ED, width=max(1, P(1.0)))
-        T(cx + 10, y + 1, chip, FS_CHIP, C_TITLE, "regular", label="r%d.chip" % i)
+        cy_row = y + (PILL_TOP + PILL_BOT) / 2.0        # 胶囊垂直中线
+        pill(cx, cy_row, cw, PILL_BOT - PILL_TOP, C_BG, C_CHIP_ED, chip, C_TITLE,
+             "regular", label="r%d.chip" % i)
 
         age = row.get("age") or "上架时间未知"
         aw = tw("↑ " + age, FS_CHIP, "bold") + 22.0
         ax = BASE_W - PAD - aw
-        c.rounded_rect((P(ax), P(y - 5), P(BASE_W - PAD), P(y + 18)), radius=P(10),
-                       fill=C_GREENBG, outline=C_GREENED, width=max(1, P(1.0)))
-        T(ax + 11, y + 1, "↑ " + age, FS_CHIP, C_GREEN, "bold",
-          label="r%d.age" % i)
+        pill(ax, cy_row, aw, PILL_BOT - PILL_TOP, C_GREENBG, C_GREENED,
+             "↑ " + age, C_GREEN, "bold", label="r%d.age" % i)
 
         # ---- 词条：两列，逐段测量后落位 ----
         ats = (row.get("attrs") or [])[:6]
@@ -205,22 +219,32 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
         nl = max(1, (len(ats) + 1) // 2)
         py = ay + nl * LH + 3.0
 
-        # ---- 一口价 / 卖家 / 起拍最高 ----
-        c.rounded_rect((P(PAD + 12), P(py - 4), P(PAD + 88), P(py + 17)),
-                       radius=P(10), fill=C_ORANGEBG, outline=C_ORANGEED,
-                       width=max(1, P(1.0)))
-        T(PAD + 17, py, "一口价", FS_CHIP, C_ORANGE, "bold",
-          label="r%d.price.tag" % i)
+        # ---- 一口价 / 卖家 / 起拍最高（列网格：胶囊只包文字 → 价格固定列 → 卖家固定列 → 右锚定）
+        # 旧写法：胶囊固定 30..106 却把「一口价」画在 py 基线、价格画在 x=73 的胶囊内，
+        # 两者都顶到胶囊上边框外（放大后可见文字被边框穿过、框内右侧大片空）。
+        row_cy = py + 5.0                      # 这一行的垂直中线（原 py 是文字基线）
+        TAG_H = 20.0
+        tag_w = tw("一口价", FS_CHIP, "bold") + 16.0
+        tag_x0 = PAD + 12
+        pill(tag_x0, row_cy, tag_w, TAG_H, C_ORANGEBG, C_ORANGEED, "一口价",
+             C_ORANGE, "bold", label="r%d.price.tag" % i)
+
+        price_x = tag_x0 + tag_w + 8.0         # 价格列固定起点（胶囊外右侧）
         pv = row.get("buyout") or "暂无"
-        T(PAD + 55, py - 2, pv, 13.0, C_ORANGE, "bold",
+        T(price_x, row_cy, pv, 13.0, C_ORANGE, "bold", anchor="lm",
           label="r%d.price.val" % i)
-        seller = fit(row.get("seller") or "", FS_PRICE, "regular", 170.0)
-        T(PAD + 99, py, seller, FS_PRICE, C_PURPLE, "regular",
-          label="r%d.seller" % i)
+
+        seller_x = price_x + 40.0              # 卖家列固定起点（价格列预留最宽 40px）
         bid = "起拍%s/最高%s" % (row.get("start") or "暂无", row.get("top") or "暂无")
-        T(BASE_W - PAD, py, bid, 10.0, C_INK, "regular", anchor="rs",
+        bid_w = tw(bid, 10.0, "regular")
+        bid_x = BASE_W - PAD - bid_w
+        seller_max = max(40.0, bid_x - 16.0 - seller_x)
+        seller = fit(row.get("seller") or "", FS_PRICE, "regular", seller_max)
+        T(seller_x, row_cy, seller, FS_PRICE, C_PURPLE, "regular", anchor="lm",
+          label="r%d.seller" % i)
+        T(bid_x, row_cy, bid, 10.0, C_INK, "regular", anchor="lm",
           label="r%d.bid" % i)
-        mark(py + 22)
+        mark(row_cy + TAG_H / 2 + 4)
 
     # ---- 脚注（参考卡 3 条 + 独立分页行）----
     ny = bottom[0] + 10.0

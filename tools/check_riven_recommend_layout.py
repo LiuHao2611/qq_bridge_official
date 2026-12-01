@@ -104,11 +104,29 @@ def _data(kill_pos=8, kill_neg=3, mkt_pos=6, mkt_doubt=5, mkt_dead=1,
     }
 
 
+def _panel_align_problems(boxes):
+    """武器面板 7 列：表头与数值必须共用同一左锚点（容差 1px 抗字形取整）。
+
+    旧写法两边都用 ``anchor="ms"`` 居中：表头 3~6 汉字、数值 2~6 字符，宽度不等
+    ⇒ 居中后左缘各偏 10~25px，整排看着像没对齐。``check_boxes`` 只看溢出/重叠，
+    居中错位一条都拦不住（2026-12-01 用户「乱排版」反馈整改）。
+    """
+    problems = []
+    by = {b[0]: b for b in boxes}
+    pairs = [("ph.mode", "pv.mode")] + [("ph.%d" % i, "pv.%d" % i) for i in range(6)]
+    for h, v in pairs:
+        bh, bv = by.get(h), by.get(v)
+        if bh and bv and abs(bh[1] - bv[1]) > 1:
+            problems.append("[对齐] %s 表头左缘 %d != 数值左缘 %d" % (h, bh[1], bv[1]))
+    return problems
+
+
 def _check_one(data, name, strict=True):
     boxes = []
     c = _rr.build(resolve_theme(), data=data, width=W, boxes=boxes)
     bounds = (0, 0, W, c.img.height)
     problems = check_boxes(bounds, boxes)
+    problems += _panel_align_problems(boxes)
     labels = [b[0] for b in boxes]
     if strict and data.get("status") == "ok":
         # 结构（完整样本）：面板 7 列（ph.mode + ph.0..5）、正面 8、负面 3
@@ -163,6 +181,17 @@ def main():
                            [("x.a", 100, 100, 200, 120), ("x.b", 201, 100, 300, 120)])
         if not any("[间距]" in x for x in inj3):
             print("   [FAIL] 反例「间距 1px」未被 check_boxes 拦住: %r" % inj3)
+            bad += 1
+        # 反例4：面板表头居中错位（左缘差 12px）→ [对齐] 必拦
+        inj4 = _panel_align_problems([("ph.0", 100, 10, 140, 22),
+                                      ("pv.0", 112, 40, 150, 52)])
+        if not any("[对齐]" in x for x in inj4):
+            print("   [FAIL] 反例「表头居中错位」未被 _panel_align_problems 拦住")
+            bad += 1
+        # 正例：同左缘必须通过
+        if _panel_align_problems([("ph.0", 100, 10, 140, 22),
+                                  ("pv.0", 101, 40, 139, 52)]):
+            print("   [FAIL] 正例「同左缘」被误拦")
             bad += 1
         print("selftest: %s" % ("PASS" if bad == 0 else "FAIL(%d)" % bad))
         return 1 if bad else 0

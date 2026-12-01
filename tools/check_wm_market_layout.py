@@ -99,10 +99,40 @@ def _data(rows=4, notes=3, bad=False):
     }
 
 
+def _pill_problems(boxes, pills, min_pad=3):
+    """每枚胶囊里的文字必须**完整落在胶囊内**且四边留白 ≥``min_pad``。
+
+    这是 ``check_boxes`` 拦不住的一类肉眼问题：文字 bbox 与胶囊有交集但
+    「戳出上/下边框」时，溢出闸只比对卡片安全区，不会报错；``重叠`` 闸又因为
+    胶囊矩形没登记而看不见。旧写法把基线放在 ``y+1``、胶囊在 ``y-5..y+18``，
+    字号 9.6 的字顶落在 ``y-4`` ⇒ 中文被胶囊上边框横穿（2026-12-01 用户截图指出）。
+    """
+    problems = []
+    by = {b[0]: b for b in boxes}
+    for lab, x0, y0, x1, y1 in pills:
+        txt = by.get(lab[:-len(".rect")])
+        if not txt:
+            problems.append("[胶囊] 缺文字标签 %s" % lab)
+            continue
+        if not (x0 <= txt[1] and txt[3] <= x1):
+            problems.append("[胶囊] %s 文字横向穿出胶囊：文字 %d..%d / 胶囊 %d..%d"
+                            % (lab, txt[1], txt[3], x0, x1))
+        elif not (y0 <= txt[2] and txt[4] <= y1):
+            problems.append("[胶囊] %s 文字纵向穿出胶囊：文字 %d..%d / 胶囊 %d..%d"
+                            % (lab, txt[2], txt[4], y0, y1))
+        else:
+            pad = min(txt[1] - x0, x1 - txt[3], txt[2] - y0, y1 - txt[4])
+            if pad < min_pad:
+                problems.append("[胶囊] %s 文字距胶囊边仅 %dpx（<%d）"
+                                % (lab, pad, min_pad))
+    return problems
+
+
 def _check_one(data, name="", strict=True):
-    boxes = []
-    c = _wm.build(resolve_theme(), data=data, width=W, boxes=boxes)
+    boxes, pills = [], []
+    c = _wm.build(resolve_theme(), data=data, width=W, boxes=boxes, pills=pills)
     problems = check_boxes((0, 0, W, c.img.height), boxes)
+    problems += _pill_problems(boxes, pills)
     labels = [b[0] for b in boxes]
     if strict and data.get("status") == "ok":
         need = ["hdr.title", "sub.title", "page.hint", "foot.pc", "foot.brand"]
@@ -118,6 +148,13 @@ def _check_one(data, name="", strict=True):
         for k in need:
             if k not in labels:
                 problems.append("[结构] 缺标签 %s" % k)
+        # 每行的 3 枚胶囊都必须走 pill() 登记矩形，否则「文字穿胶囊」闸形同虚设
+        pill_labels = [p[0] for p in pills]
+        for i in range(len(data.get("rows") or [])):
+            for suf in ("chip", "age", "price.tag"):
+                rl = "r%d.%s.rect" % (i, suf)
+                if rl not in pill_labels:
+                    problems.append("[结构] 缺胶囊矩形 %s" % rl)
         for i, row in enumerate(data.get("rows") or []):
             if not str(row.get("buyout") or "")[:1].isdigit():
                 problems.append("[口径] 第%d条一口价无数字" % (i + 1))
@@ -144,10 +181,20 @@ def _selftest():
         raise AssertionError("1px 间距必须报错")
     if not check_boxes(fake, [("x", -3, 10, 30, 30)]):
         raise AssertionError("溢出必须报错")
+    # 胶囊闸正例 + 两类反例（穿出上边框 / 贴边不足 3px）
+    ok = [("r0.chip", 100, 20, 200, 35), ("r0.chip.rect", 90, 12, 210, 43)]
+    if _pill_problems(ok, [ok[1]]):
+        raise AssertionError("胶囊正例应通过：%s" % _pill_problems(ok, [ok[1]]))
+    poke = [("r0.chip", 100, 6, 200, 35), ("r0.chip.rect", 90, 12, 210, 43)]
+    if not _pill_problems(poke, [poke[1]]):
+        raise AssertionError("文字穿出胶囊上边框必须报错")
+    tight = [("r0.chip", 91, 13, 209, 42), ("r0.chip.rect", 90, 12, 210, 43)]
+    if not _pill_problems(tight, [tight[1]]):
+        raise AssertionError("文字贴胶囊边必须报错")
     p, _ = _check_one(_data(notes=0))
     if not p:
         raise AssertionError("缺脚注必须报错")
-    print("selftest PASS: 溢出/重叠/间距/结构反例全部被拦住")
+    print("selftest PASS: 溢出/重叠/间距/结构 + 胶囊穿框/贴边 反例全部被拦住")
 
 
 def main():

@@ -56,9 +56,9 @@ PAD = 16.0
 COL1_X, COL1_W = PAD, 200.0
 COL2_X, COL2_W = 228.0, 196.0
 COL3_X, COL3_W = 436.0, 148.0
-#: 击杀效率正面两列（参考卡 [1]-[4] / [5]-[8]）
-KILL_L_X, KILL_L_W = PAD, 122.0
-KILL_R_X, KILL_R_W = PAD + 146.0, 130.0
+#: 击杀效率正面两列（参考卡 [1]-[4] / [5]-[8]）；两列等宽，收益列表头右缘才不会一高一低
+KILL_L_X, KILL_L_W = PAD, 126.0
+KILL_R_X, KILL_R_W = PAD + 150.0, 126.0
 #: 负面词条区起点（右侧）
 NEG_X, NEG_W = 316.0, BASE_W - PAD - 316.0
 #: 行高/字号 token（4 的倍数）
@@ -139,9 +139,11 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
     mark(46)
 
     # ---------- [警示] ----------
-    alert = ("【注意】洗卡先问大佬，不要直接按推荐顺序洗卡，搭配的战甲、武器流派不同，"
-             "词条选择都会不同。")
-    al = wrap(alert, 13, "bold", BASE_W - 2 * PAD - 26)
+    # 手动断成两段（而不是交给自动换行）：两行长度接近，避免第二行只剩「词条选择都会不同。」
+    # 的孤行、右侧留一大片空白（2026-12-01 肉眼看图确认）。
+    alert_lines = ("【注意】洗卡先问大佬，不要直接按推荐顺序洗卡，",
+                   "搭配的战甲、武器流派不同，词条选择都会不同。")
+    al = list(alert_lines)
     ah = 14.0 + len(al) * 20.0 + 12.0
     ay = 56.0
     c.rounded_rect((P(PAD), P(ay), P(BASE_W - PAD), P(ay + ah)), radius=P(8),
@@ -166,22 +168,23 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
 
     hy = py + 40
     cols = ["模式", "暴击率", "暴击倍率", "触发率",
-            "攻速" if panel.get("is_melee") else "射速", "弹丸 / 发", "基础伤害 / 发"]
+            "攻速" if panel.get("is_melee") else "射速", "弹丸/发", "基础伤害/发"]
     mode_w = 48.0
     val_l = PAD + 12 + mode_w
     colw = (BASE_W - PAD - 12 - val_l) / 6.0
+    # 同一列的表头与数值必须共用**同一个左锚点**。
+    # 旧写法两边都用 ``anchor="ms"`` 居中：表头 3~6 个汉字、数值 2~6 个字符，
+    # 宽度不同 ⇒ 居中后左缘各偏 10~25px，整排看起来像没对齐的浮点数。
     T(PAD + 12, hy, cols[0], FS_HEAD, C_BLUE, "bold", label="ph.mode")
     for i, h in enumerate(cols[1:]):
-        T(val_l + colw * i + colw / 2, hy, h, FS_HEAD, C_BLUE, "bold", anchor="ms",
-          label="ph.%d" % i)
+        T(val_l + colw * i, hy, h, FS_HEAD, C_BLUE, "bold", label="ph.%d" % i)
     ry = hy + 21
 
     def _row(label, vals):
         nonlocal ry
         T(PAD + 12, ry, label, 12.0, C_INK, "regular", label="pv.mode")
         for i, v in enumerate(vals):
-            T(val_l + colw * i + colw / 2, ry, v, 11.6, C_INK, "regular", anchor="ms",
-              label="pv.%d" % i)
+            T(val_l + colw * i, ry, v, 11.6, C_INK, "regular", label="pv.%d" % i)
         ry += 24
 
     _row("普通", [panel.get("cc", "—"), panel.get("cm", "—"), panel.get("status", "—"),
