@@ -24,6 +24,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import os
 import time
 from typing import Any
@@ -63,6 +64,12 @@ _SEND_CONNECT_RETRY = 2
 _SEND_RETRY_BASE_DELAY = 0.6
 #: 被动回复只剩这么点寿命就不再重试（重试要花 connect 超时的钱，别把窗口耗穿）
 _SEND_RETRY_MIN_REMAIN = 20.0
+
+#: 撤回（2026-12-01）：官方只许撤回自己发的、且 2 分钟内。这里记每条已发消息的
+#: 时间+目标，供 recall_message 判定窗口与归属（只撤自己发的 ⇒ 表里查得到才可撤）。
+#: 纯内存、进程重启即失效——2 分钟窗口本就很短，重启后撤不了属正常，显式报错不静默。
+_RECALL_WINDOW_SEC = 110.0   # 平台硬限 120s，留 10s 余量
+_RECENT_SENT: dict[str, dict] = {}
 
 
 def _is_connect_phase_error(e: BaseException, depth: int = 0) -> bool:
@@ -261,6 +268,62 @@ async def _download(url: str) -> bytes:
     return b""
 
 
+async def _file_to_bytes(file: str) -> tuple[bytes, str]:
+    """把 Outgoing.file（本地路径 / http(s) / base64://）解析成 (bytes, 文件名)。
+
+    2026-12-01 修「send_file 写了没接」假接口：官方通道富媒体 file_file 段要
+    bytes + file_name，这里统一三种来源，绝不静默吞错误——解析失败返回 (b"", "")，
+    由 send() 显式记日志并跳过该段（不假装已发）。文件名缺失时给稳定默认值
+    file.bin，避免适配器 file_name=None 走 URL 模式反而失败。
+    """
+    file = str(file or "")
+    if not file:
+        return b"", ""
+    if file.startswith("base64://"):
+        try:
+            data = base64.b64decode(file[len("base64://"):], validate=False)
+            # 解出空 bytes（如 base64://!!! 全是非字母）视为失败，别返回带文件名的空数据
+            if not data:
+                return b"", ""
+            return data, "file.bin"
+        except Exception as e:  # noqa: BLE001 — 显式失败，交给调用方记日志
+            log.warning(jlog("official_file_b64_decode_failed", error=type(e).__name__))
+            return b"", ""
+    if file.startswith(("http://", "https://")):
+        data = await _download(file)
+        name = os.path.basename(file.split("?", 1)[0].split("#", 1)[0]) or "file.bin"
+        return data, name
+    # 本地路径（PC→QQ 跨容器场景一般走 base64；这里兜底本地读，read 用线程不阻塞事件循环）
+    try:
+        path = os.path.abspath(file)
+        data = await asyncio.to_thread(lambda: open(path, "rb").read())
+        return data, os.path.basename(path) or "file.bin"
+    except Exception as e:  # noqa: BLE001 — 显式失败，交给调用方记日志
+        log.warning(jlog("official_file_local_read_failed", error=type(e).__name__,
+                         detail=str(e)[:160]))
+        return b"", ""
+
+
+def _extract_ref_idx(event: Any) -> str:
+    """从入站事件取「用户引用了哪条消息」的 msg_idx（2026-12-01 引用回复）。
+
+    官方在 ``event.message_scene.ext`` 里带 ``msg_idx=<idx>``（用户引用某条消息时），
+    适配器高层 send() 也是从这里取 ref_idx 再转 ``MessageReference(message_id=idx)``。
+    本项目直调 send_to_group/send_to_c2c 绕过了高层封装，故在此自行提取并透传。
+    取不到返回空串（无引用，行为与现状完全一致）。
+    """
+    try:
+        scene = getattr(event, "message_scene", None)
+        exts = getattr(scene, "ext", None) if scene is not None else None
+        for ext in exts or []:
+            text = str(ext or "")
+            if text.startswith("msg_idx="):
+                return text.partition("=")[-1].strip()
+    except Exception as e:  # noqa: BLE001 — 引用识别是增强项，失败绝不阻断消息
+        log.warning(jlog("official_ref_idx_extract_failed", error=type(e).__name__))
+    return ""
+
+
 def _extract_text_images(event: Any) -> tuple[str, list]:
     """从官方消息事件里提取纯文本与图片 URL（@ 段不落在文本里，适配器已剔除）。"""
     texts: list = []
@@ -332,7 +395,8 @@ class OfficialChannel(Channel):
             trace_id=trace_id,
             # ts 用于判断是否还能被动回复（平台硬限 5 分钟）
             reply_ref={"msg_id": str(getattr(event, "id", "") or ""),
-                       "msg_seq": 1, "ts": time.time()},
+                       "msg_seq": 1, "ts": time.time(),
+                       "ref_idx": _extract_ref_idx(event)},  # 引用回复：用户引用了哪条消息
         )
 
     async def to_legacy_event(self, event: Any, self_id: str = "", trace_id: str = "") -> Any:
@@ -516,6 +580,20 @@ class OfficialChannel(Channel):
             m += QQSegment.file_audio(out.voice, file_name="voice.mp3")
             segments.append((m, "voice"))
 
+        # 文件（2026-12-01）：Outgoing.file 是历史 「写了没接」 假接口——media.send_file
+        # 一直传 file= 但 dataclass 无该字段 + 本 send 无分支 ⇒ TypeError 被 _send_via_channel
+        # 吞掉，PC→QQ 文件互传在官方通道静默丢失。这里补齐富媒体 file_file 段（msg_type=7）。
+        # 解析失败（空 bytes）显式记日志跳过，绝不假装已发（CLOSE-02）。
+        if out.file:
+            file_data, file_name = await _file_to_bytes(out.file)
+            if file_data:
+                m = QQMessage()
+                m += QQSegment.file_file(file_data, file_name=file_name)
+                segments.append((m, "file"))
+            else:
+                log.warning(jlog("official_file_send_skipped",
+                                 reason="empty_or_unreadable", file=str(out.file)[:80]))
+
         # btn_cmd / has_buttons 已在文本段之前算好（2026-11-25 第四轮上移），
         # 这里不再重复计算——重复会让文本段与图片段用不同的按钮口令。
 
@@ -572,6 +650,15 @@ class OfficialChannel(Channel):
         passive_ok = (bool(ref_id) or bool(ref_event_id)) and (
             (time.time() - ref_ts) < max(1, int(Config.OFFICIAL_PASSIVE_MAX_AGE))
         )
+        # 引用回复（2026-12-01，opt-in）：入站用户引用了某条消息 → reply_ref.ref_idx
+        # 有值；开关开时给首段加 reference 段 + 每次发送传 msg_ref_id（适配器标准 API）。
+        # 默认关，零行为变化；真机验证 markdown+reference 组合后再开。
+        ref_idx = str(ref.get("ref_idx") or "") if getattr(
+            Config, "OFFICIAL_MSG_REFERENCE", False) else ""
+        if ref_idx and segments:
+            seg0, kind0 = segments[0]
+            seg0 += QQSegment.reference(ref_idx)
+            segments[0] = (seg0, kind0)
 
         sent: list[str] = []
         modes: list[str] = []
@@ -608,6 +695,9 @@ class OfficialChannel(Channel):
                     # 会同时带两个字段被平台拒。用 `or None` 归一。
                     passive_msg_id = (ref_id or None) if use_passive else None
                     passive_event_id = (ref_event_id or None) if use_passive else None
+                    # 引用回复：仅开关开且入站带 ref_idx 时才注入 msg_ref_id，
+                    # 默认关闭时 kwargs 完全不含该键 → 既有行为/test FakeBot 零影响。
+                    ref_kw = {"msg_ref_id": ref_idx} if ref_idx else {}
                     if is_group:
                         ret = await bot.send_to_group(
                             group_openid=group_key[len(GROUP_PREFIX):],
@@ -615,6 +705,7 @@ class OfficialChannel(Channel):
                             msg_id=passive_msg_id,
                             msg_seq=msg_seq,
                             event_id=passive_event_id,
+                            **ref_kw,
                         )
                     else:
                         openid = str(ctx.get("user_key", "")).replace(USER_PREFIX, "")
@@ -624,6 +715,7 @@ class OfficialChannel(Channel):
                             msg_id=passive_msg_id,
                             msg_seq=msg_seq,
                             event_id=passive_event_id,
+                            **ref_kw,
                         )
                     break
                 except Exception as e:  # noqa: BLE001 — 记全后返回原因，不静默吞（CLOSE-02）
@@ -659,8 +751,21 @@ class OfficialChannel(Channel):
             if not use_passive and is_group:
                 official_limiter.add(group_key)
 
-            sent.append(str(getattr(ret, "id", "") or ""))
+            new_id = str(getattr(ret, "id", "") or "")
+            sent.append(new_id)
             modes.append("passive" if use_passive else "active")
+            # 撤回（2026-12-01）：记下已发消息的时间与目标，供 recall_message 判定
+            # 2 分钟窗口与归属；键盘段不记（它从不是用户想撤的「那条回复」）。
+            if new_id and seg_kind != "keyboard":
+                _RECENT_SENT[new_id] = {
+                    "ts": time.time(),
+                    "is_group": is_group,
+                    "openid": (group_key if is_group else
+                               str(ctx.get("user_key", "")).replace(USER_PREFIX, "")),
+                }
+                if len(_RECENT_SENT) > 512:   # 简单上限，防长跑内存膨胀
+                    for _old in sorted(_RECENT_SENT, key=lambda k: _RECENT_SENT[k]["ts"])[:64]:
+                        _RECENT_SENT.pop(_old, None)
             log.info(jlog(
                 "official_sent",
                 mode=modes[-1],
@@ -693,3 +798,42 @@ def _get_official_bot(QQBot):
     except Exception as e:  # noqa: BLE001
         log.warning(jlog("official_bot_lookup_failed", error=type(e).__name__))
     return None
+
+
+async def recall_message(bot: Any, msg_id: str) -> dict:
+    """撤回机器人自己刚发的消息（2026-12-01，官方底层能力）。
+
+    平台硬约束：**只能撤自己发的、且 2 分钟内**（这里留 10s 余量按 110s 判）。
+    只撤 _RECENT_SENT 里查得到的（= 本进程自己发出的），超时/查不到一律显式
+    ok=False + reason，绝不发一个注定失败的 DELETE（也绝不静默吞）。群走
+    delete_group_message、私聊走 delete_c2c_message（适配器 1.7.2 实测存在）。
+
+    注意：这是**底层能力**，不自动绑任何口令/按钮。业务入口（如「撤回」命令）
+    另行接入，避免触碰贴 200KB 闸的 commands.py。
+
+    :return: {"ok": bool, "reason": str}
+    """
+    msg_id = str(msg_id or "").strip()
+    if not msg_id:
+        return {"ok": False, "reason": "empty_msg_id"}
+    rec = _RECENT_SENT.get(msg_id)
+    if rec is None:
+        return {"ok": False, "reason": "not_ours_or_expired_in_memory"}
+    age = time.time() - float(rec.get("ts") or 0)
+    if age > _RECALL_WINDOW_SEC:
+        _RECENT_SENT.pop(msg_id, None)
+        return {"ok": False, "reason": "expired_2min_window"}
+    try:
+        if rec.get("is_group"):
+            await bot.delete_group_message(
+                group_openid=str(rec.get("openid") or ""), message_id=msg_id)
+        else:
+            await bot.delete_c2c_message(
+                openid=str(rec.get("openid") or ""), message_id=msg_id)
+    except Exception as e:  # noqa: BLE001 — 显式失败原因，CLOSE-02 不静默吞
+        log.warning(jlog("official_recall_failed", error=type(e).__name__,
+                         detail=str(e)[:160], msg_id=msg_id[:24]))
+        return {"ok": False, "reason": "%s: %s" % (type(e).__name__, str(e)[:120])}
+    _RECENT_SENT.pop(msg_id, None)
+    log.info(jlog("official_recall_ok", msg_id=msg_id[:24], age_ms=int(age * 1000)))
+    return {"ok": True, "reason": ""}

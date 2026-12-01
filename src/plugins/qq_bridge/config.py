@@ -352,6 +352,10 @@ class Config:
     OFFICIAL_DAILY_GROUP_LIMIT: int = _as_int(os.environ.get("OFFICIAL_DAILY_GROUP_LIMIT"), 900)
     # 被动回复最长等待（秒）。平台硬限 5 分钟，留 60s 余量后转主动消息
     OFFICIAL_PASSIVE_MAX_AGE: int = _as_int(os.environ.get("OFFICIAL_PASSIVE_MAX_AGE"), 240)
+    # 引用回复（2026-12-01）：用户引用某条消息下口令时，回复带引用气泡。
+    # 默认关——markdown 段 + message_reference 的组合口径未经真机验证，避免冒进影响
+    # 卡片主链路；确认真机可用后设 true 开启。开启也仅在入站带 ref_idx 时生效。
+    OFFICIAL_MSG_REFERENCE: bool = _as_bool(os.environ.get("OFFICIAL_MSG_REFERENCE"), False)
 
     # ---- AI 模式（2026-10-19：群/私聊大模型陪聊，/ai on 开启）----
     # **只调用在线大模型**，协议 = OpenAI 兼容（POST {base}/chat/completions）。

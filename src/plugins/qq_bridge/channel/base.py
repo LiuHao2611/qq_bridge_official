@@ -66,6 +66,10 @@ class Outgoing:
     images: list[bytes] = field(default_factory=list)     # 内存图片（自绘图/表情包）
     video: str = ""                                       # 视频 URL / 本地路径
     voice: bytes = b""                                    # 语音字节（TTS 产物，官方通道走 file_audio）
+    # 文件（PC→QQ 文件互传，2026-12-01 修「写了没接」假接口）：
+    # 支持本地路径 / http(s) URL / base64:// 前缀；官方通道走富媒体 file_file。
+    # NapCat 通道忽略此字段（媒体层自己处理 OneBot file 段）。
+    file: str = ""                                        # 文件路径 / URL / base64://
     at_user: bool = False                                 # 是否 @发起人
     # 官方通道消息按钮（2026-11-11）：当前回复所属口令。official.py::send 据此
     # 在图片/文本卡片后追加一条「快捷命令按钮」消息；NapCat 通道忽略此字段。

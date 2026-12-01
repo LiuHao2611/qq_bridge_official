@@ -201,15 +201,21 @@ async def handle_interaction(bot: QQBot, event: QQEvent) -> None:  # type: ignor
         log.warning(jlog("official_button_empty_data", event_id=str(getattr(event, "id", ""))))
         return
 
-    # 交互事件字段（官方模型 ButtonInteraction）：chat_type=1 群、2 单聊
+    # 交互事件字段（官方模型 ButtonInteraction / InteractionCreateEvent）：
+    #   chat_type=1 群（group_openid + group_member_openid）、2 单聊（user_openid）、
+    #   0 频道（本项目群机器人不处理）。见 nonebot-adapter-qq 1.7.2 event.py
+    #   InteractionCreateEvent.get_session_id()：chat_type=2 → friend_{user_openid}。
     chat_type = int(getattr(event, "chat_type", 0) or 0)
     group_openid = str(getattr(event, "group_openid", "") or "")
     member_openid = str(getattr(event, "group_member_openid", "") or "")
     user_openid = str(getattr(event, "user_openid", "") or "")
     is_group = chat_type == 1 and bool(group_openid)
-    if not is_group:
-        # 群按钮是主场景；单聊按钮暂只记日志不分发（避免 C2C ctx 构造走错分支）
-        log.info(jlog("official_button_non_group_skip", chat_type=chat_type, cmd=cmd))
+    is_c2c = chat_type == 2 and bool(user_openid)
+    if not (is_group or is_c2c):
+        # 2026-12-01 修「私聊按钮点了没反应」：此前非群一律 return，单聊按钮全哑。
+        # 官方模型单聊按钮事件带 user_openid（chat_type=2），按 C2C ctx 走同一分发链路。
+        # 仅频道(chat_type=0)/字段不全才跳过。
+        log.info(jlog("official_button_unsupported_chat", chat_type=chat_type, cmd=cmd))
         return
 
     # ack 尽力而为：**后台调度，绝不 await**（2026-11-27 慢回复优化）。
@@ -217,25 +223,29 @@ async def handle_interaction(bot: QQBot, event: QQEvent) -> None:  # type: ignor
     # ACK 与业务无数据依赖，放后台跑，业务立即继续。详见 _schedule_ack 注释。
     _schedule_ack(bot, event)
 
-    # 构造与 normal 群消息一致的完整 ctx（GROUP_PREFIX/USER_PREFIX 与 official.py 同源）
+    # 构造与 normal 消息一致的完整 ctx（GROUP_PREFIX/USER_PREFIX 与 official.py 同源）。
+    # 2026-12-01：群/私聊只差 actor_openid 来源与 group_key 是否为空；其余（被动
+    # 回复凭据、event_id、mode 锁定）完全复用同一链路，业务零分叉。
     from .base import make_ctx  # noqa: PLC0415
     from .official import GROUP_PREFIX, USER_PREFIX  # noqa: PLC0415
+
+    actor_openid = member_openid if is_group else user_openid
+    full_group_key = (GROUP_PREFIX + group_openid) if is_group else ""
 
     # 2026-11-11 修复 40034105「主动消息失败，无权限」：INTERACTION_CREATE
     # 没有原消息 msg_id，旧代码塞 event.id 当 msg_id 且 ts=0 → passive_ok=False
     # → 按钮触发的回复走主动消息 → 个人主体无主动发言权限被拒。官方正确做法：
     # 用交互事件自带的 event_id（形如 INTERACTION_CREATE:<uuid>）做**被动回复**，
-    # 适配器 send_to_group/send_to_c2c 原生支持 event_id 参数（透传给
-    # POST /v2/groups/{openid}/messages）。事件 id 不是 msg_id，不再误填。
+    # 适配器 send_to_group/send_to_c2c 原生支持 event_id 参数。事件 id 不是 msg_id。
     event_id = str(getattr(event, "event_id", "") or "")
     full_ctx = make_ctx(
         OFFICIAL,
-        user_key=USER_PREFIX + member_openid,
-        group_key=GROUP_PREFIX + group_openid,
+        user_key=USER_PREFIX + actor_openid,
+        group_key=full_group_key,
         user_id=0,
         group_id=0,
         self_id=str(getattr(bot, "self_id", "") or ""),
-        is_group=True,
+        is_group=is_group,
         at_bot=True,
         reply_ref={
             "event_id": event_id,   # 被动回复凭据（按钮点击的官方正确通道）
@@ -244,7 +254,7 @@ async def handle_interaction(bot: QQBot, event: QQEvent) -> None:  # type: ignor
         },
     )
     pseudo = _PseudoMessageEvent(
-        cmd=cmd, group_openid=group_openid, member_openid=member_openid,
+        cmd=cmd, group_openid=group_openid, member_openid=actor_openid,
         msg_id=str(getattr(event, "id", "") or ""),
         self_id=str(getattr(bot, "self_id", "") or ""),
     )
