@@ -67,3 +67,18 @@
 ## H. 本机推送（详见用户级记忆）
 - 🚨 `github.com` 常整段不可达（curl 000/push 502）但 `api.github.com` 200 ⇒ 走 Git Data API：blobs→trees(`base_tree`=远端 tree)→commits(parent=远端 HEAD)→PATCH refs。令牌 `git credential fill`（不打印）。**复核口径=API tree sha == 本地 `HEAD^{tree}`**；**别 reset --hard**。
 - 大改动（100+ blob）用 `tmp/github_api_push_parallel.py` 8 路并发，串行会超时；422 多是远程 HEAD 已变，重跑即过。先去 `git push`（保同 SHA），失败走 API。
+
+## I. 卡片排版门禁（card-design 落地口径，2026-12-01 用户「乱排版」整改）
+- 🚨 **`check_boxes`（溢出/重叠/间距）拦不住肉眼问题**，四类必须单独查、且模板要主动登记几何：
+  ①同列右缘成线（数值 `anchor="rs"`，不随宽窄漂移）；②表头→首行步进 == 行距（否则「表头贴首行」）；
+  ③标题/末行距面板边 ≥4px（旧 `riven_stat_range` 标题基线在 `at+4`、字顶 `at-7` 压在边框上）；
+  ④胶囊内文字不得穿出边框（旧 `wm_market` 文字基线 `y+1`、胶囊 `y-5..y+18`，字顶落到 `y-4`）。
+  实现：模板加 `panels=`（面板矩形）/`pills=`（胶囊矩形）参数登记，门禁按 label 查。**不登记 = 查不了**。
+- 🚨 **列宽/行高内容驱动，禁止写死**：`riven_stat_range` 名称列写死 108 ⇒ 长词条折两行压住下一行；
+  改「按实测范围列最大宽反推」后自愈。折行本身要进门禁（`[换行]` 报错），别让它悄悄压字。
+- 🚨 **PIL `textbbox` 有 1px 取整误差**：它用「锚点 − 取整后的文本推进宽度」反推左缘，同一锚点下
+  不同内容右缘会差 1px。右缘/左缘对齐检查一律留 **1px 容差**；真左对齐参差是 10~30px，拦得住。
+- 手机 venv **已装 pytest 9.2.0**（`pip install pytest` 可直接装，纯 Python）。跑测试用真 pytest ——
+  `tests/test_riven_rank.py` 顶部 `import pytest` 会让自写 runner 直接 ImportError。
+- 门禁脚本不进部署包（`tools/` 不上手机），要跑得先 `scp` 到 `/home/pmos/qq_bridge/tools/`，
+  用 `/home/pmos/venv/bin/python` 跑，图出 `/tmp/` 再 `scp` 回来肉眼核对。
