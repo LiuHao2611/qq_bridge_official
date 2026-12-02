@@ -24,6 +24,7 @@ from . import config as cfg
 from . import core
 from . import craft_ctx as cctx
 from . import doupo_text as txt
+from . import enter_text as _enter
 from . import econ
 from . import item_text
 from .item_text import norm_item_text as _norm_item_text
@@ -634,16 +635,9 @@ async def cmd_enter(store, qq, name, gid) -> str:
     if not str(gid).startswith("pv:"):
         await store.enable_group(str(gid))
     first = "、".join((p.get("learned") or [])[:1]) or "本宗基础技"
-    return (
-        "🔥 你自云岚山下睁眼，斗气绕体三周——\n"
-        f"【{cfg.full_realm(1)}】\n"
-        "手中握着那柄黑黝黝的巨尺「玄重尺」。\n"
-        f"初入门径，只领悟了一门【{first}】——斗技要一门门学，不可贪多。\n"
-        "火有寻常与绝世之别：寻常兽火发「收服 <火名>」便能纳入掌中，"
-        "绝世异火须九星突破胜过强敌、炼制兽火单方，或修为机缘到了方可得。\n"
-        "\n"
-        "发送「人物」看面板，「战斗」试刀，「学斗技」领悟新斗技，「帮助」看全部规则。"
-    )
+    # 文案唯一真源在 enter_text.render（土豆文风白描，2026-12-02 重做）；
+    # commands.py 贴 200KB 闸，文案不在此内联。
+    return _enter.render(cfg.full_realm(1), first)
 
 
 async def cmd_panel(store, qq) -> str:
