@@ -91,17 +91,33 @@ def main():
     if remote_sha == head:
         print("already in sync, nothing to do")
         return
-    if args.rewind:
-        remote_sha = sh("git", "rev-parse", "HEAD~1").strip()
-        print("rewind parent ->", remote_sha)
 
-    base_tree = api("GET", "/repos/%s/%s/git/commits/%s"
-                    % (OWNER, REPO, remote_sha))["tree"]["sha"]
+    parent = remote_sha
+    if args.rewind:
+        parent = sh("git", "rev-parse", "HEAD~1").strip()
+        print("rewind parent ->", parent)
+
+    # base_tree：parent 在本地有对象就直接算（更快、无需 API），否则问远端
+    if subprocess.run(["git", "cat-file", "-e", parent],
+                      capture_output=True).returncode == 0:
+        base_tree = sh("git", "rev-parse", parent + "^{tree}").strip()
+    else:
+        base_tree = api("GET", "/repos/%s/%s/git/commits/%s"
+                        % (OWNER, REPO, parent))["tree"]["sha"]
     print("base tree  :", base_tree)
+
+    # diff 基线：parent 本地有对象就用它，否则回退 HEAD~1
+    # （远端 commit 由 API 创建，本地通常没有，而每次都是「提交一个、推一个」）
+    if subprocess.run(["git", "cat-file", "-e", parent],
+                      capture_output=True).returncode == 0:
+        diff_base = parent
+    else:
+        diff_base = sh("git", "rev-parse", "HEAD~1").strip()
+        print("parent 本地不存在，diff 基线回退到 HEAD~1:", diff_base)
 
     # 坑3：quotepath=false + name-status
     raw = sh("git", "-c", "core.quotepath=false", "diff", "--name-status",
-             remote_sha, head)
+             diff_base, head)
     keep, deleted = [], []
     for line in raw.splitlines():
         if not line.strip():
@@ -152,7 +168,7 @@ def main():
     print("new tree   :", tree["sha"])
 
     commit = api("POST", "/repos/%s/%s/git/commits" % (OWNER, REPO),
-                 {"message": msg, "tree": tree["sha"], "parents": [remote_sha]})
+                 {"message": msg, "tree": tree["sha"], "parents": [parent]})
     print("new commit :", commit["sha"])
 
     api("PATCH", "/repos/%s/%s/git/refs/heads/%s" % (OWNER, REPO, BRANCH),
