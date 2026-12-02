@@ -4,11 +4,11 @@
 2026-11-30 严格对齐参考卡（用户「禁止遗漏，背景除外」）：
     [标题]   紫色放大镜图标 + 「紫卡洗卡词条推荐」（居中，深青色）
     [警示]   浅红底红框红字「【注意】洗卡先问大佬……」（两行）
-    [面板]   武器名+流派描述 + 右灰「基础面板·未装 MOD·未计进化」
-             七列：模式/暴击率/暴击倍率/触发率/射速/弹丸·发/基础伤害·发
-             普通行 + 下一行伤害构成（火焰 59%·冲击 41%）
-             ⚠️ 参考卡无「配卡指南」蓝条 —— 本模板不画
-    [击杀]   魔法棒图标 + 「基于击杀效率计算的推荐词条」
+    [面板]   **武器真实图标** + 武器名+流派描述 + 右灰「基础面板·未装 MOD·未计进化」
+             七列：模式/暴击率/暴击倍率/触发率/射速/弹丸 / 发/基础伤害 / 发
+             普通行 + 下一行伤害构成
+             [蓝条] 有社区配卡时显示「*当前武器有配卡指南，使用"配卡指南 X"查看」
+    [击杀]   柱状图标 + 「基于击杀效率计算的推荐词条」
              正面 top8 **两列**（[1]-[4] / [5]-[8]，词条+收益）
              右「推荐负面词条」3 条（[1]变焦/[2]弹药最大值/[3]武器后坐力，**无伤害影响列**）
     [市场]   三栏：左「正面词条」[T0/T1/T2] + 价差；中「推荐/普通负面」
@@ -25,7 +25,10 @@ from __future__ import annotations
 import logging
 import math
 
+from PIL import Image
+
 from .. import fonts
+from .. import weapon_icons
 from ..canvas import Canvas
 from ..theme import Theme
 
@@ -65,7 +68,7 @@ NEG_X, NEG_W = 316.0, BASE_W - PAD - 316.0
 LH_ROW = 19.0
 FS_NAME, FS_VAL, FS_HEAD = 11.6, 10.6, 10.0
 #: 正面必须 ≥ 后端候选数（``riven_recommend`` 已扩到 8），每列 4 条
-_MAX_ROWS_POS, _MAX_ROWS_NEG, _MAX_ROWS_DOUBT, _MAX_ROWS_DEAD = 8, 3, 9, 8
+_MAX_ROWS_POS, _MAX_ROWS_NEG, _MAX_ROWS_DOUBT, _MAX_ROWS_DEAD = 8, 3, 16, 3
 
 
 def _font(role: str, size: int):
@@ -141,8 +144,8 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
     # ---------- [警示] ----------
     # 手动断成两段（而不是交给自动换行）：两行长度接近，避免第二行只剩「词条选择都会不同。」
     # 的孤行、右侧留一大片空白（2026-12-01 肉眼看图确认）。
-    alert_lines = ("【注意】洗卡先问大佬，不要直接按推荐顺序洗卡，",
-                   "搭配的战甲、武器流派不同，词条选择都会不同。")
+    alert_lines = ("【注意】洗卡先问大佬，不要直接按推荐顺序洗卡，搭配的战甲、武器流派不同，词条",
+                   "选择都会不同。")
     al = list(alert_lines)
     ah = 14.0 + len(al) * 20.0 + 12.0
     ay = 56.0
@@ -162,13 +165,36 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
 
     wtxt = data.get("weapon") or "武器"
     desc = data.get("weapon_desc") or ""
-    T(PAD + 12, py + 20, "%s %s" % (wtxt, desc), 14.5, C_BRAND, "bold")
+    # 武器真实图标（DE 官方图鉴缓存）：参考卡的「太始弓」名字左侧有弓的图标。
+    # 只做同步缓存命中，绝不在这里外呼；缺图就按无图标排版，不画几何方块冒充。
+    name_x = PAD + 12
+    icon_h = 18.0
+    try:
+        _ip = weapon_icons.icon_cache_path(data.get("weapon_icon"))
+    except Exception:  # noqa: BLE001 — 图源异常不影响出卡
+        _ip = None
+    if _ip is not None:
+        try:
+            _im = Image.open(_ip).convert("RGBA")
+            _bb = _im.getchannel("A").getbbox()
+            if _bb:
+                _im = _im.crop(_bb)
+            _scale = min(P(icon_h) / _im.height, P(24) / _im.width)
+            _iw, _ih = max(1, int(round(_im.width * _scale))), max(1, int(round(_im.height * _scale)))
+            _im = _im.resize((_iw, _ih), Image.LANCZOS)
+            _ix, _iy = P(PAD + 12), P(py + 4)
+            c.img.paste(_im, (_ix, _iy), _im)
+            _boxes.append(("weapon.icon", _ix, _iy, _ix + _iw, _iy + _ih))
+            name_x = PAD + 12 + _iw / S + 8.0
+        except Exception:  # noqa: BLE001 — 坏图按无图标处理
+            name_x = PAD + 12
+    T(name_x, py + 20, "%s %s" % (wtxt, desc), 14.5, C_BRAND, "bold")
     T(BASE_W - PAD - 12, py + 20, "基础面板 · 未装 MOD · 未计进化", 10.0, C_GRAY,
       "regular", anchor="rs")
 
     hy = py + 40
     cols = ["模式", "暴击率", "暴击倍率", "触发率",
-            "攻速" if panel.get("is_melee") else "射速", "弹丸/发", "基础伤害/发"]
+            "攻速" if panel.get("is_melee") else "射速", "弹丸 / 发", "基础伤害 / 发"]
     mode_w = 48.0
     val_l = PAD + 12 + mode_w
     colw = (BASE_W - PAD - 12 - val_l) / 6.0
@@ -197,9 +223,23 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
     T(PAD + 12, ry + 2, "普通：" + (panel.get("comp") or "—"), 10.6, C_GRAY, "regular")
     mark(py + ph + 12)
 
+    # ---------- [配卡指南蓝条] ----------
+    # 只在**真的查得到**这把武器的社区配卡时显示（见 recommend_data.guide_hint），
+    # 绝不无条件画一条「当前武器有配卡指南」骗人。
+    guide_hint = data.get("guide_hint") or ""
+    if guide_hint:
+        gy = bot[0]
+        gh = 28.0
+        c.rounded_rect((P(PAD), P(gy), P(BASE_W - PAD), P(gy + gh)), radius=P(5),
+                       fill="#F3F8FB", outline="#BFD8E5", width=max(1, P(0.8)))
+        c.rect((P(PAD), P(gy), P(PAD + 3), P(gy + gh)), C_TITLE)
+        T(PAD + 12, gy + gh / 2.0, guide_hint, 10.6, C_TITLE, "regular",
+          anchor="lm", label="guide.hint")
+        mark(gy + gh + 12)
+
     # ---------- [击杀效率] ----------
     ky = bot[0]
-    _block_title(T, P, ky, "基于击杀效率计算的推荐词条")
+    _block_title(c, T, P, ky, "基于击杀效率计算的推荐词条")
     kb = ky + 28
     ke = data.get("kill_eff") or {}
     pos = ke.get("pos") or []
@@ -218,11 +258,12 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
             col = 0 if i < 4 else 1
             x, w = (KILL_L_X, KILL_L_W) if col == 0 else (KILL_R_X, KILL_R_W)
             y = ly_l if col == 0 else ly_r
-            nm = "[%d]%s" % (i + 1, it.get("zh", ""))
-            T(x, y, fit(nm, FS_NAME, "regular", w - 42), FS_NAME, C_INK, "regular",
-              label="kill.pos.%d" % i)
+            fusion = "（融合）" if it.get("fusion") else ""
+            nm = "[%d]%s%s" % (i + 1, it.get("zh", ""), fusion)
+            T(x, y, fit(nm, FS_NAME, "regular", w - 42), FS_NAME,
+              C_GOLD if fusion else C_BRAND, "regular", label="kill.pos.%d" % i)
             T(x + w, y, "+%.1f%%" % float(it.get("gain", 0.0)), FS_VAL,
-              C_GREEN, "bold", anchor="rs", label="kill.gain.%d" % i)
+              C_BRAND, "bold", anchor="rs", label="kill.gain.%d" % i)
             if col == 0:
                 ly_l += LH_ROW
             else:
@@ -249,7 +290,7 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
 
     # ---------- [市场价差] ----------
     my = bot[0]
-    _block_title(T, P, my, "基于市场价差的推荐词条")
+    _block_title(c, T, P, my, "基于市场价差的推荐词条")
     mb = my + 28
     market = data.get("market") or {}
 
@@ -307,30 +348,21 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
             T(COL1_X, y1, "无显著溢价词条", FS_NAME, C_GRAY, "regular")
             y1 += LH_ROW
 
-        # 中栏：推荐 / 普通负面（含存疑子块 + 置信度）
+        # 中栏：参考卡只画「普通负面（存疑）」一栏（两张实拍都如此）。
+        # 旧代码凭空分出「推荐负面 / 普通负面」两组，是把推测当成了参考卡结构。
         y2 = mb
         T(COL2_X, y2, "推荐 / 普通负面", 12.4, C_GOLD, "bold")
         y2 += 22
-        groups = [("推荐负面", (market.get("neg") or {}).get("rec") or [], C_GREEN),
-                  ("普通负面", (market.get("neg") or {}).get("ord") or [], C_INK)]
-        for gname, rows, color in groups:
-            if not rows:
-                continue
-            T(COL2_X, y2, gname, 10.8, C_GRAY, "bold")
-            y2 += 21
-            y2 = mkt_head(COL2_X, COL2_W, y2)
-            for i, it in enumerate(rows[:_MAX_ROWS_NEG]):
-                mkt_row(COL2_X, COL2_W, y2, "-" + it.get("zh", ""), price_of(it),
-                        color, color, conf=conf_of(it), label="mkt.%s.%d" % (gname, i))
-                y2 += LH_ROW + (10 if conf_of(it) else 0)
-            y2 += 10
         doubt = (market.get("neg") or {}).get("doubt") or []
         if doubt:
             T(COL2_X, y2, "普通负面（存疑）", 10.8, C_GRAY, "bold")
             y2 += 21
             y2 = mkt_head(COL2_X, COL2_W, y2)
             for i, it in enumerate(doubt[:_MAX_ROWS_DOUBT]):
-                mkt_row(COL2_X, COL2_W, y2, "-" + it.get("zh", ""), price_of(it),
+                # 前缀按词条极性走：参考卡「+后坐」就是正极性词条，
+                # 不能像旧写法一样一律写死 "-"。
+                sign_txt = "+" if it.get("positive") else "-"
+                mkt_row(COL2_X, COL2_W, y2, sign_txt + it.get("zh", ""), price_of(it),
                         C_INK, C_INK, conf=conf_of(it), label="mkt.doubt.%d" % i)
                 y2 += LH_ROW + (10 if conf_of(it) else 0)
 
@@ -400,7 +432,18 @@ def _finish(c: Canvas, P, bottom: float, width: int) -> None:
     c.img = c.img.crop((0, 0, width, max(20, P(bottom) + 12)))
 
 
-def _block_title(T, P, y: float, text: str) -> None:
-    """区块标题：金色魔法棒图标（✦）+ 金色加粗标题。"""
-    T(PAD, y + 11, "✦", 15, C_GOLD, "bold")
+def _block_title(c, T, P, y: float, text: str) -> None:
+    """区块标题：参考卡的「柱状图」线性图标 + 金色加粗标题。
+
+    旧写法用 ``✦`` 字符当图标：字体缺字形时变豆腐块，且形状和参考卡完全不同。
+    这里用纯几何画三根高低不同的柱子 + 底座，零字体依赖。
+    """
+    ix, iy, iw, ih = PAD, y + 5, 11, 12
+    d = c.draw
+    d.line((P(ix), P(iy + ih), P(ix + iw), P(iy + ih)), fill=C_GOLD,
+           width=max(1, P(1.0)))
+    for k, h in enumerate((5.0, 9.0, 7.0)):
+        bx = ix + 1.0 + k * 3.5
+        d.rectangle((P(bx), P(iy + ih - h), P(bx + 2), P(iy + ih)),
+                    outline=C_GOLD, width=max(1, P(0.8)))
     T(PAD + 19, y + 11, text, 15, C_GOLD, "bold")

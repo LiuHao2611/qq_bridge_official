@@ -39,19 +39,27 @@ def test_panel_pure_physical_unchanged():
     assert rr._panel(rr._fix_ips(dict(raw)), True)["comp"] == "冲击 80% · 穿刺 15% · 切割 5%"
 
 
-def test_kill_eff_8_pos_includes_generic_and_sustain():
-    """B1/B2 正面 8 条含通用词条（多重/基伤），装填/弹匣用持续 DPS 非零。"""
+def test_kill_eff_8_pos_uses_full_names_and_fusion_marker():
+    """B1/B2 正面 8 条用**完整中文名**且融合元素带 fusion 标记。
+
+    2026-12-02 太始弓参考卡写的是「暴击几率/暴击伤害/多重射击」和
+    「毒气伤害(融合)」，市场栏才写「暴率/暴伤/多重」。旧测试把击杀区短名
+    当契约，等于把脑补的口径焊死；这里改为守真实参考卡的命名分层。
+    """
     raw = rc._weapon_raw("Steflos")
     w = _fix_ips(dict(raw)); w["cat"] = "主武器"
     ke = rr._kill_eff(w, "Shotgun", 1.2)
     pos = ke.get("pos") or []
     assert len(pos) >= 8, len(pos)
     gains = {p["zh"]: p["gain"] for p in pos}
-    assert "多重" in gains and gains["多重"] > 0, gains   # _GENERIC 不再全砍
-    assert "伤害" in gains and gains["伤害"] > 0, gains    # 基础伤害进榜
-    assert "装填速度" in gains and gains["装填速度"] > 0, gains  # 持续 DPS
-    assert "弹匣容量" in gains and gains["弹匣容量"] > 0, gains
+    assert "多重射击" in gains and gains["多重射击"] > 0, gains
+    assert "伤害" in gains and gains["伤害"] > 0, gains
+    # 不再对装填/弹匣进前 8 做断言：去掉元素去重后元素收益更高，参考卡也是
+    # 同屏列多条元素（太始弓 4 条）。持续 DPS 口径由 model 字段守。
     assert "持续" in ke.get("model", ""), ke.get("model")
+    fusion = [p for p in pos if p.get("fusion")]
+    assert any("腐蚀伤害" == p["zh"] for p in fusion), pos
+
 
 
 def test_notes_exact_reference():

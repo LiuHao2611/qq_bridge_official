@@ -143,7 +143,7 @@ REF_POS = [
 
 
 def section_c():
-    print("\nC. 分档阈值（由参考卡八条反推）")
+    print("\nC. 分档名次（由太始弓参考卡 8 条反推：前3/次3/其余）")
     rows = [{"en": "x%d" % i, "zh": "s%d" % i, "delta": p, "pct": q}
             for i, (p, q) in enumerate(REF_POS)]
     out = rr._tier_pos(rows)
@@ -154,30 +154,28 @@ def section_c():
     ok([r["pct"] for r in out] == [84.0, 80.0, 79.0, 71.0, 46.0, 37.0, 6.0, 5.0],
        "C4 输出按价差降序、逐位复现参考卡顺序")
 
-    # C5 阈值本身（改一个数就该红）
-    ok((rr.TIER_T0, rr.TIER_T1, rr.TIER_T2) == (75.0, 30.0, 3.0),
-       "C5 阈值常量 = 75 / 30 / 3", "got=%r" % ((rr.TIER_T0, rr.TIER_T1, rr.TIER_T2),))
+    # C5 名次常量本身（改一个数就该红）
+    ok((rr.TIER_TOP_N, rr.TIER_MID_N) == (3, 3),
+       "C5 名次常量 = 前3 / 次3", "got=%r" % ((rr.TIER_TOP_N, rr.TIER_MID_N),))
 
-    # C6 致命项：正面词条 pct ≤ 0 → 不占 T 档
+    # C6 致命项：pct ≤0 不占 T 档（只有 1 条有溢价 → 它就是 T0）
     deadly_rows = rr._tier_pos([{"en": "a", "zh": "a", "delta": -5.0, "pct": -1.2},
                                 {"en": "b", "zh": "b", "delta": 90.0, "pct": 20.0}])
-    ok([r["tier"] for r in deadly_rows] == ["T2", "致命"],
+    ok([r["tier"] for r in deadly_rows] == ["T0", "致命"],
        "C6 pct<0 的正面词条进「致命」档", "got=%r" % [r["tier"] for r in deadly_rows])
     ok(len(rr._deadly(deadly_rows)) == 1, "C7 _deadly 只取 pct≤0 的正面词条")
 
-    # C8 负面三档边界
+    # C8-C10 参考卡两张实拍：中栏只有「普通负面（存疑）」一个子块，
+    # 全部负面按 delta 降序排；旧的三档切分是我自己脑补的，不是参考卡逻辑。
     nb = rr._bucket_neg([
-        {"en": "a", "zh": "a", "delta": -3.0, "pct": -3.0},    # 推荐（不掉价）
-        {"en": "b", "zh": "b", "delta": -20.0, "pct": -20.0},  # 普通（边界内）
-        {"en": "c", "zh": "c", "delta": -50.0, "pct": -25.0},  # 存疑（掉价 >20%）
-        {"en": "d", "zh": "d", "delta": 30.0, "pct": 15.0},    # 推荐（逆势加价）
+        {"en": "a", "zh": "a", "delta": -3.0, "pct": -3.0},
+        {"en": "b", "zh": "b", "delta": -20.0, "pct": -20.0},
+        {"en": "c", "zh": "c", "delta": -50.0, "pct": -25.0},
+        {"en": "d", "zh": "d", "delta": 30.0, "pct": 15.0},
     ])
-    ok([x["en"] for x in nb["rec"]] == ["d", "a"], "C8 推荐负面 = 不伤价（≥ −3%）",
-       "got=%r" % [x["en"] for x in nb["rec"]])
-    ok([x["en"] for x in nb["ord"]] == ["b"], "C9 普通负面 = −20%~−3%",
-       "got=%r" % [x["en"] for x in nb["ord"]])
-    ok([x["en"] for x in nb["doubt"]] == ["c"], "C10 存疑 = 掉价 > 20%",
-       "got=%r" % [x["en"] for x in nb["doubt"]])
+    ok(nb["rec"] == [] and nb["ord"] == [], "C8/C9 不再自造推荐/普通两组")
+    ok([x["en"] for x in nb["doubt"]] == ["d", "a", "b", "c"],
+       "C10 存疑 = 全部负面按 delta 降序", "got=%r" % [x["en"] for x in nb["doubt"]])
 
     # C11 负面改「同负面池相对基准」：完整卡溢价必须被抵消
     rows = [{"en": "a", "zh": "a", "median": 300.0},

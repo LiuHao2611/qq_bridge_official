@@ -87,15 +87,18 @@ _COMBO_CAP = 12.0
 #: 战斗窗口（秒）：近战持续交战的显式假设，写进卡面脚注
 _COMBO_WINDOW = 60.0
 
-#: 市场分档阈值（由参考卡 8 条正面样本反推，见模块 docstring）
-TIER_T0, TIER_T1, TIER_T2 = 75.0, 30.0, 3.0
+#: 市场分档按**名次**：前 3 条 T0，次 3 条 T1，其余 T2（pct≤0 进致命项）。
+#: 2026-12-02 由太始弓参考卡 +110.7/+105.4/+73.6（T0）、+37.7/+17.3/+11.7（T1）、
+#: +11.6/+1.1（T2）反推—— +11.7p 与 +11.6p 只差 0.1p 却跨档，绝不可能是固定阈值。
+TIER_TOP_N, TIER_MID_N = 3, 3
 #: 价差**查询**候选数：正面 8 / 负面 4（合计 12 次 + 基准 2 次 ≈ 14 请求 ≈ 20s）。
 #: 再多会触发 Cloudflare 429（实测 16 请求即命中，retry-after 60~117s）。
 #: 2026-11-30 从 9 降到 8：参考卡正面 6 条、模板画 8 行，查询/展示/模板三者对齐
 #: （守门 E1/E3：算出来的必须画得下，9 vs 8 是 2026-11-16 实拍事故）。
-_QUERY_POS, _QUERY_NEG = 8, 4
+_QUERY_POS, _QUERY_NEG = 8, 16
 #: 卡面显示行数上限。正面必须 ≥ 候选数，否则「算出来的」与「画出来的」不一致。
-_MAX_POS, _MAX_NEG = _QUERY_POS, 8
+#: 参考卡中栏 13 行负面，上限必须 ≥13（旧值 8 会静默砍掉 5 条）。
+_MAX_POS, _MAX_NEG = _QUERY_POS, 16
 
 #: 面板 type → 紫卡类别（仅在 ``riven_disp.json`` 查不到该武器时作次选；
 #: 面板分类 Throwing / Dual Pistols 与 DE 紫卡类别是两套词表，直接查会查空）
@@ -107,6 +110,29 @@ RIVEN_CLASS = {
 }
 #: 家族后缀：紫卡拍卖按武器家族挂单（rubico_prime 会 400，必须查 rubico）
 _FAMILY_SUFFIX = re.compile(r"\s+(Prime|Wraith|Vandal|Dex|Kuva|Tenet|Prisma|Mara)$", re.I)
+
+
+#: 融合元素（DE 词条表里由两种基础元素合成，参考卡在名字后标「(融合)」）
+_FUSION_EN = {
+    "Viral Damage", "Corrosive Damage", "Blast Damage",
+    "Radiation Damage", "Magnetic Damage", "Gas Damage",
+}
+
+
+#: 只有这些「完整名」在卡面窄列里会溢出，按参考卡写法压到短名；
+#: 其余保持完整中文名（参考卡写「暴击几率」而非「暴率」）。
+_FULL_ZH_DISPLAY = {"Fire Rate / Attack Speed": "射速",
+                    "Fire Rate/Attack Speed": "射速",
+                    "Weapon Recoil": "武器后坐力"}
+
+
+def _full_zh(en: str) -> str:
+    """击杀区用的中文名：默认完整名，仅对参考卡也 trunc 的长名做映射。"""
+    zh = _FULL_ZH_DISPLAY.get(en)
+    if zh:
+        return zh
+    rec = attrs.attr_of(en)
+    return (rec or {}).get("zh") or en
 
 
 # ===========================================================================
@@ -144,6 +170,61 @@ def _fix_ips(raw: dict) -> dict:
     d["puncture"], d["slash"] = atk_p, atk_s
     fixed["damage"] = d
     return fixed
+
+
+def _attack_panel(raw: dict) -> dict:
+    """多段攻击武器取「总伤害最高的那一段」作为面板真源（并列取靠前的一段）。
+
+    WFCD 顶层字段是**派生**的，多段武器会和真攻击段错位。实测 2026-12-02
+    「太始弓 / Nataruk」顶层写的是速射的 crit(20%/1.8x) 却配了另一段的
+    damage(252/648)，官方 Wiki 的蓄力射击才是 50%/2.2x/50% 与 648/252
+    —— 参考卡面板逐位对应后者。不挑段就会得出「暴击率 20% / 切割 72%」的
+    假面板，后面的击杀收益全跟着错。
+
+    只覆盖攻击段里**确实给了值**的字段；一段都没有就原样返回（不猜、不造）。
+    """
+    attacks = raw.get("attacks") or []
+    if len(attacks) < 2:
+        return raw
+
+    def _total(a: dict) -> float:
+        d = a.get("damage") or {}
+        try:
+            return sum(float(v or 0) for v in d.values())
+        except (TypeError, ValueError):
+            return 0.0
+
+    best = attacks[0]
+    best_total = _total(best)
+    for a in attacks[1:]:
+        t = _total(a)
+        if t > best_total:
+            best, best_total = a, t
+    if best_total <= 0:
+        return raw
+
+    out = dict(raw)
+    # 顶层 damage 必须保留 ``total`` 键：DPS 模型 / _panel 都读它。
+    # 攻击段里的 damage 只有分段（puncture/slash），直接替换会让 DPS 归零。
+    dmg = dict(best.get("damage") or {})
+    dmg["total"] = best_total
+    out["damage"] = dmg
+    out["totalDamage"] = best_total or raw.get("totalDamage")
+    # WFCD 攻击段用 snake_case 且 crit/status 是百分数（50），顶层用 camelCase
+    # 且是小数（0.5）—— 这里统一成顶层口径，供 _panel / DPS 模型共用。
+    for src, dst, scale in (("crit_chance", "criticalChance", 0.01),
+                            ("crit_mult", "criticalMultiplier", 1.0),
+                            ("status_chance", "statusChance", 0.01),
+                            ("speed", "fireRate", 1.0)):
+        v = best.get(src)
+        if v is not None:
+            try:
+                out[dst] = float(v) * scale
+            except (TypeError, ValueError):
+                pass
+    if best.get("multishot") is not None:
+        out["multishot"] = best["multishot"]
+    return out
 
 
 def _panel(raw: dict, is_melee: bool) -> dict:
@@ -289,26 +370,15 @@ def _kill_eff(w: dict, cls: str, disp: float) -> dict:
         g = _gain(en, val)
         if g is None or g <= 0.05:
             continue
-        pos.append({"zh": attrs.short_zh(en, is_melee), "en": en, "val": round(val, 1),
-                    "gain": round(g, 1), "tier": _gain_tier(g)})
+        # 击杀区用**完整中文名**（参考卡写「暴击几率/暴击伤害/多重射击」，
+        # 市场区才用短名「暴率/暴伤/多重」）；融合元素另带 (融合) 标注。
+        pos.append({"zh": _full_zh(en), "en": en, "val": round(val, 1),
+                    "gain": round(g, 1), "tier": _gain_tier(g),
+                    "fusion": en in _FUSION_EN})
     pos.sort(key=lambda x: -x["gain"])
-    # 同族元素伤害只保留收益最高的一条：7 种元素在 DPS 模型里等价（都是加元素伤），
-    # 全列进榜会占满 8 行、挤掉装填/弹匣/触发等机制词条（实测 Steflos 7 条元素
-    # 135.5% 把 16.4% 的装填/弹匣挤出前 8）。参考卡也只列「腐蚀伤害(融合)」一条元素。
-    _ELEM_EN = {
-        "Electricity Damage", "Heat Damage", "Cold Damage", "Toxin Damage",
-        "Viral Damage", "Corrosive Damage", "Radiation Damage", "Magnetic Damage",
-        "Blast Damage", "Gas Damage",
-        "Impact Damage", "Puncture Damage", "Slash Damage",
-    }
-    dedup, seen_elem = [], False
-    for p in pos:
-        if p["en"] in _ELEM_EN:
-            if seen_elem:
-                continue
-            seen_elem = True
-        dedup.append(p)
-    pos = dedup
+    # 2026-12-02 去掉「同族元素只留一条」的去重：那是我照着一次「推荐缓存暂未就绪」
+    # 的空参考卡自己脑补的。真实参考卡（太始弓）同屏列了毒素/火焰/毒气(融合)/
+    # 病毒(融合) 四条元素，去重会凭空砍掉三条推荐，属编造口径。
 
     # 推荐负面：逐条算「洗成该负面」的 DPS 损失，取最小者；并列时按市场友好度
     # 2026-11-30：排除已进正面推荐的词条——同一词条既「该留」又「洗成负面」
@@ -331,7 +401,7 @@ def _kill_eff(w: dict, cls: str, disp: float) -> dict:
             rc._apply_riven(b, [{"en": en, "value": float(base_val) * float(disp or 1.0),
                                  "unit": "%", "sign": "-"}])
             loss = max(0.0, (1.0 - rc._dps(w, b) / base_dps) * 100.0)
-        neg.append({"zh": attrs.short_zh(en, is_melee), "en": en, "loss": round(loss, 1),
+        neg.append({"zh": _full_zh(en), "en": en, "loss": round(loss, 1),
                     "market": rc.NEG_MARKET.get(en, 20)})
     neg.sort(key=lambda x: (x["loss"], -x["market"]))
     return {
@@ -413,47 +483,66 @@ async def _market_spread(slug: str, cls: str, ke_pos: list, ke_neg: list) -> dic
         hot_neg[k] = hot_neg.get(k, 0) + v
     legal = [e for e in (rc._load_riven_tables()[1].get(cls) or {})
              if not attrs.is_positive_only(e) and attrs.supports(e, cls)]
-    # 正面 / 负面**分别**给优先级：击杀效率推荐的正面词条必须查（否则卡面两区打架），
-    # 但它的负面推荐不该挤占正面候选名额（那是两套词条池）。
+    # 正面 / 负面分别给优先级：击杀效率推荐的词条必须入选（两区结论不能互相打架）。
     ke_pos_set = {x["en"] for x in ke_pos}
     ke_neg_set = set(ke_neg)
 
-    def _ordered(pool: list, hot: dict, limit: int, first: set) -> list:
-        return sorted(pool, key=lambda e: (0 if e in first else 1,
-                                           -hot.get(attrs.slug_of(e), 0)))[:limit]
+    # ---- 同一份挂牌页，本地按词条筛池 ----
+    # 旧写法逐词条外呼（正面8+负面4=12 次请求）：实测太始弓只回来 6 条正面、
+    # **0 条负面**，而参考卡是 8 正面 + 13 负面。WFM 对连续请求 429（retry-after
+    # 60~117s），逐条查天然拿不全。拍卖条目本身就带全部 attributes，一次.price_asc
+    # 抓 100 条就够算所有词条 —— 这才是参考卡的数据路径。零额外外呼，也不会限流。
+    def _local(sp: bool) -> tuple[list, list]:
+        by_slug: dict[str, list] = {}
+        for a in base_pool:
+            p = rc._auction_price(a)
+            if p is None:
+                continue
+            seen = set()
+            for at in rc._auction_attrs(a):
+                if bool(at.get("positive")) != sp:
+                    continue
+                s = at.get("url_name") or ""
+                if s and s not in seen:
+                    seen.add(s)
+                    by_slug.setdefault(s, []).append(p)
+        base = _median(base_prices)          # 全池基线：所有词条同一个分母
+        out, bad = [], []
+        for en in legal:
+            s = attrs.slug_of(en)
+            if not s:
+                continue
+            pool = sorted(by_slug.get(s) or [])
+            if len(pool) < rc._WFM_MIN_SAMPLES:
+                bad.append("%s(样本%d)" % (attrs.short_zh(en, is_melee), len(pool)))
+                continue
+            med = _median(pool)
+            if base <= 0:
+                continue
+            d, pct = med - base, (med - base) / base * 100.0
+            # 价差为 0 的词条不是「致命项」，只是没差异。参考卡致命项两行都是
+            # 明确折价（-20.7p/-13.1p），旧输出一排 0.0p/+0% 是假行。
+            if abs(d) < 0.5:
+                bad.append("%s(无价差)" % attrs.short_zh(en, is_melee))
+                continue
+            if abs(pct) > 400.0:
+                bad.append("%s(价差异常%+.0f%%)" % (attrs.short_zh(en, is_melee), pct))
+                continue
+            out.append({"en": en, "zh": attrs.short_zh(en, is_melee),
+                        "delta": round(d, 1), "pct": round(pct, 1),
+                        "k": len(pool), "median": round(med, 0),
+                        "hot": (hot_pos if sp else hot_neg).get(s, 0)})
+        return out, bad
 
-    pos_cand = _ordered([e for e in legal if e not in _FACTION], hot_pos,
-                        _QUERY_POS, ke_pos_set)
-    neg_cand = _ordered(legal, hot_neg, _QUERY_NEG, ke_neg_set)
-
-    pos_rows, neg_rows, skipped = [], [], []
+    pos_all, pos_bad = _local(True)
+    neg_all, neg_bad = _local(False)
+    pos_rows = sorted(pos_all, key=lambda r: (0 if r["en"] in ke_pos_set else 1,
+                                              -r["hot"], -r["delta"]))
+    neg_rows = sorted(neg_all, key=lambda r: (0 if r["en"] in ke_neg_set else 1,
+                                              -r["hot"], -r["delta"]))
+    skipped = pos_bad + neg_bad
     logger.info(f"wf_wash_spread_start slug={slug} base_n={len(base_prices)} "
-                f"pos={len(pos_cand)} neg={len(neg_cand)}")
-    for en, field in ([(e, "positive_stats") for e in pos_cand]
-                      + [(e, "negative_stats") for e in neg_cand]):
-        slug_stat = attrs.slug_of(en)
-        if not slug_stat:
-            skipped.append("%s(无 WFM 属性)" % attrs.short_zh(en, is_melee))
-            continue
-        try:
-            pool = await rc._fetch_auction_page(
-                slug, "price_asc", "&%s=%s" % (field, slug_stat), allow_empty=True)
-        except rc.RivenMarketError as e:
-            skipped.append("%s(%s)" % (attrs.short_zh(en, is_melee), str(e)[:26]))
-            continue
-        sp = _spread_of(base_prices, _pool_prices(pool))
-        if sp is None:
-            skipped.append("%s(样本不足)" % attrs.short_zh(en, is_melee))
-            continue
-        if abs(sp["pct"]) > 400.0:
-            # 结构性异常（池里全是天价 3正1负 卡 / 挂单离群）：宁可不出，不出假数
-            skipped.append("%s(价差异常 %+.0f%%)" % (attrs.short_zh(en, is_melee), sp["pct"]))
-            continue
-        logger.info(f"wf_wash_spread {field} {slug_stat} k={sp['k']} "
-                    f"med={sp['median']:.0f} delta={sp['delta']:+.1f} pct={sp['pct']:+.1f}")
-        row = {"en": en, "zh": attrs.short_zh(en, is_melee), "delta": round(sp["delta"], 1),
-               "pct": round(sp["pct"], 1), "k": sp["k"], "median": round(sp["median"], 0)}
-        (pos_rows if field == "positive_stats" else neg_rows).append(row)
+                f"pos={len(pos_rows)} neg={len(neg_rows)} local=1")
 
     # ---- 负面词条改「同负面池相对基准」 ----
     # 2026-11-16 实测：``negative_stats=X`` 返回的 86 条**全部带该负面**，且中位
@@ -466,9 +555,14 @@ async def _market_spread(slug: str, cls: str, ke_pos: list, ke_neg: list) -> dic
         _rebase_neg(neg_rows)
 
     base_med = _median(base_prices)
+    tiered = _tier_pos(pos_rows)
+    # 致命项必须独立返回：旧代码只写进 data["deadly"]，模板却读 market["deadly"]
+    # ⇒ 参考卡有两条致命项，我这张卡永远空白（2026-12-02 实拍抓到）。
+    face = [r for r in tiered if r.get("tier") != "致命"][:8]
+    dead = [r for r in tiered if r.get("tier") == "致命"][:8]
     return {
         "ok": True, "base_med": round(base_med, 0), "n_base": len(base_prices),
-        "pos": _tier_pos(pos_rows)[:_MAX_POS], "neg": _bucket_neg(neg_rows),
+        "pos": face, "deadly": dead, "neg": _bucket_neg(neg_rows),
         "neg_base": (neg_rows[0].get("neg_base") if neg_rows else None),
         "skipped": skipped, "slug": slug,
     }
@@ -497,38 +591,35 @@ def _rebase_neg(rows: list) -> list:
 
 
 def _tier_pos(rows: list) -> list:
-    """正面词条分档：pct ≥75 T0 / ≥30 T1 / ≥3 T2；≤0 进「致命项」。"""
-    out = []
-    for r in rows:
-        p = r["pct"]
-        r["tier"] = ("T0" if p >= TIER_T0 else "T1" if p >= TIER_T1
-                     else "T2" if p >= TIER_T2 else "致命")
-        out.append(r)
+    """正面分档按**名次**而非绝对阈值：有溢价的按 delta 降序取 前3=T0 / 次3=T1 /
+    其余=T2；pct ≤ 0 的进「致命项」。
+
+    2026-12-02 反推参考卡：太始弓 +110.7/+105.4/+73.6 是 T0，+37.7/+17.3/+11.7
+    是 T1，+11.6/+1.1 是 T2 —— 按旧阈值(T0≥75/T1≥30)会得到 2/2/4，且 +11.7p
+    与 +11.6p 只差 0.1p 却被硬分到两档。固定阈值是照着一次样本抄的，不是真逻辑。
+    """
+    live = sorted([r for r in rows if r["pct"] > 0], key=lambda r: -r["delta"])
+    dead = sorted([r for r in rows if r["pct"] <= 0], key=lambda r: -r["delta"])
+    for i, r in enumerate(live):
+        r["tier"] = ("T0" if i < TIER_TOP_N
+                     else "T1" if i < TIER_TOP_N + TIER_MID_N else "T2")
+    for r in dead:
+        r["tier"] = "致命"
     rank = {"T0": 0, "T1": 1, "T2": 2, "致命": 3}
-    out.sort(key=lambda x: (rank[x["tier"]], -x["delta"]))
-    return out
+    return sorted(live + dead, key=lambda x: (rank[x["tier"]], -x["delta"]))
 
 
 def _bucket_neg(rows: list) -> dict:
-    """负面词条分三档（语义见卡面标题）：
+    """负面词条统一进「普通负面（存疑）」一栏，按 delta 降序。
 
-    * ``推荐``：不伤价（pct ≥ −3%）——洗出来不掉钱，首选；
-    * ``普通``：小幅掉价（−20% ≤ pct < −3%）——能接受，换正词条质量；
-    * ``存疑``：掉价 > 20% 或逆势加价 > 15% —— 数据自相矛盾，仅作参考。
+    参考卡两张实拍（太始弓 / 石晶之花）中栏都只有「普通负面（存疑）」一个子标题；
+    我旧代码凭空分出「推荐负面」「普通负面」两组，是把自己的推测画成了卡面。
+    词条名的 `+/-` 前缀由词条极性决定（见 rows 的 positive 字段），不由价差正负决定。
     """
-    rec, ord_, doubt = [], [], []
-    for r in rows:
-        p = r["pct"]
-        if p >= -3.0:
-            rec.append(r)
-        elif p >= -20.0:
-            ord_.append(r)
-        else:
-            doubt.append(r)
-    rec.sort(key=lambda x: -x["delta"])
-    ord_.sort(key=lambda x: -x["delta"])
-    doubt.sort(key=lambda x: x["delta"])
-    return {"rec": rec[:_MAX_NEG], "ord": ord_[:_MAX_NEG], "doubt": doubt[:_MAX_NEG]}
+    doubt = sorted(rows, key=lambda r: -r["delta"])
+    for r in doubt:
+        r["positive"] = attrs.is_positive_only(r.get("en") or "")
+    return {"rec": [], "ord": [], "doubt": doubt[:_MAX_NEG]}
 
 
 def _deadly(rows: list) -> list:
@@ -588,7 +679,7 @@ def _weapon_desc(raw: dict) -> str:
     cc = float(raw.get("criticalChance") or 0)
     sc = float(raw.get("statusChance") or raw.get("procChance") or 0)
     if cc >= 0.20 and sc >= 0.20:
-        return "可能是暴击触发双修武器"
+        return "可能是暴击触发双流武器"
     if cc >= 0.20:
         return "可能是暴击流武器"
     if sc >= 0.20:
@@ -649,7 +740,9 @@ async def recommend_data(weapon_query: str) -> dict:
                 "msg": "%s 不在紫卡类别表内（该武器没有紫卡），无洗卡推荐" % weapon_query}
     disp = _disp_of(name_en)
     is_melee = cls in ("Melee", "Zaw")
-    w = _fix_ips(dict(raw))
+    # 多段攻击必须先选段，再修 IPS：_fix_ips 是按「顶层 vs attacks[0]」判定互换的，
+    # 选段后顶层已是真攻击段的 damage，不会再被误判成 puncture/slash 互换。
+    w = _fix_ips(_attack_panel(dict(raw)))
     w["cat"] = "近战武器" if is_melee else (
         "副武器" if cls in ("Pistol", "Kitgun") else "主武器")
 
@@ -677,8 +770,18 @@ async def recommend_data(weapon_query: str) -> dict:
         "ts": time.strftime("%Y-%m-%d %H:%M"),
     }
     if market.get("ok"):
-        data["deadly"] = _deadly(market.get("pos") or [])
+        data["deadly"] = market.get("deadly") or []
     data["notes"] = _notes(data)
+    # 卡面武器图标：DE 官方图名，模板只做同步缓存命中，零外呼。
+    data["weapon_icon"] = raw.get("imageName") or ""
+    # 配卡指南蓝条：只有**本地真查得到**这把武器的社区配卡才显示（零编造）。
+    _label = data["weapon"]
+    try:
+        _b = warframe.build_card_data(_label)
+        if _b and (_b.get("set") or {}).get("mods"):
+            data["guide_hint"] = '*当前武器有配卡指南，使用"配卡指南 %s"查看' % _label
+    except Exception:  # noqa: BLE001 — 配卡库异常只是不显示蓝条，不影响出卡
+        pass
     return data
 
 
