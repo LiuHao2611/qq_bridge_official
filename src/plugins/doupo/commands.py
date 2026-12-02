@@ -636,7 +636,8 @@ async def cmd_enter(store, qq, name, gid) -> str:
     if not str(gid).startswith("pv:"):
         await store.enable_group(str(gid))
     # 文案唯一真源在 enter_text.render；斗之气不提斗技、不点名宗门（原著 2026-12-02）。
-    return _enter.render(cfg.full_realm(1))
+    # 开场按随机分到的宗门所在地做地貌白描（用户 2026-12-02「随机到哪里对应场景」）。
+    return _enter.render(cfg.full_realm(1), p.get("faction", ""))
 
 
 async def cmd_panel(store, qq) -> str:
