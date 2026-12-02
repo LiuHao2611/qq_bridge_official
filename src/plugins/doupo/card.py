@@ -580,7 +580,9 @@ def _roster_row(e: dict, no, sk: dict, state: str, state_kind: str,
     # 否则会画出「秘法 · 秘法」这种重复。
     rank = str(e.get("rank") or "")
     kind = str(e.get("kind") or "")
-    parts = [f"{_origin_mark(e)}{rank}"]
+    # 异火技的阶位就是「异火」，而行首已经写了「异火技〔陨落心炎〕」，
+    # 再拼「〔异火〕异火」纯属重复标记（2026-12-02 补 origin 后暴露）。
+    parts = [rank] if e.get("flame") else [f"{_origin_mark(e)}{rank}"]
     if kind and kind != rank:
         parts.append(kind)
     parts.append(f"斗气 {frac}%")
@@ -698,7 +700,9 @@ def build_roster_data(p: dict) -> dict:
     # 2026-11-25 用户：去掉宗门斗技卡序号——本宗全池含未解锁技，序号跳号会让
     # 玩家照着上阵时错位。序号改由「斗技」（我的斗技）卡给出（learned_no_map，
     # 只含已领悟技、连续无空洞）。本卡不再传 no，_roster_row 收到 None 不画序号圆。
-    pool_sorted = core.skill_pool_sorted(p)
+    # 2026-12-02 用户「末尾的异火，这不属于云岚宗宗门斗技吧」：本卡只列宗门传承，
+    # 异火技跟着火走、不属任何宗门（它由「斗技」卡与异火详情承载）。
+    pool_sorted = sv.faction_pool_sorted(p)
 
     rows: list[dict] = []
     by_fam: dict[str, list[dict]] = {}
@@ -802,6 +806,11 @@ def build_learned_data(p: dict) -> dict:
     n_ben = sum(1 for e in learned if e.get("origin") == "本宗")
     n_other = sum(1 for e in learned if e.get("origin") == "他宗")
     n_common = sum(1 for e in learned if e.get("origin") == "通用")
+    # 2026-12-02：异火技收服即会、也在「已领悟」里；不单列一格会让
+    # 「已领悟 N（本a/他b/通c）」的 a+b+c ≠ N（用户就是照这类数字发现对不上的）。
+    n_flame = sum(1 for e in learned if e.get("origin") == "异火")
+    buckets = f"本{n_ben}/他{n_other}/通{n_common}" + (
+        f"/异{n_flame}" if n_flame else "")
     # 2026-11-28 玩家反馈：合并卡看不到升技材料。持有量放卡顶，单门消耗放
     # 每行 chip（见 _roster_row），两处都用 config.SKILL_UP_ITEM + core 真源。
     up_item = cfg.SKILL_UP_ITEM
@@ -809,7 +818,7 @@ def build_learned_data(p: dict) -> dict:
     return {
         "icon": "bolt", "title": "我的斗技",
         "subtitle": (f"上阵 {len(on_rows)}/{cfg.LOADOUT_SIZE} · 已领悟 {len(learned)}"
-                     f"（本{n_ben}/他{n_other}/通{n_common}） · {up_item} ×{have}"),
+                     f"（{buckets}） · {up_item} ×{have}"),
         "item": up_item,
         "item_count": have,
         "groups": groups,
@@ -843,7 +852,9 @@ def build_faction_data(p: dict) -> dict:
     # 本门斗技统计（按原著大阶：黄/玄/地/天/秘法 门数）
     # 2026-11-26 用户：「不要搞普通 高阶 特殊的说法了」——这三格数字原先写的是
     # 内部数值档，玩家看不懂也不对应原著，改成五个大阶。
-    pool_sorted = core.skill_pool_sorted(p)
+    # 2026-12-02：改用宗门池（不含异火技），否则「总数」比五阶之和多出异火门数，
+    # 玩家一眼就能看出对不上。
+    pool_sorted = sv.faction_pool_sorted(p)
     fam_counts = {f: sum(1 for e in pool_sorted if rank_mod.fam_of(e.get("rank")) == f)
                   for f in rank_mod.FAMILIES}
     fam_order = list(rank_mod.FAMILIES)
@@ -873,7 +884,7 @@ def build_faction_data(p: dict) -> dict:
         "lv": lv,
         "groups": groups,
         "switch_cost": cost,
-        "tip": "用法：转宗 <宗门名>（只换师门并重配四槽，已升技能等级按技名保留）",
+        "tip": "用法：转宗 <宗门名>（只换师门，不改四槽与已学技）",
     }
 
 

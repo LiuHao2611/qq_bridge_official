@@ -402,7 +402,7 @@ MENU_GROUPS = (
         ("升级 龙吟碎", "用焚血散升斗技，每级伤害 +20%"),
         ("上阵 1 3 5 7", "按「斗技」卡序号选四槽；也可打技名，异火主动技同样能上阵"),
         ("宗门", "看本门与可转宗门（进阶池 lv40 / 隐世池 lv90）"),
-        ("转宗 迦南学院", "改换门庭，重配四槽（不发该派入道物品）"),
+        ("转宗 迦南学院", "改换门庭，不改四槽（不发该派入道物品）"),
         ("异火", "看 5 种异火的主动技 / 被动、来历与喂养进度"),
         ("收服 火云水炎", "主动收服异火：数值火可直接收，大后期火须境界+主线达标；隐藏彩蛋火不在此列"),
         ("养火 <火名>", "用药渣喂养已收服的异火/兽火（炼药失败会出药渣）；先得火才行"),
@@ -588,7 +588,7 @@ HELP_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("宗门", (
         "入道按 QQ 定种子随机分宗，不可重掷：",
         "新手池 8 派 lv1 可进 ｜ 进阶池 11 派 lv40 ｜ 隐世池 6 派 lv90",
-        "转宗价 = 3000 + 等级×200 金币；只换师门并重配四槽，",
+        "转宗价 = 3000 + 等级×200 金币；只换师门、不动四槽，",
         "不发该派入道物品；已升的技能等级按技名保留（转回去还在）",
         "少数门派斗技本就稀少（蛇人族 / 毒宗 / 炼药师公会各 3 门、慕兰谷 2 门），",
         "进池时四槽填不满属正常，随等级解锁会补齐",
@@ -1242,22 +1242,24 @@ async def cmd_skills(store, qq) -> str:
 async def cmd_faction_skills(store, qq) -> str:
     """「宗门斗技」= 当前所属宗门的技能池（含未解锁），2026-11-24 新增。
 
-    与「斗技」（已上阵 + 已领悟合并卡）互补：这条**只**看本门传承 + 通用 +
-    已收服异火技，数据走 core.skill_pool（本宗池）。
+    与「斗技」（已上阵 + 已领悟合并卡）互补：这条**只**看本门传承 + 通用，
+    数据走 core.faction_pool（宗门池）。
     2026-11-25 起本卡**不再给上阵序号**（本宗全池含未解锁、序号会跳号）；
     上阵序号唯一真值源是「斗技」卡的 core.learned_no_map。
+    2026-12-02 用户「末尾的异火，这不属于云岚宗宗门斗技吧」：异火技跟着火走、
+    不属任何宗门，从本卡移除（它在「斗技」卡与异火详情里看）。
     """
     p = await _player(store, qq)
     if not p:
         return NOT_ENTERED
-    pool = core.skill_pool(p)
+    pool = sv.faction_pool(p)
     lo = core.loadout_entries(p)
     fac_name = p.get("faction_name") or "无宗门"
     own = sum(1 for e in pool if e.get("origin") == "本宗")
     common = sum(1 for e in pool if e.get("origin") == "通用")
     out = [f"🏯 {fac_name} · 本门斗技（本宗 {own} / 通用 {common} · 上阵 {len(lo)}/{cfg.LOADOUT_SIZE}）"]
     for tier in cfg.SKILL_TIERS:
-        rows = [e for e in pool if e["tier"] == tier and e.get("faction") != "异火"]
+        rows = [e for e in pool if e["tier"] == tier]
         if not rows:
             continue
         out.append(f"〔{rank_mod.group_label(rows)}〕斗气 {int(round(cfg.skill_mp_frac(tier, int(p.get('lv', 1))) * 100))}%·气海")
@@ -1267,14 +1269,8 @@ async def cmd_faction_skills(store, qq) -> str:
                     ("未领悟" if e["unlocked"] else "🔒未解锁"))
             tag = "〔通用〕" if e.get("origin") == "通用" else ""
             out.append(f"　{tag}{e['name']} Lv{lv}（lv{e['unlock']} 解锁·{mark}）")
-    flames = [e for e in pool if e.get("faction") == "异火"]
-    if flames:
-        out.append(f"〔异火技〕斗气 {int(round(cfg.skill_mp_frac('特殊', int(p.get('lv', 1))) * 100))}%·气海　收服即解锁")
-        for e in flames:
-            mark = "★上阵" if e["equipped"] else "已领悟（收服即会）"
-            out.append(f"　{e['name']}（{e.get('flame', '异火')}·{mark}）")
     out.append("")
-    out.append("　我领悟的全部斗技（含转宗保留的他宗技）见「斗技」")
+    out.append("　我领悟的全部斗技（含转宗保留的他宗技）与异火技见「斗技」")
     out.append("　上阵序号见「斗技」卡（上阵 1 3 5 7）；本卡看本门有哪些技")
     return "\n".join(out)
 
@@ -1432,7 +1428,7 @@ async def cmd_faction(store, qq, args) -> str:
             out.append(line.rstrip(" ·"))
     out.append("")
     out.append("用法：转宗 <宗门名>")
-    out.append("　只换师门并重配四槽，不发该派入道物品；已升技能等级按技名保留。")
+    out.append("　只换师门、不动四槽与已学技；不发该派入道物品。")
     return "\n".join(out)
 
 

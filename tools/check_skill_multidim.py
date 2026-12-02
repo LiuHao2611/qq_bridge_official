@@ -196,6 +196,12 @@ def desc_consistency_problems(entries: list[dict]) -> list[str]:
                         have.add(int(round(float(x[k]) * 100)))
                     except (TypeError, ValueError):
                         pass
+        if rec.get("dmg") is not None:
+            try:
+                # rec["dmg"] 本身就是百分数（165 = 165%），不要再 ×100
+                have.add(int(round(float(rec["dmg"]))))
+            except (TypeError, ValueError):
+                pass
         if not have:
             continue          # 纯控制/纯位移效果：没有百分比可比，跳过
         want = {int(m) for m in _PCT_RE.findall(desc)}
@@ -321,6 +327,31 @@ def source_problems(roster: dict) -> list[str]:
             out.append("[来源] %s 的来源短语不是描述里的自然开头" % name)
         if "原著无载" in phrase or "游戏自设" in phrase:
             out.append("[来源] %s 把「游戏自设」当成了技能来源" % name)
+    return out
+
+
+def chip_language_problems() -> list[str]:
+    """卡面 chip 不许出现英文枚举值（2026-12-02 实拍「clone 60%」「on_escape 20%」）。
+
+    根因：``skill_effects.effect_chips`` 遇到词表里没有的效果类型/条件，会原样回落
+    成数据里的英文键名。玩家看到的是代码词，不是游戏文案。这里把「渲染出来的
+    每个 chip」都过一遍：label / value 里出现 A-Za-z 一律报错，逼着补词表。
+    """
+    from doupo import core, flame_skills as fs
+
+    out: list[str] = []
+    recs = [(n, r) for n, r in book.SKILL_BOOK.items()]
+    p = core.create_player("gate-chip", "闸", "g1")
+    p["flames"] = {n: 1 for n in fs.FLAME_SKILLS}
+    for e in fs.entries_for(p):
+        recs.append((e["name"], {"effects": e.get("effects") or []}))
+    for name, rec in recs:
+        for chip in fx.effect_chips(rec.get("effects") or []):
+            for field in ("label", "value"):
+                txt = str(chip.get(field) or "")
+                if any(("a" <= ch <= "z") or ("A" <= ch <= "Z") for ch in txt):
+                    out.append("[文案] %s 的 chip %s=%r 含英文枚举值"
+                               % (name, field, txt))
     return out
 
 
@@ -558,7 +589,8 @@ def main() -> int:
     cp = card_problems() + all_faction_card_problems()
     rp = no_effect_registry_problems()
     st = selftest()
-    problems = sp + bp + dp + cp + rp
+    cl = chip_language_problems()
+    problems = sp + bp + dp + cp + rp + cl
     for name, caught in st:
         if not caught:
             problems.append("[selftest] 反例没被拦住: %s" % name)

@@ -52,6 +52,7 @@ def _stub_nonebot():
 _stub_nonebot()
 
 from doupo import card, config as cfg, core  # noqa: E402
+from doupo import skill_view as sv
 
 
 def _p(lv=48, faction=None):
@@ -106,10 +107,16 @@ def test_locked_and_flame_skills_are_marked():
     rights = [str(r["right"]) for r in card.build_roster_data(low)["rows"]]
     assert any("未解锁" in r for r in rights), "未解锁斗技没标注"
 
+    # 2026-12-02 用户「末尾的异火，这不属于云岚宗宗门斗技吧」：宗门名录只列
+    # 本宗传承 + 通用，异火技跟着火走、不属任何宗门 → 本卡不得再出现，
+    # 它由「斗技」（我的斗技）卡与异火详情承载（下面一并钉住）。
     p = _p()
     p["flames"]["青莲地心火"] = 1
     subs = [str(r["sub"]) for r in card.build_roster_data(p)["rows"]]
-    assert any("异火技" in s for s in subs), "已收服异火的主动技没进名录卡"
+    assert not any("异火技" in s for s in subs), \
+        "宗门斗技卡仍列异火技（不属任何宗门）：%s" % [s for s in subs if "异火技" in s]
+    mine = [str(r["sub"]) for r in card.build_learned_data(p)["rows"]]
+    assert any("异火技" in s for s in mine), "异火技从「我的斗技」卡里也消失了（另一头漏了）"
 
 
 def test_roster_rows_carry_multidim_tags():
@@ -120,7 +127,7 @@ def test_roster_rows_carry_multidim_tags():
     p = _p(faction="tianmingzong")
     p["faction_name"] = fac.FACTIONS["tianmingzong"]["name"]
     rows = card.build_roster_data(p)["rows"]
-    pool_n = len(core.skill_pool(p))
+    pool_n = len(sv.faction_pool(p))
     assert len(rows) == pool_n, "名录卡行数应等于运行池门数：%d vs %d" % (
         len(rows), pool_n)
     assert pool_n >= 10, "天冥宗运行池异常偏少：%d" % pool_n
@@ -498,7 +505,9 @@ def test_roster_renders_valid_png():
     im = Image.open(io.BytesIO(png))
     im.verify()
     w, h = im.size
-    assert 400 <= w <= 1200 and 200 <= h <= 4000, f"卡片尺寸异常 {w}x{h}"
+    # 2026-12-02：云岚宗补齐云韵早期两门技后本宗 18 + 通用 4 = 22 行，实测 720×4468。
+    # 上限是「模板失控」的报警线（行高翻倍 / 分组炸开才会破），不是正常增长的刻度。
+    assert 400 <= w <= 1200 and 200 <= h <= 5600, f"卡片尺寸异常 {w}x{h}"
     assert h > 400, "名录卡太矮，可能没画出多行"
 
 

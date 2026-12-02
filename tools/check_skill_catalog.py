@@ -51,7 +51,21 @@ for _a in ("Message", "MessageEvent", "MessageSegment"):
 
 from doupo import factions as fac  # noqa: E402
 from doupo import skill_book as book  # noqa: E402
+from doupo import skill_view as sv  # noqa: E402
 from doupo import skills as sk  # noqa: E402
+
+#: 「source 提到某宗名」但不算该宗斗技的例外（(宗门名, 技名) → 理由）。
+#: 每条都必须说清「提到 ≠ 归属」，否则新增不该有的归属会被闸门误报。
+KNOWN_SOURCE_MENTIONS = {
+    ("萧家", "吸掌"): "药尘于乌坦城萧家时期授萧炎——萧家只是授技地点，归属星陨阁",
+    ("萧家", "吹火掌"): "同上，萧家是授技地点",
+    ("萧家", "焰分噬浪尺"): "同上，萧家是授技地点；用户 2026-11-15 已裁定归星陨阁",
+    ("云岚宗", "千焰剑罡"): "古河是云岚宗供奉长老兼炼药师公会挂名长老，斗技归其本职公会",
+    ("魂族", "古帝镜"): "古族护族之术，「历代与魂族交战皆用」只是背景，不属魂族",
+    ("九幽地冥蟒族", "碧蛇三花瞳"): "青鳞以此收服九幽地冥蟒族，是该族被收服，非其斗技",
+    ("云岚宗", "风回大地"): "游戏自设技，入花宗后才成形（原著无载），只归花宗",
+    ("云岚宗", "风旋壁"): "游戏自设技，云韵花宗时期护身风技，只归花宗",
+}
 
 #: 斗技名里出现这些词 = 不是可施展的斗技（事务/制度/典籍/泛称）。
 #: LORE 里允许出现，SKILL_BOOK / FACTION_SKILLS / COMMON_SKILLS 里一律禁止。
@@ -316,11 +330,102 @@ def selftest() -> list[tuple[str, bool]]:
     res.append(("把通用基础技改成地阶专属", bool(common_pool_problems())))
     book.SKILL_BOOK["碎石掌"]["rank"] = saved_rank
 
+    # ---- 宗门归属（2026-12-02 用户「原著里云韵前期使用的斗技没有被记载」）----
+    res.append(("现行归属不应报错", not faction_attribution_problems()))
+    saved_yl = list(book.FACTION_SKILLS["yunlanzong"])
+    book.FACTION_SKILLS["yunlanzong"] = [n for n in saved_yl if n != "裂风炫舞"]
+    res.append(("把云韵早期的裂风炫舞从云岚宗撤掉（本次真案）",
+                bool(faction_attribution_problems())))
+    book.FACTION_SKILLS["yunlanzong"] = saved_yl
+    saved_src2 = book.SKILL_BOOK["万剑归宗"]["source"]
+    book.SKILL_BOOK["万剑归宗"]["source"] = "云岚宗合击，众弟子同发。"
+    book.FACTION_SKILLS["yunlanzong"] = [n for n in saved_yl if n != "万剑归宗"]
+    res.append(("出处写某宗、却没登记进该宗", bool(faction_attribution_problems())))
+    book.FACTION_SKILLS["yunlanzong"] = saved_yl
+    book.SKILL_BOOK["万剑归宗"]["source"] = saved_src2
+
+    # ---- 异火技不许混进宗门池 / 必须带 origin ----
+    from doupo import core as _core
+    from doupo import flame_skills as _fs
+    res.append(("现行宗门池不含异火技", not flame_pool_problems()))
+    saved_fp = sv.faction_pool
+    sv.faction_pool = _core.skill_pool            # 变异：退回未过滤的池子
+    res.append(("宗门池混进异火技未拦", bool(flame_pool_problems())))
+    sv.faction_pool = saved_fp
+    saved_ef = _fs.entries_for
+
+    def _no_origin(pp):
+        return [{k: v for k, v in e.items() if k != "origin"}
+                for e in saved_ef(pp)]
+    _fs.entries_for = _no_origin                   # 变异：抹掉 origin 字段
+    res.append(("异火技缺 origin 未拦", bool(flame_pool_problems())))
+    _fs.entries_for = saved_ef
+
     return res
 
 
+def faction_attribution_problems() -> list[str]:
+    """出处点名某宗门、却没登记进该宗斗技池 → 报错（2026-12-02 漏记真案）。
+
+    用户：「原著里云韵前期使用的斗技没有被记载」—— 图鉴里 ``裂风炫舞`` /
+    ``风絮残影`` 的 source 明明写着「云岚宗宗主云韵（云芝）早期所使，后入花宗」，
+    但 ``FACTION_SKILLS`` 只把她们挂在花宗，云岚宗池里查无此技。
+
+    判据不用人工黑名单：**宗门名出现在 source 里，就必须能在该宗池里查到**
+    （或在 ``FACTION_LORE`` 归档）。「提到」不等于「归属」的少数例外写进
+    ``KNOWN_SOURCE_MENTIONS`` 并逐条给理由；新增例外必须自己解释清楚。
+    """
+    out: list[str] = []
+    for fid, f in fac.FACTIONS.items():
+        nm = str(f.get("name") or "")
+        if not nm:
+            continue
+        own = set(book.FACTION_SKILLS.get(fid) or ())
+        lore = set(book.FACTION_LORE.get(fid) or ())
+        for name, rec in book.SKILL_BOOK.items():
+            src = str(rec.get("source") or "")
+            if nm not in src or name in own or name in lore:
+                continue
+            if (nm, name) in KNOWN_SOURCE_MENTIONS:
+                continue
+            out.append("[归属] %s 的出处写着「%s」，却没登记进该宗斗技池：%s"
+                       % (name, nm, src))
+    return out
+
+
+def flame_pool_problems() -> list[str]:
+    """异火技不许混进宗门池（2026-12-02 用户「末尾的异火，这不属于云岚宗宗门斗技吧」）。
+
+    异火技跟着火走、不属任何宗门。它们必须带 ``origin="异火"``：缺这个字段时
+    ``e.get("origin") != "异火"`` 恒真，所有过滤都会失效（连「学习 <异火技名>」
+    都能把收服即会的技再领悟一遍）。宗门池（``core.faction_pool``）必须把它们剔除，
+    否则「共 22 门 · 本宗 16 / 通用 4」的 22 ≠ 20 自相矛盾。
+    """
+    from doupo import core
+    from doupo import flame_skills as fs
+
+    out: list[str] = []
+    if not fs.FLAME_SKILLS:
+        return out
+    p = core.create_player("gate-flame", "闸", "g1")
+    p["flames"] = {n: 1 for n in fs.FLAME_SKILLS}
+    for e in fs.entries_for(p):
+        if e.get("origin") != "异火":
+            out.append("[异火] %s 缺 origin=异火（此后所有 origin 过滤都失效）"
+                       % e.get("name"))
+        if e.get("faction") != "异火":
+            out.append("[异火] %s 的 faction 不是「异火」" % e.get("name"))
+    leaked = [e.get("name") for e in sv.faction_pool(p)
+              if e.get("faction") == "异火"]
+    if leaked:
+        out.append("[异火] 宗门池混进异火技：%s（共 %d 门，本宗/通用统计会对不上）"
+                   % ("、".join(leaked[:5]), len(leaked)))
+    return out
+
+
 def main() -> int:
-    problems = catalog_problems() + loadout_problems()
+    problems = (catalog_problems() + loadout_problems()
+                + faction_attribution_problems() + flame_pool_problems())
     st = selftest()
     for name, caught in st:
         if not caught:

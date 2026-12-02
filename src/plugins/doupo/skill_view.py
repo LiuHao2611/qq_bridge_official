@@ -32,6 +32,7 @@ import re
 from . import config as cfg
 from . import core
 from . import skill_effects as fx
+from . import skill_rank as rank_mod
 from . import skills as sk_mod
 
 #: 考据标签（[C1] / [G1] / [S2]…）是写给我自己溯源用的，不进玩家视野。
@@ -153,3 +154,28 @@ def effect_lines(entry: dict) -> list[str]:
 def money(n: int) -> str:
     """千分位（卡片与文本共用同一写法，避免两处一个 4150 一个 4,150）。"""
     return "{:,}".format(int(n))
+
+# ---------------------------------------------------------------------------
+# 宗门斗技池（2026-12-02）
+# ---------------------------------------------------------------------------
+#: 为什么放在这里而不是 ``core``：``core.py`` 已贴在 200KB 硬闸上（余量不足 300B），
+#: 而这两个函数只是 ``core.skill_pool`` 的一层过滤 + 排序，不含任何状态。
+def faction_pool(p) -> list[dict]:
+    """宗门斗技池 = 本宗 + 通用，**不含异火技**（宗门卡与宗门斗技卡的唯一口径）。
+
+    异火技跟着火走、不属于任何宗门。``core.skill_pool`` 为了「上阵/详情/战斗取招」
+    必须把它并进来，但宗门口径的统计与名录不能要它，否则会出现
+    「共 22 门 · 本宗 16 / 通用 4」（22 ≠ 20）这种自相矛盾的副标题。
+    2026-12-02 用户：「末尾的异火，这不属于云岚宗宗门斗技吧」。
+    """
+    return [e for e in core.skill_pool(p) if e.get("faction") != "异火"]
+
+
+def faction_pool_sorted(p) -> list[dict]:
+    """宗门池按原著阶级排序（宗门卡统计 / 宗门斗技名录用，不含异火技）。
+
+    ⚠️ 不要拿 ``core.skill_pool_sorted`` 直接改：它还给「斗技」卡的**连续上阵序号**
+    （``core.learned_no_map``）供数，异火技必须留在里面才有编号。
+    """
+    pool = faction_pool(p)
+    return sorted(pool, key=lambda e: rank_mod.sort_key(e.get("rank")))

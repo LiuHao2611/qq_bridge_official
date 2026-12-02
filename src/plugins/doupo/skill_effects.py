@@ -170,7 +170,10 @@ def effect_chips(effects) -> list[dict]:
             label = str(e["kind"])
         elif t == "cond" and e.get("cond"):
             c = str(e["cond"])
-            label = "对" + COND_LABELS.get(c, c)
+            # 2026-12-02 实拍：万风缠缚的 chip 直接印出「on_escape 20%」——
+            # COND_LABELS 缺键就回落成英文枚举值，玩家卡面出现代码词。
+            label = ("脱身反伤" if c == "on_escape"
+                     else "对" + COND_LABELS.get(c, c))
         elif t == "stun" and e.get("p") and float(e["p"]) < 1:
             val = _pct(e["p"])
         elif t == "chain" and e.get("n"):

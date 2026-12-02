@@ -1488,7 +1488,7 @@ def faction_candidates(p) -> list[dict]:
 
 
 def change_faction(p, key: str) -> dict:
-    """转宗：改换门庭，重配四槽。
+    """转宗：改换门庭，不改四槽。
 
     * 只能转去**当前境界已开放**的卡池里的宗门；
     * 扣金币（`cfg.faction_switch_cost`）；

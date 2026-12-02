@@ -58,6 +58,7 @@ _stub_nonebot()
 
 from doupo import card, core, config as cfg  # noqa: E402
 from doupo import factions as fac  # noqa: E402
+from doupo import skill_view as sv
 
 
 def _pic():
@@ -109,8 +110,9 @@ def test_build_faction_data_matches_source():
     assert d["pool"] == "新手池"
     assert d["npcs"] == fd["npcs"]
     assert d["flames"] == fd["flames"]
-    # 斗技统计与本门池子一致（三阶之和 == 总门数）
-    assert d["total_skills"] == len(core.skill_pool_sorted(p))
+    # 斗技统计与本门池子一致（三阶之和 == 总门数）；2026-12-02 起口径是
+    # 「宗门池」（不含异火技），否则持火玩家会看到 总和 ≠ 五阶之和。
+    assert d["total_skills"] == len(sv.faction_pool_sorted(p))
     assert sum(d["tier_counts"].values()) == d["total_skills"]
     # 可转宗门：只列已开放卡池，且每组都有门数
     assert d["switch_cost"] == core.faction_switch_cost(p) > 0
