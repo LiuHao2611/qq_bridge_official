@@ -115,6 +115,17 @@ CREATE TABLE IF NOT EXISTS alchemy_tower (
     magma       INTEGER NOT NULL DEFAULT 0,
     in_tower    INTEGER NOT NULL DEFAULT 0
 );
+-- 2026-12-02 玩家反馈：不同玩家不同时间的反馈记录。
+-- 玩家数据按最高声明进真实列（qq/group_id/text/created_at），禁 JSON blob。
+-- 自增 id 保留多条历史（同一玩家可多次反馈）；INSERT 不 OR REPLACE，多行真历史。
+CREATE TABLE IF NOT EXISTS feedback (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    qq         TEXT    NOT NULL,
+    group_id   TEXT    NOT NULL DEFAULT '',
+    text       TEXT    NOT NULL,
+    created_at REAL    NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_qq ON feedback(qq);
 """
 
 
@@ -783,6 +794,49 @@ class Store:
             except Exception as e:  # noqa: BLE001
                 raise StoreError("调息时刻写入失败（%s）：%s"
                                  % (type(e).__name__, str(e)[:200])) from e
+
+    # ---- 玩家反馈（2026-12-02）----
+    async def add_feedback(self, qq: str, group_id: str, text: str) -> int:
+        """记一条玩家反馈，返回自增 id。
+
+        反馈是**玩家数据**，按最高声明进真实列（不塞 JSON）。INSERT 不 OR REPLACE：
+        同一玩家多条反馈是真实的多行历史，绝不能被压成一行。失败抛 StoreError。
+        """
+        async with self._lock:
+            try:
+                with self._tx() as con:
+                    cur = con.execute(
+                        "INSERT INTO feedback(qq, group_id, text, created_at)"
+                        " VALUES(?,?,?,?)",
+                        (str(qq), str(group_id or ""), str(text), time.time()))
+            except Exception as e:  # noqa: BLE001
+                raise StoreError("反馈写入失败（%s）：%s"
+                                 % (type(e).__name__, str(e)[:200])) from e
+        return int(cur.lastrowid) if cur and cur.lastrowid else 0
+
+    async def feedbacks(self, qq: str | None = None, limit: int = 200) -> list:
+        """查反馈记录（按 id 倒序 = 时间倒序）；``qq`` 给定时只看该玩家。
+
+        供排查/后续导出用。返回 [{"id", "qq", "group_id", "text", "created_at"}]。
+        """
+        async with self._lock:
+            try:
+                with self._tx() as con:
+                    if qq:
+                        rows = con.execute(
+                            "SELECT id, qq, group_id, text, created_at FROM feedback"
+                            " WHERE qq=? ORDER BY id DESC LIMIT ?",
+                            (str(qq), int(limit))).fetchall()
+                    else:
+                        rows = con.execute(
+                            "SELECT id, qq, group_id, text, created_at FROM feedback"
+                            " ORDER BY id DESC LIMIT ?",
+                            (int(limit),)).fetchall()
+            except Exception as e:  # noqa: BLE001
+                raise StoreError("反馈读取失败（%s）：%s"
+                                 % (type(e).__name__, str(e)[:200])) from e
+        return [{"id": r[0], "qq": r[1], "group_id": r[2],
+                 "text": r[3], "created_at": r[4]} for r in rows]
 
 
 def now() -> float:

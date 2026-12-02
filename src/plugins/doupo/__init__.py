@@ -38,6 +38,7 @@ from . import commands
 from . import card
 from . import avatar
 from . import core
+from . import feedback
 from . import skill_view as sv
 from . import store as store_mod
 from . import puppet_store as puppet_store_mod
@@ -228,6 +229,21 @@ async def _(event: Event):
         arg = re.sub(r"^主题(?:切换)?\s*", "", raw).strip()
         msg = commands.cmd_theme(qq, arg)
     await theme_cmd.finish(msg)
+
+
+# 反馈（2026-12-02）：记录不同玩家不同时间的反馈。纯记录、不出图、不挂功能按钮
+# （回执走 finish_text 空 card_key → 官方通道挂主菜单兜底键，玩家反馈完继续玩）。
+feedback_cmd = on_regex(_pat(r"反馈") + r"\s*(.*)", priority=PRI, block=True,
+                        rule=_mode_is("doupo"))
+
+
+@feedback_cmd.handle()
+async def _(event: Event):
+    event = view(event)  # 2026-11-16 双通道兼容（官方=openid/NapCat=QQ号）
+    gid = await _need_group(event, feedback_cmd)
+    arg = _arg(event, "反馈")
+    await finish_text(feedback_cmd, event,
+                      await feedback.cmd_feedback(store, str(event.user_id), arg, gid))
 
 
 # ---------------------------------------------------------------------------
