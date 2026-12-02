@@ -1,0 +1,34 @@
+{
+  "note": "原著呼名台账 —— 谁在第几章喊了什么。宗门归属按「施术者」判定，不按「这一章在哪儿打」。\n为什么要这张表：2026-12-02 用户两次指出漏记（裂风旋舞/风絮残影，风推势/四方风壁/风回大地）。\n根因不是名单少写了两笔，而是旧口径只认「云岚宗/云岚山」这种地名共现 —— 云韵在魔兽山脉叫「神秘女人」、\n在塔戈尔沙漠叫「黑袍人」，那两段正文里根本没有「云岚宗」三个字，于是全被漏统计。\n本表每条都要有可检索的 anchor（正文逐字片段），check_skill_catalog.canon_ledger_problems 会\n①核 anchor 在原著里真的存在 ②核该技确实登记在该宗池里 ③核施术者确实是该宗 npcs。\n新增宗门时：先按人物读原文填表，再动 FACTION_SKILLS —— 顺序反了就会重演这次的漏记。",
+  "entries": [
+    {"skill": "青木剑诀", "faction": "yunlanzong", "actor": "葛叶", "chapter": "第五章「聚气散」", "anchor": "云岚宗高深功法，青木剑诀", "note": "葛叶当众亮功，原文点明「玄阶低级」"},
+    {"skill": "爆步", "faction": "yunlanzong", "actor": "云韵", "chapter": "第一百四十三章「九星斗者」", "anchor": "云芝所留下的那卷玄阶中级的斗技", "note": "云芝（云韵）留在山洞的卷轴，萧炎照此修成"},
+    {"skill": "玄岩盾", "faction": "yunlanzong", "actor": "云棱", "chapter": "第340章「悲剧的云棱」", "anchor": "玄岩盾!", "note": "云棱结印硬抗吞天蟒；原文用半角感叹号"},
+    {"skill": "风火木壁", "faction": "yunlanzong", "actor": "云岚宗三长老", "chapter": "第三百四十五章「三名斗王强者」", "anchor": "风火木壁！", "note": "三名白袍长老三角站位合击，把萧炎扣在五米囚牢里"},
+    {"skill": "风灵分形剑", "faction": "yunlanzong", "actor": "纳兰嫣然", "chapter": "第三百三十五章「纳兰嫣然，败？」", "anchor": "风灵分形剑！", "note": "旁白补「位于玄阶中级」"},
+    {"skill": "飞絮", "faction": "yunlanzong", "actor": "纳兰嫣然", "chapter": "第三百三十六章「双方的真实实力」", "anchor": "云岚宗的飞絮身法斗技", "note": "加刑天原话；同章另说加老头也把这身法教给了小公主"},
+    {"skill": "大悲撕风手", "faction": "yunlanzong", "actor": "云山", "chapter": "第六百十三章「大悲撕风手」", "anchor": "大悲撕风手！", "note": "云山沉喝接萧炎焰分噬浪尺"},
+    {"skill": "风刹湮罡", "faction": "yunlanzong", "actor": "云山", "chapter": "第六百十五章「风刹湮罡」", "anchor": "风刹湮罡！", "note": "斗气长剑疯狂旋转，剑鸣凄厉"},
+    {"skill": "风壁", "faction": "yunlanzong", "actor": "云山", "chapter": "第三百五十三章「云岚宗上任宗主，斗宗云山！」", "anchor": "轻吐而出:\"风壁！\"", "note": "一口气凝出横跨半个天空的深青风墙"},
+    {"skill": "万风缠缚", "faction": "yunlanzong", "actor": "云山", "chapter": "第三百五十三章「云岚宗上任宗主，斗宗云山！」", "anchor": "万风缠缚！", "note": "对海波东与凌影一握，狂风成实质茧"},
+    {"skill": "大风手印", "faction": "yunlanzong", "actor": "云山", "chapter": "第三百六十四章「生死之局！」", "anchor": "大风手印！", "note": "几丈大的能量手印砸向海波东"},
+    {"skill": "残影", "faction": "yunlanzong", "actor": "云山", "chapter": "第三百六十四章「生死之局！」", "anchor": "两道残影诡异的自云山体内凸显而出", "note": "云山分身术；原文无「残影！」这等呼名，技名是取义而来"},
+    {"skill": "风之极·陨杀", "faction": "yunlanzong", "actor": "云韵", "chapter": "第一百三十二章「斗皇级别的战斗」", "anchor": "风之极,陨杀！", "note": "原文用逗号；图鉴统一写成「·」"},
+    {"skill": "风之极·落日耀", "faction": "yunlanzong", "actor": "纳兰嫣然", "chapter": "第三百三十章「风之极：落日耀」", "anchor": "风之极：落日耀！", "note": "原文用冒号；三年之约上压箱底的一击"},
+    {"skill": "裂风旋舞", "faction": "yunlanzong", "actor": "云韵", "chapter": "第一百三十二章「斗皇级别的战斗」", "anchor": "裂风旋舞！", "note": "原著是「旋」不是「炫」，图鉴曾误写炫，2026-12-02 校正"},
+    {"skill": "风絮残影", "faction": "yunlanzong", "actor": "云韵", "chapter": "第两百二十二章「云芝？」", "anchor": "若不是我有着\"风絮残影\"这等加速身法斗技", "note": "她自己说的，追萧炎靠的就是这门身法"},
+    {"skill": "风推势", "faction": "yunlanzong", "actor": "云韵", "chapter": "第一百三十二章「斗皇级别的战斗」", "anchor": "风推势！", "note": "此章只称「神秘女人」，正文里没有云岚宗三个字 —— 旧口径就是在这儿漏的"},
+    {"skill": "风旋壁", "faction": "yunlanzong", "actor": "云韵", "chapter": "第两百二十二章「云芝？」", "anchor": "风旋壁！", "note": "黑袍遮面拦萧炎，同上：正文无宗门名"},
+    {"skill": "四方风壁", "faction": "yunlanzong", "actor": "云韵", "chapter": "第两百二十二章「云芝？」", "anchor": "四方风壁！", "note": "四扇风壁罩住近百米沙地"},
+    {"skill": "风回大地", "faction": "yunlanzong", "actor": "云韵", "chapter": "第两百二十章「携宝而逃」", "anchor": "风回大地！", "note": "黑袍人对月媚三人所使；此时她仍是云岚宗宗主，花宗是后来的事，故两宗并存"},
+    {"skill": "千风罡", "faction": "yunlanzong", "actor": "纳兰嫣然", "chapter": "第两百九十九章「纳兰嫣然的出手」", "anchor": "千风罡！", "note": "五缕螺旋剑气，全书两处均是她"},
+    {"skill": "重岩壁", "faction": "yunlanzong", "actor": "云棱", "chapter": "第三百四十一章「结束！」", "anchor": "重岩壁！", "note": "双掌拍地，石壁破土而出"},
+    {"skill": "风缚", "faction": "yunlanzong", "actor": "云岚宗白袍长老", "chapter": "第三百四十五章「三名斗王强者」", "anchor": "风缚！", "note": "风绳缠成蚕蛹，后文自己说「那施展风缚的白袍长老」"},
+    {"skill": "天道神雷剑诀", "faction": "yunlanzong", "actor": "-", "chapter": "", "anchor": "", "dev": true, "note": "游戏自设（云棱绝学，原著无载），无原著锚点是预期内的"},
+    {"skill": "万剑归宗", "faction": "yunlanzong", "actor": "-", "chapter": "", "anchor": "", "dev": true, "note": "游戏自设（宗门合击，原著无载）"}
+  ],
+  "exceptions": [
+    {"skill": "云烟覆日阵", "faction": "yunlanzong", "anchor": "结云烟覆日阵！", "chapter": "第三百四十九章「云烟覆日阵」",
+     "reason": "护宗大阵：云棱喝令上百执事 + 近千弟子联手结阵，个人无法施展，故登记为宗门遗物（factions.relics），不入斗技池；原著确有此阵，只是不该算成单人流派斗技"}
+  ]
+}

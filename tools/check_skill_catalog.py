@@ -26,6 +26,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 import types
@@ -63,8 +64,6 @@ KNOWN_SOURCE_MENTIONS = {
     ("云岚宗", "千焰剑罡"): "古河是云岚宗供奉长老兼炼药师公会挂名长老，斗技归其本职公会",
     ("魂族", "古帝镜"): "古族护族之术，「历代与魂族交战皆用」只是背景，不属魂族",
     ("九幽地冥蟒族", "碧蛇三花瞳"): "青鳞以此收服九幽地冥蟒族，是该族被收服，非其斗技",
-    ("云岚宗", "风回大地"): "游戏自设技，入花宗后才成形（原著无载），只归花宗",
-    ("云岚宗", "风旋壁"): "游戏自设技，云韵花宗时期护身风技，只归花宗",
 }
 
 #: 斗技名里出现这些词 = 不是可施展的斗技（事务/制度/典籍/泛称）。
@@ -333,8 +332,8 @@ def selftest() -> list[tuple[str, bool]]:
     # ---- 宗门归属（2026-12-02 用户「原著里云韵前期使用的斗技没有被记载」）----
     res.append(("现行归属不应报错", not faction_attribution_problems()))
     saved_yl = list(book.FACTION_SKILLS["yunlanzong"])
-    book.FACTION_SKILLS["yunlanzong"] = [n for n in saved_yl if n != "裂风炫舞"]
-    res.append(("把云韵早期的裂风炫舞从云岚宗撤掉（本次真案）",
+    book.FACTION_SKILLS["yunlanzong"] = [n for n in saved_yl if n != "裂风旋舞"]
+    res.append(("把云韵早期的裂风旋舞从云岚宗撤掉（本次真案）",
                 bool(faction_attribution_problems())))
     book.FACTION_SKILLS["yunlanzong"] = saved_yl
     saved_src2 = book.SKILL_BOOK["万剑归宗"]["source"]
@@ -361,13 +360,49 @@ def selftest() -> list[tuple[str, bool]]:
     res.append(("异火技缺 origin 未拦", bool(flame_pool_problems())))
     _fs.entries_for = saved_ef
 
+    # ---- 原著呼名台账：按「施术者」归属，别按「场景」----
+    # 用户 2026-12-02 第二次抓漏：「宗门里的人在别的地方使用的斗技统计不到」。
+    # 三条变异分别对应三种真实错法：人在这宗招挂那宗 / 台账编章号 / 例外名又混回池里。
+    res.append(("现行台账不应报错", not canon_ledger_problems()))
+
+    saved_fs2 = dict(book.FACTION_SKILLS)
+    book.FACTION_SKILLS["yunlanzong"] = [n for n in saved_fs2["yunlanzong"] if n != "风推势"]
+    res.append(("把风推势从云岚宗池撤掉（本次真案）", bool(canon_ledger_problems())))
+    book.FACTION_SKILLS.clear()
+    book.FACTION_SKILLS.update(saved_fs2)
+
+    _saved_led = LEDGER_PATH.read_text(encoding="utf-8")
+    try:
+        _d = json.loads(_saved_led)
+        for _e in _d.get("entries") or []:
+            if _e.get("skill") == "四方风壁":
+                _e["anchor"] = "这句话原著里根本没有"
+        LEDGER_PATH.write_text(json.dumps(_d, ensure_ascii=False), encoding="utf-8")
+        res.append(("台账 anchor 编造（原著搜不到）", bool(canon_ledger_problems())))
+
+        _d2 = json.loads(_saved_led)
+        book.FACTION_SKILLS["yunlanzong"] = list(book.FACTION_SKILLS["yunlanzong"]) + ["云烟覆日阵"]
+        res.append(("登记为例外的护宗大阵又混回斗技池", bool(canon_ledger_problems())))
+        book.FACTION_SKILLS.clear()
+        book.FACTION_SKILLS.update(saved_fs2)
+    finally:
+        LEDGER_PATH.write_text(_saved_led, encoding="utf-8")
+
+    # ---- 引文必须逐字：把改写当「原句」（云岚宗 4 条真案）----
+    _saved_nov = book.SKILL_BOOK["风壁"]["novel"]
+    book.SKILL_BOOK["风壁"]["novel"] = (
+        "第三百五十三章「云岚宗上任宗主，斗宗云山！」 —— 天空中狂风猛然大振，"
+        "生成一道几乎是横跨了半个天空的深青色巨大风墙")
+    res.append(("改写当引文（原文没有「生成」二字）", bool(novel_quote_verbatim_problems())))
+    book.SKILL_BOOK["风壁"]["novel"] = _saved_nov
+
     return res
 
 
 def faction_attribution_problems() -> list[str]:
     """出处点名某宗门、却没登记进该宗斗技池 → 报错（2026-12-02 漏记真案）。
 
-    用户：「原著里云韵前期使用的斗技没有被记载」—— 图鉴里 ``裂风炫舞`` /
+    用户：「原著里云韵前期使用的斗技没有被记载」—— 图鉴里 ``裂风旋舞`` /
     ``风絮残影`` 的 source 明明写着「云岚宗宗主云韵（云芝）早期所使，后入花宗」，
     但 ``FACTION_SKILLS`` 只把她们挂在花宗，云岚宗池里查无此技。
 
@@ -423,9 +458,123 @@ def flame_pool_problems() -> list[str]:
     return out
 
 
+_CJK = re.compile(r"[^\u4e00-\u9fa5]")
+
+
+def novel_quote_verbatim_problems() -> list[str]:
+    """原著引文必须**逐字**来自正文，不许把改写当引文（2026-12-02 云岚宗复核）。
+
+    用户这一轮的原话是「你对宗门里的人和斗技出现情节判断很有问题呢」。查下去
+    发现问题不止「漏统计」：云岚宗有 4 条技的 `novel` 字段是**改写**的摘要，
+    却被写成「第N章「标题」 —— 原句」的样子（风壁写成「生成一道…」、万风缠缚
+    整句重写、残影写成「残影具备云山的智慧」、大风手印也是重写）。读者一翻原著
+    就发现对不上 —— 按项目红线，这比不写更糟。
+
+    判据：把引文的标点全去掉，取前 20 字做锚，必须能在正文里命中（标点差异不算
+    造假，改字算）。语料不存在时**明说跳过**，不假装校验过。
+    """
+    out: list[str] = []
+    if not NOVEL_PATH.exists():
+        print("  · 未找到原著全本 %s，本轮**跳过**引文逐字校验" % NOVEL_PATH)
+        return out
+    corpus = _CJK.sub("", NOVEL_PATH.read_text(encoding="utf-8", errors="replace"))
+    for name, rec in book.SKILL_BOOK.items():
+        nov = str(rec.get("novel") or "")
+        if "原著无载" in nov or "——" not in nov:
+            continue
+        q = _CJK.sub("", nov.split("——", 1)[1])
+        if not q:
+            out.append("[引文] %s 的 novel 只有章号没有原句" % name)
+            continue
+        L = min(len(q), 20)
+        if not any(q[:k] in corpus for k in (L, max(6, L - 3), max(6, L - 6))):
+            out.append("[引文] %s 的原句在正文里搜不到（疑似改写）：%r"
+                       % (name, q[:26]))
+    return out
+
+
+LEDGER_PATH = ROOT / "tools" / "canon_ledger.json"
+#: 原著全本（开发机路径）。这条路走不通时就**明说跳过**，绝不假装校验过。
+NOVEL_PATH = Path("D:/AI/manju_agent/_novel_doupo_20261118/斗破苍穹_全本.txt")
+
+
+def canon_ledger_problems() -> list[str]:
+    """原著呼名台账校验（2026-12-02 用户第二次指出漏记后的根治）。
+
+    用户原话：「你这统计方式有很大问题啊，宗门里的人在别的地方使用的斗技统计
+    不到，你对宗门里的人和斗技出现情节判断很有问题呢」。两次漏记（云韵早期的
+    裂风旋舞/风絮残影、风推势/风回大地/四方风壁）根因是同一个：旧口径靠
+    「宗门名/地名共现」统计，而原著刻意藏身份 —— 云韵在魔兽山脉叫「神秘女人」、
+    在塔戈尔沙漠叫「黑袍人」，那几段正文里根本没有「云岚宗」三个字。
+
+    所以把判据从「场景」换成「施术者」，并把证据落成可检索的台账：
+
+      1. 台账里的技必须真在图鉴里；
+      2. 台账说「这是甲宗的人喊的」，甲的斗技池里就必须有这门；
+      3. 非游戏自设的条目必须有 anchor，且 anchor 逐字存在于原著全本；
+      4. 施术者必须是该宗 npcs 里的人（或「云岚宗三长老」这种集体身份）；
+      5. exceptions 里登记为「不入斗技池」的技，必须真的**不在**池里，且理由非空。
+
+    第 2 条是这次真正的补丁：它拦的不是「名单少写一笔」，而是「人在这宗、
+    招却挂在那宗」这类错位；第 3 条防的是台账凭印象编章号。
+    """
+    out: list[str] = []
+    if not LEDGER_PATH.exists():
+        return ["[台账] 缺 %s" % LEDGER_PATH.name]
+    try:
+        data = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return ["[台账] 解析失败：%s" % e]
+
+    corpus = None
+    if NOVEL_PATH.exists():
+        corpus = NOVEL_PATH.read_text(encoding="utf-8", errors="replace")
+    else:
+        print("  · 未找到原著全本 %s，本轮**跳过** anchor 实搜（其余四项照查）" % NOVEL_PATH)
+
+    for e in data.get("entries") or []:
+        name = str(e.get("skill") or "")
+        fid = str(e.get("faction") or "")
+        actor = str(e.get("actor") or "")
+        if name not in book.SKILL_BOOK:
+            out.append("[台账] %s 不在图鉴里（台账与数据脱节）" % name)
+            continue
+        if name not in (book.FACTION_SKILLS.get(fid) or ()):
+            out.append("[台账] %s 是 %s 的 %s 喊的，却没登记进该宗斗技池"
+                       % (name, fid, actor))
+        if e.get("dev"):
+            continue
+        nov = str(book.SKILL_BOOK[name].get("novel") or "")
+        if "原著无载" in nov:
+            out.append("[台账] %s 台账标了原著实录，图鉴却写「原著无载」" % name)
+        anchor = str(e.get("anchor") or "")
+        if not anchor:
+            out.append("[台账] %s 没写 anchor（原著实录必须有可检索片段）" % name)
+        elif corpus is not None and anchor not in corpus:
+            out.append("[台账] %s 的 anchor 原著里搜不到：%r" % (name, anchor))
+        if actor and actor != "-" and not actor.startswith(str(fac.FACTIONS.get(fid, {}).get("name") or "-")):
+            npcs = " ".join(str(x) for x in (fac.FACTIONS.get(fid, {}).get("npcs") or ()))
+            if actor not in npcs:
+                out.append("[台账] 施术者 %s 不在 %s 的 npcs 名单里" % (actor, fid))
+
+    for x in data.get("exceptions") or []:
+        name = str(x.get("skill") or "")
+        fid = str(x.get("faction") or "")
+        if not str(x.get("reason") or "").strip():
+            out.append("[台账] 例外 %s 没写理由" % name)
+        if name in (book.FACTION_SKILLS.get(fid) or ()):
+            out.append("[台账] %s 登记为例外（不入斗技池），却出现在 %s 的池里"
+                       % (name, fid))
+        anchor = str(x.get("anchor") or "")
+        if anchor and corpus is not None and anchor not in corpus:
+            out.append("[台账] 例外 %s 的 anchor 原著里搜不到：%r" % (name, anchor))
+    return out
+
+
 def main() -> int:
     problems = (catalog_problems() + loadout_problems()
-                + faction_attribution_problems() + flame_pool_problems())
+                + faction_attribution_problems() + flame_pool_problems()
+                + canon_ledger_problems() + novel_quote_verbatim_problems())
     st = selftest()
     for name, caught in st:
         if not caught:

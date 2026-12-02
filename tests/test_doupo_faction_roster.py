@@ -3,7 +3,7 @@
 
 两个 2026-12-02 用户报的问题：
   1. 「原著里云韵前期使用的斗技没有被记载」—— 云岚宗池里查不到
-     ``裂风炫舞``（132 章）与 ``风絮残影``（222 章），因为图鉴只把它们挂在花宗；
+     ``裂风旋舞``（132 章）与 ``风絮残影``（222 章），因为图鉴只把它们挂在花宗；
   2. 「末尾的异火，这不属于云岚宗宗门斗技吧」—— 异火技被并进宗门池，卡片末尾
      多出两门，且副标题「共 22 门 · 本宗 16 / 通用 4」22 ≠ 20。
 
@@ -46,15 +46,36 @@ sys.modules["nonebot.adapters.onebot.v11"] = _v11
 from doupo import card, core, flame_skills as fs, skills as sk  # noqa: E402
 from doupo import skill_view as sv  # noqa: E402
 
-#: 云韵 / 纳兰嫣然 在原著里用过的云岚宗斗技（章号见 skill_book 的 novel 字段）。
+#: 云岚宗原著斗技全集（章号/原句见 tools/canon_ledger.json，那条才是真源）。
+#: 2026-12-02 第二轮补的 7 门全部是「按场景统计」漏掉的：云韵在魔兽山脉叫
+#: 「神秘女人」、在沙漠叫「黑袍人」，那几段正文没有「云岚宗」三个字。
 YUNLAN_CANON = {
-    "爆步": "玄阶中级 · 云韵所赠（萧炎在魔兽山脉一月修成）",
-    "飞絮": "玄阶低级 · 云岚宗身法，纳兰嫣然/云韵/加刑天皆精",
-    "裂风炫舞": "地阶低级 · 132 章「斗皇级别的战斗」云韵早期所使",
-    "风絮残影": "地阶低级 · 222 章「云芝？」云韵早期所使",
-    "风之极·陨杀": "地阶高级 · 132 章，云岚宗压箱底",
-    "风之极·落日耀": "地阶高级 · 330 章，云韵/纳兰嫣然皆精",
+    "青木剑诀": "玄阶低 · 5 章，葛叶当众亮功",
+    "爆步": "玄阶中 · 143 章，云芝所留卷轴",
+    "玄岩盾": "玄阶中 · 340 章，云棱结印",
+    "风火木壁": "玄阶高 · 345 章，三长老三角合击",
+    "风灵分形剑": "玄阶中 · 335 章，纳兰嫣然",
+    "飞絮": "玄阶低 · 336 章，「云岚宗的飞絮身法斗技」",
+    "大悲撕风手": "地阶低 · 613 章，云山",
+    "风刹湮罡": "地阶低 · 615 章，云山",
+    "风壁": "地阶低 · 353 章，云山",
+    "万风缠缚": "地阶低 · 353 章，云山",
+    "残影": "地阶中 · 364 章，云山分身",
+    "大风手印": "地阶低 · 364 章，云山",
+    "风之极·陨杀": "地阶高 · 132 章，云韵",
+    "风之极·落日耀": "地阶高 · 330 章，纳兰嫣然",
+    "裂风旋舞": "地阶低 · 132 章，云韵（原著「旋」不是「炫」）",
+    "风絮残影": "地阶低 · 222 章，云韵",
+    "风推势": "玄阶高 · 132 章，云韵（正文称「神秘女人」）",
+    "风旋壁": "地阶低 · 222 章，云韵（正文称「黑袍人」）",
+    "四方风壁": "地阶中 · 222 章，云韵",
+    "风回大地": "地阶中 · 220 章，云韵（此时仍是云岚宗宗主）",
+    "千风罡": "玄阶高 · 299/337 章，纳兰嫣然",
+    "重岩壁": "玄阶高 · 341 章，云棱",
+    "风缚": "玄阶高 · 345 章，云岚宗白袍长老",
 }
+#: 游戏自设（原著无载），与上面分开放，避免把自设混进「原著齐全」的判据。
+YUNLAN_SELFMADE = {"天道神雷剑诀", "万剑归宗"}
 
 
 def _player(lv: int = 60, flames: bool = False) -> dict:
@@ -154,6 +175,31 @@ def test_flame_entries_carry_origin():
     assert not bad, "异火技缺 origin/faction 标记：%s" % bad
 
 
+def test_ledger_entries_all_in_pool():
+    """原著呼名台账里每条「甲宗的人喊的」，甲的池里就必须有这门。
+
+    这是「按施术者归属」的可执行表述 —— 台账是真源，池子是结论，两者脱节就红。
+    """
+    missing = _ledger_missing()
+    assert not missing, "台账里有、宗门池里没有：%s" % missing
+
+
+def test_pool_counts_locked():
+    """云岚宗 = 原著 23 门 + 游戏自设 2 门；池子再加 4 门通用。
+
+    数字锁死是为了让「又漏了几门」或「悄悄多塞几门」都必须显式改这里有据的数字。
+    """
+    p = _player()
+    own = [e for e in sv.faction_pool(p) if e.get("origin") == "本宗"]
+    common = [e for e in sv.faction_pool(p) if e.get("origin") == "通用"]
+    names = {e["name"] for e in own}
+    assert YUNLAN_SELFMADE <= names, "自设技掉了：%s" % (YUNLAN_SELFMADE - names)
+    assert len(own) == len(YUNLAN_CANON) + len(YUNLAN_SELFMADE), (
+        "云岚宗本宗 %d 门 ≠ 原著 %d + 自设 %d"
+        % (len(own), len(YUNLAN_CANON), len(YUNLAN_SELFMADE)))
+    assert len(common) == 4, "通用池应为 4 门，实为 %d" % len(common)
+
+
 # ---------------------------------------------------------------------------
 # 变异反证：把错放回去，上面的断言必须红（用例自己跑一遍证明不是空转）。
 # ---------------------------------------------------------------------------
@@ -170,13 +216,13 @@ def _mut_pool_back() -> bool:
 
 
 def _mut_drop_canon() -> bool:
-    """把裂风炫舞从云岚宗池里摘掉 →「原著斗技齐全」必须失败。"""
+    """把裂风旋舞从云岚宗池里摘掉 →「原著斗技齐全」必须失败。"""
     from doupo import skill_book as book
     saved = list(book.FACTION_SKILLS["yunlanzong"])
-    book.FACTION_SKILLS["yunlanzong"] = [n for n in saved if n != "裂风炫舞"]
+    book.FACTION_SKILLS["yunlanzong"] = [n for n in saved if n != "裂风旋舞"]
     try:
         names = {e["name"] for e in sv.faction_pool(_player())}
-        return "裂风炫舞" not in names
+        return "裂风旋舞" not in names
     finally:
         book.FACTION_SKILLS["yunlanzong"] = saved
 
@@ -196,16 +242,44 @@ def _mut_strip_origin() -> bool:
         fs.entries_for = saved
 
 
+def _ledger_missing() -> list[str]:
+    import json
+    led = os.path.join(REPO, "tools", "canon_ledger.json")
+    entries = json.load(open(led, encoding="utf-8")).get("entries") or []
+    out = []
+    for e in entries:
+        if str(e.get("faction")) != "yunlanzong":
+            continue
+        p = _player()
+        names = {x["name"] for x in sv.faction_pool(p)}
+        if e.get("skill") not in names:
+            out.append(e.get("skill"))
+    return out
+
+
+def _mut_drop_new_canon() -> bool:
+    """把风推势从云岚宗池里摘掉 → 台账用例必须红（本次真案）。"""
+    from doupo import skill_book as book
+    saved = list(book.FACTION_SKILLS["yunlanzong"])
+    book.FACTION_SKILLS["yunlanzong"] = [n for n in saved if n != "风推势"]
+    try:
+        return "风推势" in _ledger_missing()
+    finally:
+        book.FACTION_SKILLS["yunlanzong"] = saved
+
+
 def test_mutations_bite():
     assert _mut_pool_back(), "变异1 没生效：撤掉过滤后仍查不到异火技"
-    assert _mut_drop_canon(), "变异2 没生效：摘掉裂风炫舞后仍在池里"
+    assert _mut_drop_canon(), "变异2 没生效：摘掉裂风旋舞后仍在池里"
     assert _mut_strip_origin(), "变异3 没生效：抹掉 origin 后仍标着异火"
+    assert _mut_drop_new_canon(), "变异4 没生效：摘掉风推势后台账仍说齐全"
 
 
 TESTS = [test_canon_skills_present, test_pool_excludes_flames,
          test_roster_counts_add_up, test_roster_has_no_flame_rows,
          test_faction_card_stats_add_up, test_my_skills_subtitle_counts_flames,
          test_learn_flame_skill_rejected, test_flame_entries_carry_origin,
+         test_ledger_entries_all_in_pool, test_pool_counts_locked,
          test_mutations_bite]
 
 if __name__ == "__main__":
