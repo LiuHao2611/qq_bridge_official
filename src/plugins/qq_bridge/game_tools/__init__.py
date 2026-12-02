@@ -2316,6 +2316,27 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
             if _mode in ("doupo", "xiuxian"):
                 _flog.info(_jlog("gt_help_yield_to_game", mode=_mode))
                 return
+
+        # 菜单卡（2026-12-02）：「菜单」不再回 60+ 行纯文本 HELP 瀑布，改发双列网格
+        # 图片卡（AI创作/群聊小游戏/二游攻略/星际战甲/任务与图库/其它）。
+        # 旧 dispatch("菜单") 仍返回 HELP（#帮助/文本兼容不变），只是这里不再调用它。
+        # 渲染失败降级回文本 HELP（CLOSE-02 禁止静默）。
+        if cmd in ("菜单",) and not arg:
+            try:
+                from .. import pic as _pic_mod  # noqa: PLC0415
+                from ..media import send_pic as _send_pic  # noqa: PLC0415
+                _png = await asyncio.to_thread(_pic_mod.render_sync, "menu")
+                _ctx = {
+                    "user_id": getattr(event, "user_id", 0),
+                    "group_id": getattr(event, "group_id", 0),
+                    "channel": getattr(event, "channel", "napcat"),
+                }
+                await asyncio.wait_for(_send_pic(_ctx, _png), timeout=60.0)
+                _flog.info(_jlog("gt_menu_card_sent", bytes=len(_png)))
+                return
+            except Exception as _me:  # noqa: BLE001 — 出图失败降级文本 HELP
+                logger.warning("gt_menu_card_failed: %s: %s" % (type(_me).__name__, str(_me)[:160]))
+
         reply = await dispatch(cmd, arg, _sk(event))
     except Exception as e:  # noqa: BLE001 — 工具是旁路，绝不拖垮消息循环
         logger.error(f"game_tools_error cmd={cmd} error={type(e).__name__}: {e}")

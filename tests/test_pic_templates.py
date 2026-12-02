@@ -58,14 +58,15 @@ def test_unknown_template_raises():
 
 # ---------------------------------------------------------------- menu
 def test_menu_png_and_height_grows():
-    """高度随条目数线性增长（用受控条目验证，避免把内容变更与布局耦合）。"""
+    """高度随条目数增长（2026-12-02 起双列网格：每 2 项一行，行高 CELL_H）。"""
     t = theme.get(NEON)
     from src.plugins.qq_bridge.pic.templates import menu
 
     one = menu.build(t, items=[("wand", "生图", "发一句话")])
     four = menu.build(t, items=[("wand", "生图", "发一句话")] * 4)
     assert one.to_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
-    assert four.height - one.height == 3 * 64, "菜单高度应随条目数线性增长"
+    # 双列：1 项=1 行，4 项=2 行，差 1 个 CELL_H
+    assert four.height - one.height == menu.CELL_H, "双列菜单高度应随行数线性增长"
 
 
 def test_menu_owner_taller_than_general():

@@ -140,6 +140,9 @@ from .budget import (BudgetError, BudgetManager,  # noqa: F401
                      budget_manager)
 # 签到模块（2026-10-30）：每日签到 + 激励 + 排行榜
 from .checkin import (CheckinError, checkin_manager, checkin_store)  # noqa: F401
+# 群聊娱乐玩法（12 个确定性小游戏，零 LLM）：骰子/猜拳/真心话/大冒险/谜语/
+# 答案之书/今日一言/运势签/急转弯/飞花令/卧底/海龟汤。独立包零主包依赖。
+from .group_fun import group_fun_manager, help_text as group_fun_help  # noqa: F401
 # M4 多模态 + 语音（2026-10-20）：图理解/视频抽帧/历史图召回 + ASR/TTS。
 # 独立成包不挂 media/ 下（media 是发送层且 import nonebot）。
 from .multimodal import (AlbumError, AudioError, MediaManager,  # noqa: F401
@@ -6692,6 +6695,78 @@ async def _handle_checkin_command(ev, trace_id: str) -> None:
         await _reply(ctx, sess, "签到出了点小问题（%s），稍后再试喵～" % e, title="签到")
 
 
+# ---------------------------------------------------------------- 群聊小玩法 handler
+def _is_group_fun_cmd(text: str) -> bool:
+    """裸词是否命中群玩玩法（保守：只用规范名 + 多字别名，不用单字）。
+
+    单字（骰/接/问/猜）裸词不直接触发，避免误吞正常聊天；它们只在
+    `/群玩 骰 ...` 或进行中会话里通过 registry 的续话识别生效。
+    """
+    from .group_fun import GAMES
+    t = (text or "").strip()
+    if not t:
+        return False
+    safe: set[str] = set()
+    for g in GAMES:
+        safe.add(g.name)
+        for a in g.aliases:
+            if len(a.strip()) >= 2:
+                safe.add(a.strip())
+    for kw in sorted(safe, key=len, reverse=True):
+        if t == kw or t.startswith(kw + " ") or t.startswith(kw + "　"):
+            return True
+    return False
+
+
+async def _handle_group_fun(ev, trace_id: str, bot: Bot) -> None:
+    """/群玩 命令族 + 裸词玩法名（2026-12-01）。
+
+    * `/群玩` 或 `/群玩 帮助` → 菜单
+    * `/群玩 <玩法> [参数]` 或 裸词 `<玩法> [参数]` → 引擎计算
+    * 卧底发词走私聊：deal_fn 注入 bot.call_api，不进主包
+    * 全部回复走 _reply（图片卡，失败回落纯文本）
+    """
+    ctx = _ctx(ev)
+    sess = session_store.get(ev.user_id)
+    raw = (ev.raw_text or "").strip()
+    if raw.startswith("/群玩"):
+        raw = raw[len("/群玩"):].strip()
+    scope = ev.scope_key
+    uid = str(ev.user_id)
+    name = ""
+    try:
+        from . import history as _hist
+        peer = ev.group_id if ev.is_group else ev.user_id
+        prof = _hist.get_profiles(peer).get(int(ev.user_id)) or {}
+        name = (prof.get("card") or prof.get("nickname") or "").strip()
+    except Exception:
+        name = str(ev.user_id)
+
+    async def _deal(uid_str: str, text: str) -> None:
+        try:
+            await bot.call_api("send_private_msg", user_id=int(uid_str), message=text)
+        except Exception as e:  # noqa: BLE001
+            log.warning(jlog("group_fun_deal_failed", uid=uid_str, error=type(e).__name__))
+
+    if not raw or raw in ("帮助", "help", "菜单", "?", "？"):
+        await _reply(ctx, sess, group_fun_help(), title="群玩菜单")
+        return
+    if raw in ("战绩", "榜", "排行榜", "rank") or raw.startswith("战绩 "):
+        g = raw.split(None, 1)[1].strip() if " " in raw or "　" in raw else ""
+        await _reply(ctx, sess, group_fun_manager.board(scope, g) if g else
+                     "发「战绩 <玩法名>」看某个玩法的排行，如「战绩 卧底」。", title="群玩战绩")
+        return
+
+    res = group_fun_manager.handle(raw, scope=scope, user_id=uid, name=name, deal_fn=_deal)
+    result = (res.extra or {}).get("result")
+    title = "群玩"
+    if result == "win":
+        title = "群玩·你赢了"
+    elif result == "lose":
+        title = "群玩·再接再厉"
+    await _reply(ctx, sess, res.text, title=title)
+
+
 def _is_game_cmd_bare(text: str) -> bool:
     """AI 模式下判定裸词是否为「已识别的游戏指令」。
 
@@ -6804,6 +6879,17 @@ async def _route(ev, trace_id: str) -> None:
                 log.info(jlog("ai_mode_game_passthrough", scope=ev.scope_key,
                               user_id=ev.user_id, trace_id=trace_id, text=_ai_raw))
                 return
+            # 群玩裸词（2026-12-01）：直接派发给群玩 handler 并 return，避免被
+            # AI 陪聊吞掉。不能靠改写 /群玩 前缀往下走——本 elif 分支末尾就会
+            # 调 _handle_ai_chat，走不到下方群玩路由；也不能 return 交给 game_tools
+            # 独立 matcher（它不认群玩词）。
+            if _ai_raw == "群玩" or _is_group_fun_cmd(_ai_raw):
+                log.info(jlog("ai_mode_group_fun_passthrough", scope=ev.scope_key,
+                              user_id=ev.user_id, trace_id=trace_id, text=_ai_raw))
+                if _ai_raw == "群玩":
+                    ev.raw_text = "/群玩"
+                await _handle_group_fun(ev, trace_id, bot)
+                return
             # 宿主机管家自然语言直通车优先级最高（仅私聊主人）：开着 AI 模式
             # 也能「电脑咋样」一步体检，不被聊天截走（M6 2026-10-20）。
             if Config.PC_ENABLE and await _try_pc_natural(ev, trace_id):
@@ -6878,6 +6964,24 @@ async def _route(ev, trace_id: str) -> None:
     if _ck.startswith("/签到") or _ck == "签到" or _ck.startswith("签到 "):
         ev.raw_text = _ck
         await _handle_checkin_command(ev, trace_id)
+        return
+
+    # ---- 群聊小玩法（2026-12-01）：/群玩 命令族 + 裸词玩法名 ----
+    # 12 个确定性玩法（零 LLM）：骰子/猜拳/真心话/大冒险/谜语/答案之书/今日一言/
+    # 运势签/急转弯/飞花令/卧底/海龟汤。位置在关键词门禁前，避免被静默丢弃。
+    # AI 模式下也放行：玩法名按显式词表命中，不像闲聊。
+    _gf = (ev.raw_text or "").strip()
+    if _gf.startswith("/群玩") or _gf == "群玩" or _is_group_fun_cmd(_gf):
+        # 裸「群玩」归一化为 /群玩 空参数 → handler 出菜单
+        if _gf == "群玩":
+            ev.raw_text = "/群玩"
+        await _handle_group_fun(ev, trace_id, bot)
+        return
+
+    # ---- 菜单卡归口（2026-12-02）：裸「菜单」由 game_tools(priority=5) 出图片卡，
+    # 主流程静默让位，避免 KEYWORD_GATE 关闭时被当生图提示词再画一张图（双回包）。
+    # 「帮助」不在此列——游戏模式下 game_tools 会让位给斗破/修仙 helper，主流程需放行。
+    if _gf == "菜单" or _gf == "#菜单":
         return
 
     # ---- 宿主机管家（M6 2026-10-20）：/pc 命令族 + 自然语言直通车 ----
