@@ -34,6 +34,8 @@ from . import temp_buff as tb
 from . import danwen as dw
 from . import duel_challenge as dc
 from . import factions as fac
+from . import hunzu_auto as _hza
+from . import sect_mechanics as sm
 from . import battle_flavor as _flavor
 from . import battle_verdict as _verdict
 from . import flame_drop as _fdrop
@@ -590,8 +592,9 @@ HELP_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "不发该派入道物品；已升的技能等级按技名保留（转回去还在）",
         "少数门派斗技本就稀少（蛇人族 / 毒宗 / 炼药师公会各 3 门、慕兰谷 2 门），",
         "进池时四槽填不满属正常，随等级解锁会补齐",
-        "魂殿（邪道·lv40 进阶池）：拜入即不可再转宗；已领悟斗技全部保留，"
-        "自带「吞噬炼化」——每斩精英/BOSS 额外吞其修为（怪物 exp 的 50%），"
+        "魂殿（邪道·大斗师 lv28 可入）：拜入即锁宗，此生只可再转【魂族】；"
+        "魂族（斗皇 lv55 可入）乃邪道终点，入族后不得再转任何宗门。",
+        "魂殿自带「吞噬炼化」——每斩精英/BOSS 吞其修为（怪物 exp 的 50%），"
         "但吞来的修为记入根基，实战越强越虚浮",
     )),
     ("挂机", (
@@ -747,6 +750,13 @@ async def cmd_cultivate(store, qq) -> str:
             f"　欲速成可入天焚炼气塔借心火修炼，发「入塔」。")
 
 
+def _hunzu_line(p) -> str:
+    """魂族自动晋升播报（取走一次性标记，读完即清，绝不留到下次回执）。"""
+    if not p.pop(_hza.PROMOTED_FLAG, 0):
+        return ""
+    return _hza.notice(str(p.get("faction_name") or ""))
+
+
 async def cmd_break(store, qq, rng=None) -> str:
     """突破口令。rng 可选注入（测试用必胜/必败随机源；线上 None=random.random）。"""
     p = await _player(store, qq)
@@ -823,6 +833,9 @@ async def cmd_break(store, qq, rng=None) -> str:
         _fs = _dg.first_skill_notice(br.get("first_skill") or "")
         if _fs:
             lines.append(_fs)
+        _hz = _hunzu_line(p)
+        if _hz:
+            lines.append(_hz)
         return "\n".join(lines)
     res = core.level_up(p)
     await store.put_player(p)
@@ -846,6 +859,9 @@ async def cmd_break(store, qq, rng=None) -> str:
     out = txt.break_result(old_name, new_name, cfg.realm_name(new_lv),
                            cfg.realm_name(new_lv) != cfg.realm_name(lv))
     _fs = _dg.first_skill_notice(res.get("first_skill") or "")
+    _hz = _hunzu_line(p)
+    if _hz:
+        _fs = (_fs + "\n" + _hz) if _fs else _hz
     return out + ("\n" + _fs if _fs else "")
 
 
@@ -1355,19 +1371,24 @@ async def cmd_faction(store, qq, args) -> str:
             if r == "nopool":
                 return "当前境界还没有可转的宗门。"
             if r == "devour_locked":
-                return ("🕯️ 你已入魂殿，邪道不归路——拜入魂殿者终生不得再转宗门。\n"
+                return ("🕯️ 你已入魂殿，邪道不归路——此生只可再转去【魂族】，余宗皆不可入。\n"
                         "　既已噬魂为生，便再无回头之日（吞噬炼化随行，斩精英/BOSS 吞其修为）。")
+            if r == "hunzu_locked":
+                return ("🕯️ 你已入魂族，血脉已定——魂族乃邪道终点，此后不得再转任何宗门。")
             if r == "notfound":
                 return ("当前境界没有这个宗门。可转："
                         + "、".join(res.get("options") or ["（无）"]))
             return "转宗失败，请检查宗门名。"
         await store.put_player(p)
         flame_line = ""  # 2026-11-24：转宗不再补发异火（异火稀有）
-        # 2026-11-24 魂殿邪修：转入魂殿是不可逆邪道，明确告知吞噬被动与锁死。
+        # 2026-12-02 邪修单向链：魂殿只可再转魂族；魂族是终点彻底锁死。
         devour_line = ""
         if str(res.get("faction") or "") == cfg.DEVOUR_SECT:
-            devour_line = ("\n🕯️ 邪道不归：自此不得再转宗；已领悟斗技尽数保留，"
+            devour_line = ("\n🕯️ 邪道不归：此后只可再转【魂族】，余宗皆不可入；已领悟斗技尽数保留，"
                            "且自带【吞噬炼化】——每斩精英/BOSS 吞其修为（根基随之虚浮）。")
+        elif str(res.get("faction") or "") == sm.HUNZU_SECT:
+            devour_line = ("\n🕯️ 血脉既定：魂族乃邪道终点，此后不得再转任何宗门；"
+                           "远古血脉之力随行。")
         return (txt.sect_change(res["name"]).rstrip("。")
                 + f"（原【{res['old']}】），耗 {res['cost']:,} 金币。\n"
                 f"　四槽已按新门重配：" + "、".join(res["loadout"])

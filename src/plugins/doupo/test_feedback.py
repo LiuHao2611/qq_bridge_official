@@ -127,6 +127,41 @@ async def main():
     txt = await feedback.cmd_feedback(failing, "10001", "问题", "888888")
     check("落库失败如实报", "反馈没存进去" in txt, txt[:40])
 
+    # ---- 8. 边界/注入/特殊字符（防崩溃验证，2026-12-02 补）----
+    # 8.1 SQL 注入尝试：必须原样落库为普通文本，绝不执行（参数化查询兜底）
+    inject = "'); DROP TABLE feedback; --"
+    txt = await feedback.cmd_feedback(store, "10001", inject, "888888")
+    check("SQL 注入落库为普通文本", "已收到" in txt, txt[:30])
+    after = await store.feedbacks(qq="10001")
+    check("注入后 feedback 表完好（未被 DROP）", len(after) >= 1, f"n={len(after)}")
+    injected = [r for r in after if "DROP TABLE" in r["text"]]
+    check("注入文本被原样存储（未执行）", len(injected) == 1, f"n={len(injected)}")
+
+    # 8.2 特殊字符 + emoji + 换行 + 制表符
+    special = "测试😀🎉\n换行\t制表符"
+    txt = await feedback.cmd_feedback(store, "10003", special, "888888")
+    check("特殊字符+emoji 落库", "已收到" in txt, txt[:30])
+    b = await store.feedbacks(qq="10003")
+    check("特殊字符内容逐字一致", b[0]["text"] == special, repr(b[0]["text"]))
+
+    # 8.3 控制字符（NUL / ESC）：SQLite TEXT 按长度前缀存，不崩
+    ctrl = "abc\x00def\x1bghi"
+    txt = await feedback.cmd_feedback(store, "10003", ctrl, "888888")
+    check("控制字符落库不崩", "已收到" in txt, txt[:30])
+    b = await store.feedbacks(qq="10003")
+    check("控制字符内容正确", b[0]["text"] == ctrl, repr(b[0]["text"]))
+
+    # 8.4 超长 emoji 截断到 500（😀 单 code point，切片不会切出乱码）
+    emoji_long = "😀" * 600
+    txt = await feedback.cmd_feedback(store, "10003", emoji_long, "888888")
+    b = await store.feedbacks(qq="10003")
+    check("超长 emoji 截断到 500", len(b[0]["text"]) == feedback.MAX_FEEDBACK_LEN,
+          f"len={len(b[0]['text'])}")
+
+    # 8.5 None / 异常类型参数：str() 包裹兜底，不崩
+    txt = await feedback.cmd_feedback(store, None, "正常反馈", None)
+    check("None 参数不崩", "已收到" in txt, txt[:30])
+
 
 def _run_all():
     asyncio.run(main())

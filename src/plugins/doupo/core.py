@@ -897,6 +897,7 @@ def level_up(p, rng=random.random) -> dict:
     p["exp"] = int(p["exp"]) - need
     p["lv"] = lv + 1
     _refill(p)
+    sm.auto_hunzu(p)
     # 原著：斗之气不能修炼斗技，突破成斗者(lv10)才赐首技。
     first = _dg.grant_douzhe_skill(p)
     return {"ok": True, "lv": p["lv"], "name": cfg.full_realm(p["lv"]),
@@ -1281,7 +1282,7 @@ def monster_scaled(p, mon, puppet_bonus: float = 0.0, at_lv=None,
 
 
 def _legacy_entries() -> list[dict]:
-    """无宗门旧档的兜底：沿用原 4 门核心斗技（按普通阶计）。"""
+    """无宗门旧档兜底 4 门技（faction 为空，不吃魂殿/魂族强化）。"""
     return [{
         "name": s["name"], "tier": "普通", "faction": "",
         "mp": cfg.SKILL_TIER_MP_FRAC["普通"], "dmg": float(s["dmg_mult"]),
@@ -1475,17 +1476,14 @@ def faction_candidates(p) -> list[dict]:
     lv = int(p.get("lv", 1))
     cur = str(p.get("faction") or "")
     out = []
-    for pool in ("starter", "advanced", "hidden"):
-        if lv < int(fac.POOL_UNLOCK.get(pool, 1)):
+    for fid, f in fac.FACTIONS.items():
+        if fid == cur or lv < sm.sect_unlock_lv(fid):
             continue
-        for fid, f in fac.FACTIONS.items():
-            if f["pool"] != pool or fid == cur:
-                continue
-            out.append({
-                "faction": fid, "name": f["name"], "pool": pool,
-                "unlock_lv": int(f["unlock_lv"]), "weight": int(f["weight"]),
-                "skills": len(sk_mod.catalog(fid)),
-            })
+        out.append({
+            "faction": fid, "name": f["name"], "pool": f["pool"],
+            "unlock_lv": int(f["unlock_lv"]), "weight": int(f["weight"]),
+            "skills": len(sk_mod.catalog(fid)),
+        })
     return out
 
 
@@ -1513,9 +1511,10 @@ def change_faction(p, key: str) -> dict:
             return {"ok": False, "reason": "same", "name": same["name"]}
         return {"ok": False, "reason": "notfound", "options": [c["name"] for c in cands]}
 
-    # 魂殿邪修入教即锁宗（扣款前拦截；转回本宗仍走 same 分支）
-    if is_devour_sect(p) and hit["faction"] != str(p.get("faction") or ""):
-        return {"ok": False, "reason": "devour_locked", "name": hit["name"]}
+    # 邪修锁宗链：魂殿只放行魂族、魂族全拦（转回本宗走 same 分支）
+    if not sm.can_switch_sect(p, hit["faction"]):
+        _why = "hunzu_locked" if str(p.get("faction") or "") == sm.HUNZU_SECT else "devour_locked"
+        return {"ok": False, "reason": _why, "name": hit["name"]}
 
     cost = faction_switch_cost(p)
     if int(p.get("gold", 0)) < cost:

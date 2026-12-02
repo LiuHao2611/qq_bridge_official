@@ -16,6 +16,7 @@ from . import config as cfg
 from . import factions as fac
 from . import flame_skills as fs
 from . import skill_book as book
+from . import skill_power as pw
 from .skill_book_schema import learn_floor
 
 
@@ -204,21 +205,33 @@ def equippable_names(p) -> set[str]:
     return out
 
 
+def _owner_origin(name: str, fid: str) -> tuple:
+    """(技的**归属宗门 id**, 展示用 origin)。
+
+    ``origin`` 给卡片分组用（本宗 / 他宗 / 通用 / 异火）；
+    ``faction`` 现在要承担一个新职责：`skill_power.faction_mult` 靠它判断
+    「这条技归谁」，所以**必须是归属宗门，不能填玩家当前宗门**。
+    旧版 `_to_entry(rec, fid, ...)` 填的是玩家宗门，于是魂殿玩家学过的萧家技
+    会被当成魂殿技一起吃加成 —— 与「只加强魂殿和魂族的斗技」这条红线冲突。
+    """
+    if any(str((rec.get("active") or {}).get("name") or "") == name
+           for rec in fs.FLAME_SKILLS.values()):
+        return "异火", "异火"
+    if name in set(book.COMMON_SKILLS):
+        return "通用", "通用"
+    for f, names in book.FACTION_SKILLS.items():
+        if name in names:
+            return f, ("本宗" if f == fid else "他宗")
+    return fid, "本宗"
+
+
 def _origin_of(name: str, fid: str) -> str:
     """已学技的来源标记：本宗 / 他宗 / 通用 / 异火。
 
     转宗保留全部已学技（2026-11-24 BUG 修复）后，玩家的 learned 里可能混着
     多个宗门的专属技——这里按 skill_book 归属判定，供「斗技」口令区分展示。
     """
-    if any(str((rec.get("active") or {}).get("name") or "") == name
-           for rec in fs.FLAME_SKILLS.values()):
-        return "异火"
-    if name in set(book.COMMON_SKILLS):
-        return "通用"
-    for f, names in book.FACTION_SKILLS.items():
-        if name in names:
-            return "本宗" if f == fid else "他宗"
-    return "本宗"
+    return _owner_origin(name, fid)[1]
 
 
 def learned_entries(p) -> list[dict]:
@@ -240,7 +253,8 @@ def learned_entries(p) -> list[dict]:
         seen.add(name)
         rec = book.get(name)
         if rec is not None:
-            e = _to_entry(rec, fid, _origin_of(name, fid))
+            _own, _ori = _owner_origin(name, fid)
+            e = _to_entry(rec, _own, _ori)
             e["unlocked"] = True          # 已领悟必然已解锁
             e["equipped"] = name in lo
             out.append(e)
@@ -350,5 +364,13 @@ def tier_cost_by_lv(tier: str, mp_max_val: int, lv: int) -> int:
 
 
 def skill_mult(entry: dict, lv: int) -> float:
-    """技能倍率：阶基础倍率 ×（每级 +20%）。"""
-    return float(entry["dmg"]) * (1 + 0.2 * (int(lv) - 1))
+    """技能倍率：阶基础倍率 ×（每级 +20%）× 本宗强化系数。
+
+    第三项 ``skill_power.faction_mult`` **只对魂殿 / 魂族两家生效**
+    （魂殿 ×1.25、魂族 ×1.50，2026-12-02 用户拍板「只加强魂殿和魂族的斗技」）。
+    其它宗门、通用技、异火技、`core._legacy_entries` 的兜底技一律 ×1.00，
+    与改造前逐字节一致 —— 判定看的是**这条技归哪个宗门**（``entry["faction"]``），
+    不是玩家当前在哪个宗门。
+    """
+    return (float(entry["dmg"]) * (1 + 0.2 * (int(lv) - 1))
+            * pw.faction_mult(entry.get("faction")))

@@ -11,6 +11,7 @@
   * 系数 0 是合法的"关闭机制"，显式判 0，不用 `or` 兜底。
 """
 from . import config as cfg
+from . import factions as fac
 from . import flame_bonus as _flame_bonus
 
 
@@ -290,6 +291,53 @@ def level_dodge(lv: int) -> float:
     """
     agi = c_stat(cfg.HERO_BASE["敏捷"], int(lv))
     return float(min(80, cfg.HERO_DODGE + (agi + 20) // 200))
+
+
+# ---------------------------------------------------------------------------
+# 邪修单向锁宗链（2026-12-02 用户拍板）：魂殿 → 魂族，两段不可逆。
+# 与吞噬被动严格分离：吞噬仍只认魂殿(is_devour_sect)，魂族无吞噬被动。
+# ---------------------------------------------------------------------------
+#: 魂族 faction key（邪修终点，锁死不可再转）。魂殿 key 复用 cfg.DEVOUR_SECT。
+HUNZU_SECT = "hunzu"
+#: 魂殿单独门槛 = 大斗师(lv28)；其它 advanced 仍按池门槛 lv40。
+HUNDIAN_UNLOCK_LV = 28
+#: 魂族门槛 = 斗皇(lv55)（原 hidden 池 lv90 提前）。
+HUNZU_UNLOCK_LV = 55
+
+
+def sect_unlock_lv(fid: str) -> int:
+    """宗门真实可转门槛：魂殿/魂族特判，其它按所在池门槛。"""
+    fid = str(fid or "")
+    if fid == cfg.DEVOUR_SECT:
+        return HUNDIAN_UNLOCK_LV
+    if fid == HUNZU_SECT:
+        return HUNZU_UNLOCK_LV
+    return int(fac.POOL_UNLOCK.get(
+        str((fac.FACTIONS.get(fid) or {}).get("pool") or ""), 1))
+
+
+def sect_locked(p) -> bool:
+    """玩家是否处于锁宗链中（魂殿或魂族）。"""
+    return str((p or {}).get("faction") or "") in (cfg.DEVOUR_SECT, HUNZU_SECT)
+
+
+def can_switch_sect(p, target_fid: str) -> bool:
+    """锁宗链判定：魂殿只放行魂族；魂族全拦；未锁宗随便转。
+
+    转回本宗走 change_faction 的 same 分支，不进本函数。
+    """
+    cur = str((p or {}).get("faction") or "")
+    tgt = str(target_fid or "")
+    if cur == HUNZU_SECT:
+        return False
+    if cur == cfg.DEVOUR_SECT:
+        return tgt == HUNZU_SECT
+    return True
+
+
+# 转发：core.py 贴 200KB 闸且已 import 本模块，走 `sm.auto_hunzu` 零 import 成本。
+# 实现与理由见 hunzu_auto.py（它要 import skills，不能写在本文件里污染依赖声明）。
+from .hunzu_auto import auto_hunzu, should_promote  # noqa: E402,F401
 
 
 
