@@ -8,9 +8,10 @@
 三层：
   1. 触发边界：魂殿 lv54 不触发 / lv55 触发 / lv56+ 也触发；
   2. 隔离：非魂殿（各池随机抽样）到 lv100 都不触发；魂族自己不再触发；
-  3. 晋升后的存档完整性：faction/faction_name 正确、赠 1 门魂族技、
-     四槽重配且 ≤4 且都属魂族可用池、一次性标记置位、幂等；
-  4. 变异反证：去掉等级判断 / 去掉宗门判断 / 不赠技 —— 必须报红，
+  3. 晋升后的存档完整性：faction/faction_name 正确、一次性标记置位、幂等，
+     且 **已领悟表 / 四槽 / 技能等级一字未动**（2026-12-02 用户红线：
+     「不要搞这种自动影响玩家配置的逻辑」）；
+  4. 变异反证：去掉等级判断 / 去掉宗门判断 / 私自重配四槽 —— 必须报红，
      从来没报错的检查等于没加。
 
 运行：py -3 src/plugins/doupo/test_hunzu_auto.py
@@ -130,24 +131,38 @@ check("lv 非数字不崩且不触发", ha.auto_hunzu(bad) is False and bad["fac
 # ---------------------------------------------------------------------------
 # 3. 晋升后的存档完整性
 # ---------------------------------------------------------------------------
-print("\n== 3. 存档完整性 ==")
+print("\n== 3. 存档完整性（玩家配置一字不动）==")
 p = _player("hundian", 55)
-before = set(p["learned"])
+# 塞几门「非魂族」的他宗师门技并上阵，模拟真实玩家手配：晋升后必须原样还在。
+other_skills = [e["name"] for e in sk.catalog("yunlanzong")][:cfg.LOADOUT_SIZE]
+if other_skills:
+    p["learned"] = list(dict.fromkeys(list(p["learned"]) + other_skills))
+    p["loadout"] = list(other_skills)[:cfg.LOADOUT_SIZE]
+p["skills"] = {n: 3 for n in p["loadout"]}
+learned_before = list(p["learned"])
+loadout_before = list(p["loadout"])
+levels_before = dict(p["skills"])
+
 ha.auto_hunzu(p)
-after = set(p["learned"])
-check("赠了 1 门新技", len(after - before) == 1, "差集 %d" % len(after - before))
-check("原有技一门未丢", before <= after, "丢了 %d" % len(before - after))
 
-hunzu_names = {e["name"] for e in sk.catalog("hunzu")}
-check("赠的技属于魂族可用池", (after - before) <= hunzu_names, str(after - before))
-check("四槽 ≤ LOADOUT_SIZE", len(p["loadout"]) <= cfg.LOADOUT_SIZE, str(len(p["loadout"])))
-check("四槽全部属于魂族池", set(p["loadout"]) <= hunzu_names, str(p["loadout"]))
-check("四槽非空（战力没被清空）", bool(p["loadout"]), str(p["loadout"]))
+check("已领悟表一字未动", p["learned"] == learned_before,
+      "多了 %s 少了 %s" % (sorted(set(p["learned"]) - set(learned_before)),
+                           sorted(set(learned_before) - set(p["learned"]))))
+check("四槽一字未动", p["loadout"] == loadout_before,
+      "before=%s after=%s" % (loadout_before, p["loadout"]))
+check("技能等级一字未动", p.get("skills") == levels_before, str(p.get("skills")))
+check("他宗师门技仍在上阵（没被踢出）",
+      bool(loadout_before) and all(n in (p["loadout"] or []) for n in loadout_before),
+      str(p["loadout"]))
 
+# 同一玩家重放：结果必须完全一致（没有随机赠技这回事了）
 p2 = _player("hundian", 55)
 p2["qq"] = p["qq"]
+p2["learned"] = list(learned_before)
+p2["loadout"] = list(loadout_before)
 ha.auto_hunzu(p2)
-check("同 qq 重放赠同一门技（种子稳定）", p["learned"] == p2["learned"])
+check("同 qq 重放已领悟表仍一致", p2["learned"] == learned_before)
+check("同 qq 重放四槽仍一致", p2["loadout"] == loadout_before)
 
 # 幂等
 p3 = _player("hundian", 55)
@@ -221,23 +236,31 @@ HUNZU_AUTO_LV = ha.HUNZU_AUTO_LV
 check("反例2 去掉宗门判断必红", all(_mut_no_faction()), "非魂殿也被吞并")
 
 
-def _mut_no_gift() -> int:
-    """不赠技：晋升后 learned 不变 → 「赠了 1 门」必须失败。"""
-    src = sk.learnable
+def _mut_repack_loadout() -> bool:
+    """私自重配四槽（复刻旧版行为）：第 3 节「四槽一字未动」必须报红。"""
+    src = ha.auto_hunzu
 
-    def empty(_p):
-        return []
-    sk.learnable = empty
+    def bad(p):
+        if not ha.should_promote(p):
+            return False
+        p["faction"] = "hunzu"
+        p["faction_name"] = fac.FACTIONS["hunzu"]["name"]
+        p[ha.PROMOTED_FLAG] = 1
+        names = [e["name"] for e in sk.catalog("hunzu")]
+        p["loadout"] = names[:cfg.LOADOUT_SIZE]
+        return True
+
+    ha.auto_hunzu = bad
     try:
         p = _player("hundian", 55)
-        before = set(p["learned"])
+        before = list(p["loadout"])
         ha.auto_hunzu(p)
-        return len(set(p["learned"]) - before)
+        return p["loadout"] != before
     finally:
-        sk.learnable = src
+        ha.auto_hunzu = src
 
 
-check("反例3 不赠技必红", _mut_no_gift() == 0, "差集不为 0 说明用例没咬住")
+check("反例3 私自重配四槽必红", _mut_repack_loadout(), "四槽未变，说明用例没咬住")
 
 print("-" * 56)
 print("魂族自动晋升级门禁：%d passed, %d failed" % (_PASS, _FAIL))

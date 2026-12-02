@@ -1528,31 +1528,12 @@ def change_faction(p, key: str) -> dict:
     # 转宗不重复发放（同「不发入道物品」）；仅当玩家一朵异火都没有时补发本宗所藏，
     # 既解决老档无火，也让「转去迦南/丹塔」成为一条真实的得火路径。
     flame = grant_faction_flame(p)
-    if isinstance(p.get("learned"), list):
-        # 2026-11-24 BUG 修复（用户裁定「转宗不应舍弃已学斗技，不符合原著」）：
-        # 已学斗技一律全保留（含老宗门专属技）——玩家辛苦领悟的技不因改换门庭而永久消失，
-        # 「斗技」口令能看到全部已学，「宗门斗技」口令单独看本宗。
-        # 赠 1 门新派低阶入门技作为「改换门庭的传承」，其余靠「学斗技」逐个领悟。
-        kept = [n for n in p["learned"]]
-        starters = [e["name"] for e in sk_mod.learnable(p)
-                    if e.get("origin") != "异火" and e["name"] not in kept]
-        if starters:
-            kept.append(random.Random(
-                "faction-gift:" + str(p.get("qq")) + hit["faction"]).choice(starters))
-        p["learned"] = list(dict.fromkeys(kept))
-        # 四槽仍按新宗可用技重配（test_switch_works_at_pool_level 约束：四槽全属新派），
-        # 但候选只从「已领悟」里选，不凭空上阵未学的技。
-        new_names = {e["name"] for e in sk_mod.catalog(hit["faction"])}
-        # 2026-11-26 矛盾修复：异火技跟着火走，不跟着宗门走。转宗只换师门，
-        # 已收服的火还在，火赋予的招式却从四槽静默消失——回执与下次读档对不上。
-        flame_names = sk_mod.flame_skill_names(p)
-        flame_kept = [n for n in (p.get("loadout") or []) if n in flame_names]
-        new_loadout = [n for n in p["learned"] if n in new_names]
-        p["loadout"] = (flame_kept + [n for n in new_loadout if n not in flame_kept]
-                        or list(p["learned"]))[:cfg.LOADOUT_SIZE]
-    else:
-        p["loadout"] = []                  # 老档保持原行为：清空后按新派补满
-        sk_mod.ensure_loadout(p)
+    # 2026-12-02 用户红线：「不要搞这种自动影响玩家配置的逻辑」。
+    # 转宗只做三件事——换宗门名、扣金币、（无火时）补本宗火；**绝不**替玩家改
+    # 已领悟表、上阵四槽、技能等级。此前这里会赠 1 门新派入门技并按新宗重配四槽，
+    # 玩家手配的「帝印决」等他宗技被静默踢出（12-02 群内转宗云岚宗实案）。
+    # 学什么、上阵什么由玩家自己「学斗技」「上阵」决定；`skills.ensure_loadout`
+    # 的允许集合早已含跨宗已领悟技 ∪ 异火技，不动四槽也不会静默清空。
     return {"ok": True, "faction": hit["faction"], "name": hit["name"],
             "old": old_name, "cost": cost, "flame": flame,
             "loadout": list(p.get("loadout") or []),

@@ -207,18 +207,47 @@ def test_switch_blocked_below_pool_unlock():
 
 
 def test_switch_works_at_pool_level():
-    """lv45 能转迦南学院：扣金币、重配四槽，且四槽都属于新派。"""
+    """lv45 能转迦南学院：只扣金币换师门，**四槽原样保留**。
+
+    2026-12-02 用户红线翻转旧口径：旧版断言「四槽全属新派」，转宗会替玩家
+    重配四槽、把已上阵的他宗技（如帝印决）静默踢掉。现在只换宗门，
+    已领悟/四槽/等级一律不动。
+    """
     p = core.create_player("9302", "癸", "g1")
     p["lv"] = 45
     p["gold"] = 500000
     before = int(p["gold"])
+    loadout_before = list(p.get("loadout") or [])
+    learned_before = list(p.get("learned") or [])
     res = core.change_faction(p, "迦南学院")
     assert res["ok"], res
     assert res["faction"] == "jianan"
     assert int(p["gold"]) == before - res["cost"], "金币没按代价扣"
-    names = {e["name"] for e in sk.catalog("jianan")}
-    assert p["loadout"], "转宗后四槽不能为空"
-    assert all(n in names for n in p["loadout"]), "四槽混进了外派技能"
+    assert list(p.get("loadout") or []) == loadout_before, \
+        "转宗擅自改了玩家手配的四槽：%s → %s" % (loadout_before, p.get("loadout"))
+    assert list(p.get("learned") or []) == learned_before, \
+        "转宗擅自增删了已领悟斗技：%s → %s" % (learned_before, p.get("learned"))
+
+
+def test_switch_keeps_cross_faction_loadout_verbatim():
+    """🔒 12-02 真案：云岚宗玩家四槽里的他宗技「帝印决」转宗后必须还在。
+
+    变异反证：把 change_faction 里的「重配四槽」放回去，本用例必红。
+    """
+    p = core.create_player("9302b", "守槽", "g1")
+    p["lv"] = 103
+    p["gold"] = 500000
+    # 模拟玩家手配：他宗技在前，新宗技在后（旧实现会按新宗池过滤掉前者）
+    p["learned"] = ["帝印决", "风雷动", "劈山掌", "铁山拳", "残影"]
+    p["loadout"] = ["帝印决", "风雷动", "铁山拳"]
+    p["skills"] = {"帝印决": 5, "风雷动": 5}
+    before = (list(p["learned"]), list(p["loadout"]), dict(p["skills"]))
+    res = core.change_faction(p, "云岚宗")
+    assert res["ok"], res
+    assert (list(p["learned"]), list(p["loadout"]), dict(p["skills"])) == before, \
+        "转宗改了玩家斗技配置：%s → %s" % (
+            before, (p["learned"], p["loadout"], p["skills"]))
+    assert "帝印决" in p["loadout"], "他宗技被踢出四槽（12-02 线上真案）"
 
 
 def test_switch_keeps_all_learned_skills():

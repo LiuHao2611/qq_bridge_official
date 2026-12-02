@@ -1389,9 +1389,12 @@ async def cmd_faction(store, qq, args) -> str:
         elif str(res.get("faction") or "") == sm.HUNZU_SECT:
             devour_line = ("\n🕯️ 血脉既定：魂族乃邪道终点，此后不得再转任何宗门；"
                            "远古血脉之力随行。")
+        _lo = "、".join(res["loadout"])
+        keep_line = ("　已领悟斗技与上阵四槽原样保留（四槽：%s）" % _lo if _lo
+                     else "　已领悟斗技原样保留（四槽仍空，可发「上阵」自行配置）")
         return (txt.sect_change(res["name"]).rstrip("。")
                 + f"（原【{res['old']}】），耗 {res['cost']:,} 金币。\n"
-                f"　四槽已按新门重配：" + "、".join(res["loadout"])
+                + keep_line
                 + flame_line
                 + "\n　已升的技能等级按技名保留；本门斗技见「宗门斗技」，全部已学见「斗技」。"
                 + devour_line)

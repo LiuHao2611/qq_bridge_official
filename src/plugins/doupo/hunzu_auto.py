@@ -15,15 +15,15 @@
 把斗技表（`skills`）拖进去会破坏那条声明。所以独立成文件，由 `sect_mechanics`
 末尾转发一行（`core` 已 import `sm`，不必再加 import 字节）。
 
-## 必须复刻 `core.change_faction` 的三件事
+## 只换师门，绝不自动改玩家配置（2026-12-02 用户红线）
 
-自动晋升不能只改 `p["faction"]`：
+自动晋升**只改两件事**：`faction` 与 `faction_name`（卡面/文案都读后者，不改就
+显示旧宗门名），外加一次性播报标记。
 
-1. **`faction_name`** —— 卡面/文案都读它，不改就会显示旧宗门名；
-2. **赠 1 门新宗入门技** —— 与转宗「改换门庭的传承」同口径（2026-11-24 用户拍板
-   「转宗不弃已学斗技」），否则玩家手上一门魂族技都没有；
-3. **重配四槽** —— `skills.ensure_loadout` 只保留「已领悟 ∪ 异火技」，晋升后
-   原宗门的四槽会被静默清空，战力断崖。
+旧版曾复刻转宗的「赠 1 门入门技 + 按新宗重配四槽」，2026-12-02 用户明确裁定
+「不要搞这种自动影响玩家配置的逻辑」——玩家手配的四槽（如帝印决）被静默踢出，
+学什么、上阵什么一律由玩家自己决定。`skills.ensure_loadout` 的允许集合早已是
+「已领悟（含他宗技）∪ 异火技」，不动四槽也不会静默清空。
 
 ## 幂等
 
@@ -33,11 +33,8 @@
 """
 from __future__ import annotations
 
-import random
-
 from . import config as cfg
 from . import factions as fac
-from . import skills as sk_mod
 
 #: 自动晋升的等级门槛 = 斗皇首级。与 `sect_mechanics.HUNZU_UNLOCK_LV` 同值，
 #: 但那一个是「能不能主动转宗」的门槛，语义不同，故各自成常量、由门禁对齐。
@@ -70,31 +67,7 @@ def auto_hunzu(p) -> bool:
     p["faction"] = "hunzu"
     p["faction_name"] = str(f.get("name") or "魂族")
     p[PROMOTED_FLAG] = 1
-
-    if not isinstance(p.get("learned"), list):
-        # 老档（无 learned）= 全部可学技都可上阵，不需要赠技，交给 ensure_loadout。
-        return True
-
-    kept = list(p["learned"])
-    try:
-        cands = [e["name"] for e in sk_mod.learnable(p)
-                 if e.get("origin") != "异火" and e["name"] not in kept]
-    except Exception:
-        cands = []
-    if cands:
-        # 按 qq 定种子：同一玩家重放得到同一门技，避免「读档就换个技」。
-        pick = random.Random("hunzu-auto:" + str(p.get("qq", ""))).choice(cands)
-        kept.append(pick)
-        p["learned"] = list(dict.fromkeys(kept))
-
-    new_names = {e["name"] for e in sk_mod.catalog("hunzu")}
-    cur = [n for n in (p.get("loadout") or []) if n in new_names]
-    for n in p.get("learned") or []:
-        if len(cur) >= cfg.LOADOUT_SIZE:
-            break
-        if n in new_names and n not in cur:
-            cur.append(n)
-    p["loadout"] = cur[:cfg.LOADOUT_SIZE]
+    # 已领悟、四槽、技能等级、背包一律原样保留（2026-12-02 用户红线）。
     return True
 
 
