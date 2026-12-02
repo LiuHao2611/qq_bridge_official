@@ -285,6 +285,12 @@ def _p_break(p):
     p["exp"] = cfg.exp_need(int(p["lv"])) + 100
 
 
+def _p_douzhe(p):
+    """把玩家抬到斗者（原著修订后学斗技的门槛），并给足金币供领悟。"""
+    p["lv"] = 10
+    p["gold"] = max(int(p.get("gold", 0)), 100000)
+
+
 def _p_fight(p):
     p["last_fight"] = 0
 
@@ -370,7 +376,7 @@ def _p_loot(p):
 
 
 PREPS = {
-    "break": _p_break, "fight": _p_fight, "enhance": _p_enhance,
+    "break": _p_break, "douzhe": _p_douzhe, "fight": _p_fight, "enhance": _p_enhance,
     "skillup": _p_skillup, "feed": _p_feed, "flames": _p_flames, "buy": _p_buy,
     "craft": _p_craft, "use": _p_use, "taccept": _p_taccept,
     "tsubmit": _p_tsubmit, "main": _p_main, "rob": _p_rob, "give": _p_give,
@@ -429,9 +435,9 @@ CASES = [
     dict(id="26_skillinfo", text="斗技详情 狂狮怒罡", img=None,
          must=["出处：", "不属于你的宗门"], ban=[]),
     dict(id="27_loadout", text="上阵", img=None, must=["当前上阵"], ban=[]),
-    # 30：2026-11-16 新增「学斗技」随机领悟（入道只给1门后逐一学习的入口）
-    dict(id="30_insight", text="学斗技", img=None,
-         must=["领悟", "已领悟"], ban=["金币不足", "战力不足"]),
+    # 30：「学斗技」随机领悟（原著修订后须先成斗者，prep 抬 lv10）
+    dict(id="30_insight", text="学斗技", img=None, prep="douzhe",
+         must=["领悟", "已领悟"], ban=["金币不足", "战力不足", "斗之气"]),
     # 28/29：宗门查看与转宗（2026-11-15 补，进阶池/隐世池 17 派的入口）
     # 28 同日卡片化（doupo_faction 模板）：宗门是基本固定内容，必须出卡片，
     # 断言改为「返回 PNG 图片」；纯文本只作为渲染异常时的降级兜底。

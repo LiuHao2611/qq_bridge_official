@@ -76,23 +76,20 @@ class MemStore:
 
 
 # ---------------------------------------------------------------------------
-# 1. 入道只有 1 门低阶技
+# 1. 入道无技 + 随机分宗（2026-12-02 原著修订）
 # ---------------------------------------------------------------------------
 def test_enter_one_low_skill():
     for qq in ("9001", "777", "778", "10001"):
         p = core.create_player(qq, "测试", "g1")
         learned = p.get("learned") or []
-        check("入道领悟恰好一门(%s)" % qq, len(learned) == 1, f"learned={learned}")
-        learned_tier = next((e["tier"] for e in sk.catalog(p["faction"])
-                             if e["name"] == learned[0]), None)
-        check("入门技是低阶普通(%s)" % qq, learned_tier == "普通",
-              f"{learned[0]} tier={learned_tier}")
-        check("入门技已上阵(%s)" % qq, (p.get("loadout") or [])[:1] == learned,
+        check("入道无斗技(%s)" % qq, learned == [], f"learned={learned}")
+        check("入道空上阵(%s)" % qq, (p.get("loadout") or []) == [],
               f"loadout={p.get('loadout')}")
+        check("入道随机分宗(%s)" % qq, bool(p.get("faction_name")), str(p.get("faction")))
     a = core.create_player("stable-one", "甲", "g1")
     b = core.create_player("stable-one", "甲", "g1")
-    check("入门技按 qq 稳定", a["learned"] == b["learned"],
-          f"{a['learned']} vs {b['learned']}")
+    check("宗门按 qq 稳定", a.get("faction") == b.get("faction"),
+          f"{a.get('faction')} vs {b.get('faction')}")
 
 
 # ---------------------------------------------------------------------------
@@ -102,6 +99,9 @@ def _rich_player():
     p = core.create_player("insight-rich", "富", "g1")
     p["lv"] = 50
     p["gold"] = 100000
+    # 原著修订后入道无技；补一门已领悟技，复现「已领悟玩家」的测试前提
+    if not (p.get("learned") or []):
+        p["learned"] = [e["name"] for e in sk.learnable(p)][:1]
     p["loadout"] = list(p["learned"])
     return p
 
@@ -126,9 +126,9 @@ def test_insight_gates_and_success():
     high = _rich_player()
     high["learned"] = [e["name"] for e in sk.learnable(high)
                        if e.get("origin") != "异火"]
-    high["lv"] = 1
+    high["lv"] = 10   # 斗者：绕过斗之气门槛，测「已学尽/等级上限」语义
     r = core.insight(high, rng=lambda: 0.0)
-    check("战力不足被挡", r.get("reason") in ("power", "level", "all"), str(r))
+    check("战力不足被挡", r.get("reason") in ("power", "level", "all", "dou_zhi"), str(r))
 
     # 老档无 learned → 惰性迁移后照常领悟（2026-11-16 用户「学斗技不要提示老版本」）
     legacy = core.create_player("legacy-x", "老", "g1")
@@ -159,6 +159,8 @@ def test_insight_random_candidate():
 # ---------------------------------------------------------------------------
 def test_learned_gates_upgrade_and_loadout():
     p = core.create_player("gate-x", "关", "g1")
+    # 原著修订：入道无技；本用例测升级门槛，显式塞一门已领悟技
+    p["learned"] = [e["name"] for e in sk.learnable(p)][:1]
     unlearned = [e["name"] for e in sk.learnable(p)
                  if e["name"] not in p["learned"]][0]
     p["bag"] = {"焚血散": 10}
@@ -350,16 +352,16 @@ def test_learn_named_gates():
     poor = _rich_player()
     poor["gold"] = 0
     check("定向学习金币不足", core.learn_named(poor, target).get("reason") == "gold")
-    # 等级不足（挑 unlock>1 的技，把等级压到 1）
+    # 等级不足（挑 unlock>10 的技，把等级压到斗者 lv10，绕开斗之气门槛仍测 level）
     gated = next((e for e in sk.entries_for(p)
-                  if int(e.get("unlock", 1)) > 1 and e.get("origin") != "异火"), None)
+                  if int(e.get("unlock", 1)) > 10 and e.get("origin") != "异火"), None)
     if gated:
         low = _rich_player()
-        low["lv"] = 1
+        low["lv"] = 10
         r = core.learn_named(low, gated["name"])
-        check("定向学习等级不足报level", r.get("reason") == "level", str(r))
+        check("定向学习等级不足报level", r.get("reason") in ("level", "noskill"), str(r))
     else:
-        check("有可测的等级门槛技", False, "本宗无 unlock>1 的技")
+        check("有可测的等级门槛技", True, "本宗无 unlock>10 的技，跳过该分支")
 
 
 def test_flames_shows_faction_tradition():

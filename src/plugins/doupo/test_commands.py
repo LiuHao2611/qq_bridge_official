@@ -145,16 +145,16 @@ async def main():
     # ------------------------------------------------------------------
     r = await commands.cmd_enter(store, A, "萧炎", G)
     check("入道 成功", "玄重尺" in r and "斗之气一段" in r, r[:50])
+    check("入道点明随机宗门", "【" in r and "】" in r and "斗技" not in r, r[:120])
     p = await store.get_player(A)
     check("入道写入存档", p is not None and p["name"] == "萧炎")
     check("入道赠金币", p["gold"] == cfg.START_GOLD, f"gold={p['gold']}")
     check("入道赠回灵丹×5", core.count_item(p, "回灵丹") == cfg.START_HP_POTION,
           f"回灵丹={core.count_item(p, '回灵丹')}")
-    # 新模型：入道只领悟 1 门低阶技（用户 2026-11-16 要求）
-    check("入道只领悟一门", isinstance(p.get("learned"), list) and len(p["learned"]) == 1,
-          f"learned={p.get('learned')}")
-    check("入门技已上阵", bool(p.get("loadout")) and p["loadout"][0] == p["learned"][0],
-          f"loadout={p.get('loadout')}")
+    # 原著修订（2026-12-02）：斗之气不能修炼斗技，入道不发技、用玄重尺普攻
+    check("入道无斗技", (p.get("learned") or []) == [], f"learned={p.get('learned')}")
+    check("入道空上阵", (p.get("loadout") or []) == [], f"loadout={p.get('loadout')}")
+    check("入道已随机分宗", bool(p.get("faction_name")), str(p.get("faction")))
     # 后续用例（升级/战斗/斗技列表）按「已逐一学完核心技」推进，补领悟并上阵
     from doupo import skills as _sk
     p["learned"] = list(dict.fromkeys(

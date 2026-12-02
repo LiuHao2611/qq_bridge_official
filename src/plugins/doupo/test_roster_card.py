@@ -62,6 +62,13 @@ def _p(lv=48, faction=None):
     if faction:
         p["faction"] = faction
         p["faction_name"] = faction
+    # 原著修订后入道无技；本文件测斗技名录/序号，须复现「斗者已赐首技」前提
+    if not (p.get("learned") or []):
+        from doupo import skills as _sk
+        pool = [e["name"] for e in _sk.learnable(p)]
+        if pool:
+            p["learned"] = pool[:cfg.LOADOUT_SIZE]
+            p["loadout"] = pool[:cfg.LOADOUT_SIZE]
     return p
 
 
@@ -86,7 +93,9 @@ def test_only_one_equipped_still_lists_all():
     assert usable, "测试前提：本宗至少有 1 门已解锁斗技"
     core.set_loadout(p, usable[:1])
     lo = core.loadout_entries(p)
-    assert len(lo) == 4, "四槽未自动补满：%s" % [e["name"] for e in lo]
+    # 2026-12-02 原著修订：新档四槽只放已领悟技，不自动补满（学斗技才扩充）。
+    # 本用例核心是「只上阵 1 门时名录卡仍画全部」，不再要求四槽补满。
+    assert len(lo) >= 1, "至少要有 1 门上阵技：%s" % [e["name"] for e in lo]
     data = card.build_roster_data(p)
     assert len(data["rows"]) == len(core.skill_pool(p)), "名录卡退化成只画上阵项"
     assert len(data["rows"]) > len(lo), "名录卡至少要比四槽多列未上阵斗技"

@@ -24,6 +24,7 @@ from . import config as cfg
 from . import core
 from . import craft_ctx as cctx
 from . import doupo_text as txt
+from . import douzhe_gate as _dg
 from . import enter_text as _enter
 from . import econ
 from . import item_text
@@ -395,7 +396,7 @@ MENU_GROUPS = (
         ("斗技", "一张卡看完：已上阵四槽 + 已领悟全部斗技（含转宗保留的他宗技），带连续上阵序号"),
         ("宗门斗技", "看当前所属宗门的斗技池（本门传承+通用，含未解锁）；上阵序号见「斗技」卡"),
         ("斗技详情 狂狮怒罡", "带技名看完整说明；只发「斗技详情」也列出本宗全部斗技"),
-        ("学斗技", "达等级+战力后随机领悟一门未学斗技（花金币）；也可「学习 <技名>」点名领悟，入道只给 1 门"),
+        ("学斗技", "成斗者后随机领悟一门未学斗技（花金币）；也可「学习 <技名>」点名领悟，斗之气不能修炼"),
         ("升级 龙吟碎", "用焚血散升斗技，每级伤害 +20%"),
         ("上阵 1 3 5 7", "按「斗技」卡序号选四槽；也可打技名，异火主动技同样能上阵"),
         ("宗门", "看本门与可转宗门（进阶池 lv40 / 隐世池 lv90）"),
@@ -577,7 +578,7 @@ HELP_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "　起步 普通20%/高阶34%/特殊50%，斗灵起逐境下调，斗尊起 普通12%/高阶24%/特殊40%",
         "斗气不够放任何一门 → 强制武器普攻，伤害大减且持续掉血",
         "升一级伤害 +20%（耗焚血散，最高 5 级）；同名技跨宗共享等级",
-        "入道只领悟 1 门低阶技，其余靠「学斗技」逐个领悟：达解锁等级+战力门槛、花金币，随机得一门未学技",
+        "斗之气不能修炼斗技（用玄重尺普攻）；突破成斗者赐 1 门低阶技，其余靠「学斗技」花金币逐个领悟",
         "领悟的技要用「上阵 <技名>」或「上阵 1 3 5 7」（「斗技」卡序号）放进四槽才会自动释放；未领悟的技不能上阵",
         "解锁按阶位：黄/玄 lv1 ｜ 地阶 20/30/40 ｜ 天阶 50/60/70 ｜ 秘法 40 ｜ 体质血脉 50 ｜ 异火 60",
         "完整说明见「斗技详情 <技名>」（施展流程 + 数值 + 来历）",
@@ -634,10 +635,10 @@ async def cmd_enter(store, qq, name, gid) -> str:
     # 私聊用 pv:<user_id> 虚拟作用域，不登记进「启用群」列表，避免污染群态
     if not str(gid).startswith("pv:"):
         await store.enable_group(str(gid))
-    first = "、".join((p.get("learned") or [])[:1]) or "本宗基础技"
-    # 文案唯一真源在 enter_text.render（土豆文风白描，2026-12-02 重做）；
-    # commands.py 贴 200KB 闸，文案不在此内联。
-    return _enter.render(cfg.full_realm(1), first)
+    # 文案唯一真源在 enter_text.render；斗之气不提斗技，点明随机宗门（原著 2026-12-02）。
+    sect = str(p.get("faction_name") or fac.FACTIONS.get(
+        str(p.get("faction") or ""), {}).get("name") or "本宗")
+    return _enter.render(cfg.full_realm(1), sect)
 
 
 async def cmd_panel(store, qq) -> str:
@@ -820,6 +821,9 @@ async def cmd_break(store, qq, rng=None) -> str:
             return "\n".join(lines)
         lines.append(txt.break_result(cfg.full_realm(lv), cfg.full_realm(br["new_lv"]),
                                       cfg.realm_name(br["new_lv"]), True))
+        _fs = _dg.first_skill_notice(br.get("first_skill") or "")
+        if _fs:
+            lines.append(_fs)
         return "\n".join(lines)
     res = core.level_up(p)
     await store.put_player(p)
@@ -840,8 +844,10 @@ async def cmd_break(store, qq, rng=None) -> str:
     old_name = cfg.full_realm(lv)
     new_lv = int(p.get("lv", lv))
     new_name = res.get("name") or cfg.full_realm(new_lv)
-    return txt.break_result(old_name, new_name, cfg.realm_name(new_lv),
-                            cfg.realm_name(new_lv) != cfg.realm_name(lv))
+    out = txt.break_result(old_name, new_name, cfg.realm_name(new_lv),
+                           cfg.realm_name(new_lv) != cfg.realm_name(lv))
+    _fs = _dg.first_skill_notice(res.get("first_skill") or "")
+    return out + ("\n" + _fs if _fs else "")
 
 
 # ---------------------------------------------------------------------------
@@ -1473,6 +1479,8 @@ async def cmd_insight(store, qq) -> str:
         if res.get("migrated") is not None:
             await store.put_player(p)
         why = res.get("reason")
+        if why == "dou_zhi":
+            return note + "你还在斗之气阶段，斗气未凝成气旋，无法修炼斗技——先突破成斗者。"
         if why == "level":
             return note + (f"本宗斗技已领悟到当前境界上限，升到 Lv.{res['need_lv']} "
                            f"再回来（你现在 Lv.{res['lv']}）。")
@@ -1515,6 +1523,8 @@ async def cmd_learn_named(store, qq, name) -> str:
         if res.get("migrated") is not None:
             await store.put_player(p)
         why = res.get("reason")
+        if why == "dou_zhi":
+            return note + "你还在斗之气阶段，斗气未凝成气旋，无法修炼斗技——先突破成斗者。"
         if why == "noskill":
             sug = res.get("suggest") or []
             if sug:

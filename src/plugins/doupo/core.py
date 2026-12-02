@@ -18,6 +18,9 @@ import time
 
 from . import config as cfg
 from . import doupo_text as txt
+# 斗之气/斗者斗技资格闸（原著修订，见 douzhe_gate.py）
+from . import douzhe_gate as _dg
+from .douzhe_gate import can_learn_skill, grant_douzhe_skill  # noqa: E402  对外入口
 from . import flame_bonus as _flame_bonus, temp_buff as tb, danwen as dw, flame_passive as fp
 from . import flame_drop as _fdrop
 from . import flame_milestone as _milestone
@@ -157,9 +160,8 @@ def create_player(qq, name, group) -> dict:
     st["hp"] = stats(st)["体力"]
     st["mp"] = mp_max(st)
 
-    # 入道随机宗门 + 随机领悟 1 门低阶斗技（2026-11-16 用户：「刚入道不可能
-    # 直接就会四个技能，应该随机给一个低阶斗技，后面要逐一学习」）
-    # 按 qq 定种子：每个玩家分到一个"随机但稳定"的宗门（不可反复重掷）
+    # 入道随机宗门（qq 定种子，稳定不重掷）。原著修订：斗之气不能修炼斗技，
+    # 故 learned/loadout 皆空、普攻；斗者时由 douzhe_gate 赐首技。
     try:
         fac.assign_faction(st, rng=random.Random("faction:" + str(qq)).random)
     except Exception:
@@ -167,20 +169,8 @@ def create_player(qq, name, group) -> dict:
         st.setdefault("faction_name", "")
     # 2026-11-24：入道不再送火（异火极稀有，用户口径）。空火开局，靠掉落/炼单方得火。
     # grant_faction_flame 保留为兼容入口，但 STARTER_FLAME="" 时它不发任何火。
-    # learned = 已领悟技名表。新号只有 1 门随机普通阶技；其余靠「学斗技」逐个领悟。
-    try:
-        low = [e["name"] for e in sk_mod.learnable(st) if e["tier"] == "普通"]
-        if not low:                       # 极少数宗门入池等级无普通阶 → 任意最低解锁技
-            low = [e["name"] for e in sk_mod.learnable(st)]
-        st["learned"] = [random.Random("learn:" + str(qq)).choice(low)] if low else []
-    except Exception:
-        st["learned"] = []
-    # 入门技同时上阵（新档 ensure_loadout 不自动补未领悟的技，须显式带上）
-    st["loadout"] = list(st["learned"])[:cfg.LOADOUT_SIZE]
-    try:
-        sk_mod.ensure_loadout(st)
-    except Exception:
-        pass
+    st["learned"] = []
+    st["loadout"] = []
     return st
 
 
@@ -907,7 +897,10 @@ def level_up(p, rng=random.random) -> dict:
     p["exp"] = int(p["exp"]) - need
     p["lv"] = lv + 1
     _refill(p)
-    return {"ok": True, "lv": p["lv"], "name": cfg.full_realm(p["lv"])}
+    # 原著：斗之气不能修炼斗技，突破成斗者(lv10)才赐首技。
+    first = _dg.grant_douzhe_skill(p)
+    return {"ok": True, "lv": p["lv"], "name": cfg.full_realm(p["lv"]),
+            "first_skill": first}
 
 
 def is_nine_star_breakthrough(p) -> bool:
@@ -1020,6 +1013,7 @@ def nine_star_breakthrough(p, rng=random.random, locked=None,
     out["tiandi_fail"] = lvres.get("reason") == "tiandi_fail"
     out["rate"] = lvres.get("rate")
     out["new_lv"] = int(p.get("lv", 0))
+    out["first_skill"] = lvres.get("first_skill") or ""
     return out
 
 
@@ -3435,6 +3429,10 @@ def insight(p, rng=random.random) -> dict:
     migrated: list[str] | None = None
     if not isinstance(p.get("learned"), list):
         migrated = migrate_legacy_learned(p)
+    # 原著门槛：斗之气不能学斗技，须先成斗者（2026-12-02）。
+    if not can_learn_skill(p):
+        return {"ok": False, "reason": "dou_zhi", "migrated": migrated,
+                "lv": int(p.get("lv", 1))}
     learned = list(p["learned"])
     owned = set(learned) | set(sk_mod.learned_names(p))
     # 候选 = 已达解锁等级、未领悟、且非异火技
@@ -3518,6 +3516,10 @@ def learn_named(p, name: str) -> dict:
     migrated: list[str] | None = None
     if not isinstance(p.get("learned"), list):
         migrated = migrate_legacy_learned(p)
+    # 原著门槛：斗之气不能学斗技，须先成斗者（2026-12-02）。
+    if not can_learn_skill(p):
+        return {"ok": False, "reason": "dou_zhi", "name": name, "migrated": migrated,
+                "lv": int(p.get("lv", 1))}
     learned = list(p["learned"])
     owned = set(learned) | set(sk_mod.learned_names(p))
 
