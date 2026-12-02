@@ -145,7 +145,9 @@ async def main():
     # ------------------------------------------------------------------
     r = await commands.cmd_enter(store, A, "萧炎", G)
     check("入道 成功", "玄重尺" in r and "斗之气一段" in r, r[:50])
-    check("入道点明随机宗门", "【" in r and "】" in r and "斗技" not in r, r[:120])
+    check("入道不点名宗门/不念机制/不提斗技",
+          "斗技" not in r and "把你带到了" not in r and "收服" not in r
+          and r.count("【") == 1, r[:160])
     p = await store.get_player(A)
     check("入道写入存档", p is not None and p["name"] == "萧炎")
     check("入道赠金币", p["gold"] == cfg.START_GOLD, f"gold={p['gold']}")

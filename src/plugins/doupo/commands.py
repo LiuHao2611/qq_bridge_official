@@ -635,10 +635,8 @@ async def cmd_enter(store, qq, name, gid) -> str:
     # 私聊用 pv:<user_id> 虚拟作用域，不登记进「启用群」列表，避免污染群态
     if not str(gid).startswith("pv:"):
         await store.enable_group(str(gid))
-    # 文案唯一真源在 enter_text.render；斗之气不提斗技，点明随机宗门（原著 2026-12-02）。
-    sect = str(p.get("faction_name") or fac.FACTIONS.get(
-        str(p.get("faction") or ""), {}).get("name") or "本宗")
-    return _enter.render(cfg.full_realm(1), sect)
+    # 文案唯一真源在 enter_text.render；斗之气不提斗技、不点名宗门（原著 2026-12-02）。
+    return _enter.render(cfg.full_realm(1))
 
 
 async def cmd_panel(store, qq) -> str:
