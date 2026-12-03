@@ -396,6 +396,18 @@ def selftest() -> list[tuple[str, bool]]:
     res.append(("改写当引文（原文没有「生成」二字）", bool(novel_quote_verbatim_problems())))
     book.SKILL_BOOK["风壁"]["novel"] = _saved_nov
 
+    # ---- 玩家可见文案禁声明（2026-12-03 慕兰谷：source 被当前置状语）----
+    res.append(("现行玩家文案不应报错", not player_text_problems()))
+    saved_desc = book.SKILL_BOOK["狮寸劲"]["desc"]
+    book.SKILL_BOOK["狮寸劲"]["desc"] = saved_desc + "原著只写血芒化狮头。"
+    res.append(("把考据说明写进技能描述", bool(player_text_problems())))
+    book.SKILL_BOOK["狮寸劲"]["desc"] = saved_desc
+    saved_src = book.SKILL_BOOK["蛮荒三兽变"]["source"]
+    book.SKILL_BOOK["蛮荒三兽变"]["source"] = (
+        "三兽蛮荒决运功后的半兽人化；原著有此画面、无此技名")
+    res.append(("来源写成考据说明（会被当状语拼进描述）",
+                bool(player_text_problems())))
+    book.SKILL_BOOK["蛮荒三兽变"]["source"] = saved_src
     return res
 
 
@@ -493,6 +505,31 @@ def novel_quote_verbatim_problems() -> list[str]:
     return out
 
 
+#: 玩家可见文案里**禁止**出现的考据词。2026-12-03 慕兰谷那轮实测的坑：
+#: ``skill_effects.desc_with_source`` 会把 ``source`` 当**状语**拼到描述最前面
+#: （"天冥宗易尘所使，斗气凝血成掌……"），于是写在 source 里的
+#: 「原著有此画面、无此技名」直接被前置进卡面 —— 用户 2026-11-20 的红线是
+#: 「玩家可见处禁声明」，这条之前没有任何门禁守着，只能靠人肉看卡。
+PLAYER_TEXT_BANNED = ("原著", "游戏自设", "游戏原创", "游戏补", "正文",
+                      "考据", "语料", "未载", "无载", "本技")
+
+
+def player_text_problems() -> list[str]:
+    """玩家真正看到的文案（desc 拼上 source 状语 + gate）不得混进考据声明。"""
+    from doupo import skill_effects as fx
+
+    out: list[str] = []
+    for name, rec in book.SKILL_BOOK.items():
+        shown = fx.desc_with_source(rec, str(rec.get("desc") or ""))
+        for field, text in (("desc", shown), ("gate", str(rec.get("gate") or ""))):
+            bad = [w for w in PLAYER_TEXT_BANNED if w in text]
+            if bad:
+                out.append("[玩家可见] %s 的 %s 混进考据词 %s：%s"
+                           % (name, field, "、".join(bad), text[:60]))
+    return out
+
+
+
 LEDGER_PATH = ROOT / "tools" / "canon_ledger.json"
 #: 原著全本（开发机路径）。这条路走不通时就**明说跳过**，绝不假装校验过。
 NOVEL_PATH = Path("D:/AI/manju_agent/_novel_doupo_20261118/斗破苍穹_全本.txt")
@@ -574,7 +611,8 @@ def canon_ledger_problems() -> list[str]:
 def main() -> int:
     problems = (catalog_problems() + loadout_problems()
                 + faction_attribution_problems() + flame_pool_problems()
-                + canon_ledger_problems() + novel_quote_verbatim_problems())
+                + canon_ledger_problems() + novel_quote_verbatim_problems()
+                + player_text_problems())
     st = selftest()
     for name, caught in st:
         if not caught:
