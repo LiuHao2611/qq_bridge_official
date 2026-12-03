@@ -191,7 +191,12 @@ def test_c1_attribution_guard():
     assert "血煞掌" not in str(F.FACTIONS["xuezong"]), "血煞掌不是血宗的，误挂血宗"
     assert "大寂灭指" in str(F.FACTIONS["guzu"]), "大寂灭指应属古族"
     assert "大寂灭指" not in str(F.FACTIONS["hunzu"]), "大寂灭指不是魂族的，误挂魂族"
-    assert "化血大法" in str(F.FACTIONS["hunzu"]), "化血大法应属魂殿(魂族明面势力)"
+    # 化血大法：2026-12-03 修正归属。原著 1359~1361 章实有此技（正文自述「同样是
+    # 天阶斗技」），施术者是四天尊血河尊者 —— 他在 hundian.npcs 里，血煞天魔掌 /
+    # 血魔袈裟也登记在 hundian.skills。旧的断言 message 写「应属魂殿」、断言的却是
+    # hunzu，自相矛盾；按用户 2026-12-02 的施术者口径落到魂殿。
+    assert "化血大法" in str(F.FACTIONS["hundian"]), "化血大法应属魂殿四天尊血河（施术者口径）"
+    assert "化血大法" not in str(F.FACTIONS["hunzu"]), "化血大法不是魂族本宗技，别重复挂魂族"
     assert "赤毒掌" in str(F.FACTIONS["tianfu"]), "赤毒掌属神农老人，其为本盟 NPC"
 
 

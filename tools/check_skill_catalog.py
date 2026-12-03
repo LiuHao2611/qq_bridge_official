@@ -122,6 +122,19 @@ def usage_only_source_stats() -> list[str]:
     return bad
 
 
+#: 通用池出处只准写的「通传」类措辞 —— 表达的是「到处都是、谁都能学」，
+#: 而不是「某家教给某人的」。「斗技堂」单列是因为旧数据都用它。
+COMMON_POOL_CIRCULATE = ("通传", "流传", "流通", "武馆", "各家", "各宗门")
+#: 出处里出现这些字样就等于点了名：门派名、门派代表人物。
+#: 宁可误报也不放行 —— 通用池一旦挂靠某一家，25 派就会人人会那家的技。
+COMMON_POOL_FACTION_HINTS = (
+    "萧家", "萧炎", "药尘", "云岚宗", "云韵", "纳兰", "迦南", "天冥宗", "易尘",
+    "魂殿", "魂族", "血宗", "范痨", "蛇人族", "慕兰", "毒宗", "出云帝国",
+    "炎族", "古族", "太虚古龙", "星陨阁", "花宗", "风雷阁", "万剑阁",
+    "黄泉阁", "音谷", "丹塔", "魔兽山脉", "黑角域", "磐门",
+)
+
+
 def common_pool_problems() -> list[str]:
     """通用池准入：只准「斗技堂按修为传授的黄阶基础技」。
 
@@ -131,8 +144,14 @@ def common_pool_problems() -> list[str]:
     而 ``skills.catalog`` 把通用池全量加给每个宗门 → 25 派人人会萧炎的尺法。
 
     判据用数据自己说话，不维护人工黑名单：通用技必须是**黄阶**且 ``source``
-    明确写「斗技堂」；有「所授 / 所赠 / 亲授 / 所创」这类授受对象的一律拒绝。
-    这样把任何专属技塞回通用池都会当场报错。
+    明确写清是**通传 / 流通**技；有「所授 / 所赠 / 亲授 / 所创」这类授受对象的
+    一律拒绝。这样把任何专属技塞回通用池都会当场报错。
+
+    2026-12-03 修正一处自相矛盾：旧判据要求 ``source`` 必须含「斗技堂」，而
+    「斗技堂」正是萧家的建筑 —— 等于逼着通用池点名萧家，25 派人人会萧家斗技堂
+    的入门掌法。用户要求「通用池的来源不该点名萧家」后，改成认「通传 / 流传 /
+    流通 / 武馆 / 斗技堂」任一表述，并**反向加拦**：出处里出现任何一家门派或
+    人物名，直接判错。放宽的是措辞，收紧的是归属。
     """
     out: list[str] = []
     if not book.COMMON_SKILLS:
@@ -147,8 +166,12 @@ def common_pool_problems() -> list[str]:
         if not rank.startswith("黄阶"):
             out.append(f"[通用池] {n} 是 {rank}，不是斗技堂黄阶基础技"
                        "（有专属归属的斗技各归其宗，不许跨宗门泛滥）")
-        if "斗技堂" not in src:
-            out.append(f"[通用池] {n} 的出处不是斗技堂流通技：{src}")
+        if "斗技堂" not in src and not any(w in src for w in COMMON_POOL_CIRCULATE):
+            out.append(f"[通用池] {n} 的出处没写清是通传/流通技：{src}")
+        hit = [w for w in COMMON_POOL_FACTION_HINTS if w in src]
+        if hit:
+            out.append(f"[通用池] {n} 的出处点名了「{hit[0]}」，"
+                       "通用技是各宗门通传的黄阶基础技，不能挂在某一家名下")
         for w in ("所授", "所赠", "亲授", "所创"):
             if w in src:
                 out.append(f"[通用池] {n} 有明确授受对象「{w}」，不能当通用技：{src}")
@@ -328,6 +351,14 @@ def selftest() -> list[tuple[str, bool]]:
     book.SKILL_BOOK["碎石掌"]["rank"] = "地阶低级"
     res.append(("把通用基础技改成地阶专属", bool(common_pool_problems())))
     book.SKILL_BOOK["碎石掌"]["rank"] = saved_rank
+    # 出处点名某一家（2026-12-03 用户「通用池的来源别点名萧家」）；
+    # 隔壁那条「通传」写法则必须放行，否则门禁又变成逼人点名萧家。
+    saved_src = book.SKILL_BOOK["碎石掌"]["source"]
+    book.SKILL_BOOK["碎石掌"]["source"] = "萧家斗技堂的入门掌法。"
+    res.append(("通用池出处点名萧家斗技堂", bool(common_pool_problems())))
+    book.SKILL_BOOK["碎石掌"]["source"] = "斗气大陆各宗门武馆通传的入门掌法。"
+    res.append(("通用池出处写通传（不应报错）", not common_pool_problems()))
+    book.SKILL_BOOK["碎石掌"]["source"] = saved_src
 
     # ---- 宗门归属（2026-12-02 用户「原著里云韵前期使用的斗技没有被记载」）----
     res.append(("现行归属不应报错", not faction_attribution_problems()))
@@ -395,6 +426,14 @@ def selftest() -> list[tuple[str, bool]]:
         "生成一道几乎是横跨了半个天空的深青色巨大风墙")
     res.append(("改写当引文（原文没有「生成」二字）", bool(novel_quote_verbatim_problems())))
     book.SKILL_BOOK["风壁"]["novel"] = _saved_nov
+
+    # ---- 掩码漏检：原著有、却被本子的「**」骗成游戏自设（化血大法真案）----
+    res.append(("现行自设条目里没有掩码漏检", not masked_name_problems()))
+    _saved_hx = book.SKILL_BOOK["化血大法"]["novel"]
+    book.SKILL_BOOK["化血大法"]["novel"] = "原著无载 · 游戏自设"
+    res.append(("原著技被误标自设（技名在本子里被掩码）",
+                bool(masked_name_problems())))
+    book.SKILL_BOOK["化血大法"]["novel"] = _saved_hx
 
     # ---- 玩家可见文案禁声明（2026-12-03 慕兰谷：source 被当前置状语）----
     res.append(("现行玩家文案不应报错", not player_text_problems()))
@@ -505,6 +544,44 @@ def novel_quote_verbatim_problems() -> list[str]:
     return out
 
 
+def masked_name_problems() -> list[str]:
+    """标了「游戏自设」的技名，在原著里**被掩码**的，一律报错。
+
+    2026-12-03 实测的教训：原著全本有 500 处 ``**`` 掩码，技名会被打成
+    「化血**」（= 化血大法）。按技名逐字搜是 0 命中，据此判「原著无载」
+    就把**原著真有的技**清掉了 —— 这正是用户反复强调的反向漏记，比漏记更糟。
+
+    判据（只用尾部掩码，避免误报）：
+      1. 该技当前标着「原著无载」；
+      2. 取技名前 L-2 字做前缀（至少 2 字），在正文里能搜到「前缀 + ``**``」；
+      3. ``**`` 后面紧跟的是标点或引号（技名到此为止），而不是普通文字。
+    三条同时成立才算证据：技名后半截被掩码、且它在正文里是被单独喊出来的。
+
+    实测反例：``**劲``／``**法``／``**宗`` 这类短尾巴会误命中普通叙述
+    （「一**劲风」「完成了一**法循环」），所以只查尾部、并且必须落在标点前。
+    """
+    out: list[str] = []
+    if not NOVEL_PATH.exists():
+        print("  · 未找到原著全本 %s，本轮**跳过**掩码漏检扫描" % NOVEL_PATH)
+        return out
+    corpus = NOVEL_PATH.read_text(encoding="utf-8", errors="replace")
+    tail = "！？」\"'，。；、）】"
+    for name, rec in book.SKILL_BOOK.items():
+        if "原著无载" not in str(rec.get("novel") or ""):
+            continue
+        prefix = name[:-2]
+        if len(prefix) < 2:
+            continue
+        pat = re.compile(re.escape(prefix) + r"\*\*([" + re.escape(tail) + r"])")
+        m = pat.search(corpus)
+        if m:
+            i = m.start()
+            out.append("[掩码] %s 标了游戏自设，但原著里「%s**」成句出现：…%s…"
+                       "（本子掩码，不是原著没有）"
+                       % (name, prefix, corpus[max(0, i - 12):i + 14].replace("\n", "|")))
+    return out
+
+
 #: 玩家可见文案里**禁止**出现的考据词。2026-12-03 慕兰谷那轮实测的坑：
 #: ``skill_effects.desc_with_source`` 会把 ``source`` 当**状语**拼到描述最前面
 #: （"天冥宗易尘所使，斗气凝血成掌……"），于是写在 source 里的
@@ -612,7 +689,7 @@ def main() -> int:
     problems = (catalog_problems() + loadout_problems()
                 + faction_attribution_problems() + flame_pool_problems()
                 + canon_ledger_problems() + novel_quote_verbatim_problems()
-                + player_text_problems())
+                + player_text_problems() + masked_name_problems())
     st = selftest()
     for name, caught in st:
         if not caught:
