@@ -181,12 +181,21 @@ def _pack(items, sep: str, width: int) -> list[str]:
 
     为什么不用 Canvas.wrap 直接折：中文按字符折会把「血宗 6门」拆成
     「…血宗 6」/「门」，读起来像断字。这里以「、」「 · 」为界整条搬运。
+
+    2026-12-03（B 组顺带）：条目本身已经是整句（结尾带「。」）时**不再补分隔符**
+    —— 炎族传承异火那行原本印成「火稚持有。、火云水炎」，句号后面跟顿号，
+    肉眼看是明显的标点错。
     """
     items = [str(x).strip() for x in (items or []) if str(x).strip()]
     out: list[str] = []
     cur = ""
     for it in items:
-        cand = it if not cur else cur + sep + it
+        if not cur:
+            cand = it
+        elif cur[-1] in "。！？":
+            cand = cur + it          # 上一条已经收句，分隔符会变成「。、」
+        else:
+            cand = cur + sep + it
         if _w(cand, FS_SUB, "regular") <= width:
             cur = cand
             continue

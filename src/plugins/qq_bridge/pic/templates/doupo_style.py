@@ -29,7 +29,7 @@ doupo_skills.py（斗技，已按同一规范实现）。
 """
 from __future__ import annotations
 
-from ..canvas import Canvas
+from ..canvas import Canvas, emoji_safe
 
 #: 与 canvas.py 的伪粗阈值一致；低于此字号不加粗，只放大。
 MIN_BOLD_FS = 22
@@ -77,23 +77,91 @@ def small(c: Canvas, pos, text, *, size: int = FS_SUB, color: str,
 HEAD_PUNCT = "，。、；：！？）」』】》%·"
 #: 避头预留宽度：15px 字一个全角标点约 15px，留 18 保证回挪后不超原宽
 HEAD_RESERVE = 18
+#: 折行时**不可切开**的字符：数字、拉丁字母、以及夹在它们中间的符号。
+#: 2026-12-03 用户「接着做处理B」：卡面出现「造成 1 / 70% 伤害」「+4 / 5%」
+#: 「+1 / 5%」—— ``Canvas.wrap`` 逐字断行，把 170% 从中间劈成两行。
+#: 数字被劈开读者会当成两个数（1 和 70%），比折行本身更难懂。
+ATOM_CHARS = frozenset(
+    "0123456789%+-.,:×xX*/=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+)
+
+
+def _atoms(s: str) -> list[str]:
+    """把一行文本切成「不可再分的小块」：ASCII 连续串合成一块，其余逐字。"""
+    out: list[str] = []
+    buf = ""
+    for ch in s:
+        if ch in ATOM_CHARS:
+            buf += ch
+        else:
+            if buf:
+                out.append(buf)
+                buf = ""
+            out.append(ch)
+    if buf:
+        out.append(buf)
+    return out
+
+
+def _wrap_atoms(s: str, size: int, role: str, max_w: int) -> list[str]:
+    """按 atom 折行；单块本身就超宽时（超长数字串）才退化为逐字切。"""
+    lines: list[str] = []
+    cur = ""
+    cur_w = 0
+    for atom in _atoms(s):
+        w = Canvas.text_width(atom, size, role)
+        if cur and cur_w + w > max_w:
+            lines.append(cur)
+            cur, cur_w = "", 0
+        if w > max_w:
+            for ch in atom:
+                cw = Canvas.text_width(ch, size, role)
+                if cur and cur_w + cw > max_w:
+                    lines.append(cur)
+                    cur, cur_w = "", 0
+                cur += ch
+                cur_w += cw
+        else:
+            cur += atom
+            cur_w += w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def _trailing_atom_start(s: str) -> int:
+    """返回末尾 ASCII 连续串的起始下标（末尾不是 ASCII 就返回 ``len(s)``）。"""
+    i = len(s)
+    while i > 0 and s[i - 1] in ATOM_CHARS:
+        i -= 1
+    return i
 
 
 def wrap_cjk(text: str, size: int, role: str, max_w: int) -> list[str]:
-    """``Canvas.wrap`` + 中文避头，折行后每行仍不超过 ``max_w``。
+    """中文避头折行：不切数字、不留孤行标点、每行不超 ``max_w``。
 
     做法：先按 ``max_w - HEAD_RESERVE`` 折行（预留一个标点宽），再把行首标点
     回挪到上一行末；回挪前用 ``text_width`` 实测确认不超 ``max_w``，超了就
     放弃回挪（宁可有标点在行首，也不能压到卡片右内边距）。
 
-    为什么不用 ``Canvas.wrap`` 直接折：它按字符宽度累加，标点会自然落到行首
-    （实测「。造成 95% 伤害」这种断句）。改 Canvas.wrap 会影响所有卡片，
-    所以只在斗破的长描述里用这个包装。
+    为什么不用 ``Canvas.wrap`` 直接折：它按字符宽度累加、**数字也逐字切**
+    （实测「造成 170% 伤害」被劈成「造成 1」/「70% 伤害」，读者会当成 1 和
+    70% 两个数），标点还会自然落到行首。改 ``Canvas.wrap`` 会波及所有卡片
+    （战甲市价 / 签到 / 赏金…），所以只在斗破这批长文案里用这个包装。
+
+    2026-12-03（B1/B2）：ASCII 连续串（``170%`` ``+45%`` ``Lv1``）当整体，
+    绝不从中间断开；仍有整行只剩标点的（上一行塞不下），把上一行末字一起
+    挪下来陪标点 —— 既不留孤行标点，也不为了塞标点顶破右边距。
     """
     s = str(text or "")
     if max_w <= HEAD_RESERVE * 2:
         return Canvas.wrap(s, size, role, max_w)
-    lines = Canvas.wrap(s, size, role, max_w - HEAD_RESERVE)
+    lines: list[str] = []
+    for para in emoji_safe(s).split("\n"):
+        if not para:
+            lines.append("")
+            continue
+        lines.extend(_wrap_atoms(para, size, role, max_w - HEAD_RESERVE))
     out: list[str] = []
     for ln in lines:
         while out and ln and ln[0] in HEAD_PUNCT:
@@ -104,4 +172,21 @@ def wrap_cjk(text: str, size: int, role: str, max_w: int) -> list[str]:
             ln = ln[1:]
         if ln:
             out.append(ln)
+    # B2 孤行标点：整行只剩标点时（上一行已满、回挪不进去），把上一行尾部
+    # 内容挪下来陪它，直到这行出现正文为止。实测「）。」是两个标点，只挪一个
+    # 字仍只剩标点，所以必须挪到有正文为止。
+    # 末字是 ASCII 时**整个 ASCII 串一起挪**（「最多 +15%」→ 挪「+15%」），
+    # 绝不单个字挪 —— 单个挪会把「+15%」重新劈成「+1」/「5%」。
+    for i in range(len(out) - 1, 0, -1):
+        while out[i] and all(c in HEAD_PUNCT for c in out[i]):
+            prev = out[i - 1]
+            k = _trailing_atom_start(prev)
+            head, tail = (prev[:k], prev[k:]) if k < len(prev) else (prev[:-1], prev[-1:])
+            if not head:
+                break                      # 上一行只剩这一个单元，挪不动了
+            cand = tail + out[i]
+            if Canvas.text_width(cand, size, role) > max_w:
+                break
+            out[i] = cand
+            out[i - 1] = head
     return out

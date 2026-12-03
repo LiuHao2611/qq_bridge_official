@@ -35,6 +35,7 @@ from PIL import ImageFont  # noqa: E402
 from pic import fonts  # noqa: E402
 from pic.canvas import Canvas, emoji_safe  # noqa: E402
 from pic.templates import doupo_menu as M  # noqa: E402
+from pic.templates import doupo_style as S  # noqa: E402
 
 FONTS = ROOT / "src/plugins/qq_bridge/pic/fonts.py"
 CANVAS = ROOT / "src/plugins/qq_bridge/pic/canvas.py"
@@ -203,6 +204,60 @@ def menu_layout_problems() -> list[str]:
     return out
 
 
+# ------------------------------------------------------------- 折行契约 B1/B2 ----
+#: 真实卡面文案（斗技/宗门/战斗描述里数字与标点最密的几种句式）。
+WRAP_SAMPLES = (
+    "造成 170% 伤害，并附加灼烧（每回合 8%，持续 2 回合）。",
+    "造成 108% 伤害，并降低目标 30% 防御，持续 2 回合。",
+    "获得相当于 35% 体力的护盾，持续 2 回合；每次被击中护盾值 +3%（最多 +15%）。",
+    "开出后攻击 +45%，所有攻击附带吸血（伤害的 20%），持续 2 回合。",
+    "升到 Lv5 后每回合回复 12% 体力，并可叠加到 +45%（上限 +60%）。",
+    "隔空便可遥控对手体内血液，斗气护体也挡它不住。千丈之内，修为不到斗尊者当场爆体。",
+    "限制：施展后一月内身体陷入濒死（全属性 -50%），期间无法再用第二次。",
+)
+#: 折行宽度扫描区间：覆盖斗破各卡真实可用宽度（窄的斗技描述列 ~120、宽的正文 ~500）。
+WRAP_WIDTHS = tuple(range(110, 520, 2))
+
+#: 允许出现在行首的字符（避头标点清单以外一律不许）
+_HEAD_OK = set(S.HEAD_PUNCT)
+
+
+def _wrap_lines_problems(lines, src: str, size: int, role: str, max_w: int) -> list[str]:
+    """一段折行结果是否合契约：不劈数字、不留孤行标点、不超宽、不丢字。"""
+    out: list[str] = []
+    for a, b in zip(lines, lines[1:]):
+        if not a or not b:
+            continue
+        # 数字/拉丁串被劈开（「170%」→「1」/「70%」）
+        if (a[-1].isascii() and a[-1].isalnum()
+                and b[0].isascii() and (b[0].isdigit() or b[0] in "%+-.")):
+            out.append("[折行] w=%d 数字被劈开：%r / %r" % (max_w, a, b))
+    for ln in lines:
+        if ln and all(c in _HEAD_OK for c in ln):
+            out.append("[折行] w=%d 标点孤行：%r" % (max_w, ln))
+        if Canvas.text_width(ln, size, role) > max_w:
+            out.append("[折行] w=%d 超出可用宽度：%r" % (max_w, ln))
+    if "".join(lines) != src:
+        out.append("[折行] w=%d 文字被丢/被改：%r" % (max_w, "".join(lines)[:40]))
+    return out
+
+
+def wrap_problems() -> list[str]:
+    """斗破折行契约（2026-12-03 用户「接着做处理B」）。
+
+    修之前的两个肉眼可见的瑕疵：卡面上印出「造成 1 / 70% 伤害」「+4 / 5%」——
+    ``Canvas.wrap`` 逐字断行，把 170% 从中间劈成两行，读者会当成两个数；
+    以及「）。」这类标点独占一行。判据对宽度做**扫描**而不是只测一两档，
+    因为这类错只在特定列宽下出现（实测 43 档里有 8 档会劈数字）。
+    """
+    out: list[str] = []
+    for w in WRAP_WIDTHS:
+        for s in WRAP_SAMPLES:
+            lines = S.wrap_cjk(s, 20, "regular", w)
+            out += _wrap_lines_problems(lines, s, 20, "regular", w)
+    return out
+
+
 # ------------------------------------------------------------------ 反例注入 ----
 def selftest() -> list[tuple[str, bool]]:
     """把这次真实犯过的错放回去，检查必须报错；全 True 才算闸门有效。"""
@@ -243,21 +298,35 @@ def selftest() -> list[tuple[str, bool]]:
     M.ROW_GAP = 0
     res.append(("行间距归零", bool(menu_layout_problems())))
     M.ROW_GAP = saved
+
+    # 折行：把 B1/B2 的旧行为原样放回去（Canvas.wrap 逐字断行）必须被拦住。
+    # 这是「从来没报过错的检查等于没加」的落地：检查对象就是旧实现本身。
+    old_hits = 0
+    for w in WRAP_WIDTHS:
+        for s in WRAP_SAMPLES:
+            old_hits += len(_wrap_lines_problems(
+                Canvas.wrap(s, 20, "regular", w), s, 20, "regular", w))
+    res.append(("恢复 Canvas.wrap 逐字断行（劈数字/标点孤行）", old_hits > 0))
+    res.append(("现行折行契约不应报错", not wrap_problems()))
     return res
 
 
 def main() -> int:
     fc = font_chain_problems()
     ml = menu_layout_problems()
+    wp = wrap_problems()
     st = selftest()
-    problems = fc + ml
+    problems = fc + ml + wp
     for name, caught in st:
         if not caught:
             problems.append(f"[selftest] 反例没被拦住: {name}")
-    print("字体链路 + 菜单排版：", "PASS" if not problems else f"FAIL（{len(problems)} 项）")
+    print("字体链路 + 菜单排版 + 折行：", "PASS" if not problems else f"FAIL（{len(problems)} 项）")
     print("菜单盒自检 widths=%s → %s" % (
         WIDTHS,
         "溢出 0 / 重叠 0 / 间距 0" if not ml else f"{len(ml)} 项违规（见明细）"))
+    print("折行契约 %d 档宽 × %d 条真实文案 → %s" % (
+        len(WRAP_WIDTHS), len(WRAP_SAMPLES),
+        "不劈数字 / 无孤行标点 / 不超宽 / 不丢字" if not wp else f"{len(wp)} 项违规"))
     print("反例注入：%d/%d 被拦" % (sum(1 for _, ok in st if ok), len(st)))
     for name, ok in st:
         print("  %s %s" % ("OK  " if ok else "MISS", name))

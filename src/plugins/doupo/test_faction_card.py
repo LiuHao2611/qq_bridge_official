@@ -193,7 +193,12 @@ def test_render_real_card_and_preview():
     colors = len({small[i:i + 3] for i in range(0, len(small), 3)})
     assert colors > 20, "疑似空白卡片"
 
-    # 页边 12px 无墨迹（不越界出血）
+    # 页边无出血：最外层 8px 不许有墨迹（贴边墨迹会被 IM 裁掉、像被切了）。
+    # 2026-12-03（B3）：原阈值是 12px，但 ``doupo_ui.card_shell`` 的**回纹外框
+    # 刻意画在 10px**（外框 10 / 内线 17 / 内容 PAD 36，2026-11-22 定稿），
+    # 12px 反而把自家外框判成「越界」。阈值改 8px，外框留 2px 余量。
+    # 同时补一条反向断言：外框**必须存在** —— 否则「页边没墨迹」可能只是因为
+    # 卡片根本没画外壳，门禁等于什么都没守。
     w, h = img.size
     px = img.load()
 
@@ -205,9 +210,11 @@ def test_render_real_card_and_preview():
                     return (xx, yy, (r, g, b))
         return None
 
-    hits = [dark_in(0, 0, 12, h), dark_in(w - 12, 0, w, h),
-            dark_in(0, 0, w, 12), dark_in(0, h - 12, w, h)]
-    assert not any(hits), "页边出现墨迹（越界/裁切）：%s" % [x for x in hits if x]
+    hits = [dark_in(0, 0, 8, h), dark_in(w - 8, 0, w, h),
+            dark_in(0, 0, w, 8), dark_in(0, h - 8, w, h)]
+    assert not any(hits), "页边 8px 出现墨迹（出血/裁切）：%s" % [x for x in hits if x]
+    assert dark_in(w // 2, 10, w // 2 + 1, 12), (
+        "页边 10px 处没有回纹外框 —— 外壳没画出来（card_shell 漏调？）")
 
     # 三档境界各出一张（视觉核对用）
     for lv in (40, 95):
@@ -220,11 +227,17 @@ def test_render_real_card_and_preview():
 # 4. 可转宗门区结构门禁：卡池块 + 两列网格 + 徽章右锚（防回退流式断行）
 # ---------------------------------------------------------------------------
 def _grid_col_w(width=720):
-    inner = (width - 28 * 2) - 14 * 2        # content_w - POOL_PAD*2
-    return (inner - 16) // 2                 # // GRID_COLS, GRID_GAP_X
+    """列宽必须**从模板读**，不能在这里再抄一份常量。
 
-
-BADGE_PAD = 10          # 与 doupo_faction.BADGE_PAD 同源（徽章文字右边界内缩）
+    2026-12-03（B4）：这里原来自带一套 ``PAD=28 / POOL_PAD=14 / GAP=16``
+    的副本，而模板 2026-11-22 已把 ``PAD`` 加到 36（字和边框黏在一起那轮）。
+    两份常量一漂，门禁就按旧的 28 算列宽 → 期望 300、实测 292，连报三条
+    「徽章未右锚」的假错，而卡面其实是对的。改成直接取模板常量，模板再调
+    边距门禁自动跟上。
+    """
+    tpl = _tpl()
+    content_w = width - tpl.PAD * 2
+    return (content_w - tpl.POOL_PAD * 2 - tpl.GRID_GAP_X) // tpl.GRID_COLS
 
 
 def _switch_grid_problems(boxes, col_w: int) -> list[str]:
@@ -259,7 +272,8 @@ def _switch_grid_problems(boxes, col_w: int) -> list[str]:
             continue
         # 徽章文字盒是「框 - BADGE_PAD 内边距」（rec 记的是文字盒，不是徽章框），
         # 故右锚判据 = 列宽 - BADGE_PAD，与徽章数字宽度无关。
-        want = col_w - BADGE_PAD
+        # BADGE_PAD 同样从模板读（原先这里抄了个 10，模板一改就假报错）。
+        want = col_w - _tpl().BADGE_PAD
         if b[3] - s[1] != want:
             problems.append("[对齐] 徽章 %s 未右锚列右边界: badge_x1-sect_x0=%d want=%d"
                             % (b[0], b[3] - s[1], want))
