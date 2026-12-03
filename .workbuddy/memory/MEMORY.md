@@ -29,7 +29,7 @@
 github.com 常整段 000 但 api.github.com 200⇒走 Git Data API(blobs→trees→commits→PATCH refs)，令牌 `git credential fill` 不打印。复核=API tree sha==本地 HEAD^{tree}，别 reset --hard。大改 8 路并发。
 
 ## H. 卡片门禁
-`check_boxes` 拦不住肉眼问题：同列右缘成线/表头步进/标题距边/胶囊穿字四类单独查+模板登记 panels/pills。列宽行高内容驱动禁写死；textbbox 留 1px 容差。手机 venv 已装 pytest 9.2.0；门禁脚本不进部署包。🚨 信息密集卡（如菜单）禁 `decor.corner` 角落贴纸——会压末组/页脚，调 footer_block 治不了（贴纸与正文都随 h 走）；菜单卡门禁 `tools/check_menu_card.py` M10 锁死。
+`check_boxes` 拦不住肉眼问题：同列右缘成线/表头步进/标题距边/胶囊穿字四类单独查+模板登记 panels/pills。列宽行高内容驱动禁写死；textbbox 留 1px 容差。手机 venv 已装 pytest 9.2.0；门禁脚本不进部署包。🚨 信息密集卡（如菜单）禁 `decor.corner` 角落贴纸——会压末组/页脚，调 footer_block 治不了（贴纸与正文都随 h 走）；菜单卡门禁 `tools/check_menu_card.py` M10 锁死。🚨 折行禁劈数字（`170%` 不能断成 `1`/`70%`）、禁孤行标点：`doupo_style.wrap_cjk` 才是斗破折行入口（ASCII 连续串整体不可切），**别改 `Canvas.wrap`**（战甲/签到卡都会受影响）；门禁 `check_doupo_typography.wrap_problems()` 扫 205 档宽×7 文案。🚨 **测试里禁抄版式常量**（`PAD/POOL_PAD/BADGE_PAD` 一律从模板读）——`test_faction_card` 抄了 `PAD=28`，模板改 36 后假报三条「徽章未右锚」。🚨 页边无墨迹阈值必须**低于自家外框**：`card_shell` 回纹外框画在 10px，12px 阈值会把它判成出血（现用 8px + 反向断言「10px 必须有框」）。
 
 ## I. 群聊小玩法 group_fun(2026-12-01,12功能·零LLM)
 `src/plugins/qq_bridge/group_fun/`(零主包依赖·回调注入)：骰子/猜拳/真心话/大冒险/谜语/答案之书/今日一言/运势签/急转弯/飞花令/卧底/海龟汤。入口 `/群玩` + 裸词规范名(单字不裸触发防误吞)。🚨 全确定性禁 LLM(用户永久红线)，避开 game_tools 已有5游戏(猜数字/抽签/成语接龙/24点/答题)与 ai_mode 6个LLM游戏。临时态内存 SessionStore TTL15min；战绩落 sqlite `stats` 真列(wins/losses/draws/plays,无JSON blob)。路由在 `__init__.py` 签到块后关键词门禁前；AI 模式放行必须直接 `await _handle_group_fun(); return`(不能改写 `/群玩 ` 前缀往下走→末尾 `_handle_ai_chat` 会吞；不能 return 交 game_tools matcher)。门禁 `tools/check_group_fun.py`(C1~12,+反例selftest)，测试 `tests/test_group_fun.py` 22例。本机用 `py -3 -m pytest`(默认 python 无 pytest)。全量 pytest 22 collection error=测试模块级 mock nonebot 污染，既有问题非回归。
