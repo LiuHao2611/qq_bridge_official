@@ -207,9 +207,17 @@ def test_no_cross_faction_high_tier_skills():
     for name, correct, wrong in checks:
         assert name in str(F.FACTIONS[correct]), "%s 应属 %s" % (name, correct)
         assert name not in str(F.FACTIONS[wrong]), "%s 误挂 %s（违反不跨门派原则）" % (name, wrong)
-    # 碧蛇三花瞳 属天蛇府圣女青鳞（C1/百科一致），曾误挂蛇人族；天蛇府已移出游戏，
-    # 此处钉死它不得回潮到蛇人族（防再次张冠李戴）。
-    assert "碧蛇三花瞳" not in str(F.FACTIONS["sherenzu"]), "碧蛇三花瞳不得再误挂蛇人族"
+    # 碧蛇三花瞳：旧断言写死「不得挂蛇人族」，依据是「归天蛇府圣女青鳞」。但
+    # 2026-12-02 用户把归属口径改成了**看这一招是谁喊的**（云韵化名期整段被漏
+    # 统计那次），天蛇府又已移出游戏 —— 青鳞就在 sherenzu.npcs 里（圣女，后入
+    # 天蛇府），她的招牌技按新口径只能归蛇人族。所以这条改成守真正的张冠李戴：
+    # 别把它挂到「被她收服的」九幽地冥蟒族头上（收服方 ≠ 归属）。
+    assert "青鳞" in " ".join(F.FACTIONS["sherenzu"]["npcs"]), \
+        "青鳞不在蛇人族 npcs，碧蛇三花瞳就没有归属依据"
+    assert "碧蛇三花瞳" in str(F.FACTIONS["sherenzu"]), \
+        "碧蛇三花瞳应随施术者青鳞归蛇人族（2026-12-02 施术者口径）"
+    assert "碧蛇三花瞳" not in str(F.FACTIONS["jiuyou"]), \
+        "碧蛇三花瞳是青鳞的天赋，不是被她收服的九幽地冥蟒族的技"
 
 
 def test_xiaojia_keeps_protagonist_core_only():
