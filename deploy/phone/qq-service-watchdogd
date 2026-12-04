@@ -1,0 +1,135 @@
+#!/bin/sh
+# qq-bridge 业务服务看门狗守护进程（2026-11-25，常驻巡检）
+#
+# 用户原话：「给看门狗加上自动重启，服务只要掉了，就先强制关闭所有服务，
+#            然后启动，不要走单独启动，避免出现问题」
+#
+# 和 wifi-watchdogd 的分工：
+#   * wifi-watchdogd 管链路（网关不通→nmcli up；wlan0 消失→reboot）
+#   * 本脚本管业务服务存活（8081 掉了→全停全启 qq-bridge + qq-doupo-agent）
+#   两者互不越界：本脚本**绝不** nmcli / rebind / reboot / 动基础设施服务。
+#
+# 判死口径（2026-12-04 起两条，缺一不可）：
+#   ①端口：8081 不 LISTEN ⇒ 进程没了。
+#   ②假死：8081 在 LISTEN，但 /api/qq/status 的 official.online 连续 3min 为 false
+#     ⇒ 进程活着却收不到群消息。
+#   为什么补②：2026-12-04 12:52 开机启动时「Failed to get gateway info」，适配器
+#     失败一次后不再重试，bot 进程活了一小时、端口一直开着，但群消息全进不来；
+#     旧版只盯端口，完全看不到这种状态（脚本头注释里那句「进程活着假死时不动作」
+#     说的就是这个洞，这次真踩了）。
+#   重启动作统一走全停全启（qq-service-restart-all），两个服务一起重来保证状态一致。
+# 为什么不用 OpenRC 自带 respawn：command_background 的 respawn 只认进程死，
+#   且单服务 restart 在脚本坏掉时会失败（2026-11-25 Exec format error 事故）。
+#
+# 防抖四件套（缺一不可，否则会重启风暴）：
+#   1. 启动宽限：开机 sleep 90；任何一次重启后 120s 内不判假死（等 WS 连上）
+#   2. 连续多轮判死：端口 3×10s；假死 6×30s=3min。单次探测抖动不动手
+#   3. 重启冷却 15min：重启完还没恢复也不反复折腾，留日志交人工
+#   4. usb0 在线跳过：有人插 USB 救急操作时不打断
+#   另：假死探测拿不到结果（接口还没起 / 超时）按「未知」处理，不计入失败。
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+LOG="logger -t qq-svc-wd"
+PORT=8081
+INTERVAL=10
+DEAD_ROUNDS=3
+COOLDOWN=900                       # 15min
+LAST=/var/lib/qq-svc-wd.lastrestart
+RESTART=/usr/local/bin/qq-service-restart-all
+STATUS=http://127.0.0.1:8081/api/qq/status
+WS_ROUNDS=6                        # 6×30s = 3min 连续未连上才判死
+WS_GRACE=120                       # 启动/重启后宽限 120s
+WS_EVERY=3                         # 每 3 个 tick（30s）探一次
+
+port_open() {
+    netstat -tln 2>/dev/null | grep -q ":$1 "
+}
+
+# 官方通道是否连上：打印 1=在线 0=未连 ?=探测失败（接口没起/超时）
+ws_state() {
+    python3 -c 'import json, sys, urllib.request
+try:
+    with urllib.request.urlopen(sys.argv[1], timeout=5) as r:
+        d = json.load(r)
+    print("1" if (d.get("official") or {}).get("online") else "0")
+except Exception:
+    print("?")' "$STATUS" 2>/dev/null || echo '?'
+}
+
+# 唯一重启出口：usb0 有人操作 / 冷却窗口内 → 跳过（返回 1），否则全停全启（返回 0）
+restart_all() {
+    _why="$1"
+    # usb0 在线的判据必须用「有来自 172.16.42.x 的活跃 SSH」——usb0 常态就有
+    # 172.16.42.1/16 且 state UP（RNDIS 常驻配置），用 `ip addr | grep inet`
+    # 会永远为真，看门狗永不重启（2026-11-25 实测踩过）。
+    if netstat -tn 2>/dev/null | grep -q ':22 .*ESTAB.*172\.16\.42\.'; then
+        $LOG "$_why，但有人从 usb0(172.16.42.x) SSH 在操作，跳过重启（等人工）"
+        return 1
+    fi
+    now=$(date +%s)
+    last=$(cat "$LAST" 2>/dev/null || echo 0)
+    if [ $((now - last)) -lt "$COOLDOWN" ]; then
+        $LOG "$_why，但 15min 内已重启过（剩 $((COOLDOWN - (now - last)))s），跳过"
+        return 1
+    fi
+    $LOG "$_why → 触发业务服务全停全启"
+    echo "$now" > "$LAST"
+    sync
+    sh "$RESTART" >/dev/null 2>&1
+    $LOG "全停全启返回 rc=$?"
+    return 0
+}
+
+# 开机宽限
+sleep 90
+WARMUP_UNTIL=$(( $(date +%s) + WS_GRACE ))
+
+fails=0
+ws_fails=0
+tick=0
+while true; do
+    tick=$((tick + 1))
+
+    if ! port_open "$PORT"; then
+        fails=$((fails + 1))
+        if [ "$fails" -ge "$DEAD_ROUNDS" ]; then
+            restart_all "8081 连续 $fails 轮不通"
+            WARMUP_UNTIL=$(( $(date +%s) + WS_GRACE ))
+            fails=0
+            ws_fails=0
+        fi
+        sleep "$INTERVAL"
+        continue
+    fi
+
+    if [ "$fails" -ge "$DEAD_ROUNDS" ]; then
+        $LOG "8081 已恢复（此前连续失败 $fails 轮）"
+    fi
+    fails=0
+
+    # ---- 假死判定（端口通但 WS 没连）----
+    if [ $((tick % WS_EVERY)) -eq 0 ] && [ "$(date +%s)" -ge "$WARMUP_UNTIL" ]; then
+        st=$(ws_state)
+        case "$st" in
+            1)
+                if [ "$ws_fails" -ge "$WS_ROUNDS" ]; then
+                    $LOG "official 通道已连上（此前连续 $ws_fails 轮未连）"
+                fi
+                ws_fails=0
+                ;;
+            0)
+                ws_fails=$((ws_fails + 1))
+                if [ "$ws_fails" -ge "$WS_ROUNDS" ]; then
+                    restart_all "8081 在跑但 official.online=false 连续 $ws_fails 轮（约 $((ws_fails * INTERVAL * WS_EVERY / 60))min 未连）"
+                    WARMUP_UNTIL=$(( $(date +%s) + WS_GRACE ))
+                    ws_fails=0
+                fi
+                ;;
+            *)
+                # 探测失败（接口没起/超时）不计入失败，避免重启窗口内自我误杀
+                ;;
+        esac
+    fi
+
+    sleep "$INTERVAL"
+done
