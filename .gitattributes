@@ -1,0 +1,4 @@
+# 手机会直接执行这些脚本（scp 上去 chmod +x 就跑），必须保持 LF。
+# 本仓库 Windows 侧 core.autocrlf=true，不加这条则检出副本是 CRLF，
+# `\r` 会让 ash 把所有命令当文件名 → 脚本静默失效（2026-12-04 记录）。
+deploy/phone/qq-service-watchdogd text eol=lf
