@@ -243,7 +243,8 @@ async def _(event: Event):
     gid = await _need_group(event, feedback_cmd)
     arg = _arg(event, "反馈")
     await finish_text(feedback_cmd, event,
-                      await feedback.cmd_feedback(store, str(event.user_id), arg, gid))
+                      await feedback.cmd_feedback(store, str(event.user_id), arg, gid),
+                      card_key="tip_text")
 
 
 # ---------------------------------------------------------------------------
@@ -276,8 +277,29 @@ async def _(event: Event):
     await enter.finish(msg)
 
 
-panel = on_regex(_pat(r"(?:人物|属性|面板)"), priority=PRI, block=True, rule=_mode_is("doupo"))
+# ---------------------------------------------------------------------------
+# 改名（2026-12-06 用户「加一个修改昵称的口令，这初始的昵称感觉不太对」）
+# 入道名号取的是 QQ 群名片/昵称（_name），按钮入道更是兜底成
+# 「道友 + openid 后 4 位」——卡面上常是带表情或乱码尾巴的名字，玩家想自己取。
+# 长词在前（改名字 / 换个名字），否则「改名」先匹配会把「字」留成参数。
+# ---------------------------------------------------------------------------
+rename_cmd = on_regex(_pat(r"(?:改名字|改昵称|换个名字|换名字|改个名|改名)"),
+                      priority=PRI, block=True, rule=_mode_is("doupo"))
 
+
+@rename_cmd.handle()
+async def _(event: Event):
+    event = view(event)  # 2026-11-16 双通道兼容（官方=openid/NapCat=QQ号）
+    await _need_group(event, rename_cmd)
+    txt = (_plain(event) or "").strip()
+    kw = next((w for w in ("改名字", "改昵称", "换个名字", "换名字", "改个名", "改名")
+               if w in txt), "改名")
+    await finish_text(rename_cmd, event,
+                      await commands.cmd_rename(store, str(event.user_id), _arg(event, kw)),
+                      card_key="panel")
+
+
+panel = on_regex(_pat(r"(?:人物|属性|面板)"), priority=PRI, block=True, rule=_mode_is("doupo"))
 
 @panel.handle()
 async def _(event: Event):
@@ -1367,6 +1389,8 @@ register_keywords("doupo", [
     "入道",
     "开始",
     "创建角色",
+    "改名",
+    "改名字",
     "人物",
     "属性",
     "面板",

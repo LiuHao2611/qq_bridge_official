@@ -48,6 +48,7 @@
 | 信条 / 终幕是**两个独立口令、两套独立模块**，但**视觉版式必须一致**：`#wf 信条` 走 `tenet.py`、`#wf 终幕` 走 `coda.py`，都是同一套两列网格版式（用户 2026-11-06 14:30 要求「信条排版要跟终幕一样」）；两模板独立 `build`/`_plan`、独立 `kind`、互传 kind 直接 `raise`，但网格骨架（`W/COL_X/CELL_W/CELL_H/CELL_PITCH/CELL_Y0`）逐常量相等，由门禁 `_skeleton_problems` 锁死防漂移；信条 5 把 → 800×835、终幕 7 把 → 800×998；元素符号必须是 Wiki `Dmg*Small64.png` 真实伤害类型图标（14 种全覆盖），禁止色圆点 / 菱形挑战图标 / sword 几何兜底；加成值带 `+`，缺武器图标 / 元素图标 / 未知元素一律 `raise`，禁止静默回退 guide 文字卡；背景走 `decor.background(..., only_override=True)`，不自绘装饰插画 | `tools/check_tenet_layout.py --check --ref-geom`（两个 kind 各自 box 自检 + 14 种元素 × `+59.9%` 压力检查 + 两口令共享骨架锚点 ±1px + 按武器数推导 tail，违规 `exit 1`）；`--selftest` 8 类注入含「两口令又共用版式」+「信条网格与终幕不一致」；`tests/test_tenet.py` 15 用例守两套独立模块但网格一致 / 互传 kind raise / 正式 `render_sync` / 缺图 raise；两个模板 `_plan` 收到错误 kind 直接 `raise`；注入验证：把 `coda.py` 改回薄别名时门禁 `rc=1`、把 `tenet.CELL_PITCH` 改得与 coda 不一致时骨架检查 `rc=1` |
 | 零参数出卡口令（信条 / 终幕 / 灵化 / 裂隙 / 警报 等）必须同时进 `NATURAL_CMDS` 词表与 `ZERO_ARG_OK` 零参数白名单；只进词表不进白名单会被 `_match_natural` 返回 None、`_handle` 裸口令分支静默 return（用户侧表现为「发了没回」） | `tests/test_tenet_command_routing.py` 端到端：裸口令「信条」→ tenet 卡、「终幕」→ coda 卡；`test_zero_arg_allowlist_protects_bare_command` 临时移除白名单复现静默 bug、恢复还原；注入验证：从 `ZERO_ARG_OK` 删掉「信条/终幕」后 4/4 测试 FAIL、恢复后 PASS |
 | **紫卡分析的短别名「分析」只认「整句」和「能解析出武器」两种形态，**刻意不进 `NATURAL_CMDS`**（2026-12-06 用户「只发分析两个字也能触发紫卡分析」）：`_match_natural` 是按前缀匹配的，「分析」一旦进词表，「分析一下这个」会被吞成 cmd=分析 arg=一下这个 → 回一句「没找到武器」，把日常聊天搞成报错。正确接法：`_RIVEN_BARE_WORDS`（精确整句）+ `_handle` 里「分析 <武器>」先 `warframe._resolve_weapon` 验过再改写成标准口令「紫卡分析 <武器>」，后面整条派发/出卡链路复用 | `tests/test_riven_analyze_alias.py` 5 例：整句「分析」→ 预约 + `_pop_riven_wait` 真登记；「分析 rubico prime」输出与「紫卡分析 rubico prime」**逐字相同**；「分析一下这个 / 分析得好 / 分析下我的配卡」必须 0 条回复；`is_game_command("分析")` True 而带后缀 False。注入验证：`git stash` 撤源码 → 3 红（2 条守「不被吞」的在改前改后都必须是绿，证明没把日常话搞坏） |
+| **新增一条玩家口令必须四处同改，少一处就有测试红或玩家点了原地**（2026-12-06 加「改名」时踩全）：① `commands.MENU_GROUPS` 加入口（菜单是玩家唯一能发现口令的地方）；② `__init__.py` 的 `on_regex(_pat(...))` + handler 里 `finish_text(..., card_key=…)`；③ `channel/doupo_buttons.py` 的 `REPLY_CARD_KEY`（别名进 `REPLY_ALIAS`，主词必须在主表）——漏了就会在你这张卡底下挂一排默认主菜单按钮；④ 菜单条数基线（`test_commands.py` 与 `tests/test_doupo_buttons.py` 各一处，还有 e2e 的「每条菜单口令都有 matcher 接住」帮兜） | `tests/test_doupo_buttons.py` **32/32**（`test_every_regex_keyword_maps_to_buttons` 从正则里抠中文词逐个查 `reply_card_key_for`；`test_every_finish_text_carries_card_key` 静态扫缺 `card_key=` 的调用）；`src/plugins/doupo/test_commands.py` **154/154**（含菜单条数 == `menu_total()`）；`src/plugins/doupo/test_e2e.py` 88 项 STATIC「每条菜单口令都有 matcher 接住」 |
 | 所有门禁脚本的数据源必须由调用方**显式指定**（`--fixture` 带则只读真实快照、不带则只读实时 worldstate），禁止缺夹具时自动回退在线、也禁止在线失败时偷偷读夹具；容器镜像不含 `tests/`，容器内一律不带 `--fixture` | `tools/check_tenet_layout.py` 的 `_load` / `check_kind` / `_check` / `all_elements_problems` / `_selftest` 全程透传 `use_fixture`，`main()` 用 `_selftest(args.fixture)`；`tests/test_tenet.py::test_tenet_gate_selftest_without_fixture_uses_live_data`（临时移走夹具仍 PASS）、`::test_tenet_gate_fixture_missing_fails_loudly`（夹具缺失 rc≠0 + `FileNotFoundError`）；注入验证：把 `_load` 写死 `True` 时前一条立即 FAIL、恢复后全绿；`--selftest` 第 1 类判据收紧为「真实元素图标」，避免把读夹具失败误判成缺图标已拦住；容器内实测 `--selftest` PASS、`--selftest --fixture` rc=1 明确报错 |
 | 市价卡（`wm` / `#wf 价格`）武器部件必须区分 Prime：Fandom 通用部位图只有普通版，**Prime 武器/近战部件优先取 WM `prime_*` subIcon（金饰图，按原始比例 contain 不 cover 裁切）**，失败才回落通用图；部件 `icon` 是套装主图（同一套所有部件同 hash），部位区分只认 `subIcon`；底部「48时内/90天内 零级售价/收价」必须走结构化 `@mstat`（4 行 × 最低/最高/最新 三气泡，绿/红/主色），禁止退回纯文本堆叠 | `warframe._PRIME_WM_PREFER` + `warframe._fetch_prime_subicon`（`prime_barrel/receiver/stock/blade/...` 先取 WM 金饰图）；`tests/test_warframe.py::test_prime_weapon_part_prefers_wm_prime_subicon`（注入：从集合删 `prime_barrel` → FAIL）；`tests/test_pic_templates.py::test_guide_market_mstat_four_rows_and_pills`（`boxes` 精确数 4 行 / 12 气泡，注入重复渲染 → 8≠4 FAIL）；`market_text` 只发 `@mstat`，`guide.build` 把连续 `@mstat` 合并成单块渲染 |
 | **市价卡货币图标必须用游戏内真实 PNG（白金 = Wiki `Platinum64.png` 银环＋蓝宝石 / 现金 = `Credits64.png` Corpus 信用点卡 / 杜卡德 = `Ducat.png` 金色 Orokin 纹章），禁止几何方块 / 色块 / 占位图交差**；市价卡**默认浅色主题**（`星际战甲·市价` → `LIGHT`），不依赖运行时 `data/` 配置即可开箱浅色（用户 2026-11-09：「做一个浅色版本，给白金/现金/杜卡德币都加上对应的游戏内图标」）。三枚 PNG 是**随代码交付的源码资产**（不是 `data/` 运行时缓存），几何图标只允许作异常兜底且必须登记缺失 | `src/plugins/qq_bridge/pic/templates/assets/wf_currency/{platinum,credits,ducats}.png`（DE/Wiki 官方游戏内图标；主项目根 `.gitignore` 有全局 `*.png`，靠 `qq_bridge/.gitignore` 白名单 `!.../wf_currency/*.png` 放行入库）；`pic/currency_icons.py` 真实 PNG 优先、`_load` 裁透明边 + RGBA，`draw` 等比 contain 不裁切，缺图 `log.warning` + 回落 `icons.draw` 几何兜底 + `missing()` 登记；`pic/card_binds.py::_DEFAULT_CARD_BINDS = {"星际战甲·市价": LIGHT}`（配置文件 `data/pic_card_themes.json` 经 `theme.card_theme` 优先 > 内置默认 > 全局，`pic/__init__._resolve_card_theme_name` 注入 render 链路，每次渲染读盘即时生效）；`guide.py` 统计条 `currency_icons.draw("ducats"/"credits")` + 表头 `currency_icons.draw("platinum")`，杜卡德值 `不可兑换` 时不画杜卡德图标；`tools/fetch_wf_currency_icons.py --check` 三枚 PNG 闸门；`tests/test_warframe_market_card.py` 10 用例（浅色默认绑定 / 三枚 PNG 存在 / gate 缺图报错 / 真实图标 boxes 登记 / @mstat 四行不回归）+ `tools/check_market_currency_layout.py --selftest` 7 类注入（溢出/重叠/间距/缺图标/杜卡德省略/表头图标/@mstat 破坏）全部被拦；两张截图 `_shot_market_currency_light.png` / `_shot_market_currency_neon.png` 放大核对无豆腐框/重叠/裁切 |
@@ -3981,3 +3982,47 @@ dispatch。实测 HEAD：发「分析」= 0 条回复（静默），发「分析
 图+「紫卡分析」回归；图+「分析一下这个」必须 0 触发 0 回复。
 注入验证：只删 `or (_alias_kw and not _raw.startswith(PREFIXES))` 这一行 →
 `test_image_with_bare_fenxi_triggers_analysis` **必红**，另两条守门用例仍绿（证明只动了一处、没把日常话搞坏）。全套 8/8。
+
+
+---
+
+## 变更记录 · 2026-12-06　新增「改名」口令（用户「加一个修改昵称的口令，这初始的昵称感觉不太对」）
+
+### 为什么初始名号会「不太对」
+入道名号取的是 QQ 群名片 → QQ 昵称 → 兜底 `道友+user_id 后 4 位`
+（`__init__._name`）；**按钮入道**更直接：`button_dispatch.py` 里
+`full_ctx["sender_name"]` 缺失时就是 `道友 + openid[-4:]` —— openid 是长串，
+后 4 位是随机字母数字，卡面上就成了「道友3fK9」这种。玩家得能自己取。
+
+### 口令
+`改名 <新名>`，另有 `改名字 / 改个名 / 改昵称 / 换个名字 / 换名字` 五种说法
+（同一 matcher，正则长词在前，否则「改名」先匹配会把「字」留成参数）。
+
+### 校验（每条都显式拒绝并说明，绝不静默截断/丢弃）
+- 无参数 → 回当前名号 + 用法（不报错，别让玩家猜）；
+- 长度 1~12 字（「人物」卡标题、战力榜、战报都印这个名字）；
+- **表情/符号区间直接拒**（`0x1F000-0x1FAFF / 0x2600-0x27BF / 0x2190-0x21FF / 0x2B00-0x2BFF / 0xFE00-0xFE0F`）
+  —— `doupo_kai.ttf` 画不出来，悄悄删掉玩家会以为改名没生效；
+- 冒充字样（系统/官方/客服/管理员/机器人/公告/GM）拦一道；
+- 同群重名拒绝（战力榜只印名字不印号）；
+- 同名 → 「没改动」。
+
+只写 `p["name"]`，不碰任何数值/存档结构。
+
+### 四处同改（漏一处就红，已写进规则表）
+`commands.MENU_GROUPS` / `__init__.py` matcher + `finish_text(card_key="panel")` /
+`doupo_buttons.REPLY_CARD_KEY["改名"]="panel"`（五种说法进 `REPLY_ALIAS`）/
+菜单条数基线 58→60。
+
+### 顺手清掉三条既有红
+`反馈` 11-26 登记进菜单时**漏了按钮组与 card_key** → 三条按钮门禁从那天起一直红
+（回执挂默认主菜单）。本次补 `REPLY_CARD_KEY["反馈"]="tip_text"` + handler `card_key`，
+`tests/test_doupo_buttons.py` 从 28/32 变 **32/32**。菜单条数基线也从 58 一次对上实际 60
+（58→59 是 12-01 之后新增口令时漏同步的旧账），`test_commands.py` 由 153/154 变 **154/154**。
+
+### 守门
+`test_commands` **154/154**（新增 11 条改名用例：未入道拦、无参回显、同名、超长、
+表情、冒充、同群重名、成功落库、人物面板立刻用新名、战力榜立刻用新名、可改回）；
+`tests/test_doupo_buttons.py` **32/32**；`check_menu_card --check` PASS；
+`test_e2e` **85/88** —— 三项红（孤儿 matcher / PRI 分布 / 闭关 提示切模式）
+用 `git stash` 回 HEAD 复跑**同名同数量**（mats 57→58、pri 48→49，新增 matcher 合规），零回归。

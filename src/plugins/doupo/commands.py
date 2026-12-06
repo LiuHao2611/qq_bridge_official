@@ -369,6 +369,7 @@ MENU_GROUPS = (
         ("斗破菜单", "就是这条，随时回来看全部口令"),
         ("入道", "创建角色：斗之气一段，赠 10000 金币 + 玄重尺 + 回灵丹×5"),
         ("人物", "人物面板：境界星级 / 炼药师品阶 / 六维属性 / 装备"),
+        ("改名 萧炎", "改个名号（入道默认取你的 QQ 群名片，可换）"),
         ("帮助", "玩法细则：伤害、强化、炼药、异火、斗帝，全部数值"),
         ("反馈", "反馈 <问题内容>：记下你碰到的问题，会转给开发者"),
     )),
@@ -641,6 +642,10 @@ async def cmd_enter(store, qq, name, gid) -> str:
     # 文案唯一真源在 enter_text.render；斗之气不提斗技、不点名宗门（原著 2026-12-02）。
     # 开场按随机分到的宗门所在地做地貌白描（用户 2026-12-02「随机到哪里对应场景」）。
     return _enter.render(cfg.full_realm(1), p.get("faction", ""))
+
+
+# 2026-12-06 改名命令组外迁：实现见 commands_rename.py，对外入口不变。
+# commands.py 已贴 200KB 上传红线，改名加进来直接把 blob 顶到 206625 B 被钩子拦下。
 
 
 async def cmd_panel(store, qq) -> str:
@@ -3879,4 +3884,11 @@ from .commands_craft import (  # noqa: E402
     _cmd_craft_batch,
     _parse_craft_count,
     _craft_flame_aid_line,
+)
+
+# 2026-12-06 改名命令组外迁：实现见 commands_rename.py，对外入口不变。
+from .commands_rename import (  # noqa: E402
+    NAME_MIN_LEN,
+    NAME_MAX_LEN,
+    cmd_rename,
 )

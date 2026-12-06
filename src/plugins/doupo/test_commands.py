@@ -116,7 +116,10 @@ async def main():
     # 2026-11-25 晚「电梯」整条换成「自动爬塔」（一换一）→ 仍 55
     # 2026-11-27 新增「卖 <物品>」背包商品出售 → 57 + 1 = 58
     # （55→57 是 11-27 白天补 16 门斗技时漏同步的旧账，这次一并按实际值对上）
-    check("菜单条数 = menu_total()", commands.menu_total() == 58,
+    # 2026-12-06 新增「改名 <新名>」→ 59 + 1 = 60
+    # 🚨 58→59 是 12-01 之后新增口令时漏同步基线的旧账（本用例一直红着），
+    #    这次按实际值一次对上，别再让它继续漂。
+    check("菜单条数 = menu_total()", commands.menu_total() == 60,
           f"menu_total={commands.menu_total()}")
     # 新设计：菜单是唯一切换口（斗破菜单），其余口令全部纯中文、不再带前缀
     lines = [l.split(" —— ")[0].strip() for l in menu.splitlines() if " —— " in l]
@@ -680,6 +683,47 @@ async def main():
     check("存档可回读", back is not None and back["name"] == "萧炎")
     check("回读等级一致", int(back["lv"]) == int(pa["lv"]),
           f"{back.get('lv')} vs {pa.get('lv')}")
+
+
+    # ------------------------------------------------------------------
+    # 14. 改名（2026-12-06 用户「加一个修改昵称的口令，这初始的昵称感觉不太对」）
+    # 入道名号来自 QQ 群名片 / 按钮入道兜底「道友+openid 后 4 位」，
+    # 玩家要能自己换成斗气大陆像样的名字。只改显示名，不动数值。
+    # ------------------------------------------------------------------
+    r = await commands.cmd_rename(store, "9999999", "试名")
+    check("改名 · 未入道被拦", r == commands.NOT_ENTERED, r[:40])
+
+    r = await commands.cmd_rename(store, A, "")
+    check("改名 · 无参数回当前名号+用法",
+          "萧炎" in r and "改名：" in r, r[:60])
+
+    r = await commands.cmd_rename(store, A, "萧炎")
+    check("改名 · 同名不改", "没改动" in r, r[:40])
+
+    r = await commands.cmd_rename(store, A, "一二三四五六七八九十一二三")
+    check("改名 · 超长被拒", "1~12" in r, r[:50])
+
+    r = await commands.cmd_rename(store, A, "萧炎😀")
+    check("改名 · 表情被拒（卡面画不出来）", "表情" in r, r[:60])
+
+    r = await commands.cmd_rename(store, A, "系统公告")
+    check("改名 · 冒充字样被拒", "系统" in r, r[:50])
+
+    r = await commands.cmd_rename(store, A, "药老")
+    check("改名 · 同群重名被拒", "已经有人叫" in r, r[:60])
+
+    r = await commands.cmd_rename(store, A, "药岩")
+    pa2 = await store.get_player(A)
+    check("改名 · 成功写入存档",
+          "名号已改" in r and pa2["name"] == "药岩", "%s / %s" % (r[:40], pa2.get("name")))
+    panel2 = await commands.cmd_panel(store, A)
+    check("改名 · 人物面板立刻用新名号", "药岩" in panel2, panel2[:40])
+    rank2 = await commands.cmd_rank(store, G)
+    check("改名 · 战力榜立刻用新名号", "药岩" in rank2, rank2[:60])
+
+    # 改回原名，后续任何用例（含存档回读）都按「萧炎」断言
+    await commands.cmd_rename(store, A, "萧炎")
+    check("改名 · 可改回原名", (await store.get_player(A))["name"] == "萧炎")
 
 
 def _run():

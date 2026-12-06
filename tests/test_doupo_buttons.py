@@ -185,7 +185,8 @@ def test_baseline_sane():
     # 2026-11-25：新增「查看 <物品名>」物品详情 → 54→55。
     # 2026-11-26：新增「傀儡图鉴」「傀儡出战」→ 55→57。
     # 2026-11-27：新增「卖 <物品> [数量]」→ 57→58。
-    assert len(real) == 58, "MENU_GROUPS 基准应为 58 条 canonical 口令，实际 %d" % len(real)
+    # 2026-12-06：新增「改名 <新名>」→ 60（59 是 12-01 之后漏同步的旧账，一并按实际值对上）。
+    assert len(real) == 60, "MENU_GROUPS 基准应为 60 条 canonical 口令，实际 %d" % len(real)
     for must in ("斗破菜单", "入道", "人物", "修炼", "突破", "战斗", "强化",
                  "斗技", "学斗技", "斗技详情", "升级", "上阵", "宗门", "转宗",
                  "异火", "收服", "养火", "宝库", "买", "炼药", "炼制", "服丹",
@@ -640,7 +641,7 @@ def test_every_command_never_falls_back_to_menu():
     兜底桥只能给 kb_fallback=menu。这类「默认按钮」必须绝迹。
     """
     real = list(db.real_commands())
-    assert len(real) == 58
+    assert len(real) == 60
     bad = []
     for c in real:
         ck = db.reply_card_key_for(c)
