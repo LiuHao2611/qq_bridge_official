@@ -57,28 +57,19 @@ def _load_engines() -> list:
 
 
 def backend() -> str:
-    """当前使用的 OCR 后端：``remote`` / ``rapid`` / ``winrt`` / ``none``。
+    """当前使用的 OCR 后端：``rapid`` / ``winrt`` / ``none``。
 
-    选择顺序（2026-12-06 加 ``remote``）：
+    ``WF_OCR_BACKEND`` 可选 ``auto``(默认) / ``rapid`` / ``winrt``：
+      * ``auto``  **优先 RapidOCR** —— 实测（2026-11-02 三宝聚卡）RapidOCR 整行输出、
+        一次读对；Windows OCR 把中文拆成单字且「三」误读成「二」。RapidOCR 还跨平台。
+      * ``winrt`` 强制 Windows.Media.Ocr（旧行为，保留以便回退对比）。
 
-    1. **``WF_OCR_URL`` 配了 → ``remote``**（优先级最高，显式配置即生效）。
-       生产机是手机（pmOS = musl libc + aarch64 + Py3.14）：``onnxruntime`` 只有
-       glibc 的 ``manylinux_2_28_aarch64`` 轮子，手机实测 ``OSError: Error
-       relocating ...: fcntl64: symbol not found``（gcompat 1.1.0 缺符号），
-       musllinux 轮子官方不发 ⇒ 手机上跑不了 RapidOCR，只能 HTTP 调 x86 机器
-       上的 ``tools/ocr_service.py``。识别结果同源同模型，不是近似替代。
-    2. ``WF_OCR_BACKEND`` = ``auto``(默认) / ``rapid`` / ``winrt``：
-       * ``auto``  **优先 RapidOCR** —— 实测（2026-11-02 三宝聚卡）RapidOCR 整行输出、
-         一次读对；Windows OCR 把中文拆成单字且「三」误读成「二」。RapidOCR 还跨平台，
-         是整体进 Docker（Linux）的前提。
-       * ``winrt`` 强制 Windows.Media.Ocr（旧行为，保留以便回退对比）。
+    2026-12-06：生产机（手机 pmOS = musl + aarch64 + Py3.14）已用 Alpine 原生包
+    ``py3-onnxruntime`` + ``py3-numpy/opencv/pyclipper/shapely`` + ``pip install
+    rapidocr``（--no-deps）在本机跑通，实测 2.1s/张、11 张语料武器 10/11、词条 38/39。
+    所有服务只在手机上，不再有任何外部依赖。
     """
     want = (os.environ.get("WF_OCR_BACKEND") or "auto").strip().lower()
-    from . import ocr_remote
-    if want in ("auto", "remote") and ocr_remote.configured():
-        return "remote"
-    if want == "remote":
-        return "none"  # 显式要 remote 却没配地址：如实报不可用，不擅自换本地引擎
     from . import ocr_rapid
     rapid_ok = ocr_rapid.available()
     if want == "rapid":
@@ -186,11 +177,6 @@ async def ocr_image(data: bytes) -> str:
     _b = backend()
     if _b == "none":
         return ""
-    if _b == "remote":
-        from . import ocr_remote
-        # 远端不可达 → OcrServiceError 直接冒泡（调用方回「紫卡分析出错了：…」）。
-        # 绝不在这里吞成空串——空串会被下游翻译成「没识别出内容」，属假成功。
-        return await asyncio.to_thread(ocr_remote.ocr_image, data)
     if _b == "rapid":
         from . import ocr_rapid
         return await asyncio.to_thread(ocr_rapid.ocr_image, data)
@@ -348,9 +334,6 @@ async def ocr_image_boxes(data: bytes) -> list:
     _b = backend()
     if _b == "none":
         return []
-    if _b == "remote":
-        from . import ocr_remote
-        return await asyncio.to_thread(ocr_remote.ocr_image_boxes, data)
     if _b == "rapid":
         from . import ocr_rapid
         return await asyncio.to_thread(ocr_rapid.ocr_image_boxes, data)
