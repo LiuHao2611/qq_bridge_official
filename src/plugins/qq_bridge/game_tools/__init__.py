@@ -355,6 +355,13 @@ _riven_full_wait: dict[tuple[str, int], float] = {}
 _FULL_WAIT_WORDS = ("紫卡全面", "紫卡全面分析", "全面分析", "紫卡完整",
                     "完整分析", "紫卡全析")
 
+#: 紫卡分析的**短别名**（2026-12-06 用户「加一个分析适配，只发分析两个字也能
+#: 触发紫卡分析」）。只认**整条消息就是这个词**——绝不进 NATURAL_CMDS：
+#: 那张表用 ``startswith`` 匹配，「分析一下这个」会被吞成 cmd=分析
+#: arg=一下这个 → 回一句「没找到武器『一下这个』」，把日常聊天搞成报错。
+#: 需要出现的位置见 ``_handle`` 的三处判断与 ``is_game_command`` 的精确兜底。
+_RIVEN_BARE_WORDS = ("紫卡分析", "分析")
+
 
 def _riven_wait_key(event: MessageEvent) -> tuple[str, int]:
     """预约状态键：按聊天上下文 + 用户隔离。"""
@@ -639,6 +646,11 @@ def is_game_command(text: str) -> bool:
             return True
         if t.startswith(cmd) and t[len(cmd):].strip():
             return True
+    # 2026-12-06：「分析」是紫卡分析短别名，但刻意不进 NATURAL_CMDS（那张表会把
+    # 「分析一下…」按前缀吞掉）。AI 模式门禁要认它，否则开着 AI 陪聊的群里发
+    # 「分析」会被大模型吃掉。这里只做**整条消息精确匹配**，前缀一律不认。
+    if t in _RIVEN_BARE_WORDS:
+        return True
     return False
 
 
@@ -2182,7 +2194,10 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
     # 若不上报引用段，就保持下面的原预约流程，gt_msg 的 segs 会留证，绝不拿
     # 「最近一张图」冒充引用内容（禁止降级/伪造可用性）。
     _reply_id = _extract_reply_id(event)
-    if _reply_id and _RIVEN_ANALYZE_RE.search(text):
+    # 2026-12-06：整条消息就是「分析」时，等同「紫卡分析」——引用图直出分析。
+    # 只加精确整句，不加进 _RIVEN_ANALYZE_RE：那条正则是 search，把「分析」塞
+    # 进去会让「回复某人 + 分析得好」也去翻被引用消息的图。
+    if _reply_id and (_RIVEN_ANALYZE_RE.search(text) or text in _RIVEN_BARE_WORDS):
         _rdata = _riven_reply_cache_get(event, _reply_id)
         if _rdata:
             _flog.info(_jlog("gt_riven_reply_trigger", message_id=_reply_id,
@@ -2196,7 +2211,9 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
         return
 
     # 紫卡截图分析预约：先说「紫卡分析」（不带图、无参数），下一张图自动进入 OCR。
-    if text in ("紫卡分析", "紫卡", "裂罅分析") or text.lower() in ("riven分析", "riven"):
+    # 2026-12-06 起「分析」两字等同「紫卡分析」（用户「只发分析两个字也能触发」）。
+    if text in _RIVEN_BARE_WORDS or text in ("紫卡", "裂罅分析") \
+            or text.lower() in ("riven分析", "riven"):
         _set_riven_wait(event)
         try:
             _wr = await bot.send(event, "已加入分析队列，请直接发送紫卡截图，里面正噼里啪啦算数值，稍等！")
@@ -2207,6 +2224,20 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
         except Exception as _e:  # noqa: BLE001 — 发送失败不影响预约状态
             logger.warning(f"game_tools_riven_wait_msg_failed: {type(_e).__name__}: {_e}")
         return
+
+    # 2026-12-06：「分析 <武器>」＝「紫卡分析 <武器>」（短别名的带参形态）。
+    # 只在**真能解析出武器**时改写成标准口令，后面整条派发/出卡链路原样复用，
+    # 不另开一条出口；解析不出就原样往下走 —— 「分析一下这个」「分析得好」
+    # 这类日常话不会被吞成「没找到武器『一下这个』」。
+    _ana = text.split(None, 1)
+    if len(_ana) == 2 and _ana[0] == "分析":
+        try:
+            _ana_ok = bool(warframe._resolve_weapon(_ana[1].strip()))
+        except Exception as e:  # noqa: BLE001 — 词库异常不冒充可用，原样放行
+            _ana_ok = False
+            logger.warning(f"gt_riven_alias_resolve_failed: {type(e).__name__}: {e}")
+        if _ana_ok:
+            text = "紫卡分析 " + _ana[1].strip()
 
     if text[0] in PREFIXES:
         body = text[1:].strip()

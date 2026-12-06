@@ -47,6 +47,7 @@
 | 灵化卡必须覆盖 9 组 × 11 周 = 99 种轮换组合，不能只对齐参考卡那一周：45 把武器评价 / 33 个战甲评价 / 真实图标立绘全量可用；`card_order` 9 组、`frame_order` 与 `frame_recommend` 11 周逐项显式列出（缺键 `raise`，空数组＝无人工推荐，禁止编造主观推荐）；骨架坐标逐周恒定，只有内容确实更多的 C 组允许整段顺延 | `tools/check_incarnon_layout.py --all-weeks`（99 组合：渲染不抛错 / 资产齐全 / 评价非空 / box 自检 0 / 坐标不漂移，违规 `exit 1`）；`tests/test_incarnon.py::test_incarnon_all_weeks_gate_passes`、`test_incarnon_curated_covers_all_rotations`、`test_incarnon_missing_curated_key_raises`、`test_incarnon_other_weeks_render` |
 | 信条 / 终幕是**两个独立口令、两套独立模块**，但**视觉版式必须一致**：`#wf 信条` 走 `tenet.py`、`#wf 终幕` 走 `coda.py`，都是同一套两列网格版式（用户 2026-11-06 14:30 要求「信条排版要跟终幕一样」）；两模板独立 `build`/`_plan`、独立 `kind`、互传 kind 直接 `raise`，但网格骨架（`W/COL_X/CELL_W/CELL_H/CELL_PITCH/CELL_Y0`）逐常量相等，由门禁 `_skeleton_problems` 锁死防漂移；信条 5 把 → 800×835、终幕 7 把 → 800×998；元素符号必须是 Wiki `Dmg*Small64.png` 真实伤害类型图标（14 种全覆盖），禁止色圆点 / 菱形挑战图标 / sword 几何兜底；加成值带 `+`，缺武器图标 / 元素图标 / 未知元素一律 `raise`，禁止静默回退 guide 文字卡；背景走 `decor.background(..., only_override=True)`，不自绘装饰插画 | `tools/check_tenet_layout.py --check --ref-geom`（两个 kind 各自 box 自检 + 14 种元素 × `+59.9%` 压力检查 + 两口令共享骨架锚点 ±1px + 按武器数推导 tail，违规 `exit 1`）；`--selftest` 8 类注入含「两口令又共用版式」+「信条网格与终幕不一致」；`tests/test_tenet.py` 15 用例守两套独立模块但网格一致 / 互传 kind raise / 正式 `render_sync` / 缺图 raise；两个模板 `_plan` 收到错误 kind 直接 `raise`；注入验证：把 `coda.py` 改回薄别名时门禁 `rc=1`、把 `tenet.CELL_PITCH` 改得与 coda 不一致时骨架检查 `rc=1` |
 | 零参数出卡口令（信条 / 终幕 / 灵化 / 裂隙 / 警报 等）必须同时进 `NATURAL_CMDS` 词表与 `ZERO_ARG_OK` 零参数白名单；只进词表不进白名单会被 `_match_natural` 返回 None、`_handle` 裸口令分支静默 return（用户侧表现为「发了没回」） | `tests/test_tenet_command_routing.py` 端到端：裸口令「信条」→ tenet 卡、「终幕」→ coda 卡；`test_zero_arg_allowlist_protects_bare_command` 临时移除白名单复现静默 bug、恢复还原；注入验证：从 `ZERO_ARG_OK` 删掉「信条/终幕」后 4/4 测试 FAIL、恢复后 PASS |
+| **紫卡分析的短别名「分析」只认「整句」和「能解析出武器」两种形态，**刻意不进 `NATURAL_CMDS`**（2026-12-06 用户「只发分析两个字也能触发紫卡分析」）：`_match_natural` 是按前缀匹配的，「分析」一旦进词表，「分析一下这个」会被吞成 cmd=分析 arg=一下这个 → 回一句「没找到武器」，把日常聊天搞成报错。正确接法：`_RIVEN_BARE_WORDS`（精确整句）+ `_handle` 里「分析 <武器>」先 `warframe._resolve_weapon` 验过再改写成标准口令「紫卡分析 <武器>」，后面整条派发/出卡链路复用 | `tests/test_riven_analyze_alias.py` 5 例：整句「分析」→ 预约 + `_pop_riven_wait` 真登记；「分析 rubico prime」输出与「紫卡分析 rubico prime」**逐字相同**；「分析一下这个 / 分析得好 / 分析下我的配卡」必须 0 条回复；`is_game_command("分析")` True 而带后缀 False。注入验证：`git stash` 撤源码 → 3 红（2 条守「不被吞」的在改前改后都必须是绿，证明没把日常话搞坏） |
 | 所有门禁脚本的数据源必须由调用方**显式指定**（`--fixture` 带则只读真实快照、不带则只读实时 worldstate），禁止缺夹具时自动回退在线、也禁止在线失败时偷偷读夹具；容器镜像不含 `tests/`，容器内一律不带 `--fixture` | `tools/check_tenet_layout.py` 的 `_load` / `check_kind` / `_check` / `all_elements_problems` / `_selftest` 全程透传 `use_fixture`，`main()` 用 `_selftest(args.fixture)`；`tests/test_tenet.py::test_tenet_gate_selftest_without_fixture_uses_live_data`（临时移走夹具仍 PASS）、`::test_tenet_gate_fixture_missing_fails_loudly`（夹具缺失 rc≠0 + `FileNotFoundError`）；注入验证：把 `_load` 写死 `True` 时前一条立即 FAIL、恢复后全绿；`--selftest` 第 1 类判据收紧为「真实元素图标」，避免把读夹具失败误判成缺图标已拦住；容器内实测 `--selftest` PASS、`--selftest --fixture` rc=1 明确报错 |
 | 市价卡（`wm` / `#wf 价格`）武器部件必须区分 Prime：Fandom 通用部位图只有普通版，**Prime 武器/近战部件优先取 WM `prime_*` subIcon（金饰图，按原始比例 contain 不 cover 裁切）**，失败才回落通用图；部件 `icon` 是套装主图（同一套所有部件同 hash），部位区分只认 `subIcon`；底部「48时内/90天内 零级售价/收价」必须走结构化 `@mstat`（4 行 × 最低/最高/最新 三气泡，绿/红/主色），禁止退回纯文本堆叠 | `warframe._PRIME_WM_PREFER` + `warframe._fetch_prime_subicon`（`prime_barrel/receiver/stock/blade/...` 先取 WM 金饰图）；`tests/test_warframe.py::test_prime_weapon_part_prefers_wm_prime_subicon`（注入：从集合删 `prime_barrel` → FAIL）；`tests/test_pic_templates.py::test_guide_market_mstat_four_rows_and_pills`（`boxes` 精确数 4 行 / 12 气泡，注入重复渲染 → 8≠4 FAIL）；`market_text` 只发 `@mstat`，`guide.build` 把连续 `@mstat` 合并成单块渲染 |
 | **市价卡货币图标必须用游戏内真实 PNG（白金 = Wiki `Platinum64.png` 银环＋蓝宝石 / 现金 = `Credits64.png` Corpus 信用点卡 / 杜卡德 = `Ducat.png` 金色 Orokin 纹章），禁止几何方块 / 色块 / 占位图交差**；市价卡**默认浅色主题**（`星际战甲·市价` → `LIGHT`），不依赖运行时 `data/` 配置即可开箱浅色（用户 2026-11-09：「做一个浅色版本，给白金/现金/杜卡德币都加上对应的游戏内图标」）。三枚 PNG 是**随代码交付的源码资产**（不是 `data/` 运行时缓存），几何图标只允许作异常兜底且必须登记缺失 | `src/plugins/qq_bridge/pic/templates/assets/wf_currency/{platinum,credits,ducats}.png`（DE/Wiki 官方游戏内图标；主项目根 `.gitignore` 有全局 `*.png`，靠 `qq_bridge/.gitignore` 白名单 `!.../wf_currency/*.png` 放行入库）；`pic/currency_icons.py` 真实 PNG 优先、`_load` 裁透明边 + RGBA，`draw` 等比 contain 不裁切，缺图 `log.warning` + 回落 `icons.draw` 几何兜底 + `missing()` 登记；`pic/card_binds.py::_DEFAULT_CARD_BINDS = {"星际战甲·市价": LIGHT}`（配置文件 `data/pic_card_themes.json` 经 `theme.card_theme` 优先 > 内置默认 > 全局，`pic/__init__._resolve_card_theme_name` 注入 render 链路，每次渲染读盘即时生效）；`guide.py` 统计条 `currency_icons.draw("ducats"/"credits")` + 表头 `currency_icons.draw("platinum")`，杜卡德值 `不可兑换` 时不画杜卡德图标；`tools/fetch_wf_currency_icons.py --check` 三枚 PNG 闸门；`tests/test_warframe_market_card.py` 10 用例（浅色默认绑定 / 三枚 PNG 存在 / gate 缺图报错 / 真实图标 boxes 登记 / @mstat 四行不回归）+ `tools/check_market_currency_layout.py --selftest` 7 类注入（溢出/重叠/间距/缺图标/杜卡德省略/表头图标/@mstat 破坏）全部被拦；两张截图 `_shot_market_currency_light.png` / `_shot_market_currency_neon.png` 放大核对无豆腐框/重叠/裁切 |
@@ -3921,3 +3922,38 @@ M17 撤掉败局嘲讽（`_taunt = ""`）→ 红1 · M20 胜局不赞叹（`if F
 改法：两边统一取**暂存 blob**（`git cat-file -s ":$f"`）比较，红线的判据仍是
 「要上传的那份文件」。反证：新增 215042 B 的探针文件照样被拦（HOOK_EXIT=1），
 历史超限的 AGENTS.md 照样豁免 —— 红线一条没松。解除仍需用户明确要求、改配额。
+
+
+---
+
+## 变更记录 · 2026-12-06　紫卡分析加短别名「分析」（用户「只发分析两个字也能触发紫卡分析」）
+
+### 现状（改前）
+`_CMD_CARD` 早把 `"分析"` 映射到「星际战甲·紫卡分析」，`dispatch` 有
+`if cmd in ("紫卡分析", "分析")` 分支，`wf_reference.py` 的资料卡也写着别名
+「分析 / 评估」—— **但 `NATURAL_CMDS` 里没有「分析」**，所以裸词永远到不了
+dispatch。实测 HEAD：发「分析」= 0 条回复（静默），发「分析 rubico prime」= 0 条。
+
+### 改法（不做子串匹配）
+1. 新增 `_RIVEN_BARE_WORDS = ("紫卡分析", "分析")`，**精确整句**才认；
+2. `_handle` 三处接上：引用图分支（`_RIVEN_ANALYZE_RE.search(text) or text in _RIVEN_BARE_WORDS`）、
+   预约分支（裸「分析」= 裸「紫卡分析」）、以及「分析 <武器>」——**先用
+   `warframe._resolve_weapon` 验过是不是武器**，是才把 `text` 改写成
+   `"紫卡分析 <武器>"`，后面整条派发/出卡链路一字不改地复用；
+3. `is_game_command` 末尾加精确兜底，否则开着 AI 陪聊的群里发「分析」会被大模型吃掉。
+
+### 🚨 为什么坚决不进 `NATURAL_CMDS`
+那张表用 `startswith` 匹配。「分析」这种日常动词一旦进表，
+「分析一下这个」会被吞成 `cmd=分析, arg=一下这个` → 回一句
+「没找到武器「一下这个」」，把闲聊搞成报错。实测：改后
+「分析一下这个 / 分析得好 / 分析下我的配卡」都是 0 条回复。
+
+### 守门
+`tests/test_riven_analyze_alias.py` **5 例**（假 event/bot 两个外部边界，中间全真跑）：
+整句「分析」→ 预约提示 + `_pop_riven_wait` 真登记；「紫卡分析」回归不坏；
+「分析 rubico prime」与「紫卡分析 rubico prime」**逐字相同**；
+三条日常话必须 0 条；`is_game_command` 整句 True / 带后缀 False。
+注入验证：`git stash` 只撤源码 → **3 红 2 绿**（2 绿是「不被吞」与老口令回归，
+改前改后都必须绿），恢复后 5 绿。
+`tests/test_ai_mode_game_passthrough.py` 6/6、`tests/test_game_router_channel.py`
+全过（`is_game_command` 改动无回归）。
