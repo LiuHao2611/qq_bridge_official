@@ -570,7 +570,10 @@ def build_data(battle: dict) -> dict:
     battle = battle or {}
     rows = head_rows(battle)
     return {
-        "title": "战斗回看",
+        # 2026-12-06 标题去现代词：「回看」原著 2 次全是「回看着他」「当一回看客」，
+        # 不是复盘战斗。改用原著有据的「战绩」（30 次）。不叫「战况」是因为本卡
+        # 内部已有一个「战况」小节，同卡两个「战况」会撞名。
+        "title": "战绩",
         "verdict": verdict_info(battle),
         # 2026-11-20 原著 BOSS 登场引言（独立块；无 BOSS 时为空 dict）
         "intro": intro_text(battle),

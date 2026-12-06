@@ -371,7 +371,8 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
     # 游戏风外壳：深蓝紫渐变底 + 斜纹/祥云/龙鳞 + 暗角 + 回纹外框 + 青蓝云纹牌匾。
     # 2026-11-22 用户否掉浅色信息卡方向，要求「游戏的效果」，故整卡外壳换内核统一画。
     x0 = PAD
-    y = UI.card_shell(c, p, str(data.get("title") or "斗破大陆"), width=width)
+    # 2026-12-06 兜底串曾是「斗破大陆」——全本 0 命中，原著只叫「斗气大陆」（365 次）。
+    y = UI.card_shell(c, p, str(data.get("title") or "斗气大陆"), width=width)
 
     # ---- 左侧静态头像 + 右侧角色名 / 境界 chip / 形象说明 ----
     # 用户 2026-11-07：「人物卡片里不用放动态人物小人了，截图一个头像就行，放在卡片里」。

@@ -238,7 +238,9 @@ def build_menu_data() -> dict:
     2026-11-20：口令列在卡片层用 menu_cmd_label 精简示例参数（两列并排省版面）。
     """
     return {
-        "title": "斗破菜单",
+        # 2026-12-06 标题去现代词：原「斗破菜单」的「菜单」原著 0 命中，改卡面所在这片
+        # 疆域本身的名字「斗气大陆」（原著 365 次）。口令「斗破菜单」一字未动。
+        "title": "斗气大陆",
         "groups": [
             {"name": name, "rows": [[menu_cmd_label(cmd), desc] for cmd, desc in rows]}
             for name, rows in commands.MENU_GROUPS
@@ -943,9 +945,12 @@ def build_flames_data(p: dict) -> dict:
         _ms_note = ("距下一档还差 %d 级（%d 级 → 全属性 +%d%%）"
                     % (_gap, _next_gate, int(round(dict(milestone.MILESTONE_TIERS)[_next_gate] * 100))))
     else:
-        _ms_note = "已达最高里程碑"
+        _ms_note = "已至最高一档"
     rows.append({
-        "title": "🔥 火焰里程碑",
+        # 2026-12-06 标题去现代词：「里程碑」原著 0 命中，改「火焰修行」。
+        # 同时去掉 🔥 —— emoji_safe 本来就会把增补平面 emoji 整字删掉，留着只会
+        # 在卡面上留一个前导半角空格，把标题顶偏。
+        "title": "火焰修行",
         "right": "%d 级 · 全属性 +%d%%" % (_ms_lv, int(round(_pct * 100))),
         "head": True,
         "sub": "当前档 %d 级 → +%d%%　%s" % (
@@ -1046,7 +1051,10 @@ def build_shop_data(p: dict, beast: bool = False) -> dict:
     n_this = len(rows)
     other = n_all - n_this
     return {
-        "icon": "cart", "title": "随身商店·兽火材料" if beast else "随身商店",
+        # 2026-12-06 标题去现代词：「随身」在原著 11 次全是「随身携带」，作店名出戏；
+        # 改「坊市」（原著 128 次，真实交易场所）。口令「宝库 / 商店 / 坊市」本就同源，
+        # 玩家发「坊市」早就能进这张卡，改名不带来任何口令变化。
+        "icon": "cart", "title": "坊市·兽火材料" if beast else "坊市",
         "subtitle": (f"金币 {int(p.get('gold', 0))} · 兽火材料 {n_this} 种"
                      if beast else
                      f"金币 {int(p.get('gold', 0))} · 药材 {n_this} 种"),
@@ -1125,7 +1133,9 @@ def build_rank_data(top: list) -> dict:
             "accent": i == 1,
         })
     return {
-        "icon": "arrow_up", "title": "本群战力榜",
+        # 2026-12-06 标题去群聊词：原著只有「帝国十大强者排行榜」「异火榜」「强榜」
+        # （185 次），没有「战力榜」；「本群」是群聊词，一眼出戏。去掉「本群」即可。
+        "icon": "arrow_up", "title": "战力榜",
         "subtitle": f"前 {len(rows)} 名",
         "rows": rows,
         "tip": "发 抢 @某人 掠夺 10% 金币",
@@ -1251,7 +1261,9 @@ async def render_recipes(p: dict, page: int = 1) -> bytes | None:
 def build_help_data() -> dict:
     """玩法细则 → doupo_help 模板参数，数据源 commands.HELP_GROUPS（唯一源）。"""
     return {
-        "title": "斗破玩法",
+        # 2026-12-06 标题去现代词：「玩法」原著 0 命中、「指南」也 0，改「修行指要」
+        # （「修行」原著 114 次）。口令「斗破玩法」一字未动。
+        "title": "修行指要",
         "groups": [
             {"name": name, "rows": [str(x) for x in rows]}
             for name, rows in commands.HELP_GROUPS
@@ -1783,7 +1795,7 @@ def build_item_detail_data(p: dict, name: str) -> dict | None:
         return {"title": raw, "subtitle": sub, "image": base_name,
                 "groups": groups, "tip": tip}
 
-    # ---- 二、药材（宝库随身商店） ------------------------------------------
+    # ---- 二、药材（宝库·坊市） ----------------------------------------------
     herb = cfg.HERB_BY_NAME.get(raw)
     if herb:
         desc = str(herb.get("desc") or "").strip()
@@ -1793,7 +1805,7 @@ def build_item_detail_data(p: dict, name: str) -> dict | None:
         groups.append({"name": "本效", "rows": [
             "老药师言：%s" % desc] if desc else ["入药之物，无直接药效"]})
         uses = _pills_using(raw)
-        src = ["宝库｜随身商店 %d 金一味" % int(herb.get("price", 0) or 0)]
+        src = ["宝库｜坊市 %d 金一味" % int(herb.get("price", 0) or 0)]
         if uses:
             src.append("可用于 %d 味丹方：%s" % (len(uses), "、".join(uses[:6])
                                               + ("…" if len(uses) > 6 else "")))

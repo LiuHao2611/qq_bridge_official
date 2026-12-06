@@ -20,7 +20,15 @@ exempt=()
 while IFS= read -r -d '' f; do
     # 索引里可能被删除的文件，跳过
     [ -e "$f" ] || continue
-    sz=$(wc -c < "$f" 2>/dev/null | tr -d ' ')
+    # 2026-12-06 修单位不一致：原先用 `wc -c < $f` 量**工作区**字节（CRLF），
+    # 却拿 `git cat-file -s HEAD:$f` 量**blob**字节（LF）作豁免比较。core.autocrlf
+    # 开着时同一文件两值差「行数」那么多 —— commands.py 工作区 207144B、暂存 blob
+    # 203262B，于是它被误判超限、连一个减 18 字节的改动都提交不了。
+    # 红线管的是「上传物」，所以两边统一取**暂存 blob** 字节（:f = 索引里的对象）。
+    sz=$(git cat-file -s ":$f" 2>/dev/null | tr -d ' ')
+    if [ -z "${sz:-}" ]; then
+        sz=$(wc -c < "$f" 2>/dev/null | tr -d ' ')   # 兜底：非文本/取不到对象时退回工作区
+    fi
     [ -n "$sz" ] || continue
     if [ "$sz" -gt "$LIMIT" ]; then
         # HEAD 中本就超限的历史文件 → 豁免（用户 2026-11-16 授权）

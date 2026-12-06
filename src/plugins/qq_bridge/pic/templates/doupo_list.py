@@ -413,7 +413,8 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
     y = PAD
 
     # ---- 标题（青蓝云纹牌匾，内核统一）----
-    title = str(data.get("title") or "斗破")
+    # 2026-12-06 兜底串「斗破」非原著名（原著只叫「斗气大陆」），统一改掉。
+    title = str(data.get("title") or "斗气大陆")
     y = UI.card_shell(c, p, title, width=width)
     rec("title", title, width // 2, y - 40, FS_TITLE, "kai", "mm")
 

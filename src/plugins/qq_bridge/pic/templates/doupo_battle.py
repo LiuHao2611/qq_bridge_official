@@ -101,7 +101,7 @@ INTRO_PAD_B = 12          # 块内底部留白
 _WHITE = "#FFFFFF"
 
 _DEMO = {
-    "title": "战斗回看",
+    "title": "战绩",
     "verdict": {"win": False, "kind": "遭遇", "opponent": "血战佣兵、狮翼兽",
                 "rounds": 4, "exhausted": False, "end_text": "气血耗尽"},
     "end": {"text": "气血耗尽", "reason": "hp_zero", "win": False,
@@ -954,7 +954,7 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
 
     x0 = PAD
     # ---- 牌匾标题区（整卡外壳：底色 + 云纹 + 回纹外框 + 牌匾）----
-    y = UI.card_shell(c, p, str(data.get("title") or "战斗回看"), width=width)
+    y = UI.card_shell(c, p, str(data.get("title") or "战绩"), width=width)
 
     # ---- 可选副标题（分页续页用，居中细字 + 两侧金饰线）----
     if sub_h:

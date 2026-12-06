@@ -414,7 +414,7 @@ MENU_GROUPS = (
         ("傀儡遗迹", "每日副本七段自动连打至力竭：库房→能量之层→雷池→宗骸祭坛→尊骨陵寝→圣地残殿→斗圣主殿"),
     )),
     ("炼药 · 宝库", (
-        ("宝库", "随身商店：药材 + 炎星石，看价"),
+        ("宝库", "坊市：药材 + 炎星石，看价"),
         ("买 血灵草 2", "买 2 份血灵草"),
         # 2026-11-27「背包商品出售」：卖价按材料成本给利润，与买价拉开差价
         ("卖 血灵草 5", "卖纳戒存货换金币；药材按买价 5 折、丹药按材料成本 2 倍回收"),
@@ -1883,7 +1883,7 @@ async def cmd_shop(store, qq, beast: bool = False) -> str:
     from . import card as _card
     items = [it for it in core.shop_list()
              if _card._shop_is_beast(it["name"]) == bool(beast)]
-    out = [("🏦 随身商店·兽火材料" if beast else "🏦 随身商店") + f"　💰 {p['gold']}"]
+    out = [("🏦 坊市·兽火材料" if beast else "🏦 坊市") + f"　💰 {p['gold']}"]
     for it in items:
         out.append(f"　{it['name']}　{it['price']} 金")
         out.append(f"　　{it['desc']}")

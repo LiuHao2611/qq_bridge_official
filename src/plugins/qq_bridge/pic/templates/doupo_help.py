@@ -45,7 +45,7 @@ BULLET_INDENT = 18            # 圆点后文字起点 / 折行悬挂缩进
 ICON_STYLE = "line"
 
 _DEMO = {
-    "title": "斗破玩法",
+    "title": "修行指要",
     "groups": [
         {"name": "属性", "rows": ["力量=普攻，斗气=技能，敏捷→暴击+闪避"]},
         {"name": "炼药", "rows": ["成丹把握看炼药师品阶与丹药品阶：四品炼一品九成、炼四品七成"]},
@@ -132,7 +132,7 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
     x0 = PAD
 
     # ---- 标题（青蓝云纹牌匾，内核统一）----
-    title = str(data.get("title") or "斗破玩法")
+    title = str(data.get("title") or "修行指要")
     y = UI.card_shell(c, p, title, width=width)
     rec("title", title, width // 2, y - 40, FS_TITLE)
 

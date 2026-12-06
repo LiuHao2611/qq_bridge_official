@@ -107,7 +107,8 @@ def test_render_panel_fallback_when_pic_missing():
 def test_build_menu_data_maps_groups():
     """菜单卡数据与命令层 MENU_GROUPS 同源，绝不与纯文本分流。"""
     d = card.build_menu_data()
-    assert d["title"] == "斗破菜单"
+    # 2026-12-06 卡面标题改「斗气大陆」（口令仍是「斗破菜单」，见下方分组断言）
+    assert d["title"] == "斗气大陆"
     assert len(d["groups"]) == len(commands.MENU_GROUPS)
     total = sum(len(g["rows"]) for g in d["groups"])
     assert total == commands.menu_total()
@@ -153,7 +154,8 @@ def test_build_and_render_list_cards():
     # 宝库卡片直接消费 core.shop_list()（与纯文本兜底同源）；
     # 2026-11-24 起分两卡（基础/兽火），两卡行数之和必须等于商品总数
     d_sh_beast = card.build_shop_data(p, beast=True)
-    assert d_sh["title"] == "随身商店"
+    # 2026-12-06 卡面标题「随身商店」→「坊市」（「随身」原著只用于「随身携带」）
+    assert d_sh["title"] == "坊市"
     assert len(d_sh["rows"]) + len(d_sh_beast["rows"]) == len(core.shop_list())
     # 2026-11-25：用户「背包别搞翻页，延长」→ 不再有 24 格上限口径，
     # 副标题改成「N 种物品 · 丹药优先 · 金币 X」。旧断言要求含「24 格」已过期

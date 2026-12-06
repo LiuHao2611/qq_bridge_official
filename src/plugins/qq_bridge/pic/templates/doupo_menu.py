@@ -244,7 +244,7 @@ def layout(data: dict | None = None, width: int | None = None) -> dict:
 
     return {"width": width, "h": max(360, y), "nodes": nodes,
             "content_w": content_w, "cmd_col": cmd_col,
-            "title": str(data.get("title") or "斗破菜单")}
+            "title": str(data.get("title") or "斗气大陆")}
 
 
 def layout_boxes(L: dict) -> list[tuple]:
