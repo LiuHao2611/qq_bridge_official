@@ -2084,6 +2084,13 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
         if imgs:
             _raw = _plain_text(event)
             _kw = bool(re.search(r"紫卡|裂罅|riven", _raw, re.I))
+            # 2026-12-06 用户「我把紫卡和口令一起发，他怎么不分析」（线上日志实证
+            # 14:26:11 segs=[('text','分析'), ('image', …)]）：_kw 只认
+            # 紫卡/裂罅/riven，同条消息「文字+图」时 _kw=False → 不触发，图被静默
+            # 缓存，口令又落到下面的预约分支反问「请直接发送紫卡截图」，等于把用户
+            # 刚发的那张图当没看见。这里补**整句**别名判定（不是子串，防
+            # 「分析一下这个」被当口令）。
+            _alias_kw = _raw.strip() in _RIVEN_BARE_WORDS
             _pending = _pop_riven_wait(event)
             # 「紫卡全面」预约必须先 pop：纯图那条 text_len=0、无 @、无关键字，
             # 只能靠预约把分支拉进来（线上 19:43:38 日志实证）。
@@ -2094,6 +2101,7 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
             # 即直接进入 OCR 全量分析，而不是落到下面 1788 行的「等图预约」。
             _trigger = (_at_bot(event, bot) or _pending or _full_pending
                         or (_kw and not _raw.startswith(PREFIXES))
+                        or (_alias_kw and not _raw.startswith(PREFIXES))
                         or (_full_kw and not _raw.startswith(PREFIXES)))
             # 只要这条消息带图，就按 message_id 缓存原图：用户随后「回复该图 +
             # 紫卡分析」时可精确复用，不必重发截图。触发分析时复用同一次下载。

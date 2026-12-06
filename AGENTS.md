@@ -3957,3 +3957,27 @@ dispatch。实测 HEAD：发「分析」= 0 条回复（静默），发「分析
 改前改后都必须绿），恢复后 5 绿。
 `tests/test_ai_mode_game_passthrough.py` 6/6、`tests/test_game_router_channel.py`
 全过（`is_game_command` 改动无回归）。
+
+### 补丁 · 同一条消息「紫卡图 + 口令」不分析（用户 14:2x「我把紫卡和口令一起发，他怎么不分析」）
+
+**线上日志实证**（`qq_bridge.log` 14:26:11）：
+`event=gt_msg text=分析 segs=[('text', {'text': '分析'}), ('image', {...})]`，
+3 秒后只回了一条 text（即「请直接发送紫卡截图」），全程无 `gt_riven_analyze`、
+无 `pic_render` —— 分析压根没启动。
+
+**根因**：图片分支的触发判定 `_kw = re.search(r"紫卡|裂罅|riven", _raw)` 不认短别名。
+同条消息「文字 + 图」时 `_kw=False`、没 @ 机器人、也没有预约 →
+`_trigger=False` → 图被静默缓存进 reply-cache，控制流落到下面的文字分支，
+又因口令是「分析」命中预约分支 → 反问用户「请直接发送紫卡截图」。
+**用户刚发的那张图，被当成没看见。**
+
+**改法**：图片分支加 `_alias_kw = _raw.strip() in _RIVEN_BARE_WORDS`（**整句**，
+不是子串），并入 `_trigger`。仍保留 `not _raw.startswith(PREFIXES)` 以免
+`#wf 紫卡分析 <武器>` 这类带前缀文本命令重复触发。
+
+**守门**：`tests/test_riven_analyze_alias.py` 加 3 例（假 `_download_riven_image`
+与 `_run_riven_analysis` 两个真外部边界，其余全真跑）：
+图+「分析」必须进分析且**不许再回「请直接发送紫卡截图」**；
+图+「紫卡分析」回归；图+「分析一下这个」必须 0 触发 0 回复。
+注入验证：只删 `or (_alias_kw and not _raw.startswith(PREFIXES))` 这一行 →
+`test_image_with_bare_fenxi_triggers_analysis` **必红**，另两条守门用例仍绿（证明只动了一处、没把日常话搞坏）。全套 8/8。

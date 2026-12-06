@@ -114,3 +114,60 @@ def test_is_game_command_knows_bare_fenxi(no_ai):
     # 只认整句：带后缀的一律不算游戏指令，照旧进 AI 陪聊
     assert gt.is_game_command("分析一下这个") is False
     assert gt.is_game_command("分析得好") is False
+
+
+# ---------------------------------------------------------------------------
+# 契约 4：紫卡图和口令**同一条消息**发（2026-12-06 用户实测 bug）
+# 线上日志：14:26:11 segs=[('text','分析'), ('image', …)]，机器人 3 秒后只回了
+# 「请直接发送紫卡截图」——图被静默缓存，口令落到预约分支反问用户重发。
+# 根因：图片分支的关键字 _kw 只认 紫卡|裂罅|riven，短别名不在里面。
+# ---------------------------------------------------------------------------
+def _ev_text_and_image(text: str, gid: int):
+    ev = _Ev(text)
+    ev.group_id = gid
+    ev.original_message = [_seg("text", {"text": text}),
+                           _seg("image", {"url": "https://example.invalid/riven.png"})]
+    ev.message = ev.original_message
+    return ev
+
+
+@pytest.fixture()
+def fake_pipeline(monkeypatch):
+    """只替换两个真外部边界：下载（网络）与 OCR+出卡（重活），其余全真跑。"""
+    calls = []
+
+    async def _fake_download(url):
+        return b"\x89PNG\r\n\x1a\n" + b"riven-bytes"
+
+    async def _fake_analyze(bot, event, data):
+        calls.append(data)
+
+    monkeypatch.setattr(gt, "_download_riven_image", _fake_download)
+    monkeypatch.setattr(gt, "_run_riven_analysis", _fake_analyze)
+    return calls
+
+
+def test_image_with_bare_fenxi_triggers_analysis(no_ai, fake_pipeline):
+    ev = _ev_text_and_image("分析", 910001)
+    bot = _Bot()
+    asyncio.run(gt._handle(bot, ev))
+    assert fake_pipeline, "图+「分析」同条消息必须直接进分析（用户实测 bug）"
+    assert not any("请直接发送紫卡截图" in str(m) for m in bot.sent), (
+        "图已经发过来了，绝不能再反问一句「请直接发送紫卡截图」：%r" % (bot.sent,)
+    )
+
+
+def test_image_with_canonical_still_triggers(no_ai, fake_pipeline):
+    """老口令「紫卡分析」+ 图 不许被这次改动带坏。"""
+    ev = _ev_text_and_image("紫卡分析", 910002)
+    asyncio.run(gt._handle(_Bot(), ev))
+    assert fake_pipeline, "图+「紫卡分析」同条消息没进分析（回归）"
+
+
+def test_image_with_chitchat_does_not_trigger(no_ai, fake_pipeline):
+    """整句才认：图 +「分析一下这个」不许触发 OCR，也不许反问截图。"""
+    ev = _ev_text_and_image("分析一下这个", 910003)
+    bot = _Bot()
+    asyncio.run(gt._handle(bot, ev))
+    assert not fake_pipeline, "「分析一下这个」+ 图 被误判成紫卡分析"
+    assert bot.sent == [], "「分析一下这个」+ 图 不该有任何回复：%r" % (bot.sent,)
