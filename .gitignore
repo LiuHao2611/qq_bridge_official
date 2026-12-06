@@ -120,3 +120,8 @@ src/plugins/qq_bridge/pic/templates/assets/doupo_fonts/doupo_pixel.ttf
 
 # 临时渲染核对截图（真档出图证据，不入库）
 .workbuddy/shots/
+
+# 临时评测/打包产物（不入库）
+.tmp_ort/
+ocrfix.tgz
+t3.py
