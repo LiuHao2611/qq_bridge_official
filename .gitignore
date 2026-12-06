@@ -117,3 +117,6 @@ src/plugins/qq_bridge/pic/templates/assets/doupo_fonts/doupo_kai.ttf
 # 斗破像素仿制字体：3.3MB，同上超红线；生成 tools/make_doupo_pixel.py。
 # 本机/生产机各生成或 scp 一份，随源码目录部署但不入 git。
 src/plugins/qq_bridge/pic/templates/assets/doupo_fonts/doupo_pixel.ttf
+
+# 临时渲染核对截图（真档出图证据，不入库）
+.workbuddy/shots/
