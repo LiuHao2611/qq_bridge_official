@@ -32,7 +32,7 @@ from . import theme as _theme_pkg  # noqa: F401
 from . import card_binds  # 卡片主题内置默认绑定（配置优先，随代码交付）
 from .cache import PicCache, make_key, pic_cache
 from .canvas import Canvas
-from .templates import (menu as _menu, progress as _progress, quota as _quota, text as _text, guide as _guide, hw as _hw, riven as _riven, riven_analysis as _riven_analysis, riven_recommend as _riven_recommend, netracell as _netracell, fissure as _fissure, bounty as _bounty, tenet as _tenet, coda as _coda, incarnon as _incarnon, arbitration_table as _arbitration_table, xiuxian as _xiuxian, xiuxian_menu as _xiuxian_menu, xiuxian_help as _xiuxian_help, doupo as _doupo, doupo_menu as _doupo_menu, doupo_list as _doupo_list, doupo_skills as _doupo_skills, doupo_faction as _doupo_faction, doupo_roster as _doupo_roster, doupo_recipes as _doupo_recipes, doupo_help as _doupo_help, doupo_battle as _doupo_battle, doupo_puppet as _doupo_puppet, doupo_ruin as _doupo_ruin, doupo_craft as _doupo_craft, doupo_item as _doupo_item, aimenu as _aimenu, checkin as _checkin, plain as _plain, alerts as _alerts, task_alert as _task_alert, archon as _archon, riven_trend as _riven_trend, riven_fusion as _riven_fusion, riven_full as _riven_full, riven_rank as _riven_rank, wm_market as _wm_market, riven_stat_range as _riven_stat_range, hw_market as _hw_market)  # noqa: F401
+from .templates import (menu as _menu, progress as _progress, quota as _quota, text as _text, guide as _guide, hw as _hw, riven as _riven, riven_analysis as _riven_analysis, riven_recommend as _riven_recommend, netracell as _netracell, fissure as _fissure, bounty as _bounty, bounty_detail as _bounty_detail, tenet as _tenet, coda as _coda, incarnon as _incarnon, arbitration_table as _arbitration_table, xiuxian as _xiuxian, xiuxian_menu as _xiuxian_menu, xiuxian_help as _xiuxian_help, doupo as _doupo, doupo_menu as _doupo_menu, doupo_list as _doupo_list, doupo_skills as _doupo_skills, doupo_faction as _doupo_faction, doupo_roster as _doupo_roster, doupo_recipes as _doupo_recipes, doupo_help as _doupo_help, doupo_battle as _doupo_battle, doupo_puppet as _doupo_puppet, doupo_ruin as _doupo_ruin, doupo_craft as _doupo_craft, doupo_item as _doupo_item, aimenu as _aimenu, checkin as _checkin, plain as _plain, alerts as _alerts, task_alert as _task_alert, archon as _archon, riven_trend as _riven_trend, riven_fusion as _riven_fusion, riven_full as _riven_full, riven_rank as _riven_rank, wm_market as _wm_market, riven_stat_range as _riven_stat_range, hw_market as _hw_market)  # noqa: F401
 from .theme import AUTO, LIGHT, NEON, Theme, resolve as resolve_theme
 
 __all__ = [
@@ -73,6 +73,7 @@ _TEMPLATES = {
     "netracell": _netracell.build,  # 科研任务专属卡（浅色白卡+蓝色气泡，照 Rabbit）
     "fissure": _fissure.build,  # 虚空裂隙专属卡（速览/普通/钢铁，蓝气泡+橙倒计时）
     "bounty": _bounty.build,  # 赏金任务一览卡（Rabbit 版式：轮换 pills + 图标 + 立绘）
+    "bounty_detail": _bounty_detail.build,  # 单地点赏金详情卡（全任务 + 全量奖励，见 warframe.bounty_detail_data）
     "tenet": _tenet.build,  # 信条武器卡：单列粉紫 Rabbit 版式（改动前原版，真实武器图标缺图 raise）
     "coda": _coda.build,    # 终幕武器卡：800×998 参考图两列版式；与 tenet 完全独立，禁止共用 build
     "incarnon": _incarnon.build,  # 灵化战甲及武器周常卡（Rabbit 版式：战甲3卡+武器5卡+9×5轮回表）
@@ -122,6 +123,7 @@ TEMPLATE_LABELS: dict[str, str] = {
     "fissure": "虚空裂隙卡",
     "netracell": "科研任务卡",
     "bounty": "赏金任务卡",
+    "bounty_detail": "赏金详情卡",
     "tenet": "信条武器卡",
     "coda": "终幕武器卡",
     "incarnon": "灵化周常卡",

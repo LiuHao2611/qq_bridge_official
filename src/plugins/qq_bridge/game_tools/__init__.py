@@ -152,6 +152,10 @@ HELP = """🛠 游戏工具箱（# 开头，或直接说口令）
 #赤毒 <武器> / #信条 <武器> —— 赤毒/信条武器市价
 #wiki <词> —— 灰机 Wiki 搜索
 #翻译 <词> —— 常用中英对照
+#赏金 —— 赏金任务一览（各区 top + 轮换奖励）
+地球赏金 / 金星赏金 / 火卫二赏金 —— 该地点全部赏金 + 每个任务的完整奖励
+扎里曼赏金 / 圣所赏金 / 六人组赏金 —— 派系赏金（节点 + 挑战）
+（别名：希图斯=地球、福尔图娜/索拉里斯=金星、英择谛/亡者之城=火卫二）
 
 【小游戏】
 #猜数字 —— 开一局 1-100，用「#猜 数字」作答
@@ -203,6 +207,16 @@ GUIDE_TITLES = {
     "赤毒": "星际战甲·市价", "信条": "星际战甲·市价",
     "wiki": "星际战甲·Wiki", "翻译": "星际战甲·翻译",
     "赏金": "星际战甲·赏金", "钢铁赏金": "星际战甲·钢铁之路赏金",
+    # ---- 单地点赏金详情（2026-12-07 用户「缺少具体赏金的详细信息」）----
+    "地球赏金": "星际战甲·地球赏金", "希图斯赏金": "星际战甲·地球赏金",
+    "奥斯陆赏金": "星际战甲·地球赏金",
+    "金星赏金": "星际战甲·金星赏金", "福尔图娜赏金": "星际战甲·金星赏金",
+    "索拉里斯赏金": "星际战甲·金星赏金",
+    "火卫二赏金": "星际战甲·火卫二赏金", "英择谛赏金": "星际战甲·火卫二赏金",
+    "亡者之城赏金": "星际战甲·火卫二赏金",
+    "扎里曼赏金": "星际战甲·扎里曼赏金", "坚守者赏金": "星际战甲·扎里曼赏金",
+    "圣所赏金": "星际战甲·圣所赏金", "圣所研究所赏金": "星际战甲·圣所赏金",
+    "六人组赏金": "星际战甲·六人组赏金", "科维兽赏金": "星际战甲·六人组赏金",
     "钢铁之路": "星际战甲·钢铁之路赏金", "钢路": "星际战甲·钢铁之路赏金",
     "灵化": "星际战甲·灵化轮换", "科研": "星际战甲·科研任务",
     "九重天": "星际战甲·九重天",
@@ -233,6 +247,11 @@ NATURAL_CMDS = (
     "突击", "奸商", "虚空商人", "仲裁", "特惠", "每日特惠", "裂隙", "入侵",
     "电波", "平原", "钢铁", "价格", "市价", "紫卡", "紫卡分析", "词条推荐", "洗卡推荐", "紫卡推荐", "倾向", "赤毒", "信条", "终幕", "coda", "tenet", "wiki", "翻译",
     "赏金", "钢铁赏金", "钢铁之路", "钢路", "灵化", "科研", "普通裂隙", "钢铁裂隙", "九重天", "周本", "轮换", "警报",
+    # 单地点赏金详情（2026-12-07）：必须排在「赏金」之前由 sorted(key=len) 自动处理
+    "地球赏金", "希图斯赏金", "奥斯陆赏金", "金星赏金", "福尔图娜赏金",
+    "索拉里斯赏金", "火卫二赏金", "英择谛赏金", "亡者之城赏金",
+    "扎里曼赏金", "坚守者赏金", "圣所赏金", "圣所研究所赏金",
+    "六人组赏金", "科维兽赏金",
     "mod", "卡", "卡片", "赋能", "arcane", "配卡", "build", "配置",
     "仓鼠运势", "黄历", "仓鼠黄历", "黄道吉日", "模拟开卡", "开卡", "金垃圾",
     "wm", "WM", "市场",
@@ -262,6 +281,11 @@ ZERO_ARG_OK = {
     "电波", "平原", "钢铁", "wiki", "翻译", "wf", "WF", "星际战甲", "战甲",
     "配卡", "build", "配置", "词条推荐", "洗卡推荐", "紫卡推荐",
     "赏金", "钢铁赏金", "钢铁之路", "钢路", "灵化", "科研", "普通裂隙", "钢铁裂隙", "九重天", "周本", "轮换", "警报",
+    # 单地点赏金详情（零参数即出卡）
+    "地球赏金", "希图斯赏金", "奥斯陆赏金", "金星赏金", "福尔图娜赏金",
+    "索拉里斯赏金", "火卫二赏金", "英择谛赏金", "亡者之城赏金",
+    "扎里曼赏金", "坚守者赏金", "圣所赏金", "圣所研究所赏金",
+    "六人组赏金", "科维兽赏金",
     # 信条 / 终幕是两个零参数出卡口令（带武器名才走市价）；2026-11-06 用户
     # 反馈「我发信条，没有回我」—— 词表有「信条」却没进零参数白名单，
     # 「终幕」连词表都没登记，两者都在 _handle_safe 里被静默 return。
@@ -1941,6 +1965,62 @@ async def _send_bounty(bot: Bot, event: MessageEvent, steel: bool = False) -> No
     await _send_guide(bot, event, title, txt)
 
 
+async def _send_bounty_detail(bot: Bot, event: MessageEvent, place: str) -> None:
+    """单地点赏金**详情**卡：bounty_detail 模板 → 纯文本降级。
+
+    与 ``_send_bounty``（全局一览，每区 top2）的分工：本卡给出该地点**全部**
+    赏金任务（含隔离库）与每个任务的**全量奖励** + 真实图标。
+
+    首帧需要下载几十张奖励图标（``data/warframe_icons`` 磁盘缓存），冷启动
+    可达 1~2 分钟，之后全部命中缓存 ≈0.1s。故数据侧给 90s 超时，避免首次
+    请求被卡死；部署后已在手机端预热 6 个地点。
+    """
+    from .. import pic as pic_mod
+    from ..media import send_pic
+
+    ctx = {
+        "user_id": getattr(event, "user_id", 0),
+        "group_id": getattr(event, "group_id", 0),
+        "channel": getattr(event, "channel", "napcat"),
+    }
+    title = "星际战甲·%s" % place
+    try:
+        data = await asyncio.wait_for(warframe.bounty_detail_data(place),
+                                      timeout=90.0)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"gt_bounty_detail_data_failed: {type(e).__name__}: {e}")
+        data = None
+    if data:
+        try:
+            _src, _pre, _ts = _guide_meta(title)
+        except Exception as _e:  # noqa: BLE001
+            logger.warning(f"guide_meta_failed: {type(_e).__name__}: {_e}")
+            _src, _pre, _ts = "wf.wiki + 官方 worldstate", "", ""
+        foot = "数据源：%s" % _src
+        if _ts and _pre:
+            foot = "数据源：%s · %s %s" % (_src, _pre, _ts)
+        try:
+            _t0 = asyncio.get_running_loop().time()
+            png = await asyncio.wait_for(
+                pic_mod.render("bounty_detail", theme_name=None, card=title,
+                               data=data, source=foot),
+                timeout=30.0)
+            _flog.info(_jlog("gt_render_done", kind="bounty_detail",
+                             elapsed="%.2f" % (asyncio.get_running_loop().time() - _t0)))
+            await asyncio.wait_for(send_pic(ctx, png), timeout=60.0)
+            return
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"gt_bounty_detail_render_failed: {type(e).__name__}: {e}")
+            _flog.warning(_jlog("gt_bounty_detail_render_failed",
+                                err=type(e).__name__, detail=str(e)[:160]))
+    # 降级：纯文本（不静默）
+    try:
+        txt = await warframe.bounty_detail_text(place)
+    except Exception:  # noqa: BLE001
+        txt = "%s数据暂时没拉到，稍后再试～" % place
+    await _send_guide(bot, event, title, txt)
+
+
 async def _send_tenet(bot: Bot, event: MessageEvent, kind: str = "tenet") -> None:
     """信条 / 终幕武器轮换卡：**两个口令各走各的专属模板**。
 
@@ -2410,6 +2490,11 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
     if cmd in ("赏金",):
         await _send_bounty(bot, event, steel=False)
         return
+    # 单地点赏金详情（2026-12-07）：地球/金星/火卫二/扎里曼/圣所/六人组
+    _bd_place = warframe.resolve_bounty_place(cmd)
+    if _bd_place:
+        await _send_bounty_detail(bot, event, _bd_place)
+        return
     if cmd in ("钢铁赏金", "钢铁之路", "钢路", "钢铁"):
         await _send_bounty(bot, event, steel=True)
         return
@@ -2688,6 +2773,9 @@ async def dispatch(cmd: str, arg: str, sk: str) -> str:
         return await warframe.junk_text()
     if cmd in ("赏金",):
         return await warframe.bounties_text()
+    _bd_place = warframe.resolve_bounty_place(cmd)
+    if _bd_place:
+        return await warframe.bounty_detail_text(_bd_place)
     if cmd in ("钢铁赏金", "钢铁之路", "钢路", "钢铁"):
         return await warframe.steel_bounties_text()
     if cmd in ("灵化", "灵化武器", "灵化轮换"):

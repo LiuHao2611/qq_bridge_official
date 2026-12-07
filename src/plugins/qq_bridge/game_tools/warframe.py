@@ -1812,7 +1812,14 @@ async def _bounty_download_icon(icon_url: str | None) -> str | None:
         async with httpx.AsyncClient(follow_redirects=True, timeout=8.0) as c:
             r = await c.get(icon_url, headers={"User-Agent": _HTML_UA.get("User-Agent", "Mozilla/5.0")})
             data = r.content
-            if getattr(r, "status_code", 0) == 200 and len(data) >= 600 and data[:8] == b"\x89PNG\r\n\x1a\n":
+            # 2026-12-07：MOD / 卡片类奖励在 wf.wiki 是 ``Cards/Images/...jpg``，
+            # 上一版只认 PNG magic → 这些奖励每次都要重下再被拒（单张 ~6.6s、
+            # 且永不落缓存），详情卡一页 60+ 奖励首屏要 76s。改按 magic 识别
+            # PNG/JPEG/GIF，文件名保留原扩展名（Pillow 按内容解码，不看后缀）。
+            magic_ok = (data[:8] == b"\x89PNG\r\n\x1a\n"
+                        or data[:3] == b"\xff\xd8\xff"
+                        or data[:6] in (b"GIF87a", b"GIF89a"))
+            if getattr(r, "status_code", 0) == 200 and len(data) >= 600 and magic_ok:
                 cache.parent.mkdir(parents=True, exist_ok=True)
                 cache.write_bytes(data)
                 return str(cache)
@@ -1925,12 +1932,25 @@ async def _official_worldstate() -> dict | None:
 def _wfwiki_payload(html: str) -> dict:
     """解析 wf.wiki 的 RSC payload → {bountyBoard, groups, bounties}。
 
-    注意：payload 内嵌中文为直接 UTF-8 字符，只去掉 JSON 转义引号即可，
-    不能做 unicode_escape（会把正常中文按字节误解码成乱码）。
+    每块 ``self.__next_f.push([1,"…"])`` 装的是 **JSON 字符串字面量**，必须按
+    JSON 解码（``json.loads('"' + block + '"')``）；内嵌中文是直接 UTF-8
+    字符，按 JSON 解码不会被误解码（禁止 unicode_escape）。
+
+    2026-12-07 修一处真 bug：上一版用全局 ``replace('\"', '"')`` 粗暴降级
+    转义引号，物品名本身带引号时（如 ``"\"秩序\"残留物"``）会变成
+    ``""秩序"残留物"``，导致 ``bountyBoard`` 整体 ``raw_decode`` 失败并被
+    except 静默吞掉 → 地球 MOD / 金星债券奖励恒空。这是用户 2026-11-08
+    「奖励内容呢」的根因，也挡住本次「具体赏金详情」的数据来源。
     """
     try:
         blocks = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', html, re.S)
-        full = "".join(blocks).replace('\\"', '"')
+        parts: list[str] = []
+        for b in blocks:
+            try:
+                parts.append(json.loads('"' + b + '"'))
+            except Exception:  # noqa: BLE001 — 单块坏掉不影响其余块
+                parts.append(b)
+        full = "".join(parts)
         out: dict = {}
         dec = json.JSONDecoder()
         for key in ("bountyBoard", "groups", "bounties"):
@@ -2291,6 +2311,249 @@ async def bounties_card_data() -> dict | None:
     if official or pl:
         return await _bounty_card_data(official, pl)
     return None
+
+
+#: 赏金详情卡（#wf 地球赏金 等）：地点 → (官方 Syndicate Tag, 是否派系组)。
+#: 前三个是开放世界 bountyBoard（带等级/阶段/奖励），后三个是 groups（带节点/挑战）。
+_BOUNTY_DETAIL_PLACES: dict[str, tuple[str, bool]] = {
+    "地球赏金": ("CetusSyndicate", False),
+    "金星赏金": ("SolarisSyndicate", False),
+    "火卫二赏金": ("EntratiSyndicate", False),
+    "扎里曼赏金": ("ZarimanSyndicate", True),
+    "圣所赏金": ("EntratiLabSyndicate", True),
+    "六人组赏金": ("HexSyndicate", True),
+}
+
+#: 派系组展示的赏金编号（= groups.jobs 索引 + 1）。
+#: 与 ``pic/templates/bounty_live._FACTION_BY_TAG`` 同源口径；禁止用
+#: ``[-take:]`` 切片推导——那会把六人组 idx5「歼灭：科腐者」错当成赏金5。
+_BOUNTY_FACTION_TIERS: dict[str, tuple[int, ...]] = {
+    "ZarimanSyndicate": (3, 4, 5),
+    "EntratiLabSyndicate": (4, 5),
+    "HexSyndicate": (5, 7),
+}
+
+
+def _bounty_job_label(leaf: str, narmer: bool) -> tuple[str, str]:
+    """jobType 叶子 → (任务名, 类型词)。
+
+    正式表 ``_BOUNTY_NAMES`` 优先（项目已校准译名）；表内没有的才回退
+    WFA 词库（``bounty_live.job_name``），不新增硬编码任务名表。
+    """
+    nm, typ = _BOUNTY_NAMES.get(leaf, (None, None))
+    if nm is None and leaf:
+        try:
+            from ..pic.templates import bounty_live as _bl
+            nm = _bl.job_name(leaf, narmer) or None
+            typ = typ or _bl.mission_type(leaf) or None
+        except Exception:  # noqa: BLE001 — 词库不可用不影响出卡
+            pass
+    return nm or "", typ or ""
+
+
+def _bounty_faction_jobs(pl: dict, tag: str) -> list[dict]:
+    """派系组（扎里曼/圣所/六人组）：节点 + 任务 + 挑战，无奖励数据。"""
+    grp = next((g for g in (pl.get("groups") or [])
+                if isinstance(g, dict) and g.get("tag") == tag), {})
+    tiers = _BOUNTY_FACTION_TIERS.get(tag, ())
+    out: list[dict] = []
+    for i, j in enumerate(grp.get("jobs") or []):
+        if not isinstance(j, dict):
+            continue
+        num = i + 1
+        if tiers and num not in tiers:
+            continue
+        ch = str(j.get("challenge") or "")
+        out.append({
+            "tier": num, "name": str(j.get("mission") or ""), "type": "",
+            "lvl": "", "stages": 0, "vault": False, "narmer": False,
+            "node": str(j.get("node") or ""),
+            "target": "" if ch == "$undefined" else ch,
+            "rewards": [],
+        })
+    return out
+
+
+async def _bounty_world_jobs(pl: dict, official: dict | None,
+                            tag: str, fetch_icons: bool = True) -> list[dict]:
+    """开放世界（地球/金星/火卫二）：**全量**任务 + 每任务奖励，不截断 top2。
+
+    编号 = bountyBoard.jobs 数组索引 + 1（含隔离库），过滤后禁止重排，
+    否则「赏金6/7」会变成「赏金1/2」（见 bounty_deep 文档）。
+    """
+    board = next((b for b in (pl.get("bountyBoard") or [])
+                  if isinstance(b, dict) and b.get("tag") == tag), {})
+    bjobs = [j for j in (board.get("jobs") or []) if isinstance(j, dict)]
+    off: list[dict] = []
+    for sy in ((official or {}).get("SyndicateMissions") or []):
+        if isinstance(sy, dict) and sy.get("Tag") == tag:
+            off = [j for j in (sy.get("Jobs") or []) if isinstance(j, dict)]
+            break
+
+    # 官方 job 按 (min,max) 匹配 bountyBoard job 取 jobType；同等级多条时
+    # 逐条消耗，避免两个 job 抢同一条官方记录。
+    used: set[int] = set()
+    picked: list[tuple[dict, dict | None]] = []
+    for j in bjobs:
+        lo, hi = j.get("minLevel"), j.get("maxLevel")
+        hit, hit_k = None, -1
+        for k, o in enumerate(off):
+            if k in used:
+                continue
+            if o.get("minEnemyLevel") == lo and o.get("maxEnemyLevel") == hi:
+                hit, hit_k = o, k
+                break
+        if hit is not None:
+            used.add(hit_k)
+        picked.append((j, hit))
+
+    # 奖励图标：同一 (名称, icon) 只解析一次；限并发 12（图标有磁盘缓存，
+    # 冷启动一页 60+ 图约 1 分钟，之后全部 0.1s 命中）。
+    sem = asyncio.Semaphore(12)
+    cache: dict[str, str | None] = {}
+
+    async def _resolve(r: dict) -> dict:
+        nm = str(r.get("name") or "")
+        key = nm + "|" + str(r.get("icon") or "")
+        if not fetch_icons:
+            cache[key] = None
+        elif key not in cache:
+            async with sem:
+                img, en, is_wf = _bounty_reward_info(nm)
+                cache[key] = await _bounty_resolve_image(
+                    img, en, r.get("icon"), is_wf)
+        cnt = r.get("count") or 1
+        try:
+            cnt = int(cnt)
+        except (TypeError, ValueError):
+            cnt = 1
+        return {"name": nm, "count": max(1, cnt), "image": cache[key],
+                "currency": bool(r.get("currency"))}
+
+    out: list[dict] = []
+    for idx, (j, hit) in enumerate(picked):
+        jt = str((hit or {}).get("jobType") or "")
+        leaf = jt.rsplit("/", 1)[-1]
+        narmer = "/Narmer/" in jt
+        nm, typ = _bounty_job_label(leaf, narmer)
+        obj = str(j.get("objective") or "")
+        obj = "" if obj == "$undefined" else obj
+        if not nm:
+            nm = obj
+        if not typ:
+            typ = obj
+        raw_rewards = [r for r in (j.get("rewards") or []) if isinstance(r, dict)]
+        rewards = list(await asyncio.gather(*[_resolve(r) for r in raw_rewards]))
+        lo, hi = j.get("minLevel"), j.get("maxLevel")
+        out.append({
+            "tier": idx + 1,
+            "name": nm or typ or "未知任务",
+            "type": typ,
+            "lvl": "%s-%s" % (lo, hi) if lo and hi else "",
+            "stages": int(j.get("stages") or 0),
+            "vault": j.get("isVault") is True,
+            "narmer": narmer,
+            "node": "",
+            "target": "",
+            "rewards": rewards,
+        })
+    return out
+
+
+#: 详情口令别名 → 规范地点名（「希图斯赏金」归一到「地球赏金」）。
+#: 一律**带「赏金」后缀**，避免「索拉里斯」「坚守者」这类地名在闲聊里被误吞。
+_BOUNTY_PLACE_ALIASES: dict[str, str] = {
+    "地球赏金": "地球赏金", "希图斯赏金": "地球赏金", "奥斯陆赏金": "地球赏金",
+    "金星赏金": "金星赏金", "福尔图娜赏金": "金星赏金", "索拉里斯赏金": "金星赏金",
+    "火卫二赏金": "火卫二赏金", "英择谛赏金": "火卫二赏金",
+    "亡者之城赏金": "火卫二赏金",
+    "扎里曼赏金": "扎里曼赏金", "坚守者赏金": "扎里曼赏金",
+    "圣所赏金": "圣所赏金", "圣所研究所赏金": "圣所赏金",
+    "六人组赏金": "六人组赏金", "科维兽赏金": "六人组赏金",
+}
+
+
+def resolve_bounty_place(cmd: str) -> str | None:
+    """详情口令/别名 → 规范地点名；不认识返回 None。"""
+    return _BOUNTY_PLACE_ALIASES.get((cmd or "").strip())
+
+
+async def bounty_detail_text(place: str) -> str:
+    """单地点赏金详情的**纯文本降级**（图片模板异常时用）。"""
+    d = await bounty_detail_data(place)
+    if not d:
+        return "%s数据暂时没拉到，稍后再试～" % place
+    head = "【%s】%d 个赏金" % (place, d["count"])
+    if d.get("remain"):
+        head += "｜剩 %s" % d["remain"]
+    lines = [head]
+    for j in d["jobs"]:
+        row = "· 赏金%d %s" % (j["tier"], j["name"])
+        if j.get("lvl"):
+            row += "｜Lv " + j["lvl"]
+        if j.get("stages"):
+            row += "｜%d 阶段" % j["stages"]
+        if j.get("vault"):
+            row += "｜隔离库"
+        if j.get("narmer"):
+            row += "｜合一众"
+        lines.append(row)
+        if j.get("node"):
+            lines.append("  节点：%s" % j["node"])
+        if j.get("target"):
+            lines.append("  挑战：%s" % j["target"])
+        if j.get("rewards"):
+            lines.append("  奖励：" + "｜".join(
+                ("%s×%d" % (r["name"], r["count"])) if r["count"] > 1 else r["name"]
+                for r in j["rewards"]))
+    return "\n".join(lines)
+
+
+async def bounty_detail_data(place: str, payload: dict | None = None,
+                             official: dict | None = None,
+                             fetch_icons: bool = True) -> dict | None:
+    """单地点赏金**详情**（#wf 地球赏金 / 金星赏金 / 火卫二赏金 /
+    扎里曼赏金 / 圣所赏金 / 六人组赏金）。
+
+    与 ``bounties_card_data`` 的「一览」区别：不截断 top2、隔离库任务
+    一并列出、每个任务带**全量奖励**（含真实图标）。数据源同源——官方
+    worldstate 定等级 / jobType / 剩余时间，wf.wiki bountyBoard 定奖励。
+
+    ``payload`` / ``official`` 是**显式夹具入口**（传了就不联网），
+    ``fetch_icons=False`` 跳过奖励图标下载（离线测试用）。
+    """
+    tag, faction = _BOUNTY_DETAIL_PLACES.get(place, ("", False))
+    if not tag:
+        return None
+    if payload is None:
+        html = await _wfwiki_html()
+        payload = _wfwiki_payload(html) if html else {}
+    if official is None:
+        official = await _official_worldstate()
+    pl = payload or {}
+    if not (official or pl):
+        return None
+
+    remain = 0
+    for sy in ((official or {}).get("SyndicateMissions") or []):
+        if isinstance(sy, dict) and sy.get("Tag") == tag:
+            e = (sy.get("Expiry") or {}).get("$date") or {}
+            exp = e.get("$numberLong") or (sy.get("Expiry") or {}).get("sec") or 0
+            exp = int(exp)
+            remain = exp / 1000 - _now() if exp > 10**12 else exp - _now()
+            break
+
+    jobs = (_bounty_faction_jobs(pl, tag) if faction
+            else await _bounty_world_jobs(pl, official, tag, fetch_icons))
+    if not jobs:
+        return None
+    return {
+        "title": "星际战甲·%s" % place,
+        "place": place,
+        "count": len(jobs),
+        "remain": _fmt_hms(remain) if remain > 0 else "",
+        "jobs": jobs,
+    }
 
 
 async def bounties_text() -> str:

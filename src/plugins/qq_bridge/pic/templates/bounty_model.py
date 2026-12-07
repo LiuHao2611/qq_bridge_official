@@ -61,8 +61,8 @@ BOUNTY_PERIOD_SEC = 8100
 
 HINT_TOKENS = (
     ("*使用", "#2B3A4A", "regular"),
-    ("“地球赏金”、“六人组”", "#6B3FA0", "bold"),
-    ("等赏金名查询具体赏金细节", "#2B3A4A", "regular"),
+    ("“地球赏金”、“六人组赏金”", "#6B3FA0", "bold"),
+    ("等口令查询具体赏金细节", "#2B3A4A", "regular"),
 )
 SOURCE_TIP = "*善用右键/长按提取文字"
 PLATFORM = "PC"
