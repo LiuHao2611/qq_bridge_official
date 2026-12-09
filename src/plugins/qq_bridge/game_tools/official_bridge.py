@@ -172,13 +172,48 @@ class _NoopMatcher:
         return None
 
 
+#: 官方 msg_id（不可逆字符串，含 ``.``/``-``/``!``）→ 自增 int 句柄。
+#: 业务层（warframe 的 ``_riven_queue_ids``）只会存 int，所以必须在发消息时
+#: 留一份「句柄 → 真 id」的映射，撤回时换回来；否则撤回无从下手（见下方类注释）。
+#: 只留最近 ``_MID_MAX`` 条，按插入顺序淘汰——「发占位 → 出卡 → 撤回」是秒级链路，
+#: 256 足够，且能防长跑内存膨胀。
+_MID_MAP: dict[int, str] = {}
+_MID_SEQ = [0]
+_MID_MAX = 256
+
+
+def _mid_alloc(real_id: str) -> int:
+    """登记一条已发消息，返回业务层可用的 int 句柄。"""
+    _MID_SEQ[0] += 1
+    mid = _MID_SEQ[0]
+    _MID_MAP[mid] = str(real_id)
+    if len(_MID_MAP) > _MID_MAX:
+        for _k in list(_MID_MAP)[: len(_MID_MAP) - _MID_MAX]:
+            _MID_MAP.pop(_k, None)
+    return mid
+
+
+def _mid_take(mid: int) -> str:
+    """句柄换回真实 msg_id（**取出即删**，重复撤回直接判 unknown，不去撞平台）。"""
+    return _MID_MAP.pop(int(mid), "")
+
+
 class OfficialLikeBot:
     """把 OneBot ``Bot.send`` / ``Bot.call_api`` 两处依赖映射到官方通道。
 
     * ``send(event, msg)``：warframe 的文本回复（24 处）→ OfficialChannel.send
-      发一条纯文本；返回值包成 ``{"message_id": int}`` 兼容 GT:1754/1808 的撤回队列。
-    * ``call_api("delete_msg", ...)``：官方无撤回 API → 记日志 + no-op（GT:80）。
+      发一条纯文本；返回值包成 ``{"message_id": int}`` 兼容 GT 的撤回队列。
+    * ``call_api("delete_msg", ...)``：**真撤回**——经 ``_MID_MAP`` 换回官方
+      原始 msg_id 后走 ``channel.official.recall_message``。
     * ``self_id``：_at_bot 与 mention 段比对用。
+
+    ⚠️ 2026-12-09 修一个「看起来有撤回、其实从没撤过」的死路：
+    旧实现把官方 msg_id ``int(str(ids[0])[:12], 16) if str(ids[0]).isalnum()``
+    转 int，而官方 id 形如 ``ROBOT1.0_OZBE.jnx-...!!`` **含 ``.`` ``-`` ``!``**
+    ⇒ ``isalnum()`` 恒 False ⇒ ``message_id`` 恒 0 ⇒ 撤回队列永远是空的 ⇒
+    ``delete_msg`` 一次都没被调用（线上 ``gt_official_recall_unsupported``
+    计数 0 就是证据）。群聊于是留下两条几乎一样的「已加入分析队列…稍等」，
+    正是用户 2026-12-09「这两次回复的消息好像是重复的…最好自动撤销」的现场。
     """
 
     def __init__(self, bot: Any, full_ctx: dict):
@@ -199,11 +234,10 @@ class OfficialLikeBot:
         if isinstance(ret, dict):
             ids = ret.get("msg_ids") or []
             if ids:
-                # 官方 msg_id 是字符串；映射成稳定 int 仅为撤回队列占位（撤回已降级）
-                try:
-                    mid = int(str(ids[0])[:12], 16) if str(ids[0]).isalnum() else 0
-                except (ValueError, TypeError):
-                    mid = 0
+                # 官方 msg_id 是**不可逆**的字符串（含 . - ! 等），不能压成 int
+                # 还指望还原。这里发一个**自增句柄**给业务层用，真实 id 存表，
+                # delete_msg 时换回来 —— 映射表就是「可撤回」的唯一凭据。
+                mid = _mid_alloc(str(ids[0]))
         return {"message_id": mid}
 
     @staticmethod
@@ -223,11 +257,20 @@ class OfficialLikeBot:
             return str(msg)
 
     async def call_api(self, api: str, **data) -> Any:
-        # 官方通道无 delete_msg：显式记日志降级，不静默（CLOSE-02 的精神：记全）
         if api == "delete_msg":
-            log.info(jlog("gt_official_recall_unsupported", api=api,
-                          message_id=str(data.get("message_id") or "")))
-            return {"ok": False, "reason": "official_recall_unsupported"}
+            mid = int(data.get("message_id") or 0)
+            real = _mid_take(mid)
+            if not real:
+                # 句柄不存在（不是本进程发的 / 已被撤过 / 映射被 LRU 挤掉）
+                log.info(jlog("gt_official_recall_unknown", message_id=str(mid)))
+                return {"ok": False, "reason": "unknown_mid"}
+            from ..channel.official import recall_message  # 延迟导入防循环
+
+            res = await recall_message(self._bot, real)
+            log.info(jlog("gt_official_recall", ok=bool(res.get("ok")),
+                          reason=str(res.get("reason") or ""),
+                          message_id=real[:24]))
+            return res
         log.warning(jlog("gt_official_call_api_unsupported", api=api))
         return {"ok": False, "reason": "unsupported_on_official"}
 

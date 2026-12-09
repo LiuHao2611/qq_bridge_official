@@ -756,11 +756,16 @@ class OfficialChannel(Channel):
             modes.append("passive" if use_passive else "active")
             # 撤回（2026-12-01）：记下已发消息的时间与目标，供 recall_message 判定
             # 2 分钟窗口与归属；键盘段不记（它从不是用户想撤的「那条回复」）。
+            # 🚨 2026-12-09 修：这里存的 openid 必须与**发送时**用的同一个原始值。
+            # 上面 send_to_group 传的是 ``group_key[len(GROUP_PREFIX):]``（剥过前缀），
+            # 而旧代码这里直接存 ``group_key``（带 ``official:g:`` 前缀）→
+            # delete_group_message 拿到非法 openid 必失败。此前撤回从未被真正调用
+            # （OfficialLikeBot 的 delete_msg 是 no-op），所以这个错一直没暴露。
             if new_id and seg_kind != "keyboard":
                 _RECENT_SENT[new_id] = {
                     "ts": time.time(),
                     "is_group": is_group,
-                    "openid": (group_key if is_group else
+                    "openid": (group_key[len(GROUP_PREFIX):] if is_group else
                                str(ctx.get("user_key", "")).replace(USER_PREFIX, "")),
                 }
                 if len(_RECENT_SENT) > 512:   # 简单上限，防长跑内存膨胀

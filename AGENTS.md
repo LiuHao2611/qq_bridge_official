@@ -135,6 +135,8 @@
 | **跑变异/注错类脚本后必须立刻 `git status --porcelain` 核对源码干净，不能只看 `MUTATION_TOTAL`**（2026-11-28 真实事故：`tools/check_battle_text_mutations.py` 在 M17 锚点命中 0 次时提前 `return 2`，绕过 `finally` 恢复，把 `doupo_text.py` 的 `_quote` 永久改成「我命由我不由天」，导致后续 BASELINE 集体误报「池外台词」、还差点被当成新 bug 去查） | 脚本自身：每处替换走 `try/finally` 恢复 + 运行结束打印 `git status --porcelain`；**人工判据**：`MUTATION_TOTAL == CAUGHT` **且** `git status` 只剩本轮预期改动文件，两条都满足才算通过；一旦发现源码被改坏，用 `git checkout -- <file>` 还原，禁止手工「改回去」（手改容易留半截） |
 | **官方通道「非 @ 群纯图一律静默」的防刷屏口径有一个唯一例外：该用户刚说过「紫卡分析/紫卡全面」且在 90s 窗口内**（2026-12-09 用户「我发紫卡分析后再发了紫卡截图，机器人没有触发紫卡分析」）。放行必须**只读不消费**（`_peek_riven_wait`；真正 `_pop_riven_wait` 在图片分支，门禁先 pop 掉业务侧就查不到了），且 key 必须精到 `openid`（`_official_wait_key` 与 `normalize` 同源）——**不许写成「群里有任何人预约就全放行」**；过期不放行、不带图不放行 | `tests/test_official_riven_wait_gate.py` **38/38**：AST 契约（探测在 `return False` 之前）+ `_peek` 语义 + key 同源 + **门禁真身端到端**（D1 无预约仍静默 / D2 预约内放行 / D4 别人预约不借光 / D10 有预约但不带图仍静默）；反例注入撤掉放行段 → **8 红** |
 | 🚨 **排查「消息没反应」时，`gt_msg` 日志缺席 ≠ 消息没到**：`gt_msg` 打印在 `game_tools._handle` 的图片分支**之后**，带图消息在分支里 `return` 前根本走不到。判「到底收没收到」只能看官方通道的 `official_message_in`（`src/plugins/qq_bridge/__init__.py`）| 2026-12-09 实证：只有 `gt_msg text=紫卡分析`、之后无带图 `gt_msg`，差点误判「图没到手机」；`official_message_in at_bot=False text_len=0` 证明图到了，是被门禁拦掉。**先查 `official_message_in` 再下结论** |
+| **官方通道的「临时占位消息 → 出结果后自动撤回」必须真能撤，禁止「看起来有撤回、其实从没调用」的假实现**（2026-12-09 用户「这两次回复的消息好像是重复的…分析结果出来后最好自动撤销这种消息，避免群聊消息过多刷屏」）。两条硬约束：① 业务层只存 int，官方 msg_id 是**不可逆字符串**（含 `.`/`-`/`!`），必须维护「自增句柄 ↔ 真 id」映射（`_mid_alloc`/`_mid_take`），**不许压 int 还指望还原**；② `_RECENT_SENT` 存的 openid 必须与 `send_to_group` 传的**同一个剥过前缀**的值（`group_key[len(GROUP_PREFIX):]`）| `tests/test_official_recall_wire.py` **34/34**：A 结构（`delete_msg` 必须调 `recall_message`、`isalnum` 压 int 绝迹、`_RECENT_SENT` 剥前缀）/ B 行为（句柄唯一·取一次即失效·LRU 上限·`send` 返回非 0·`delete_msg` 真调到 `recall_message` 且入参是原始 id）/ C 文案去重（只看字符串常量排除 docstring）/ D 窗口 ≤120s；反例注入「句柄退 0 + 撤回退 no-op」→ **10 红** |
+| **同一件事的两条提示不许几乎是同一句话**（2026-12-09 用户「容易被误解」）。判据：一条提示只能讲**这一刻的真实状态**——还没收到图就别写「正在算数值」，收到图就别再复述「已加入队列」 | `_run_riven_analysis` 的排队话术被 `if not _riven_queue_ids.get(key)` 包住（本会话已有待撤占位就不再补第二条）；`test_official_recall_wire.py` C1~C6 锁旧文案（「已加入分析队列」「噼里啪啦」）在可见字符串里 0 命中 |
 
 ---
 
@@ -4082,3 +4084,70 @@ A1~A7 门禁 AST 契约（探测必须在 `return False` 之前）· B1~B9 `_pee
 （内部就是 ref cache → session cache，功能没坏）。`git checkout` 回 HEAD 复跑
 **同名同数量失败**，属陈旧断言，未在本轮擅自改口径。同情形：`test_qq_riven_alias_patch.py`
 直接跑报 `ImportError: attempted relative import beyond top-level package`，HEAD 同样。
+
+---
+
+## 变更记录 · 2026-12-09　紫卡提示去重 + 让「出卡后自动撤回」真的生效
+
+### 用户原话
+> 分析是分析了，但是这两次回复的消息好像是重复的，容易被误解，优化一下语言输出，
+> 分析结果出来后最好自动撤销这种消息，避免群聊消息过多刷屏
+
+### 现场（`~/qq_bridge/logs/qq_bridge.log`，2026-12-09）
+
+```
+10:10:39 gt_msg text=紫卡分析
+10:10:41 official_sent kind=text        ← 第1条「已加入分析队列，请直接发送紫卡截图…噼里啪啦算数值，稍等！」
+10:10:51 gt_official_riven_wait_hit     ← 图片到达（门禁修复生效）
+10:10:53 official_sent kind=text        ← 第2条「已加入分析队列…噼里啪啦算数值，稍等！」
+10:11:21 official_sent kind=merged_card ← 结果卡
+```
+
+两条文本几乎同义（都「已加入分析队列…稍等」），群里像复读；而「出卡后撤回」
+本该兜住，却一次没生效。
+
+### 两个真 bug
+
+① **撤回是死路**：`OfficialLikeBot.send` 把官方 msg_id 用
+   `int(str(ids[0])[:12], 16) if str(ids[0]).isalnum()` 转 int。官方 id 形如
+   `ROBOT1.0_OZBE.jnx-...!!`，含 `.` `-` `!` ⇒ `isalnum()` 恒 False ⇒
+   `message_id` 恒 0 ⇒ 业务层 `_riven_queue_ids` 永远空 ⇒ `call_api("delete_msg")`
+   一次都没被调用。**证据**：线上 `gt_official_recall_unsupported` 计数 **0**
+   （那行日志只会在 delete_msg 被调时打）。
+   修：`_MID_MAP`（自增句柄 ↔ 真 id，上限 256 条 LRU），`delete_msg` 换回真 id
+   后走 `channel.official.recall_message` → `bot.delete_group_message(...)`。
+   适配器 1.7.4 实测签名 `delete_group_message(*, group_openid, message_id)`。
+
+② **撤回目标错了**：`_RECENT_SENT` 存的是**带** `GROUP_PREFIX` 的 `group_key`，
+   而 `send_to_group` 传的是**剥过**前缀的原始 openid ⇒
+   `delete_group_message(group_openid="official:g:…")` 必失败。
+   因为①从未真调过撤回，这个错一直没暴露。修：写入点改成
+   `group_key[len(GROUP_PREFIX):]`。
+
+### 文案（去重 + 讲真话）
+
+| 位置 | 旧 | 新 |
+|---|---|---|
+| 预约分支（收到口令） | 已加入分析队列，请直接发送紫卡截图，里面正噼里啪啦算数值，稍等！ | 收到，把紫卡截图发进来就行～ |
+| 分析入口（拿到图） | 已加入分析队列，里面正噼里啪啦算数值，稍等！ | 正在识别紫卡，几秒就好～ **且本会话已有待撤占位时不再发** |
+| 「紫卡全面」预约 | 已登记紫卡全面分析，请直接发送紫卡截图～（真实 OCR…不编造数值） | 收到，把紫卡截图发进来就行，我做全量词条分析～ |
+
+旧句两个毛病：① 还没收到图，「噼里啪啦算数值」是假动作；② 下一句又回一条同义的。
+现在群里最终**只留结果卡**（占位在 `_run_riven_analysis` 的 `finally` 里撤）。
+
+### 守门 `tests/test_official_recall_wire.py` **34/34**
+
+A1~A12 结构契约（`delete_msg` 必须调 `recall_message`、`isalnum` 压 int 绝迹、
+`_RECENT_SENT` 必须剥前缀）· B1~B13 行为（句柄唯一/取一次即失效/LRU 上限/
+`send` 返回非 0/`delete_msg` 真调到 `recall_message` 且入参是原始 id/二次撤回判
+unknown 不再打平台）· C1~C6 文案去重与「有占位不补第二条」· D1~D2 窗口 ≤120s。
+反例注入「句柄退 0 + 撤回退 no-op」→ **10 红**（A3/A5/A6/A7b/A8/B7/B9~B12），恢复后全绿。
+
+同轮 `test_official_riven_wait_gate.py` 仍 **44/44**；官方通道 pytest 合集
+（channel_official / routes / text_bridge / c2c_button / no_dup_keyboard /
+file_send / parallel_upload / reference_recall）**79 passed**。
+
+### 未验证到的
+平台是否放行 `delete_group_message`（私域机器人限制）只能等真机：用户下次发
+紫卡分析后，日志看 `official_recall_ok` 还是 `official_recall_failed` 即知。
+失败则退回「干脆不发占位」，不保留假撤回。

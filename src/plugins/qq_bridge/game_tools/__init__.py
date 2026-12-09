@@ -579,14 +579,23 @@ def _extract_reply_id(event: MessageEvent) -> str:
 
 
 async def _run_riven_analysis(bot: Bot, event: MessageEvent, data: bytes) -> None:
-    """紫卡原图 → 真实 OCR 分析卡（图+口令同条 / 引用图两条路径共用一处）。"""
-    try:
-        _qr = await bot.send(event, "已加入分析队列，里面正噼里啪啦算数值，稍等！")
-        _qmid = int((_qr or {}).get("message_id") or 0) if isinstance(_qr, dict) else 0
-        if _qmid:
-            _riven_queue_ids.setdefault(_riven_scope_key(event), []).append(_qmid)
-    except Exception as _e:  # noqa: BLE001 — 排队话术失败不阻断出卡
-        logger.warning(f"game_tools_riven_queue_msg_failed: {type(_e).__name__}: {_e}")
+    """紫卡原图 → 真实 OCR 分析卡（图+口令同条 / 引用图两条路径共用一处）。
+
+    2026-12-09 用户「这两次回复的消息好像是重复的，容易被误解」：
+    「先发『紫卡分析』」那条已经回过一句「把截图发进来」，图片到达时这里
+    再补一句「已加入分析队列…」等于同义重复。改成**本会话已有待撤占位就
+    不再补发**，只在「@机器人+图 / 引用图」这类没有前置提示的路径上补一条，
+    且文案只讲事实（正在识别），不假装在排队。
+    """
+    _qkey = _riven_scope_key(event)
+    if not _riven_queue_ids.get(_qkey):
+        try:
+            _qr = await bot.send(event, "正在识别紫卡，几秒就好～")
+            _qmid = int((_qr or {}).get("message_id") or 0) if isinstance(_qr, dict) else 0
+            if _qmid:
+                _riven_queue_ids.setdefault(_qkey, []).append(_qmid)
+        except Exception as _e:  # noqa: BLE001 — 排队话术失败不阻断出卡
+            logger.warning(f"game_tools_riven_queue_msg_failed: {type(_e).__name__}: {_e}")
     try:
         rv, _card = await riven.riven_img_analyze_full(data)
         if _card:
@@ -2313,8 +2322,11 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
         # 缓存未命中/过期 → 老兜底：预约下一张纯图走真实 OCR 全量分析卡。
         _set_riven_full_wait(event)
         try:
-            await bot.send(event, "已登记紫卡全面分析，请直接发送紫卡截图～"
-                                  "（真实 OCR 词条/评分/击杀效率，不编造数值）")
+            # 同样登记待撤（出卡后撤），否则群里留一条过期提示。
+            _fr = await bot.send(event, "收到，把紫卡截图发进来就行，我做全量词条分析～")
+            _fmid = int((_fr or {}).get("message_id") or 0) if isinstance(_fr, dict) else 0
+            if _fmid:
+                _riven_queue_ids.setdefault(_riven_scope_key(event), []).append(_fmid)
         except Exception as _e:  # noqa: BLE001
             logger.warning(f"gt_riven_full_wait_msg_failed: {type(_e).__name__}: {_e}")
         _flog.info(_jlog("gt_riven_full_wait_set",
@@ -2349,7 +2361,13 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
             or text.lower() in ("riven分析", "riven"):
         _set_riven_wait(event)
         try:
-            _wr = await bot.send(event, "已加入分析队列，请直接发送紫卡截图，里面正噼里啪啦算数值，稍等！")
+            # 文案（2026-12-09 用户「优化一下语言输出」）：旧句「已加入分析队列，
+            # 请直接发送紫卡截图，里面正噼里啪啦算数值，稍等！」有两处毛病——
+            # ① 此时还没收到图，根本没开始算，「噼里啪啦算数值」是假动作；
+            # ② 下一句又回一条同义的「已加入分析队列」，群里看着像刷屏。
+            # 现在只留一句「怎么办」，真正的「正在识别」在拿到图后由
+            # ``_run_riven_analysis`` 发（且这时不会再补第二条）。
+            _wr = await bot.send(event, "收到，把紫卡截图发进来就行～")
             _wmid = int((_wr or {}).get("message_id") or 0) if isinstance(_wr, dict) else 0
             if _wmid:
                 # 占位消息记下，等用户真发图、分析完成后一并撤回
