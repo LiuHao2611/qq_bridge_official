@@ -370,6 +370,9 @@ def _sk(event: MessageEvent) -> str:
 
 
 #: 紫卡截图分析「先文字预约、再发图」等待窗口（秒）。
+#: 2026-12-09 用户要求「正常情况应该是 60 秒内识别我发的紫卡截图并分析」：
+#: 90s ⊇ 60s，窗口是超集，60 秒内发图必定命中；不收窄到 60，否则用户拍图/
+#: 裁剪稍慢就白等，反而更容易踩坑。
 _RIVEN_WAIT_TTL = 90.0
 #: {(message_type_chat_id, user_id): timestamp}
 _riven_wait: dict[tuple[str, int], float] = {}
@@ -420,6 +423,34 @@ def _pop_riven_full_wait(event: MessageEvent) -> bool:
     if ts is None or time.time() - ts > _RIVEN_WAIT_TTL:
         return False
     return True
+
+
+def _peek_riven_wait(key: tuple[str, int] | None) -> bool:
+    """**只读**探测紫卡预约（``_riven_wait`` / ``_riven_full_wait``），不消费。
+
+    存在的唯一理由：官方通道的入站门禁 ``official_bridge._is_warframe_command``
+    在 matcher 之前就跑，而它按「防刷屏」规则把**非 AT 群纯图**一律判 False，
+    于是「先发『紫卡分析』再单发截图」这条路径上，预约登记了却永远等不到那张
+    图（线上实证 2026-12-08：23:23:30 收到 text=紫卡分析 → 23:23:58 图片进来
+    却落到官方主流程的 ``keyword_miss``）。
+
+    门禁只能「问一下有没有预约」而不能弹掉：真正消费仍在图片分支的
+    ``_pop_riven_wait``，否则门禁放行后业务侧就查不到了。过期条目顺手清理，
+    避免 dict 无界增长。``key`` 为 None（推导失败）时恒 False。
+    """
+    if not key:
+        return False
+    now = time.time()
+    hit = False
+    for tbl in (_riven_wait, _riven_full_wait):
+        ts = tbl.get(key)
+        if ts is None:
+            continue
+        if now - ts > _RIVEN_WAIT_TTL:
+            tbl.pop(key, None)   # 过期：清掉不留垃圾
+            continue
+        hit = True
+    return hit
 
 
 def _riven_cache_put(event: MessageEvent, data: bytes) -> None:
@@ -2194,6 +2225,20 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
                                f"{type(_e).__name__}: {_e}")
             if data:
                 _riven_reply_cache_put(event, data)
+            if (_pending or _full_pending) and not data:
+                # 预约命中了、图却没下来。官方图片是**临时签名链接**，过期/风控
+                # 常直接 403，这里以前一路静默 → 用户看到的就是「发了没反应」，
+                # 正是 2026-12-09 要根治的体感。预约已被 pop，必须显式回话让他重发。
+                logger.warning("gt_riven_wait_img_missing: "
+                               "pending=%s full_pending=%s" % (_pending, _full_pending))
+                try:
+                    await bot.send(event,
+                                   "紫卡截图没取到（官方图片链接可能已过期），"
+                                   "麻烦再发一次「紫卡分析」+ 截图～")
+                except Exception as _e:  # noqa: BLE001 — 回话失败也不能拖垮消息循环
+                    logger.warning(f"gt_riven_wait_img_notice_failed: "
+                                   f"{type(_e).__name__}: {_e}")
+                return
             if _trigger and data and (_full_kw or _full_pending):
                 # 「紫卡全面」+ 截图 → 真实 OCR 全量分析卡（像素级复刻版式）
                 try:

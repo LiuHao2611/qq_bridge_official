@@ -133,6 +133,8 @@
 | **战斗台词必须由「对局诊断」驱动、位置写死、**每维多句且确定性随机**（用户 2026-11-28 二次纠正原话：「你怎么只把我说到的纬度加上了，你要从各个维度去评判啊，各种语句一定要多，随机，懂吗」）：判据全部取自真实 log，**败局 15 维** `reflect > dot_death > controlled > dodged > potion_futile > no_mp > skill_short > skill_cap > one_trick > tier_low > near_win > crit_dry > squishy > fast_loss > overmatched`，**胜局 15 维** `clutch > comeback > crush > burst > puppet > crit_storm > tier_high > skillful > devour > lucky > potion > speed > frugal > clean > plain`。🚨 **可操作的失败点（没气 / 招式没满级 / 满级阶位低 / 一招到底 / 只会低阶）必须排在 `near_win`（就差一口气）之前**——探针实测顺序反了会把用户点名的「多去炼药」顶掉；`skill_short` 必须先于 `skill_cap`（「没练够」vs「练满也就这样」语义相反）。每档 **6 句**，种子混进伤害/暴击/回合/嗑药/出手条数，用 `random.Random(...).randrange()` 取一条；**禁止 `seed % len(pool)`**（等间隔种子会复读），同时保留同场同句（回看/回执一致）。🚨 `analyze` 的 `out["seed"]` 必须在「无出手记录」提前返回**之前**算好，否则空 res 让整条战报 KeyError。位置纪律不变：胜局赞叹紧跟判词行，败局嘲讽只做最后一行、活着的怪开口。| `tests/test_battle_text_rich.py` **45 项**（位置钉死 + 三种真实输法端到端末句落到对应档）；`tests/test_doupo_battle_flavor.py` **110 项**（15+15 维逐个判、每档 120 种子抽满 6 句、跨池长种子仍换句、同场同句、说话人齐全、可操作点优先于「差一口气」）；`tools/check_battle_text_mutations.py` **29/29 全红**（M22 维度被顶 / M23 暴击串消失 / M24 句池缩一句 / M25 退化取模 / M26 冒认说话人 / M27 优先级反转，+ 既有 M1~M21）；脚本跑完自带 `git status --porcelain` 核对源码已恢复 |
 | **战斗台词按天蚕土豆文风写，不是通用「短句+杀气」就算学会**（用户 2026-11-28 四次纠正：「我觉得你应该好好去学学习学习天蚕土豆的文笔风格。你去恶补」）。已核对原著原文三条硬特征——① **身份感**：鹜护法「小子，乖乖的将你萧家的东西叫出来，本护法还能让你死得痛快点!」、地魔老鬼「老夫对你的兴趣还真的是越来越大了呀」、魂天帝「成王败寇」；兽类不套人型自称，`{you}` 占位由 `taunt()` 按 `foe_beast` 填「小子」/「你」。② **骂阵是反问 + 四字狠话 + 感叹**：「不自量力，滚开!」「你还能坚持多久?」「找死!」「死吧!」，不是事后分析「你练得不够」。③ **旁白是微表情白描**：「眼瞳一缩」「面色一变」「嘴角缓缓掀起一抹冷笑」「眼中闪过一抹异色」「血花溅开」，比喻取材自然（如湖水/鹰），绝不写「这才是真本事」。🚨 人型反派判定**先看 detail 的 kind**，不能只按名字查 `MONSTERS`——魂殿鹜护法也在表里，只看名字会让它「吐着信子」。| `tests/test_doupo_battle_flavor.py` **122 项**：禁 AI 点评短语表、骂阵 ≤24 字、旁白 ≤28 字、兽不桀桀/负手/抽刀、人型不龇牙/吐信、**土豆式狠话覆盖 ≥30/90**、**微表情白描覆盖 ≥18/90**、人型喊「小子」、兽类不喊、魂殿护法不判成兽；`tools/check_battle_text_mutations.py` **35/35 全红**（新增 M31 身份称呼丢失 / M32 微表情白描丢失 / M33 人型按名字误判成兽） |
 | **跑变异/注错类脚本后必须立刻 `git status --porcelain` 核对源码干净，不能只看 `MUTATION_TOTAL`**（2026-11-28 真实事故：`tools/check_battle_text_mutations.py` 在 M17 锚点命中 0 次时提前 `return 2`，绕过 `finally` 恢复，把 `doupo_text.py` 的 `_quote` 永久改成「我命由我不由天」，导致后续 BASELINE 集体误报「池外台词」、还差点被当成新 bug 去查） | 脚本自身：每处替换走 `try/finally` 恢复 + 运行结束打印 `git status --porcelain`；**人工判据**：`MUTATION_TOTAL == CAUGHT` **且** `git status` 只剩本轮预期改动文件，两条都满足才算通过；一旦发现源码被改坏，用 `git checkout -- <file>` 还原，禁止手工「改回去」（手改容易留半截） |
+| **官方通道「非 @ 群纯图一律静默」的防刷屏口径有一个唯一例外：该用户刚说过「紫卡分析/紫卡全面」且在 90s 窗口内**（2026-12-09 用户「我发紫卡分析后再发了紫卡截图，机器人没有触发紫卡分析」）。放行必须**只读不消费**（`_peek_riven_wait`；真正 `_pop_riven_wait` 在图片分支，门禁先 pop 掉业务侧就查不到了），且 key 必须精到 `openid`（`_official_wait_key` 与 `normalize` 同源）——**不许写成「群里有任何人预约就全放行」**；过期不放行、不带图不放行 | `tests/test_official_riven_wait_gate.py` **38/38**：AST 契约（探测在 `return False` 之前）+ `_peek` 语义 + key 同源 + **门禁真身端到端**（D1 无预约仍静默 / D2 预约内放行 / D4 别人预约不借光 / D10 有预约但不带图仍静默）；反例注入撤掉放行段 → **8 红** |
+| 🚨 **排查「消息没反应」时，`gt_msg` 日志缺席 ≠ 消息没到**：`gt_msg` 打印在 `game_tools._handle` 的图片分支**之后**，带图消息在分支里 `return` 前根本走不到。判「到底收没收到」只能看官方通道的 `official_message_in`（`src/plugins/qq_bridge/__init__.py`）| 2026-12-09 实证：只有 `gt_msg text=紫卡分析`、之后无带图 `gt_msg`，差点误判「图没到手机」；`official_message_in at_bot=False text_len=0` 证明图到了，是被门禁拦掉。**先查 `official_message_in` 再下结论** |
 
 ---
 
@@ -4026,3 +4028,57 @@ dispatch。实测 HEAD：发「分析」= 0 条回复（静默），发「分析
 `tests/test_doupo_buttons.py` **32/32**；`check_menu_card --check` PASS；
 `test_e2e` **85/88** —— 三项红（孤儿 matcher / PRI 分布 / 闭关 提示切模式）
 用 `git stash` 回 HEAD 复跑**同名同数量**（mats 57→58、pri 48→49，新增 matcher 合规），零回归。
+
+---
+
+## 变更记录 · 2026-12-09　修「先发紫卡分析、再单发截图」不触发（官方通道门禁拦掉了那张图）
+
+### 线上取证（`~/qq_bridge/logs/qq_bridge.log`，2026-12-08，一条不缺）
+
+```
+23:23:30 event=gt_msg text_len=4 text=紫卡分析 segs=[('text', {'text': '紫卡分析'})]
+23:23:30 event=official_sent kind=text            ← 回「请直接发送紫卡截图」
+23:23:58 event=official_message_in at_bot=False text_len=0   ← 28 秒后图片确实到了
+23:23:58 event=mm_auto_look_skipped_no_vision     ← 却走了主流程「看图」链路
+23:23:58 event=keyword_miss                       ← 被当闲聊丢掉
+```
+
+图**收到了**，是没进 warframe matcher。根因：`_is_warframe_command` 的「防刷屏」口径
+——非 @ 群消息的纯图一律 `return False`。于是 `_riven_wait` 预约登记了，
+`_pop_riven_wait` 却永远等不到那张图。**注意**：`gt_msg` 那行日志在图片分支**之后**，
+纯图消息 `return` 前根本没走到，所以「日志里没有带图的 gt_msg」不能当「图没收到」的
+证据——本次就是差点照这个错误推断收工，最终靠 `official_message_in` 才定位到真因。
+
+### 修法（放行但不消费，且只放行到「刚说过口令的那个人」）
+
+* `game_tools/__init__.py` 新增 `_peek_riven_wait(key)`：**只读**探测
+  `_riven_wait` / `_riven_full_wait`，过期条目顺手清理，**绝不 pop**
+  （真正消费仍在图片分支的 `_pop_riven_wait`，否则门禁放行后业务侧就查不到了）。
+* `official_bridge.py` 新增 `_official_wait_key(event)`：门禁跑在 `normalize` 之前
+  拿不到 ctx，故按 `channel.official.normalize` 的同一套推导复算 pseudo id
+  （群 `GROUP_PREFIX+group_openid` + `USER_PREFIX+member_openid`，私聊
+  `USER_PREFIX+user_openid`），字段缺失返回 None 绝不猜。
+* 门禁带图分支：@群 / C2C 原样放行 → 否则问预约 → 命中才 `return True`（留痕
+  `gt_official_riven_wait_hit`）→ 否则仍 `return False`。
+* 窗口 `_RIVEN_WAIT_TTL` 保持 **90s**（⊇ 用户要求的 60s；不收窄，否则拍图稍慢就白等）。
+
+### 放行的上界（防刷屏不许回退）
+
+不预约的人发图仍静默；**别人的**预约不借光（key 精到 openid，不是「群里有人预约就全放」）；
+过期不放行；有预约但那条消息**不带图**仍静默（不让预约扩大误吞面）。
+
+### 守门 `tests/test_official_riven_wait_gate.py` **38/38**
+
+直接 exec 真文件里的函数源码来测，不抄实现：
+A1~A7 门禁 AST 契约（探测必须在 `return False` 之前）· B1~B9 `_peek` 语义
+（命中/过期清理/只读/全面表同样生效）· C1~C10 key 与 normalize 同源 ·
+**D1~D12 门禁真身端到端**（D2 预约窗口内放行 = 本次修复，D4 别人预约不借光）。
+反例注入（撤掉预约放行那段）：**8 红**，A2/A3/A5/A6/A7 + D2/D6/D12；恢复后 38/38 绿。
+
+### 既有红（非本次引入，已 A/B 确认）
+
+`tests/test_qq_riven_cache.py::test_ast_wiring` 的 D2 断言 `if _cached` 之前出现
+`_riven_cache_get`，但 2026-11-14 已重构为 `_riven_full_source_image`
+（内部就是 ref cache → session cache，功能没坏）。`git checkout` 回 HEAD 复跑
+**同名同数量失败**，属陈旧断言，未在本轮擅自改口径。同情形：`test_qq_riven_alias_patch.py`
+直接跑报 `ImportError: attempted relative import beyond top-level package`，HEAD 同样。

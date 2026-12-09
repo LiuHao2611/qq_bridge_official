@@ -257,6 +257,40 @@ def _has_image(event: Any) -> bool:
         return False
 
 
+def _official_wait_key(event: Any) -> tuple[str, int] | None:
+    """官方**原始**事件 → 紫卡预约 key（与 ``OfficialLikeEvent`` 逐字节同源）。
+
+    门禁 ``_is_warframe_command`` 跑在 ``normalize`` 之前，拿不到 full_ctx，
+    所以这里按 ``channel.official.normalize`` 的同一套推导复算 pseudo id：
+    群消息取 ``author.member_openid`` + ``group_openid``，私聊取
+    ``author.user_openid``，再过 ``pseudo_id`` 得稳定负数。
+
+    为何必须精确匹配而不是「任意有预约就放行」：后者会让 A 预约、B 发图时
+    B 的图也穿过门禁（虽然后续 ``_pop_riven_wait`` 按真实 key 会拒绝，但平白
+    多跑一次下载+缓存）。字段缺失一律返回 None（门禁侧按无预约处理）。
+    """
+    try:
+        from ..channel.official import GROUP_PREFIX, USER_PREFIX, pseudo_id
+
+        is_group = isinstance(event, GroupMessageCreateEvent)
+        author = getattr(event, "author", None)
+        if is_group:
+            uo = str(getattr(author, "member_openid", "") or "")
+            go = str(getattr(event, "group_openid", "") or "")
+            if not uo or not go:
+                return None
+            return (f"group_{pseudo_id(GROUP_PREFIX + go)}",
+                    pseudo_id(USER_PREFIX + uo))
+        uo = str(getattr(author, "user_openid", "") or "")
+        if not uo:
+            return None
+        uid = pseudo_id(USER_PREFIX + uo)
+        return (f"private_{uid}", uid)
+    except Exception as e:  # noqa: BLE001 — 推导失败按无预约处理，绝不冒泡到事件循环
+        log.warning(jlog("gt_official_wait_key_failed", error=type(e).__name__))
+        return None
+
+
 def _is_warframe_command(event: QQEvent) -> bool:
     """warframe 命令判定（仅官方事件）：前缀命令 / 游戏命令词 / 带图。
 
@@ -268,10 +302,15 @@ def _is_warframe_command(event: QQEvent) -> bool:
     * ``#``/``＃`` 前缀：一律视为游戏工具显式命令（与 GT.PREFIXES 一致）；
       但 ``/`` 前缀是主流程命令（/ai /提醒 /dl…），**必须排除**，否则会吞掉。
     * 免前缀：复用 game_tools 的 ``is_game_command``（NATURAL_CMDS 显式词表）。
-    * 带图：**仅**「@机器人 + 图」（紫卡 OCR）或「C2C 私聊 + 图」才放行。
+    * 带图：**仅**「@机器人 + 图」或「C2C 私聊 + 图」才放行。
       2026-11-11 防刷屏：非 AT 群消息若仅凭「有人发了张图」就触发 warframe，
       群里任何图片（表情包/截图/闲图）都会刷屏回复，故非 AT 纯图必须静默。
       关键字（文字口令）触发不受此限制——这正是用户要的「非@关键字触发」。
+    * **例外（2026-12-09）**：非 AT 群纯图，但该用户刚说过「紫卡分析/紫卡全面」
+      且仍在预约窗口内 → 放行。否则「先发口令、再单发截图」这条路走不通：
+      预约登记了，图却进不了 matcher（线上 12-08 23:23:30 口令 → 23:23:58
+      图片被本门禁判 False，落到官方主流程 ``keyword_miss`` 的实证）。
+      只放行、不消费预约；真正 pop 仍在图片分支。
     """
     from . import is_game_command  # 延迟导入，避免与 game_tools/__init__ 循环
 
@@ -291,6 +330,13 @@ def _is_warframe_command(event: QQEvent) -> bool:
         is_at_group = isinstance(event, GroupAtMessageCreateEvent)
         is_c2c = isinstance(event, C2CMessageCreateEvent)
         if is_at_group or is_c2c:
+            return True
+        # 预约例外：刚说过「紫卡分析 / 紫卡全面」的人，他这张图就是等着被 OCR 的。
+        from . import _peek_riven_wait  # 延迟导入，同上防循环
+
+        if _peek_riven_wait(_official_wait_key(event)):
+            log.info(jlog("gt_official_riven_wait_hit",
+                          has_text=bool(text), text_len=len(text)))
             return True
         return False
     return False

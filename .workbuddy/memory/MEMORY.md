@@ -27,6 +27,7 @@
 
 ## G. GitHub 推送
 github.com 常整段 000 但 api.github.com 200⇒走 Git Data API(blobs→trees→commits→PATCH refs)，令牌 `git credential fill` 不打印。复核=API tree sha==本地 HEAD^{tree}，别 reset --hard。大改 8 路并发。
+🚨 先绕环境代理：`http(s)_proxy=127.0.0.1:55925` 对 github 一律 CONNECT 502，必须 `env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy` 再跑；api 直连 200、github.com 仍超时，正常。令牌是 GCM 里的 `ghp_` PAT，`/user` 401 即凭据已死(非权限/非头格式)，`.env` 无备份 ⇒ 只能等用户换新 PAT，别反复重试。
 
 ## H. 卡片门禁
 `check_boxes` 拦不住肉眼问题：同列右缘成线/表头步进/标题距边/胶囊穿字四类单独查+模板登记 panels/pills。列宽行高内容驱动禁写死；textbbox 留 1px 容差。手机 venv 已装 pytest 9.2.0；门禁脚本不进部署包。🚨 信息密集卡（如菜单）禁 `decor.corner` 角落贴纸——会压末组/页脚，调 footer_block 治不了（贴纸与正文都随 h 走）；菜单卡门禁 `tools/check_menu_card.py` M10 锁死。🚨 折行禁劈数字（`170%` 不能断成 `1`/`70%`）、禁孤行标点：`doupo_style.wrap_cjk` 才是斗破折行入口（ASCII 连续串整体不可切），**别改 `Canvas.wrap`**（战甲/签到卡都会受影响）；门禁 `check_doupo_typography.wrap_problems()` 扫 205 档宽×7 文案。🚨 **测试里禁抄版式常量**（`PAD/POOL_PAD/BADGE_PAD` 一律从模板读）——`test_faction_card` 抄了 `PAD=28`，模板改 36 后假报三条「徽章未右锚」。🚨 页边无墨迹阈值必须**低于自家外框**：`card_shell` 回纹外框画在 10px，12px 阈值会把它判成出血（现用 8px + 反向断言「10px 必须有框」）。
