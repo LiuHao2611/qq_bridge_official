@@ -2323,7 +2323,10 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
         _set_riven_full_wait(event)
         try:
             # 同样登记待撤（出卡后撤），否则群里留一条过期提示。
-            _fr = await bot.send(event, "收到，把紫卡截图发进来就行，我做全量词条分析～")
+            # 保留「请直接发送紫卡截图」这句**指令**（既有守门
+            # `test_qq_riven_cache` 以它为兜底判据，且它确实是要用户做的动作），
+            # 只去掉旧文案里那句对玩家念技术声明、没人要看的括注。
+            _fr = await bot.send(event, "收到，请直接发送紫卡截图，我做全量词条分析～")
             _fmid = int((_fr or {}).get("message_id") or 0) if isinstance(_fr, dict) else 0
             if _fmid:
                 _riven_queue_ids.setdefault(_riven_scope_key(event), []).append(_fmid)
