@@ -4151,3 +4151,48 @@ file_send / parallel_upload / reference_recall）**79 passed**。
 平台是否放行 `delete_group_message`（私域机器人限制）只能等真机：用户下次发
 紫卡分析后，日志看 `official_recall_ok` 还是 `official_recall_failed` 即知。
 失败则退回「干脆不发占位」，不保留假撤回。
+
+---
+
+## 变更记录 · 2026-12-09　紫卡实测复核：两处隐藏问题（提前反馈 / 失败不叠两条）
+
+### 实测证据（用户操作一次，`qq_bridge.log` 10:27:53–10:28:31）
+
+```
+10:27:53 gt_official_dispatch text_len=2      ← 「分析」+ 同条图片
+10:28:03 official_sent kind=text              ← 只发 1 条提示（去重生效）
+10:28:15 wf_riven_ocr_raw backend=rapid       ← Epitaph / 4 词条
+10:28:30 official_sent kind=merged_card       ← 结果卡
+10:28:31 official_recall_ok age_ms=27498      ← 平台放行，撤回成功
+10:28:31 gt_riven_queue_recalled message_id=1 ← 句柄 1 被消费
+```
+
+结论：去重 + 真撤回都达标，**平台放行 `delete_group_message`**（此前最大未知）。
+
+### 但暴露两个隐藏问题
+
+① **提示发得太晚**：`gt_official_dispatch` 10:27:53 → `official_sent kind=text`
+   10:28:03，中间 **10 秒**全哑——因为「正在识别」原本在下完图之后才发。
+   用户体感仍是「发了没反应」（只是这次最后会出卡）。
+   修：新增唯一出口 `_riven_announce(bot, event)`，在 `_handle` 里**下载之前**调用；
+   `_run_riven_analysis` 里再调是幂等 no-op（已有待撤占位就 return）。
+
+② **下载失败会叠两条**：`(_pending or _full_pending) and not data` 分支直接回
+   「紫卡截图没取到…」，刚才那句「正在识别」还挂在群里 → 又是两条。
+   修：该守卫放宽到 `_trigger and not data`（@机器人+图 下载失败也不能静默），
+   回话前先 `await _riven_recall_queue(...)` 把「正在识别」撤掉。
+
+### 守门
+
+`test_official_recall_wire.py` **38/38**（新增 C4~C10：话术唯一出口 /
+有占位就 return / **C10 提示行号必须早于下载行号**）；反例注入「把提示移到下载
+之后」→ C10 必红（announce@2254 > download@2246），恢复后全绿。
+`test_official_riven_wait_gate.py` **45/45**（E2 判据从 `_pending` 放宽到 `_trigger`，
+新增 E5b「回话前先撤正在识别」）。回归 65 passed，只剩 `test_qq_riven_cache`
+的 D2/D14 两条既有红。
+
+### 仍未验证到
+「先发『紫卡分析』→ 再**单独**发纯图」这条门禁路径（`gt_official_riven_wait_hit`）
+本次没被走到：用户这次是「文字+图同条」，`_trigger` 由 `_alias_kw` 命中，
+不需要门禁放行。下次单独发一次图即可验证；日志出现
+`gt_official_riven_wait_hit` 即证明该路径通。

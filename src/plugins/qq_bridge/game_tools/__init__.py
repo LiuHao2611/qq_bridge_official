@@ -578,24 +578,37 @@ def _extract_reply_id(event: MessageEvent) -> str:
     return ""
 
 
+async def _riven_announce(bot: Bot, event: MessageEvent) -> None:
+    """说一句「正在识别紫卡」，并把这条登记进待撤队列（出卡后撤掉）。
+
+    **唯一出口**：无论是「文字+图同条」「@机器人+图」还是「先口令后单图」，
+    都从这里发，且**本会话已有待撤占位就不补第二条**——用户 2026-12-09
+    「这两次回复的消息好像是重复的」就是这么来的（前一版两条路径各发一句）。
+
+    调用点必须在**下载图片之前**：官方图片实测要 ~10s 才下来
+    （10:27:53 收到 → 10:28:03 才发出提示），这 10 秒里用户看到的是
+    「发了没反应」，正是要根除的体感。
+    """
+    _qkey = _riven_scope_key(event)
+    if _riven_queue_ids.get(_qkey):
+        return                      # 已有待撤占位：不再刷第二条同义提示
+    try:
+        _qr = await bot.send(event, "正在识别紫卡，几秒就好～")
+        _qmid = int((_qr or {}).get("message_id") or 0) if isinstance(_qr, dict) else 0
+        if _qmid:
+            _riven_queue_ids.setdefault(_qkey, []).append(_qmid)
+    except Exception as _e:  # noqa: BLE001 — 提示失败绝不阻断出卡
+        logger.warning(f"game_tools_riven_queue_msg_failed: {type(_e).__name__}: {_e}")
+
+
 async def _run_riven_analysis(bot: Bot, event: MessageEvent, data: bytes) -> None:
     """紫卡原图 → 真实 OCR 分析卡（图+口令同条 / 引用图两条路径共用一处）。
 
     2026-12-09 用户「这两次回复的消息好像是重复的，容易被误解」：
-    「先发『紫卡分析』」那条已经回过一句「把截图发进来」，图片到达时这里
-    再补一句「已加入分析队列…」等于同义重复。改成**本会话已有待撤占位就
-    不再补发**，只在「@机器人+图 / 引用图」这类没有前置提示的路径上补一条，
-    且文案只讲事实（正在识别），不假装在排队。
+    提示话术统一收敛到 ``_riven_announce``，且它自带「已有占位就不补」，
+    所以这里再调一次是幂等 no-op（引用图路径没有前置提示时才由这次补上）。
     """
-    _qkey = _riven_scope_key(event)
-    if not _riven_queue_ids.get(_qkey):
-        try:
-            _qr = await bot.send(event, "正在识别紫卡，几秒就好～")
-            _qmid = int((_qr or {}).get("message_id") or 0) if isinstance(_qr, dict) else 0
-            if _qmid:
-                _riven_queue_ids.setdefault(_qkey, []).append(_qmid)
-        except Exception as _e:  # noqa: BLE001 — 排队话术失败不阻断出卡
-            logger.warning(f"game_tools_riven_queue_msg_failed: {type(_e).__name__}: {_e}")
+    await _riven_announce(bot, event)
     try:
         rv, _card = await riven.riven_img_analyze_full(data)
         if _card:
@@ -2223,6 +2236,11 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
                         or (_kw and not _raw.startswith(PREFIXES))
                         or (_alias_kw and not _raw.startswith(PREFIXES))
                         or (_full_kw and not _raw.startswith(PREFIXES)))
+            # 2026-12-09 实测（10:27:53 收到 → 10:28:03 才发提示）：官方图片
+            # 下载要 ~10s，提示若放在下载之后，这 10 秒用户看到的是「发了没反应」。
+            # 所以**先给反馈再下载**；下游 _run_riven_analysis 再调是幂等 no-op。
+            if _trigger:
+                await _riven_announce(bot, event)
             # 只要这条消息带图，就按 message_id 缓存原图：用户随后「回复该图 +
             # 紫卡分析」时可精确复用，不必重发截图。触发分析时复用同一次下载。
             try:
@@ -2234,12 +2252,14 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
                                f"{type(_e).__name__}: {_e}")
             if data:
                 _riven_reply_cache_put(event, data)
-            if (_pending or _full_pending) and not data:
-                # 预约命中了、图却没下来。官方图片是**临时签名链接**，过期/风控
-                # 常直接 403，这里以前一路静默 → 用户看到的就是「发了没反应」，
-                # 正是 2026-12-09 要根治的体感。预约已被 pop，必须显式回话让他重发。
+            if _trigger and not data:
+                # 要分析、图却没下来。官方图片是**临时签名链接**，过期/风控常
+                # 直接 403；或非 @ 群纯图被风控。旧代码一路静默 → 用户体感就是
+                # 「发了没反应」。这里先把刚才那句「正在识别」撤掉再回一句
+                # 明确的失败原因，**避免「正在识别」和「没取到」两条叠在群里**。
                 logger.warning("gt_riven_wait_img_missing: "
                                "pending=%s full_pending=%s" % (_pending, _full_pending))
+                await _riven_recall_queue(bot, event)
                 try:
                     await bot.send(event,
                                    "紫卡截图没取到（官方图片链接可能已过期），"

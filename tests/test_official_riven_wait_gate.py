@@ -407,8 +407,9 @@ def section_no_silent_fail():
     if fn is None:
         return
 
-    # 找到「预约命中 + 没图」的守卫 if（测试里 `not data` 是 UnaryOp(Not, Name)，
-    # 源码字符串里搜不到，必须按 AST 形状判）
+    # 找到「要分析 + 没图」的守卫 if（2026-12-09 从 `_pending or _full_pending`
+    # 放宽到 `_trigger`：@机器人+图 下载失败同样不能静默）。
+    # 测试里 `not data` 是 UnaryOp(Not, Name)，源码字符串搜不到，按 AST 形状判。
     def _is_not_data(node) -> bool:
         return (isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not)
                 and isinstance(node.operand, ast.Name) and node.operand.id == "data")
@@ -417,17 +418,19 @@ def section_no_silent_fail():
     for n in ast.walk(fn):
         if not isinstance(n, ast.If):
             continue
-        if "_pending" in ast.dump(n.test) and any(
+        if "_trigger" in ast.dump(n.test) and any(
                 _is_not_data(x) for x in ast.walk(n.test)):
             guard = n
             break
-    ok(guard is not None, "E2 存在「预约命中但没图」的守卫")
+    ok(guard is not None, "E2 存在「要分析但没图」的守卫")
     if guard is None:
         return
     body = ast.dump(ast.Module(body=guard.body, type_ignores=[]))
     ok("send" in body, "E3 守卫内必须回话（不许静默）")
     ok("Return" in body, "E4 回话后 return，不落到静默缓存分支")
     ok("紫卡截图没取到" in src, "E5 回话文案存在且明确（可让用户重发）")
+    ok("_riven_recall_queue" in body,
+       "E5b 回话前先撤掉「正在识别」，别让两条叠在群里")
 
     # E6 留痕：失败要能查
     ok("gt_riven_wait_img_missing" in src, "E6 失败有日志留痕")

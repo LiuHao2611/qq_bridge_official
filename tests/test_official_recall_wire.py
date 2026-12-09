@@ -295,25 +295,38 @@ def section_wording():
     if fn is None:
         return
 
-    # 排队话术那条 send 必须被某个 if（含 _riven_queue_ids）包住
+    # 2026-12-09 实测定稿：话术收敛到唯一出口 `_riven_announce`，
+    # 「已有待撤占位就不再发」的守卫落在它体内。
+    ann = _find(tree, "_riven_announce")
+    ok(ann is not None, "C4 存在唯一出口 _riven_announce")
+    if ann is None:
+        return
     guarded = False
-    for n in ast.walk(fn):
-        if not isinstance(n, ast.If):
-            continue
-        if "_riven_queue_ids" not in ast.dump(n.test):
-            continue
-        if "send" in ast.dump(ast.Module(body=n.body, type_ignores=[])):
-            guarded = True
-            break
-    ok(guarded, "C4 「正在识别」只在没有待撤占位时才发（不补第二条）")
+    for n in ast.walk(ann):
+        if isinstance(n, ast.If) and "_riven_queue_ids" in ast.dump(n.test):
+            body = ast.dump(ast.Module(body=n.body, type_ignores=[]))
+            if "Return" in body:
+                guarded = True
+                break
+    ok(guarded, "C5 已有待撤占位就直接 return（不补第二条）")
+    ok("正在识别紫卡" in gt_src, "C6 新文案「正在识别紫卡」已就位")
 
-    # C5 新文案存在且短
-    ok("正在识别紫卡" in gt_src, "C5 新文案「正在识别紫卡」已就位")
-
-    # C6 预约分支那条提示也要登记待撤
-    src = gt_src
-    seg = src[src.index("if text in _RIVEN_BARE_WORDS"):][:900]
-    ok("_riven_queue_ids" in seg, "C6 预约提示已登记待撤（出卡后能撤）")
+    # C7~C10 时序：`_handle` 里必须在**下载之前**先给反馈
+    # （官方图实测 ~10s 才下来，晚发就是「发了没反应」）
+    handle = _find(tree, "_handle")
+    ok(handle is not None, "C7 找到 _handle")
+    if handle is None:
+        return
+    lines = {}
+    for n in ast.walk(handle):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
+            lines.setdefault(n.func.id, n.lineno)
+    ok("_riven_announce" in lines, "C8 _handle 里先发提示")
+    ok("_download_riven_image" in lines, "C9 找到下载调用")
+    ok(lines.get("_riven_announce", 10 ** 9) < lines.get("_download_riven_image", -1),
+       "C10 提示在下载之前（不让人干等 10 秒）",
+       "announce@%s download@%s" % (lines.get("_riven_announce"),
+                                    lines.get("_download_riven_image")))
 
 
 # ---------------------------------------------------------------------------
