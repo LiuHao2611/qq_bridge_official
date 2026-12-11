@@ -223,9 +223,28 @@ async def _build_merged_card_segment(bot, image_datas: list[bytes],
     # 2026-11-23 P1：多图上传并行。ensure_material 正常路径只在配额清理时持
     # _quota_lock，上传本身无锁；gather 返回的 list 顺序严格等于输入顺序，
     # 故 markdown 里的图片顺序不变。任一失败仍抛 MaterialUploadError，上层照常降级。
+    #
+    # 2026-12-12：线上 00:22 素材 PUT ConnectTimeout → image_only 降级把按钮压掉
+    # （用户「没按钮了」）。PUT 是幂等的，超时后重试 3 次；仍失败才抛，
+    # 保持原降级契约不变。
+    from .media_asset import MaterialUploadError  # noqa: PLC0415
+
+    async def _one_material(i: int, data: bytes):
+        last: Exception | None = None
+        for attempt in range(3):
+            try:
+                return await ensure_material(bot, data, file_name="card_%d.png" % i)
+            except MaterialUploadError as e:
+                last = e
+                if attempt < 2:
+                    log.warning(jlog("official_material_retry", step="put",
+                                     attempt=attempt + 1, detail=str(e)[:120]))
+                    await asyncio.sleep(0.6 * (attempt + 1))
+        assert last is not None
+        raise last
+
     mats = await asyncio.gather(*[
-        ensure_material(bot, data, file_name="card_%d.png" % i)
-        for i, data in enumerate(image_datas)
+        _one_material(i, data) for i, data in enumerate(image_datas)
     ])
     parts = [markdown_image(m["url"], m["width"], m["height"], alt=img_alt)
              for m in mats]
