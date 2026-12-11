@@ -1,0 +1,92 @@
+[
+  {
+    "file": "00.png",
+    "name": "蓄能重划",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Cards/Images/AvatarMods/ShieldMaxMod.jpg!00_C2LfyFlL2OulI26OHRIA7w"
+  },
+  {
+    "file": "01.png",
+    "name": "抵近射击",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Cards/Images/Shotgun/ShotgunDamageAmountMod.jpg!00_coEsfC3hTrsNDmTQfIV1uw"
+  },
+  {
+    "file": "02.png",
+    "name": "简化",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Cards/Images/AvatarMods/AbilityEfficiencyMod.jpg!00_abgKHq7hGj2t6odg+WJS5Q"
+  },
+  {
+    "file": "03.png",
+    "name": "钢铁纤维",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Cards/Images/AvatarMods/ArmourMod.jpg!00_pjsWvpwUkQbuV1XLwgqZuQ"
+  },
+  {
+    "file": "04.png",
+    "name": "葬铭 Prime",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/EpitaphPrime.png!00_SDd4zptErDE90VxuSDr+gQ"
+  },
+  {
+    "file": "05.png",
+    "name": "鹦鹉螺 Prime",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/Companions/Sentinels/Types/NautilusPrime.png!00_J1LzLU8npkvMbPVxvC+fVw"
+  },
+  {
+    "file": "06.png",
+    "name": "海波斯库拉对剑 Prime",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/Weapons/MeleeWeapons/Weapons/NamiSkylaPrime.png!00_QP+f1OJW6tG8TQ5fnwj7jg"
+  },
+  {
+    "file": "07.png",
+    "name": "布里斯提卡 Prime",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/Weapons/SecondaryWeapons/Weapons/BallisticaPrime.png!00_4FsnHXH7bY6Q3Jk1hpy6tA"
+  },
+  {
+    "file": "08.png",
+    "name": "Hydroid Prime 摇头娃娃",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/ShipDecos/Bobbleheads/BobbleheadHydroidPrime.png!00_-yQ6HApREU3MrtEeDRTmqQ"
+  },
+  {
+    "file": "09.png",
+    "name": "Sevagoth Prime 摇头娃娃",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/ShipDecos/Bobbleheads/BobbleheadSevagothPrime.png!00_onDSp54OKMjmybXa3olkHA"
+  },
+  {
+    "file": "10.png",
+    "name": "沙丁 Prime 坠饰",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/Cosmetics/Sugatras/SardinPrimeSugatra.png!00_QfJgmqKQr2uGevcYw3PLWQ"
+  },
+  {
+    "file": "11.png",
+    "name": "船长 Prime 头环",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/Cosmetics/Halo/SevagothPrimeCrown.png!00_M6LLPaJU2DdbWsW-VoXiPA"
+  },
+  {
+    "file": "12.png",
+    "name": "古纪 S20",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/Relics/RelicLithD.png!00_8ZBCTzznu7TW1miPPYOauA"
+  },
+  {
+    "file": "13.png",
+    "name": "前纪 E8",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/Relics/RelicMesoD.png!00_YnW-MWrqd3JE32EROH2M1g"
+  },
+  {
+    "file": "14.png",
+    "name": "中纪 N25",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/Relics/RelicNeoD.png!00_sTQTN2sGavfbGBesYc0N2w"
+  },
+  {
+    "file": "15.png",
+    "name": "后纪 B10",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/Relics/RelicAxiD.png!00_MixAiiuR7ZljFEBE7U29Xg"
+  },
+  {
+    "file": "16.png",
+    "name": "奥罗金催化剂",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/Resources/CraftingComponents/ComponentCatalyst.png!00_ys9bLNC2M9mbOVD5GPzygQ"
+  },
+  {
+    "file": "17.png",
+    "name": "异融阿拉德 V 导航坐标",
+    "source": "https://content.warframe.com/PublicExport/Lotus/Interface/Icons/StoreIcons/Pickups/MutalistNavCoord.png!00_V-xaEtvgSJA5PakAGUtM2w"
+  }
+]

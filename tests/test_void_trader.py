@@ -154,14 +154,37 @@ def test_06_missing_icon_kills_whole_card(monkeypatch):
     assert asyncio.run(vt.card_data(st)) is None
 
 
-def test_07_card_template_raises_on_missing_icon():
+def test_07_missing_inventory_icon_falls_back_to_page_image_index(monkeypatch):
+    st = {"active": True, "name": "Baro", "location": "水神中继站", "end": 1}
+    page = ('<img src="/images/worldstate-items/Real.abc.webp" alt=""/>'
+            '<span class="min-w-0 text-fg">火焰装填 Prime</span>')
+    payload = {"voidTrader": {"inventory": [
+        {"name": "火焰装填 Prime", "ducats": 350, "credits": 175000, "icon": ""},
+    ]}}
+
+    async def fake_html():
+        return page
+
+    async def fake_icon(url):
+        return _png(len(url)) if url.endswith("Real.abc.webp") else None
+
+    monkeypatch.setattr(vt._wf, "_wfwiki_html", fake_html)
+    monkeypatch.setattr(vt._wf, "_wfwiki_payload", lambda _h: payload)
+    monkeypatch.setattr(vt, "_icon_bytes", fake_icon)
+    data = asyncio.run(vt.card_data(st))
+    assert data is not None
+    assert data["items"][0]["icon_url"].endswith("Real.abc.webp")
+    assert data["items"][0]["icon"]
+
+
+def test_08_card_template_raises_on_missing_icon():
     from qq_bridge.pic import resolve_theme
     with pytest.raises(ValueError, match="图标缺失"):
         tpl.build(resolve_theme(None, "星际战甲·虚空商人"),
                   data=_data(missing_icon=True))
 
 
-def test_08_card_has_no_prediction_words():
+def test_09_card_has_no_prediction_words():
     src = (ROOT / "src" / "plugins" / "qq_bridge" / "game_tools" /
            "void_trader.py").read_text(encoding="utf-8")
     body = src.split('"""', 2)[-1]
@@ -169,7 +192,7 @@ def test_08_card_has_no_prediction_words():
         assert bad not in body
 
 
-def test_09_commands_keep_alias():
+def test_10_commands_keep_alias():
     src = (ROOT / "src" / "plugins" / "qq_bridge" / "game_tools" /
            "__init__.py").read_text(encoding="utf-8")
     assert 'cmd in ("奸商", "虚空商人")' in src

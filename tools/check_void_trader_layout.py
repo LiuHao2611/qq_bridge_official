@@ -34,37 +34,39 @@ from qq_bridge.game_tools import void_trader as _vt  # noqa: E402
 MIN_GAP = 2
 CATS = ("MOD", "武器", "装饰", "外观", "造物", "其他")
 
-#: 测试夹具：物品名取自用户截图（仅用于版式验证，不是生产数据）。
-#: 图标是本地生成的确定性测试图，生产链路只接受 wf.wiki 真实图标。
+#: 测试夹具：物品名 + 图标均来自 worldstate.wf.wiki 当前页面真实条目，
+#: 图标文件落盘在 tools/fixtures/void_trader_icons/（DE 官方 CDN / 站内真图），
+#: 绝不再用几何色块冒充物品图标。价格仅用于版式压力，不是生产数据。
 SAMPLE_ITEMS = [
-    ("灭亡奥罗金 Prime", "MOD", 140000, 400),
-    ("火焰装填 Prime", "MOD", 175000, 350),
-    ("串联弹匣 Prime", "MOD", 200000, 280),
-    ("急冻控场 Prime", "MOD", 125000, 350),
-    ("棱晶什长双枪", "武器", 175000, 525),
-    ("棱晶·真理巨剑", "武器", 150000, 550),
-    ("棱晶 斩肉双刀", "武器", 200000, 490),
-    ("Baro Ki'Teer 摇头娃娃", "装饰", 250000, 70),
-    ("纳贝流士悬浮蜡烛", "装饰", 88000, 21),
-    ("库娃半身铜像", "装饰", 250000, 220),
-    ("耀日纹章", "外观", 45000, 55),
-    ("库娃守护面罩", "外观", 200000, 500),
-    ("后纪 V8 造物", "造物", 55000, 125),
-    ("后纪 A5 造物", "造物", 55000, 125),
-    ("Grustrag 三霄信标", "其他", 125000, 200),
-    ("棱镜 明影", "其他", 300000, 500),
+    ("蓄能重划", "MOD", 140000, 400),
+    ("抵近射击", "MOD", 175000, 350),
+    ("简化", "MOD", 200000, 280),
+    ("钢铁纤维", "MOD", 125000, 350),
+    ("葬铭 Prime", "武器", 175000, 525),
+    ("鹦鹉螺 Prime", "武器", 150000, 550),
+    ("海波斯库拉对剑 Prime", "武器", 200000, 490),
+    ("布里斯提卡 Prime", "武器", 175000, 525),
+    ("Hydroid Prime 摇头娃娃", "装饰", 250000, 70),
+    ("Sevagoth Prime 摇头娃娃", "装饰", 88000, 21),
+    ("沙丁 Prime 坠饰", "装饰", 250000, 220),
+    ("船长 Prime 头环", "外观", 45000, 55),
+    ("古纪 S20", "造物", 55000, 125),
+    ("前纪 E8", "造物", 55000, 125),
+    ("中纪 N25", "造物", 45000, 50),
+    ("后纪 B10", "造物", 55000, 125),
+    ("奥罗金催化剂", "其他", 125000, 200),
+    ("异融阿拉德 V 导航坐标", "其他", 300000, 500),
 ]
+ICON_DIR = os.path.join(_ROOT, "tools", "fixtures", "void_trader_icons")
 
 
-def _icon(seed: int) -> bytes:
-    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    hue = (seed * 47) % 256
-    d.ellipse((4, 4, 60, 60), fill=(hue, 90, 180 - seed % 60, 255))
-    d.rectangle((18, 18, 46, 46), fill=(245, 235, 210, 255))
-    b = io.BytesIO()
-    im.save(b, format="PNG")
-    return b.getvalue()
+def _icon(i: int) -> bytes:
+    p = os.path.join(ICON_DIR, "%02d.png" % i)
+    with open(p, "rb") as f:
+        raw = f.read()
+    if not raw.startswith(b"\x89PNG\r\n\x1a\n") or len(raw) < 5000:
+        raise AssertionError("夹具图标不是真实 PNG：%s" % p)
+    return raw
 
 
 def sample_data() -> dict:
@@ -111,6 +113,20 @@ def _render(data) -> tuple[Image.Image, list]:
 
 def _semantics() -> list[str]:
     errs: list[str] = []
+    import json
+    mf = os.path.join(ICON_DIR, "manifest.json")
+    try:
+        rows = json.loads(open(mf, encoding="utf-8").read())
+        if len(rows) < len(SAMPLE_ITEMS):
+            errs.append("真实图标夹具数量不足：%d < %d" % (len(rows), len(SAMPLE_ITEMS)))
+        for r in rows:
+            src = str(r.get("source") or "")
+            if not (src.startswith("https://content.warframe.com/")
+                    or src.startswith("/images/")
+                    or src.startswith("https://worldstate.wf.wiki/")):
+                errs.append("夹具图标来源不是官方/灰机真链：%s" % src[:80])
+    except Exception as e:  # noqa: BLE001
+        errs.append("真实图标 manifest 读不到：%s:%s" % (type(e).__name__, e))
     src = open(os.path.join(_ROOT, "src", "plugins", "qq_bridge", "game_tools",
                             "void_trader.py"), encoding="utf-8").read()
     for bad in ("预测", "下期", "上次日期", "间隔", "概率"):

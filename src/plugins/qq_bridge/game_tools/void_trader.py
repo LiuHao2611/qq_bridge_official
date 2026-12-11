@@ -18,8 +18,10 @@
 from __future__ import annotations
 
 import asyncio
+import html as _html
 import io
 import logging
+import re
 from urllib.parse import urljoin
 
 import httpx
@@ -119,6 +121,36 @@ async def _icon_bytes(url: str) -> bytes | None:
         return None
 
 
+def name_icon_index(page_html: str) -> dict[str, str]:
+    """从 wf.wiki 同页 HTML 抽「中文物品名 → 官方 icon URL」。
+
+    2026-12-11 用户指出物品图标漏了：RSC ``voidTrader.inventory`` 的 icon
+    字段可能缺失，但**同一张页面**的每张物品卡都带 ``<img src=...><span>名字``，
+    包括 DE CDN 的 ``!00_<hash>`` 直链与站内 ``/images/...webp``。这里只做
+    只读正则 + HTML 实体解码，不修改 payload，也不猜 URL。
+    """
+    out: dict[str, str] = {}
+    if not page_html:
+        return out
+    pat = re.compile(
+        r'<img[^>]+src="([^"]+)"[^>]*>\s*<span[^>]*>(.*?)</span>', re.S)
+    for m in pat.finditer(page_html):
+        src = _html.unescape(m.group(1)).strip()
+        name = _html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+        if src and name:
+            out.setdefault(name, src)
+    return out
+
+
+async def _icon_bytes_any(urls) -> bytes | None:
+    """按优先级尝试多个真实 URL；全部失败才返回 None。"""
+    for u in [u for u in urls if u]:
+        b = await _icon_bytes(u)
+        if b:
+            return b
+    return None
+
+
 async def card_data(st: dict | None = None) -> dict | None:
     """营业期货单；任一步拿不到或图标不全返回 None（调用方回纯文本）。"""
     st = st or await status()
@@ -126,6 +158,7 @@ async def card_data(st: dict | None = None) -> dict | None:
         return None
     html = await _wf._wfwiki_html()
     pl = _wf._wfwiki_payload(html) if html else {}
+    icon_index = name_icon_index(html or "")
     vt = pl.get("voidTrader") or {}
     inv = list(vt.get("inventory") or [])
     if not inv:
@@ -146,7 +179,8 @@ async def card_data(st: dict | None = None) -> dict | None:
             # 用 PrimePrice/RegularPrice；缺字段记 0，绝不猜价。
             "ducats": _num(raw.get("ducats") or raw.get("PrimePrice")),
             "credits": _num(raw.get("credits") or raw.get("RegularPrice")),
-            "icon_url": str(raw.get("icon") or ""),
+            # 双真源：inventory.icon 优先；缺失时用同页「名字→img.src」索引。
+            "icon_url": str(raw.get("icon") or icon_index.get(name) or ""),
             "icon": None,
         })
     if not items:
@@ -155,7 +189,9 @@ async def card_data(st: dict | None = None) -> dict | None:
     # 并发拉图，单批 12s 上限：图标缺一枚就整单回文本，绝不画占位。
     try:
         blobs = await asyncio.wait_for(
-            asyncio.gather(*(_icon_bytes(i["icon_url"]) for i in items)), timeout=25.0)
+            asyncio.gather(*(_icon_bytes_any(
+                [i["icon_url"], icon_index.get(i["name"])]) for i in items)),
+            timeout=25.0)
     except Exception as e:  # noqa: BLE001
         logger.warning("vt_icon_gather_failed: %s:%s" % (type(e).__name__, e))
         return None
