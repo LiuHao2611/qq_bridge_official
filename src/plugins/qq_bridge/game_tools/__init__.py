@@ -1416,7 +1416,8 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     if not str(word or "").strip():
         await bot.send(event, "格式：wk <名称>，物品类型自动识别：MOD / 战甲 / 武器 / 赋能 / "
                               "遗物 / 特殊物品。例如 wk 膛线 / wk 顶天立地prime / "
-                              "wk Rhino / wk Axi A1 / wk Acceltra")
+                              "wk Rhino / wk Axi A1 / wk Acceltra；"
+                              "也认社区外号：wk 猴子 / wk 轮椅 / wk 托里德")
         return
     try:
         data = _iw.build(word)

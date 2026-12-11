@@ -66,6 +66,13 @@ _ARCANE_TYPE_ZH = {
 _TAG_RE = re.compile(r"<[^>]+>")
 _PH_RE = re.compile(r"\|[A-Z_0-9]+\|")
 
+#: 紫卡倾向现行口径：2026-10-22 Hotfix 44.1.3 起 DE 取消武器间差异，全部 1.2，
+#: 快照里的 ``disposition`` 字段仍是作废的 1~5 星级 —— **不得**再展示星级。
+#: 单一真源是 ``game_tools.warframe.RIVEN_DISPOSITION``；这里不 import 那个模块，
+#: 因为它在顶层拉起 httpx / worldstate，而 ``wk`` 是纯本地链路。
+#: ``tests/test_item_wiki.py::test_07f_disposition`` 盯住两边必须相等。
+RIVEN_DISPOSITION = 1.2
+
 
 def _read_json(name: str):
     with (_DATA_DIR / name).open("r", encoding="utf-8") as f:
@@ -167,6 +174,42 @@ def _weapons() -> dict[str, tuple[str, dict]]:
             if zh:
                 idx.setdefault(mw._norm(zh), (kind, w))
     return idx
+
+
+@lru_cache(maxsize=1)
+def _alias_map() -> dict[str, str]:
+    """社区外号 → 英文原名（``aliases.json``，现 106 条：战甲 80 / 主武器 14 / 近战 7 / 副武器 5）。
+
+    与 :mod:`warframe` 的 ``_alias_lookup`` 读的是**同一份表**、同一套归一化口径
+    （:func:`mod_wiki._norm`：小写 + 去空白），所以 ``wk 猴子`` 与紫卡查询 ``猴子``
+    认的是同一个东西，不会两套说法。
+
+    只做「外号 → 官方原名」这**一步**翻译，不把普通甲自动升级成 Prime：
+    ``wk`` 是精确查询，打 ``轮椅`` 出 Ash（``warframe`` 那边顺手升级 Prime 的行为
+    属于紫卡语境，这里不照搬）。
+    """
+    try:
+        raw = _read_json("aliases.json")
+    except (OSError, ValueError):
+        return {}
+    out: dict[str, str] = {}
+    for en_low, info in (raw or {}).items():
+        info = info or {}
+        en = str(info.get("en") or en_low)
+        keys = [en_low, en, str(info.get("zh") or "")] + list(info.get("aliases") or [])
+        for k in keys:
+            kk = mw._norm(k)
+            if kk:
+                out.setdefault(kk, en)
+    return out
+
+
+def _alias(word: str) -> str | None:
+    """外号 → 英文原名；不是外号（或别名表里没有）返回 ``None``。"""
+    key = mw._norm(word)
+    if not key:
+        return None
+    return _alias_map().get(key)
 
 
 def _clean(text: str) -> str:
@@ -287,6 +330,13 @@ def _warframe(word: str) -> dict | None:
     if not key:
         return None
     entry = next((w for w in _warframes() if mw._norm(str(w.get("name") or "")) == key), None)
+    if not entry:
+        # 社区外号（猴子 / 轮椅 / 土甲 …）翻成官方原名再查一次
+        alt = _alias(word)
+        if alt:
+            ak = mw._norm(alt)
+            entry = next((w for w in _warframes()
+                          if mw._norm(str(w.get("name") or "")) == ak), None)
     if not entry:
         return None
     name = str(entry.get("name") or key)
@@ -425,6 +475,11 @@ def _weapon(word: str) -> dict | None:
         return None
     hit = _weapons().get(key)
     if not hit:
+        # 社区外号（托里德 / 月神 / 绝路 …）翻成官方原名再查一次
+        alt = _alias(word)
+        if alt:
+            hit = _weapons().get(mw._norm(alt))
+    if not hit:
         return None
     cat, entry = hit
     name = str(entry.get("name") or key)
@@ -438,7 +493,7 @@ def _weapon(word: str) -> dict | None:
         ("弹匣", _num(entry.get("magazineSize"))),
         ("装填", (_num(entry.get("reloadTime"), 2) + "s") if entry.get("reloadTime") else "—"),
         ("段位要求", _num(entry.get("masteryReq"))),
-        ("紫卡倾向", _num(entry.get("disposition")) if entry.get("disposition") is not None else "—"),
+        ("紫卡倾向", _num(RIVEN_DISPOSITION, 1)),
         ("类型", str(entry.get("type") or cat)),
         ("扳机", str(entry.get("trigger") or "—")),
         ("可交易", "是" if entry.get("tradable") else "否"),

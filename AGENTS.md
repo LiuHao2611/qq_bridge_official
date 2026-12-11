@@ -4396,3 +4396,57 @@ drop_data/all.slim(44016 行，覆盖材料·消耗品·蓝图·现金匣 …)`�
 - `tools/check_mod_wiki_layout.py --check`、`tools/check_void_predict_layout.py --check` 全过。
 - 手机实测：八类各出一张（`760×570` ~ `760×1214`），除一次 DE 首连抖动外图标全 OK；
   图标缓存 1045 → 1093。
+
+---
+
+## 2026-12-11（补）：`wk` 接上社区别名 —— `wk 猴子` 之前回文本，是我漏了这张表
+
+### 现象与取证
+用户报「`wk 猴子` 回的是文字，`warframe` 模块明明有战甲别名识别」。
+日志逐行对上：
+
+```text
+15:56:23 event=gt_msg text=wk 猴子
+15:56:23 event=gt_match cmd=wk arg=猴子
+15:56:29 event=official_sent kind=text          ← 走的是「没找到」分支，不是报错
+15:56:56 event=gt_msg text=wk 后纪V10
+15:56:59 event=gt_wiki_item_sent kind=遗物 name=后纪 V10 blocks=2   ← 同分钟正常出图
+```
+
+结论：**没有任何异常栈**，纯粹是 `item_wiki.build()` 只认官方名，没读 `aliases.json`。
+`warframe.py` 早就有 `_alias_lookup`（第 248~259 行加载、第 410 行查询），`wk` 链路没复用。
+
+### 改法：同一份表、同一套归一化，只多一步翻译
+`data/warframe_items/aliases.json`（106 条：战甲 80 / 主武器 14 / 近战 7 / 副武器 5）就是真源，
+不另存一份「wk 专用别名」——两套说法迟早对不上。
+
+- `_alias_map()`：把 `en_low / en / zh / aliases[]` 四类键全部过 `mod_wiki._norm`
+  （小写 + 去空白）映射到**英文原名**；`_alias(word)` 取一条。
+- `_warframe()` / `_weapon()`：官方名精确查 miss 之后，才用 `_alias()` 翻成英文原名再查一次。
+  别名层放在**函数内部**而不是 `build()` 前面，这样精确名永远优先（`wk Ash` 不会被别名抢），
+  `build()` 的「赋能 → MOD → 战甲 → 武器 → 遗物 → 赋能英文 → 特殊物品」顺序也不用动。
+- **不搬 `warframe.py` 的「自动升级 Prime」**：紫卡语境里 `轮椅` 顺手给 `Ash Prime` 是合理的，
+  但 `wk` 是精确查询 —— 打 `轮椅` 出 Ash，打 `轮椅p` 才出 Ash Prime。两条链路口径不同，别混。
+
+覆盖实测（106 条别名 → 快照）：战甲命中 75/80、武器命中 24/26，
+miss 的 7 条是新内容还没进快照（`Nokko / Follie / Oraxia / Uriel / Sirius & Orion /
+Torid Incarnon / Tenet Arc`）—— 查不到就照旧回「没找到」，不编。
+
+### 顺手修掉一处会误导玩家的旧数据
+武器卡「紫卡倾向」原来直接印快照里的 `disposition`（1~5 **星级**）。
+2026-10-22 Hotfix 44.1.3 起 DE 已取消武器间差异、全武器统一 1.2，星级口径作废；
+同一把 Torid 走紫卡链路说 1.2、走 `wk` 说 4，自己打自己。
+现读 `item_wiki.RIVEN_DISPOSITION = 1.2`，并在 `test_07f_disposition` 里**读 `warframe.py`
+源码比对常量**（不 import：那边顶层拉 httpx / worldstate，`wk` 必须保持纯本地 Zero-call 链路）。
+
+### 门禁与实测
+- `tests/test_item_wiki.py` **118/118**（新增 `test_07e_alias` 11 组外号 + 表非空 + 别名不抢 MOD /
+  不改精确名；`test_07f_disposition` 3 条口径闸）。
+- `tools/check_item_wiki_layout.py --check` 词表 12 → **15** 项（加 `猴子` / `轮椅` / `托里德`），
+  渲染产物文件名直接写着解析结果：`战甲_Wukong.png` / `战甲_Ash.png` / `武器_Torid.png`。
+- 其它相关：`test_mod_wiki 49/49`、`test_void_predict`、`test_weapon_name_norm`、
+  `test_riven_analyze_alias`、`test_qq_riven_alias_patch` 共 45 条 pytest 全绿；
+  `check_mod_wiki_layout --check/--selftest`、`check_item_wiki_layout --selftest` 全过。
+- 手机实测（重启 pid 15532，启动日志零 ERROR）：
+  `猴子→战甲 Wukong / 轮椅→战甲 Ash / 托里德→武器 Torid / 月神→武器 Soma Prime /
+  悟空→战甲 Wukong / 土甲→战甲 Atlas`，`dispo 1.2`；`drift 383/383` 逐字节一致。

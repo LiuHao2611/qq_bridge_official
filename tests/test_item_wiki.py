@@ -229,6 +229,43 @@ def test_07d_icon_ref():
           bool(d["mod"].get("image_name")) and bool(d["mod"].get("unique_name")))
 
 
+def test_07e_alias():
+    """社区外号：``wk 猴子`` 必须出战甲 Wukong（与 ``warframe`` 模块同一份 aliases.json）。"""
+    cases = (("猴子", "战甲", "Wukong"), ("齐天大圣", "战甲", "Wukong"),
+             ("悟空", "战甲", "Wukong"), ("轮椅", "战甲", "Ash"),
+             ("阿屎", "战甲", "Ash"), ("土甲", "战甲", "Atlas"),
+             ("龙甲", "战甲", "Chroma"), ("猴子p", "战甲", "Wukong Prime"),
+             ("托里德", "武器", "Torid"), ("月神", "武器", "Soma Prime"),
+             ("赤毒沙皇", "武器", "赤毒·沙皇"))
+    for q, kind, title in cases:
+        d = iw.build(q)
+        check("别名 %s → %s" % (q, kind), d and d["kind"] == kind, str((d or {}).get("kind")))
+        check("别名 %s → %s" % (q, title), d and title in str(d.get("title") or ""),
+              str((d or {}).get("title")))
+    # 别名表就是 warframe 那份，别自己另存一套说法
+    amap = iw._alias_map()
+    check("别名表非空", len(amap) >= 200, "条数=%d" % len(amap))
+    check("别名不改精确名", (iw.build("Ash") or {}).get("title") == "Ash")
+    check("别名不抢 MOD", (iw.build("膛线") or {}).get("kind") == "MOD")
+    check("别名不认得就返回空", iw._alias("这显然不是外号") is None)
+
+
+def test_07f_disposition():
+    """紫卡倾向只能是现行统一口径 1.2，不能把快照里作废的 1~5 星级端上桌。"""
+    check("item_wiki 口径 = 1.2", abs(iw.RIVEN_DISPOSITION - 1.2) < 1e-9)
+    # 与单一真源（warframe.py）读源码比对：不 import 它，避免把 worldstate 依赖拖进测试
+    import re as _re
+    src = open(os.path.join(BASE, "game_tools", "warframe.py"), encoding="utf-8").read()
+    m = _re.search(r"^RIVEN_DISPOSITION\s*=\s*([0-9.]+)", src, _re.M)
+    check("warframe.py 有口径常量", bool(m), src[:0])
+    if m:
+        check("两边口径一致", abs(float(m.group(1)) - iw.RIVEN_DISPOSITION) < 1e-9,
+              m.group(1))
+    d = iw.build("Torid")   # 快照里 disposition=4（星级），卡面不许出现 4
+    stats = dict(d.get("stats") or [])
+    check("卡面倾向 = 1.2", stats.get("紫卡倾向") == "1.2", str(stats.get("紫卡倾向")))
+
+
 def test_08_text_fallback():
     d = iw.build("Rhino")
     t = iw.text_dump(d)
