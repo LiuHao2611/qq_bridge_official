@@ -1486,10 +1486,20 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     # 来源跳转按钮（2026-12-11）：来源能触发别的卡片就挂跳转按钮，多来源多按钮。
     # 用内部哨兵写进 ctx["keyboard_cmd"]，official.py::send 合并成 keyboard；
     # 按钮 cmd 由 qq_keyboard 逐条 _is_real 校验，非真实口令直接丢弃。
-    _links = data.get("links") or []
-    if _links:
-        ctx["keyboard_cmd"] = "__src_links__|" + ";".join(
-            "%s=%s" % (str(lb), str(cm)) for lb, cm in _links)
+    # 三类按钮合并成一条哨兵：
+    #   cmd:  来源可触发的别的卡片（科研 / 裂隙 / 仲裁 …）
+    #   wk:   卡内出现的别的物品（遗物奖励部件 → 所属整件；战甲部件 → 遗物）
+    #   link: 灰机 wiki 搜索页（对应官网正文里的物品超链接入口）
+    _parts = []
+    for lb, cm in (data.get("links") or []):
+        _parts.append("cmd:%s=%s" % (lb, cm))
+    for lb, cm in (data.get("item_links") or []):
+        _parts.append("wk:%s=%s" % (lb, cm))
+    _wurl = str(data.get("wiki_url") or "")
+    if _wurl:
+        _parts.append("link:官网=%s" % _wurl)
+    if _parts:
+        ctx["keyboard_cmd"] = "__src_links__|" + ";".join(_parts)
     try:
         png = await asyncio.wait_for(
             pic_mod.render(tpl, theme_name=None, card=str(data.get("card") or ""),

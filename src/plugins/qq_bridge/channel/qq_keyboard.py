@@ -345,23 +345,50 @@ _RIVEN_FULL_BTN = ("全面分析", "全面分析")  # (label, cmd)，cmd∈inven
 # 由 game_tools::_send_wiki_item 按卡片来源表生成，cmd 必须是 inventory 真实口令
 # （解析时逐条 _is_real 校验，不真实即丢弃 —— 零编造不变量）。
 _SRC_LINKS_SENTINEL = "__src_links__"
-_SRC_LINKS_MAX = 4
+#: 一张卡最多挂几个按钮。三类合计：来源跳转（≤4）+ 物品互跳（≤4）+ 官网（1）。
+#: 取 9 正好两行（每行≤5），多了 wrap_button_rows 会挤到 5 行把 label 压碎。
+_SRC_LINKS_MAX = 9
 
 
 def _parse_src_links(payload: str) -> tuple:
-    """``label=cmd;…`` → 按钮元组；任何一条不合法就丢该条，绝不放行假口令。"""
+    """``类型:label=data;…`` → 按钮元组；任何一条不合法就丢该条，绝不放行假口令。
+
+    三种类型（2026-12-11 用户「wk 之间也能互跳 + 加官网跳转」）：
+      * ``cmd:``  来源跳转 → 回调按钮，data 必须是 inventory 真实口令（``_is_real``）
+      * ``wk:``   物品互跳 → 回调按钮，data 形如 ``wk <名称>``，点击走完整分发直接出卡
+      * ``link:`` 官网跳转 → 跳转按钮（action.type=0），data 必须是 https 地址
+    """
     out = []
     for part in (payload or "").split(";"):
         part = part.strip()
         if not part or "=" not in part:
             continue
-        label, _, cmd = part.partition("=")
-        label, cmd = label.strip(), cmd.strip()
-        if not label or not _is_real(cmd):
+        kind_raw, _, body = part.partition(":")
+        if not body:
+            # 兼容旧格式 `label=cmd`（无类型前缀）→ 按 cmd 处理
+            label, _, data = part.partition("=")
+            kind_raw, kind = "cmd", "cmd"
+        else:
+            label, _, data = body.partition("=")
+            kind = kind_raw.strip().lower()
+        label, data = label.strip(), data.strip()
+        if not label or not data:
             continue
-        if any(b.cmd == cmd for b in out):
+        if kind == "wk":
+            if not data.startswith("wk ") or len(data) <= 3:
+                continue
+            btn_kind = "callback"
+        elif kind == "link":
+            if not data.startswith("https://"):
+                continue
+            btn_kind = "link"
+        else:
+            if not _is_real(data):
+                continue
+            btn_kind = "callback"
+        if any(b.cmd == data for b in out):
             continue
-        out.append(Btn(label[:10], cmd, False))
+        out.append(Btn(label[:10], data, False, btn_kind))
         if len(out) >= _SRC_LINKS_MAX:
             break
     return tuple(out)

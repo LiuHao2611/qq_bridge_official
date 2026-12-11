@@ -1281,17 +1281,94 @@ def _source_links(blocks, kind: str = "", missions=None) -> list[tuple[str, str]
     return out[:_MAX_LINKS]
 
 
+#: 部件名后缀（官方译名形如「史提托双枪 Prime 枪管」「布莱顿 Prime 枪托」）。
+#: 官网正文里这类词是蓝色链接、点进去是**所属整件武器/战甲**的 wiki 页，
+#: 所以这里也链到整件（`wk 史提托双枪 Prime`），不是部件本身。
+_PART_SUFFIXES = (
+    "枪管", "枪托", "枪机", "枪身", "弹匣", "握把", "握柄", "锤头", "刀刃", "刃部",
+    "弓身", "弓弦", "连接器", "护手", "握杆", "蓝图", "系统", "机体", "神经光元",
+    "上头", "下头", "外壳", "把手", "护罩", "核心", "枪口", "节",
+)
+#: `中纪 Z7 遗物 25.33% · 古纪 D…` → 取「中纪 Z7」
+_RELIC_TOKEN = re.compile(
+    r"(古纪|前纪|中纪|后纪|Lith|Meso|Neo|Axi)\s*([A-Z]{0,2}\d{1,2})", re.I)
+
+
+def _item_jump_links(blocks, kind: str, title: str = "") -> list[tuple[str, str]]:
+    """卡片里「别的物品」→ ``wk <名称>`` 跳转按钮（对应官网正文的蓝色物品链接）。
+
+    **只扫指定的表**，绝不泛扫表格单元格——实测泛扫会误命中
+    「毒素」（伤害类型）/「系统」（部件名碎片）这类，跳过去是错的卡：
+
+    * 表标题含「奖励」：第 2 列是奖励物品（遗物卡）。
+      部件名先按 :data:`_PART_SUFFIXES` 剥到整件，剥不出整件就跳过。
+    * 表标题含「部件获取」：第 2 列里带「XX 遗物」，提取遗物名直接跳遗物卡
+      （战甲/武器 → 遗物，正是玩家最需要的互跳）。
+    * 只收 ``build()`` 真能查到卡的名字（链不过去就不加，绝不生成死按钮）。
+    """
+    out: list[tuple[str, str]] = []
+
+    def add(name: str) -> None:
+        nm = str(name or "").strip()
+        if not nm or nm == title or len(nm) < 2:
+            return
+        if any(nm == cmd[3:] for _, cmd in out):
+            return
+        if _build_raw(nm):      # 必须真能出卡，否则就是死按钮
+            out.append((nm[:10], "wk " + nm))
+
+    for b in blocks or []:
+        ttl = str(b.get("title") or "")
+        if b.get("kind") != "table":
+            continue
+        rows = b.get("rows") or []
+        if "奖励" in ttl:
+            for r in rows:
+                if len(r) < 2:
+                    continue
+                nm = str(r[1]).strip()
+                add(nm)                                  # 本身是整件（如 Prime 蓝图）？
+                for suf in _PART_SUFFIXES:               # 否则剥到整件
+                    if nm.endswith(suf):
+                        add(nm[: -len(suf)].strip())
+                        break
+        elif "部件获取" in ttl:
+            for r in rows:
+                src = " ".join(str(c) for c in r[1:])
+                for m in _RELIC_TOKEN.finditer(src):
+                    add("%s %s" % (m.group(1), m.group(2).upper()))
+    return out[:4]
+
+
+_WIKI_SEARCH = "https://warframe.huijiwiki.com/index.php?search="
+
+
+def wiki_search_url(name: str) -> str:
+    """物品 → 灰机 wiki 搜索页链接（卡上的「官网」跳转按钮）。"""
+    from urllib.parse import quote
+    nm = str(name or "").strip()
+    return (_WIKI_SEARCH + quote(nm, safe="")) if nm else ""
+
+
 def build(word: str) -> dict | None:
     """通用物品解析（对外入口）：在 :func:`_build_raw` 结果上补「来源跳转按钮」。"""
     data = _build_raw(word)
     if not data:
         return None
     payload = data["mod"] if data.get("mod") else data
-    links = _source_links(payload.get("blocks") or [],
-                          str(data.get("kind") or payload.get("kind") or ""),
-                          payload.get("missions"))
+    _kind = str(data.get("kind") or payload.get("kind") or "")
+    _title = str(payload.get("title") or payload.get("zh") or data.get("title") or "")
+    links = _source_links(payload.get("blocks") or [], _kind, payload.get("missions"))
     if links:
         data["links"] = links
+    # 卡内「别的物品」→ wk 互跳（对应官网正文的蓝色物品链）
+    jumps = _item_jump_links(payload.get("blocks") or [], _kind, _title)
+    if jumps:
+        data["item_links"] = jumps
+    # 官网搜索跳转（每张卡一个，link 型按钮）
+    _url = wiki_search_url(_title)
+    if _url:
+        data["wiki_url"] = _url
     return data
 
 

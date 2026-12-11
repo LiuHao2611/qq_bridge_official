@@ -591,8 +591,43 @@ def test_17_source_link_keyboard_sentinel():
           str([b.cmd for b in got]))
     fake = kb.buttons_for("__src_links__|瞎编=这个口令不存在")
     check("假口令被丢弃（零编造）", fake == (), str(fake))
-    over = kb.buttons_for("__src_links__|裂隙=裂隙;灵化=灵化;仲裁=仲裁;信条=信条;科研=科研")
-    check("超上限截断到 4 个", len(over) == 4, str(len(over)))
+    # 上限已提到 9（三类合计：来源≤4 + 物品互跳≤4 + 官网 1），正好两行
+    over = kb.buttons_for("__src_links__|" + ";".join(
+        "cmd:b%d=%s" % (i, c) for i, c in enumerate(
+            ["裂隙", "灵化", "仲裁", "信条", "科研", "突击", "赏金", "入侵", "电波", "警报"])))
+    check("超上限截断到 9 个", len(over) == 9, str(len(over)))
+
+
+def test_18_item_jump_and_wiki_link():
+    """卡内物品互跳（官网蓝链）+ 官网搜索跳转（2026-12-11 用户新增两类按钮）。"""
+    # 遗物奖励是部件 → 跳所属整件（不是部件本身）
+    r = iw.build("Axi A1")
+    jumps = (r or {}).get("item_links") or []
+    cmds = [c for _, c in jumps]
+    check("遗物奖励跳整件武器", "wk 史提托双枪 Prime" in cmds, str(cmds))
+    # 战甲部件获取 → 跳遗物卡（玩家最需要的互跳）
+    a = iw.build("牢大p")
+    acmds = [c for _, c in ((a or {}).get("item_links") or [])]
+    check("战甲部件跳遗物", any(c.startswith("wk 中纪 ") for c in acmds), str(acmds))
+    # 每个互跳目标都必须真能出卡（不许死按钮）
+    dead = [c for w in ("Axi A1", "牢大p")
+            for _, c in ((iw.build(w) or {}).get("item_links") or [])
+            if not iw.build(c[3:])]
+    check("互跳目标全部可解析（无死按钮）", not dead, str(dead))
+    # 官网链接：每张卡都有，且是灰机 wiki 搜索页
+    for w in ("Axi A1", "托里德", "赋能辐照", "膛线"):
+        u = str((iw.build(w) or {}).get("wiki_url") or "")
+        check("官网链接存在:%s" % w, u.startswith("https://warframe.huijiwiki.com/"), u)
+    # 哨兵能解析三类按钮
+    from src.plugins.qq_bridge.channel import qq_keyboard as kb
+    btns = kb.buttons_for("__src_links__|cmd:科研=科研;wk:中纪 Z7=wk 中纪 Z7;"
+                          "link:官网=https://warframe.huijiwiki.com/x")
+    kinds = [b.kind for b in btns]
+    check("三类按钮并存", kinds == ["callback", "callback", "link"], str(kinds))
+    check("官网按钮是 link 型", btns[-1].kind == "link" and btns[-1].cmd.startswith("https://"))
+    # 伪造的 link（非 https）必须丢弃
+    bad = kb.buttons_for("__src_links__|link:假的=http://evil.example.com")
+    check("非 https 的 link 被丢弃", bad == (), str(bad))
 
 
 def _run_all() -> int:
