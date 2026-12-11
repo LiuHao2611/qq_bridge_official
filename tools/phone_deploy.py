@@ -82,6 +82,10 @@ ALLOWED_BINARY_DIRS = (
     # 2026-12-11 奸商下期预测卡：38 张从用户截图逐行裁切的真实物品图标，
     # 与预测数据夹具配套，缺一即整单回文本，属运行必需美术资产。
     "src/plugins/qq_bridge/game_tools/void_predict_icons/",
+    # 2026-12-11 赋能稀有度底板：4 张 512×512 PNG（Common/Uncommon/Rare/Legendary），
+    # 赋能真图标 = 底板 + DE 符文两层叠加（wiki 信息框就是这么显示的），缺底板时
+    # 卡片只有纯符文、和官方 wiki 视觉完全不同，属运行必需美术资产。
+    "src/plugins/qq_bridge/game_tools/arcane_plates/",
 )
 
 

@@ -1457,6 +1457,25 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
             if fname:
                 p = _icons.icon_cache_path(ref.get("image"), ref.get("en"))
                 icon_path = str(p) if p else None
+        # 赋能真图标 = 「稀有度底板 + 赋能符文」两层叠加（wiki 信息框就是这样）。
+        # DE 只给符文（ArcaneProjectionXX），缺金属底板时卡片和 wiki 完全不同
+        # ——2026-12-11 用户「图片拿错了」的根因。底板是本地资产，合成在内存里做，
+        # 不落盘（避免污染图标缓存、避免下次误当普通图标复用）。
+        plate = str(payload.get("plate") or "")
+        if icon_path and plate and os.path.isfile(plate):
+            from PIL import Image as _Img  # noqa: PLC0415
+            base = _Img.open(plate).convert("RGBA")
+            fg = _Img.open(icon_path).convert("RGBA")
+            if fg.size != base.size:
+                fg = fg.resize(base.size, _Img.LANCZOS)
+            base.alpha_composite(fg)
+            # 合成图写独立子目录：不混进图标缓存清单（_weapon_pairs 等按目录扫图，
+            # 合成图进去会被当成普通物品图标）。
+            mdir = os.path.join(os.path.dirname(icon_path), "_merged")
+            os.makedirs(mdir, exist_ok=True)
+            merged = os.path.join(mdir, os.path.basename(icon_path))
+            base.save(merged)
+            icon_path = merged
     except Exception as e:  # noqa: BLE001 — 没图不算错，记一条就走
         logger.info(f"gt_wiki_icon_skip: {type(e).__name__}: {e}")
     payload["icon_file"] = icon_path

@@ -63,6 +63,29 @@ _ARCANE_TYPE_ZH = {
     "arcane": "赋能",
 }
 
+#: 赋能稀有度 → 官方底板图（wiki 信息框里的金属外框，按稀有度分四档）。
+#: 中文/英文两种写法都收（数据里 rarity 有时是英文原值，显示时已转中文）。
+_ARCANE_RARITY = {
+    "普通": "Common", "common": "Common",
+    "罕见": "Uncommon", "uncommon": "Uncommon",
+    "稀有": "Rare", "rare": "Rare",
+    "传说": "Legendary", "legendary": "Legendary",
+}
+#: 底板图目录（随项目分发的本地资产，仅 4 张 512×512 PNG）。
+#: 放在**源码目录**而不是 ``data/``：data/ 是生产运行态目录，部署闸门硬禁推送，
+#: 放进 data/ 就无法随代码上线；这 4 张属于「运行必需的美术资产」，与
+#: doupo_item_icons / void_predict_icons 同类，按源码资产随包走。
+_ARCANE_PLATE_DIR = Path(__file__).resolve().parent / "arcane_plates"
+
+
+def _arcane_plate_path(tier: str) -> str | None:
+    """稀有度 → 底板图本地路径；档位未知或无图返回 None（卡片退化为只有符文）。"""
+    t = str(tier or "").strip()
+    if not t:
+        return None
+    p = _ARCANE_PLATE_DIR / ("Arcane%s.png" % t)
+    return str(p) if p.is_file() else None
+
 _TAG_RE = re.compile(r"<[^>]+>")
 _PH_RE = re.compile(r"\|[A-Z_0-9]+\|")
 #: 中文官方名里的间隔点：`终极·螺钉拐刃` / `圣洁·执法者` / `赋能·加速`。
@@ -583,6 +606,11 @@ def _arcane(word: str) -> dict | None:
         "stats": stats, "blocks": blocks,
         "icon": {"image": str(entry.get("imageName") or "") or None,
                  "en": name, "un": str(entry.get("uniqueName") or "") or None},
+        # 赋能真图标 = 「稀有度底板 + 赋能符文」两层叠加（wiki 就是这么显示的）。
+        # DE 只给符文（ArcaneProjectionXX），底板是官方参考卡的金属外框，
+        # 缺底板时卡片看着和 wiki 完全不同（2026-12-11 用户「图片拿错了」）。
+        "plate": _arcane_plate_path(str((_ARCANE_RARITY.get(
+            str(full.get("rarity") or "").strip(), "")) or "")),
     }
 
 

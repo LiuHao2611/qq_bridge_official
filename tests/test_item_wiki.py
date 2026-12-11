@@ -423,6 +423,27 @@ def test_13_arcane_source_and_icon():
           "%s vs %s" % (ia.get("image"), ib.get("image")))
     check("辐照与加速 uniqueName 不同", ia.get("un") != ib.get("un"))
 
+    # 稀有度底板：赋能真图标 = 底板 + 符文两层（wiki 信息框就这么显示）。
+    # 缺底板时卡片只有纯符文，和 wiki 视觉完全不同（用户「图片拿错了」根因）。
+    check("辐照底板=传说", (a.get("plate") or "").endswith("ArcaneLegendary.png"),
+          str(a.get("plate")))
+    check("加速底板=罕见", (b.get("plate") or "").endswith("ArcaneUncommon.png"),
+          str(b.get("plate")))
+    check("神盾底板=稀有",
+          ((iw.build("赋能神盾") or {}).get("plate") or "").endswith("ArcaneRare.png"))
+    check("底板文件真实存在", bool(a.get("plate")) and os.path.isfile(a["plate"]),
+          str(a.get("plate")))
+    # 四档底板必须齐全（缺一档会让该档赋能退回纯符文）
+    for tier in ("Common", "Uncommon", "Rare", "Legendary"):
+        # 底板放下 src 源码目录（不是 data/：生产数据目录部署闸门硬禁推送）
+        p = os.path.join(BASE, "game_tools", "arcane_plates",
+                         "Arcane%s.png" % tier)
+        check("底板资产存在:%s" % tier, os.path.isfile(p), p)
+    # 渲染层必须做「底板+符文」合成（源码契约，防只画符文的老行为回退）
+    src2 = open(os.path.join(BASE, "game_tools", "__init__.py"), encoding="utf-8").read()
+    check("渲染层有底板合成逻辑",
+          'payload.get("plate")' in src2 and "alpha_composite" in src2)
+
 
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()

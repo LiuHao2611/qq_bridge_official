@@ -125,3 +125,14 @@ src/plugins/qq_bridge/pic/templates/assets/doupo_fonts/doupo_pixel.ttf
 .tmp_ort/
 ocrfix.tgz
 t3.py
+
+# ===== 赋能稀有度底板：必需的**源码资产**，随代码交付 =====
+# 4 张 512×512 RGBA PNG（Common/Uncommon/Rare/Legendary），官方参考卡（灰机 wiki 信息框）
+# 的金属外框，是参考图资产不是截图。赋能真图标 = 底板 + DE 符文两层叠加，缺底板时
+# 卡片和官方 wiki 视觉完全不同（2026-12-11 用户「图片拿错了」的根因）。
+# 放 src/ 而不是 data/：data/ 是生产运行态目录、部署闸门硬禁推送。
+# 被根 `*.png` 命中，按子目录精确放行（与 doupo_item_icons 同一套惯例）。
+!src/plugins/qq_bridge/game_tools/arcane_plates/*.png
+
+# 运行态数据目录（plans/queue/reminders 等，随时被程序改写，绝不入库）
+src/data/
