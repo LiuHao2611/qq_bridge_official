@@ -404,15 +404,24 @@ def test_13_arcane_source_and_icon():
     check("act_zh 三条奖励档",
           mw.act_zh("Temporal Archimedea Arcane Rewards") == "深层科研·赋能奖励"
           and mw.act_zh("Temporal Archimedea Gold Rewards") == "深层科研·黄金奖励")
-    # 图标：DE 对该赋能只给 ArcaneProjectionXX 占位图，渲染层必须识别并跳过，
-    # 不能拿通用符号冒充真图标。守 _send_wiki_item 里的拦截分支（源码契约），
-    # 真拦截效果由渲染截图核对（右上角不再有纯色方块）。
+    # 图标：**DE 的 ArcaneProjectionXX 是各赋能真实的官方图标**（2026-12-11 与灰机
+    # wiki 逐像素比对：加速/辐照 mask 一致率 100%），不是通用占位图 —— 早期
+    # 「占位图」判断是错的，绝不能再加「跳过赋能图标」的拦截（否则赋能卡全无图）。
+    # 这里守护反面：源码里不得出现跳过赋能图标的逻辑。
     src = open(os.path.join(BASE, "game_tools", "__init__.py"), encoding="utf-8").read()
-    check("赋能占位图拦截分支存在",
-          'data.get("kind") or "") == "赋能"' in src
-          and "ArcaneProjection" in src
-          and "gt_wiki_icon_skip_arcane_placeholder" in src)
+    check("不得跳过赋能图标（ArcaneProjection 是真图标）",
+          "gt_wiki_icon_skip_arcane_placeholder" not in src)
     check("赋能名字官方确认", (d or {}).get("title") == "赋能·辐照")
+    check("赋能图标引用存在（imageName+uniqueName）",
+          bool((d or {}).get("icon", {}).get("image"))
+          and bool((d or {}).get("icon", {}).get("un")))
+    # 不同赋能必须是不同的图标文件 / 不同 DE uniqueName（防「全拿同一张」的错配）。
+    a = iw.build("赋能辐照") or {}
+    b = iw.build("赋能加速") or {}
+    ia, ib = (a.get("icon") or {}), (b.get("icon") or {})
+    check("辐照与加速图标文件不同", ia.get("image") != ib.get("image"),
+          "%s vs %s" % (ia.get("image"), ib.get("image")))
+    check("辐照与加速 uniqueName 不同", ia.get("un") != ib.get("un"))
 
 
 def _run_all() -> int:
