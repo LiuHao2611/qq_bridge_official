@@ -682,6 +682,30 @@ def test_19_no_misleading_no_source():
           not any(n.isascii() and n[:1].isupper() for n in part_names), str(part_names))
 
 
+def test_20_wiki_howto_coverage():
+    """wiki 入手方法库的覆盖率与质量（2026-12-11 「检查所有物品来源」）。"""
+    got = iw._wiki_howto()
+    check("wiki_howto 有足够条目", len(got) >= 100, str(len(got)))
+    # 不许混进"售价/制造总成本"这类非来源
+    bad = [k for k, v in got.items()
+           if ("总成本" in v or "价格出售" in v) and "研究" not in v and "商店" not in v]
+    check("无售价残留", not bad, str(bad[:6]))
+    # 不许带 wiki 列表符号
+    star = [k for k, v in got.items() if "*" in v or "#" in v]
+    check("无 wiki 标记残留", not star, str(star[:6]))
+    # 关键物品必须覆盖到真实来源（这些是用户点过名/最容易查错的）
+    for name, kw in (("Volt", ("实验室", "道场")), ("Banshee", ("道场", "实验室")),
+                     ("Wukong", ("实验室", "道场")), ("Amprex", ("实验室", "研究"))):
+        v = str(got.get(name, "") or "")
+        check("%s 来源含 %s" % (name, kw), any(k in v for k in kw), v[:60])
+    # 表里显示要截断（否则撑爆列宽）
+    d = iw.build("电男")
+    for b in (d or {}).get("blocks") or []:
+        if "部件获取" in str(b.get("title") or ""):
+            for r in (b.get("rows") or []):
+                check("来源列不超长", len(str(r[1])) <= 70, str(r[1])[:80])
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)

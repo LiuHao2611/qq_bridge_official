@@ -534,6 +534,9 @@ def _non_drop_source(entry: dict | None, name: str = "") -> str:
     """
     hw = str(_wiki_howto().get(str(name or "").strip(), "") or "").strip()
     if hw:
+        # 表格列宽有限：超长原文截断（完整内容点官网按钮看，别把卡片撑爆）
+        if len(hw) > 58:
+            hw = hw[:58].rstrip("，。；、 ") + "…"
         return "掉落表无记录 · " + hw
     return "掉落表无记录 · 详见官网"
 
