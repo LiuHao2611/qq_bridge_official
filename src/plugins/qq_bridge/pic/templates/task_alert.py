@@ -38,9 +38,8 @@ C_TEXT = "#2B3A4A"
 C_DIM = "#8A94A6"
 C_REMAIN = "#D35400"
 C_LINE = "#DCE3EC"
-C_ICON_BG = "#F1F6FB"     # 星球徽章浅底
 C_PLANET = "#8E9FB5"      # 星球图标取不到时的灰蓝回落
-PLANET_SZ = 76            # 放大后的星球徽章；明显大于裂隙卡的 26px
+PLANET_SZ = 104           # 右上角大星球；无背景，明显大于裂隙卡的 26px
 
 PAD = 24            # 页面外边距
 PAD_IN = 24         # 卡片内边距（内容安全区）
@@ -115,35 +114,18 @@ def build(t: Theme, task: dict | None = None, sub_id: str = "",
         ops.append((label, int(x), int(y_top), text, size, color, role))
         return _h(text, size, role)
 
-    # header：左小标签 + 右订阅 ID（两者都右/左锚定，不用空格凑）
+    # header：只保留左侧小标签；右上角让给大星球
     kick = "任务订阅 · 命中提醒"
     h_kick = emit("kick", CONTENT_LEFT, y, kick, FS_KICK, C_DIM)
-    sid_text = "ID " + sid if sid else ""
-    if sid_text:
-        h_sid = _h(sid_text, FS_KICK, "regular")
-        emit("sid", CONTENT_RIGHT - _w(sid_text, FS_KICK, "regular"),
-             y + (h_kick - h_sid) // 2, sid_text, FS_KICK, C_DIM)
     y += h_kick + GAP_M
 
-    # 主信息行：标题左、倒计时整组右锚定；标题按剩余空间截断，杜绝重叠
-    remain_tokens = [("距结束", FS_REMAIN_LABEL, C_DIM, "regular"),
-                     (remain, FS_REMAIN, C_REMAIN, "bold")]
-    remain_total = sum(_w(s, sz, r) for s, sz, _, r in remain_tokens) \
-        + GAP_S * (len(remain_tokens) - 1)
-    remain_x = CONTENT_RIGHT - remain_total
-    title_max = remain_x - CONTENT_LEFT - GAP_L
+    # 主标题：左侧标题，右上角大星球；标题按星球安全区截断，绝不重叠
+    icon_reserve = (PLANET_SZ + GAP_L) if planet_icon else 0
+    title_max = CONTENT_RIGHT - CONTENT_LEFT - icon_reserve - GAP_L
     title = _ellipsis(title, FS_TITLE, "bold", max(40, title_max))
     h_title = _h(title, FS_TITLE, "bold")
-    h_remain = max(_h(s, sz, r) for s, sz, _, r in remain_tokens)
-    row_h = max(h_title, h_remain)
-    emit("title", CONTENT_LEFT, y + (row_h - h_title) // 2,
-         title, FS_TITLE, C_TITLE, "bold")
-    cx = remain_x
-    for i, (s, sz, color, role) in enumerate(remain_tokens):
-        hh = _h(s, sz, role)
-        emit("remain:%d" % i, cx, y + (row_h - hh) // 2, s, sz, color, role)
-        cx += _w(s, sz, role) + GAP_S
-    y += row_h + GAP_S
+    emit("title", CONTENT_LEFT, y, title, FS_TITLE, C_TITLE, "bold")
+    y += h_title + GAP_S
 
     # 副标题：纪元 / 模式 显式 token 混排（不用空格凑间距）
     sub_tokens = []
@@ -160,17 +142,25 @@ def build(t: Theme, task: dict | None = None, sub_id: str = "",
             hh = _h(s, sz, role)
             emit("sub:%d" % i, cx, y + (h_sub - hh) // 2, s, sz, color, role)
             cx += _w(s, sz, role) + GAP_S
-        y += h_sub + GAP_L
+        y += h_sub + GAP_S
+
+    # 倒计时（日期）从右上挪下来：副标题下单独一行，左对齐
+    remain_tokens = [("距结束", FS_REMAIN_LABEL, C_DIM, "regular"),
+                     (remain, FS_REMAIN, C_REMAIN, "bold")]
+    h_remain = max(_h(s, sz, r) for s, sz, _, r in remain_tokens)
+    cx = CONTENT_LEFT
+    for i, (s, sz, color, role) in enumerate(remain_tokens):
+        hh = _h(s, sz, role)
+        emit("remain:%d" % i, cx, y + (h_remain - hh) // 2, s, sz, color, role)
+        cx += _w(s, sz, role) + GAP_S
+    y += h_remain + GAP_L
 
     rules.append(y)
     y += GAP_L
 
-    # 信息行：固定标签列 / 值列，同列起点全卡不变。
-    # 右侧给星球徽章留出安全区；图标越大，值列越早截断，绝不压字。
+    # 信息行：固定标签列 / 值列；没有右侧徽章占位，值列可用满宽
     info = [("节点", node), ("星球", planet), ("派系", faction)]
-    info_top = y
-    reserve = (PLANET_SZ + GAP_L) if planet_icon else 0
-    value_max = max(40, CONTENT_RIGHT - VALUE_X - reserve)
+    value_max = max(40, CONTENT_RIGHT - VALUE_X)
     for i, (label, value) in enumerate(info):
         h_lab = _h(label, FS_LABEL, "regular")
         val = _ellipsis(value, FS_VALUE, "regular", value_max)
@@ -216,19 +206,15 @@ def build(t: Theme, task: dict | None = None, sub_id: str = "",
         if boxes is not None:
             boxes.append((label, x, y_top, x + w, y_top + hh))
 
-    # 星球徽章：放在信息区右侧，放大到 76px，不与三行值列抢位。
+    # 星球放右上、无背景：只贴真实星球图；贴图失败才留一个灰蓝圆点占位。
     if planet_icon:
-        cx = CONTENT_RIGHT - PLANET_SZ // 2 - 4
-        cy = (info_top + info_bottom) // 2
-        r = PLANET_SZ // 2 + 6
-        c.ellipse((cx - r, cy - r, cx + r, cy + r), fill=C_ICON_BG,
-                  outline=C_LINE, width=1)
-        if not paste_icon(c, planet_icon, cx, cy, PLANET_SZ - 10,
+        cx = CONTENT_RIGHT - PLANET_SZ // 2 - 2
+        cy = CARD_TOP + PAD_IN + PLANET_SZ // 2 - 2
+        if not paste_icon(c, planet_icon, cx, cy, PLANET_SZ,
                           crop=planet_crop(planet_en)):
-            # 下载/缓存失败也要有稳定的视觉占位，不留空洞
-            rr = (PLANET_SZ - 10) // 2
-            c.ellipse((cx - rr, cy - rr, cx + rr, cy + rr),
-                      fill=C_PLANET)
+            rr = PLANET_SZ // 2
+            c.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=C_PLANET)
         if boxes is not None:
-            boxes.append(("planet_icon", cx - r, cy - r, cx + r, cy + r))
+            rr = PLANET_SZ // 2
+            boxes.append(("planet_icon", cx - rr, cy - rr, cx + rr, cy + rr))
     return c
