@@ -2080,6 +2080,18 @@ _SUB_ADD_WORDS = ("订阅", "订阅任务", "关注任务", "蹲任务")
 _SUB_DEL_WORDS = ("取消订阅", "退订", "取消关注")
 _SUB_LIST_WORDS = ("订阅列表", "我的订阅", "查看订阅", "任务订阅列表")
 
+#: 订阅失败时统一追加的帮助；用户 2026-12-12 要求「失败提示结尾给口令示例，
+#: 并说明哪些参数可以不加」，避免只看到一句「没认出」。
+_TASK_SUB_HELP = (
+    "订阅口令：订阅 [模式] [纪元] [任务] [派系] [星球]\n"
+    "示例：订阅 钢铁裂隙 后纪 生存\n"
+    "示例：订阅 普通裂隙 古纪 歼灭 火星\n"
+    "可省略：模式（不写=普通/钢铁都监控）、纪元/任务/派系/星球（不写=不限）、"
+    "地图（不写=不限地图）。至少写 1 个条件；条件之间空格可省，"
+    "如「古纪歼灭」。\n"
+    "其他：订阅列表 / 取消订阅 <订阅号|全部>"
+)
+
 
 def _task_sub_intent(cmd: str, arg: str) -> tuple[str, str] | None:
     """识别订阅意图，兼容 #wf 订阅 / 裸口令 / 动词粘连参数三种写法。"""
@@ -2179,7 +2191,7 @@ async def _handle_task_sub(bot: Bot, event: MessageEvent,
                 lines.append("取消：取消订阅 <订阅号>｜清空：取消订阅 全部")
                 msg = "\n".join(lines)
     except TaskSubscribeError as e:
-        msg = "订阅失败：%s" % e
+        msg = "订阅失败：%s\n\n%s" % (e, _TASK_SUB_HELP)
     except Exception as e:  # noqa: BLE001 — 显式报错，绝不静默
         logger.warning(f"gt_task_sub_failed: {type(e).__name__}: {e}")
         _flog.warning(_jlog("gt_task_sub_failed", err=type(e).__name__,

@@ -197,6 +197,14 @@ def test_task_sub_intent(cmd, arg, expect):
     assert (got[0] if got else None) == expect
 
 
+def test_failure_help_has_examples_and_optional_params():
+    from src.plugins.qq_bridge.game_tools import _TASK_SUB_HELP
+    assert "订阅口令" in _TASK_SUB_HELP
+    assert "示例" in _TASK_SUB_HELP
+    assert "可省略" in _TASK_SUB_HELP
+    assert "订阅列表" in _TASK_SUB_HELP and "取消订阅" in _TASK_SUB_HELP
+
+
 def test_natural_cmds_allow_subscription_in_ai_mode():
     from src.plugins.qq_bridge.game_tools import is_game_command
     assert is_game_command("订阅 钢铁裂隙 后纪 生存")
