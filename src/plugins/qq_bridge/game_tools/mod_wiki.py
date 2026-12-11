@@ -97,6 +97,61 @@ _OBJECTIVE_ZH = {
 _SP_SUFFIX = " (Steel Path)"
 _SP_ZH = "（钢铁）"
 
+#: 官方语言表里查不到的少量敌人/节点/精炼状态中文（游戏内确认译名，不硬译）。
+#: 只写有把握的；其余原样保留英文，由 zh_text() 兜底查官方 dict.zh.json。
+_EXTRA_ZH = {
+    # 中断任务爆破型敌人（dict.zh.json key = /Enemies/Disruption{Boiler,Charger,Juggernaut}Name）
+    "Demolisher Boiler": "爆破型痈裂者", "Demolisher Charger": "爆破型执法员",
+    "Demolisher Juggernaut": "爆破型巨兽",
+    # 常见节点名（官方语言表无短条目，玩家/中文客户端通用译名）
+    "Fossa": "福萨", "Seimeni": "塞梅尼", "Cetus": "希图斯",
+    # 遗物精炼等级（游戏内通用译名）
+    "Intact": "完好", "Exceptional": "优良", "Flawless": "无瑕", "Radiant": "璀璨",
+}
+
+#: 官方 dict.zh.json 的 key 前缀——zh_text() 按这些拼 key 逐个查，只认含中文的值。
+_ZH_KEY_PREFIXES = (
+    "/Lotus/Language/Locations/", "/Lotus/Language/Locations/Extra/",
+    "/Lotus/Language/Enemies/", "/Lotus/Language/Game/",
+    "/Lotus/Language/Menu/CraftingComponent_", "/Lotus/Language/Items/",
+)
+_ZH_KEY_SUFFIXES = ("", "Name", "Hub", "DisplayName")
+
+
+@lru_cache(maxsize=4096)
+def zh_text(name: str) -> str:
+    """把官方数据里的英文（敌人 / 节点 / 部件 / 遗物）翻成官方中文。
+
+    优先用 DE 官方语言表 ``dict.zh.json``（拼 key、只认含中文的值，避免把英文
+    值当译名返回）；表里没有的用 :data:`_EXTRA_ZH` 人工白名单兜底；两者都没有
+    就原样返回英文——绝不音译硬造，符合「拿不准保留原文」口径。
+
+    与 planet_zh/mode_zh/objective_zh 分工：那三个是「已知类别的语义翻译」，
+    本函数是「任意英文短语的通用查表兜底」，供来源表 / 部件名 / 遗物精炼复用。
+    """
+    n = str(name or "").strip()
+    if not n:
+        return n
+    if n in _EXTRA_ZH:
+        return _EXTRA_ZH[n]
+    flat = re.sub(r"[\s\-]", "", n)
+    lower = n.lower()
+    d = _dict_zh()
+    for prefix in _ZH_KEY_PREFIXES:
+        for suffix in _ZH_KEY_SUFFIXES:
+            v = d.get(prefix + flat + suffix)
+            if v and re.search(r"[一-鿿]", str(v)) and len(str(v)) <= 24:
+                return str(v)
+    # Blueprint 这类组合词：末段单独查（Akstiletto Prime Barrel 已整词命中，
+    # 这里只兜「Nikana Prime Blueprint」等整词没记录的）
+    if lower.endswith("blueprint"):
+        stem = n[: -len("blueprint")].strip()
+        zh = zh_text(stem)
+        if zh != stem:
+            return zh + " 蓝图"
+    return n
+
+
 _POLARITY_NAME = {
     "madurai": "Madurai", "naramon": "Naramon", "vazarin": "Vazarin",
     "zenurik": "Zenurik", "umbra": "Umbra", "unairu": "Unairu",

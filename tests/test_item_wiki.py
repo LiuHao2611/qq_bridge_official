@@ -321,6 +321,53 @@ def test_09_offline_only():
     check("有本地数据根", "warframe_items" in src)
 
 
+def test_10_zh_sources():
+    """中文来源：官方掉落表的英文地点 / 敌人 / 部件 / 精炼翻成官方中文（2026-12-11）。"""
+    # 通用官方语言表查询：地名、敌人、部件、精炼均由 DE dict.zh.json / 白名单翻出
+    check("zh_text 地点 Cetus→希图斯", mw.zh_text("Cetus") == "希图斯")
+    check("zh_text 节点 Fossa→福萨", mw.zh_text("Fossa") == "福萨")
+    check("zh_text 敌人 Demolisher Juggernaut→爆破型巨兽",
+          mw.zh_text("Demolisher Juggernaut") == "爆破型巨兽")
+    check("zh_text 部件 FuraxWraithLeftGauntlet→中文",
+          "左拳套" in mw.zh_text("FuraxWraithLeftGauntlet"))
+    check("zh_text 精炼 Radiant→璀璨", mw.zh_text("Radiant") == "璀璨")
+    check("zh_text 查不到保留英文（不硬译）",
+          mw.zh_text("Demolisher Thrasher") == "Demolisher Thrasher")
+
+    # 武器部件表：翻成中文且剥掉武器名前缀（88px 列放不下完整译名）
+    d = iw.build("弗拉克斯·亡魂")
+    tab = _table(d, "部件获取")
+    rows = tab["rows"] if tab else []
+    check("部件中文且无武器名前缀",
+          any(r[0] == "左拳套" for r in rows), str(rows[:3]))
+    check("部件来源地点中文",
+          any("希图斯，地球" in r[1] for r in rows), str(rows[:3]))
+
+    # Rhino 卡的节点来源：Fossa→福萨
+    d2 = iw.build("Rhino")
+    t2 = _table(d2, "部件获取")
+    check("Rhino 来源 Fossa→福萨",
+          any("福萨，金星" in r[1] for r in (t2["rows"] if t2 else [])),
+          str((t2 or {}).get("rows")))
+
+    # 遗物掉落来源：Axi A10 Relic (Radiant) → 后纪 A10 遗物（璀璨）
+    check("遗物来源中文",
+          iw._relic_label("Axi A10 Relic (Radiant)") == "后纪 A10 遗物（璀璨）",
+          iw._relic_label("Axi A10 Relic (Radiant)"))
+    check("非遗物地点原样返回", iw._relic_label("Earth/Cetus") == "Earth/Cetus")
+
+
+def test_11_zh_inverted_name():
+    """中文倒装名：玩家打「亡魂弗拉克斯」= 官方「弗拉克斯·亡魂」（2026-12-11）。"""
+    d = iw.build("亡魂弗拉克斯")
+    check("倒装名出卡", bool(d))
+    check("倒装名归一到官方译名", (d or {}).get("title") == "弗拉克斯·亡魂")
+    check("正装名仍可查", (iw.build("弗拉克斯·亡魂") or {}).get("title") == "弗拉克斯·亡魂")
+    check("倒装不误伤聊天", iw.build("亡魂") is None)
+    check("倒装后缀只登记明确的词",
+          "亡魂" in iw._CN_SUFFIX_WORDS and "双枪" not in iw._CN_SUFFIX_WORDS)
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)

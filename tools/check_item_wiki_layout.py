@@ -224,10 +224,14 @@ def check_data(iw, d: dict) -> list[str]:
                 continue
             if not 0 < f <= 100:
                 errs.append("来源几率越界: %s = %s" % (r[1], v))
-        # 来源必须真的能在扁平掉落表里查到（不许凭空造条目）
+        # 来源必须真的能在扁平掉落表里查到（不许凭空造条目）。
+        # 查表用 icon.en（原始英文名），不用 title——2026-12-11 起 title 会翻成
+        # 官方中文（Akstiletto Prime Barrel → 史提托双枪 Prime 枪管），而
+        # _drop_index 的键是英文原名，拿中文 title 查会误报。
         idx = iw._drop_index()
-        if str(d.get("title")) not in idx:
-            errs.append("特殊物品不在官方掉落表里: %s" % d.get("title"))
+        lookup = str((d.get("icon") or {}).get("en") or d.get("title") or "")
+        if lookup not in idx:
+            errs.append("特殊物品不在官方掉落表里: %s" % lookup)
 
     else:
         errs.append("未知物品类型: %r" % kind)

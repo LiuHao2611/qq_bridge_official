@@ -81,6 +81,11 @@ def _wkey(s) -> str:
 #: ``tests/test_item_wiki.py::test_07f_disposition`` 盯住两边必须相等。
 RIVEN_DISPOSITION = 1.2
 
+#: 中文武器名里「玩家会前置说、官方名却在末尾」的后缀词（Wraith=亡魂等）。
+#: 只登记语义明确、不会误伤普通聊天的词；_weapon_hit 用它做倒装重排兜底。
+#: 例：官方「弗拉克斯·亡魂」，玩家打「亡魂弗拉克斯」。
+_CN_SUFFIX_WORDS = ("亡魂", "prime")
+
 
 def _read_json(name: str):
     with (_DATA_DIR / name).open("r", encoding="utf-8") as f:
@@ -303,11 +308,38 @@ def _pct(v, digits: int = 2) -> str:
         return "—"
 
 
+_RELIC_PLACE_RE = re.compile(
+    r"^(Lith|Meso|Neo|Axi)\s+([A-Z]\d+)\s+Relic(?:\s*\(([^)]+)\))?$", re.I)
+#: 遗物稀有度/精炼（游戏内通用译名；_RARITY_ZH 已含 rarity，这里补精炼）
+_REFINEMENT_ZH = {"Intact": "完好", "Exceptional": "优良",
+                  "Flawless": "无瑕", "Radiant": "璀璨"}
+
+
+def _relic_label(where: str) -> str:
+    """遗物掉落地点名 → 中文（``Axi A10 Relic (Radiant)`` → ``后纪 A10 遗物（璀璨）``）。
+
+    官方数据里的遗物来源是英文短语，``objective_zh`` / ``zh_text`` 都翻不动；
+    这里识别「纪元 + 编号 + Relic + 精炼」格式，复用本模块既有的 :data:`_ERA_ZH`
+    与确认过的精炼译名。不是遗物格式就原样返回（不硬译）。
+    """
+    m = _RELIC_PLACE_RE.match(str(where or "").strip())
+    if not m:
+        return str(where or "")
+    era, code, refine = m.group(1), m.group(2), m.group(3)
+    label = "%s %s 遗物" % (_ERA_ZH.get(era, era), code)
+    if refine:
+        label += "（%s）" % _REFINEMENT_ZH.get(refine.strip(), mw.zh_text(refine.strip()))
+    return label
+
+
 def _loc_label(kind: str, where: str, node: str, with_mode: bool = True) -> tuple[str, str]:
     """location → (类型, 来源显示名)。"""
     if kind == "node":
         node_name, mode = mw._split_node(node)
-        label = "%s，%s" % (node_name, mw.planet_zh(where))
+        # 节点名官方语言表多无短条目，zh_text 兜底查表 / 白名单（Cetus→希图斯、
+        # Fossa→福萨），翻不到保留英文原样（不硬译）。
+        node_zh = mw.zh_text(node_name)
+        label = "%s，%s" % (node_zh, mw.planet_zh(where))
         if mode and with_mode:
             zh = mw.mode_zh(mode)
             # 已确认的短模式才展示；赏金档位那类「Level 100 - 100 Orb Vallis Bounty」
@@ -317,12 +349,21 @@ def _loc_label(kind: str, where: str, node: str, with_mode: bool = True) -> tupl
         return "节点", label
     base = re.sub(r"\s*\([^)]+\)\s*$", "", where).strip()
     if where in mw._enemy_names() or base in mw._enemy_names():
-        label = base or where
+        label = mw.zh_text(base or where)
         m = re.search(r"\(([^)]+)\)\s*$", where)
         if m and m.group(1).strip() in mw._MODE_ZH:
             label += "（%s）" % mw.mode_zh(m.group(1).strip())
         return "敌人", label
-    return "活动", mw.objective_zh(where)
+    # 活动 / 遗物名：遗物掉落地点先按「纪元+编号+精炼」翻成中文；否则
+    # objective_zh 翻确认过的活动名，翻不动的再逐词查官方表 + 白名单。
+    relic = _relic_label(where)
+    if relic != where:
+        return "遗物", relic
+    act = mw.objective_zh(where)
+    if act == where:
+        parts = re.split(r"\s+", where)
+        act = " ".join(mw.zh_text(p) for p in parts)
+    return "活动", act
 
 
 def _source_rows(drops, limit: int = 12, with_mode: bool = True) -> list[dict]:
@@ -349,18 +390,30 @@ def _source_rows(drops, limit: int = 12, with_mode: bool = True) -> list[dict]:
     return rows[:limit]
 
 
-def _component_rows(comps) -> list[list[str]]:
+def _component_rows(comps, weapon_zh: str = "") -> list[list[str]]:
     """部件 → 来源（取每个部件前 3 处，几率降序）。
 
     只取 ``/Recipes/`` 下的真部件；``components`` 里还混着建造材料
     （``/MiscItems/OrokinCell`` 这类），它们没有掉落表、也不是「部件」。
+
+    ``weapon_zh`` 是本卡武器/战甲的中文名：官方部件译名自带武器名前缀
+    （「弗拉克斯·亡魂 左拳套」），而卡片标题已有武器名，列内重复既冗余又会
+    被 88px 部件列截断成省略号，故在此剥掉「武器名 + 空格」只留部件段。
     """
     rows = []
     for c in comps or []:
         if "/Recipes/" not in str(c.get("uniqueName") or ""):
             continue
         cname = str(c.get("name") or "")
-        zh = _COMPONENT_ZH.get(cname.lower(), cname)
+        # 官方中文优先：用 uniqueName 末段（如 FuraxWraithLeftGauntlet）拼 DE
+        # 语言表 key，能翻出「弗拉克斯·亡魂 左拳套」这类带武器名的完整部件名；
+        # 翻不到再退回通用部件词表（blueprint→蓝图…），最后保留英文原名。
+        tail = str(c.get("uniqueName") or "").rstrip("/").split("/")[-1]
+        zh = mw.zh_text(tail)
+        if zh == tail:
+            zh = _COMPONENT_ZH.get(cname.lower(), cname)
+        elif weapon_zh and zh.startswith(weapon_zh + " "):
+            zh = zh[len(weapon_zh) + 1:]
         drops = c.get("drops") or []
         srcs = _source_rows(drops, limit=3, with_mode=False)
         if srcs:
@@ -436,7 +489,7 @@ def _warframe(word: str) -> dict | None:
         blocks.append({
             "kind": "table", "title": "部件获取",
             "cols": [("部件", 88), ("来源（官方掉落表）", 0)],
-            "rows": _component_rows(comps), "wrap": 1,
+            "rows": _component_rows(comps, str((full.get("zh") or ""))), "wrap": 1,
             "empty": "官方掉落表里没有该战甲的部件记录",
         })
     return {
@@ -553,6 +606,16 @@ def _weapon_hit(word: str) -> tuple[str, dict] | None:
         hit = _weapons().get(_wkey(en))
         if hit:
             return hit
+    # 中文倒装：玩家常把官方名的后缀词说在前面（「亡魂弗拉克斯」= 官方
+    # 「弗拉克斯·亡魂」/ Furax Wraith）。把已知后缀词从开头移到末尾再查一次，
+    # 只重排明确登记的后缀词，不做任意字符排列（防误伤聊天）。
+    for suf in _CN_SUFFIX_WORDS:
+        if key.startswith(suf) and len(key) > len(suf):
+            alt_key = key[len(suf):] + suf
+            for en in _zh_en().get(alt_key, ()):
+                hit = _weapons().get(_wkey(en))
+                if hit:
+                    return hit
     return None
 
 
@@ -603,7 +666,7 @@ def _weapon(word: str) -> dict | None:
         blocks.append({
             "kind": "table", "title": "部件获取",
             "cols": [("部件", 88), ("来源（官方掉落表）", 0)],
-            "rows": _component_rows(comps), "wrap": 1,
+            "rows": _component_rows(comps, zh_name), "wrap": 1,
             "empty": "官方掉落表里没有该武器的部件记录",
         })
     sub_parts = ([name] if zh_name else []) + [cat, str(entry.get("type") or "")]
@@ -786,8 +849,11 @@ def _special(word: str) -> dict | None:
     from collections import Counter
     rarities = {r[1] for r in entries if r[1]}
     rarity = Counter(r[1] for r in entries if r[1]).most_common(1)
+    # 物品名官方中文（Akstiletto Prime Barrel → 史提托双枪 Prime 枪管）；
+    # 官方表没有的原样保留英文，不硬译。
+    name_zh = mw.zh_text(re.sub(r"[\s\-]", "", name))
     stats = [
-        ("名称", name),
+        ("名称", name_zh),
         ("稀有度", _RARITY_ZH.get(rarity[0][0], rarity[0][0])
          if rarity and len(rarities) == 1 else "—"),
         ("掉落条目", str(len(entries))),
@@ -800,13 +866,13 @@ def _special(word: str) -> dict | None:
         blocks.append({
             "kind": "table", "title": "敌人掉落（官方掉落表）",
             "cols": [("敌人", 0), ("物品几率", 78), ("期望击杀", 78)],
-            "rows": [[e["name"], _pct(e["item"] / 100.0), "%d" % round(e["kill"])]
-                     for e in enemies[:10]],
+            "rows": [[mw.zh_text(e["name"]), _pct(e["item"] / 100.0),
+                      "%d" % round(e["kill"])] for e in enemies[:10]],
             "wrap": 0, "empty": "",
         })
     return {
         "card": CARD_TITLE, "kind": "特殊物品",
-        "title": name, "sub": "特殊物品 · 官方掉落表",
+        "title": name_zh, "sub": "特殊物品 · 官方掉落表",
         "badge": "", "stats": stats, "blocks": blocks,
         "icon": {"image": None, "en": name, "un": None},
     }
