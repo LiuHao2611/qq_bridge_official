@@ -1400,6 +1400,50 @@ async def _send_incarnon(bot: Bot, event: MessageEvent) -> None:
     await _send_guide(bot, event, title, txt)
 
 
+async def _send_void_trader(bot: Bot, event: MessageEvent) -> None:
+    """奸商口令：没来=纯文本；来了=官方当前货单卡（真实图标，缺图回文本）。
+
+    2026-12-11 用户定案：第三方预测卡的「预测期数/上次日期/间隔/概率」不是
+    官方数据，不得冒充。没营业时连卡片都不出，避免群聊刷屏。
+    """
+    from . import void_trader as _vt  # noqa: PLC0415
+    from .. import pic as pic_mod  # noqa: PLC0415
+    from ..media import send_pic  # noqa: PLC0415
+
+    try:
+        st = await _vt.status()
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"gt_void_trader_status_failed: {type(e).__name__}: {e}")
+        await bot.send(event, "虚空商人（奸商）数据暂时没拉到，稍后再试～")
+        return
+    if _vt.reply_kind(st) != "card":
+        _flog.info(_jlog("gt_void_trader_inactive_text"))
+        await bot.send(event, st["text"])
+        return
+
+    try:
+        data = await _vt.card_data(st)
+        if not data:
+            raise ValueError("营业货单或真实图标未同步")
+        ctx = {
+            "user_id": getattr(event, "user_id", 0),
+            "group_id": getattr(event, "group_id", 0),
+            "channel": getattr(event, "channel", "napcat"),
+        }
+        _t0 = asyncio.get_running_loop().time()
+        png = await asyncio.wait_for(
+            pic_mod.render("void_trader", theme_name=None, card=_vt.CARD_TITLE,
+                           data=data), timeout=20.0)
+        _flog.info(_jlog("gt_render_done", kind="void_trader",
+                         elapsed="%.2f" % (asyncio.get_running_loop().time() - _t0)))
+        await asyncio.wait_for(send_pic(ctx, png), timeout=60.0)
+        _flog.info(_jlog("gt_void_trader_card_sent", items=len(data["items"])))
+        return
+    except Exception as e:  # noqa: BLE001 — 出图失败必须显式文本兜底
+        logger.warning(f"gt_void_trader_card_failed: {type(e).__name__}: {e}")
+        await bot.send(event, st["text"] + "\n货单图标还没同步，稍后再试～")
+
+
 async def _send_alerts(bot: Bot, event: MessageEvent) -> None:
     """警报任务专属卡：pic 模板 alerts（Rabbit 版式：派系胶囊+节点+倒计时胶囊+奖励/现金）→ guide 降级。"""
     from .. import pic as pic_mod
@@ -2521,6 +2565,11 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
             if _mode in ("doupo", "xiuxian"):
                 _flog.info(_jlog("gt_help_yield_to_game", mode=_mode))
                 return
+
+        # 奸商（2026-12-11）：没来纯文本 / 来了官方货单卡，绝不走 guide 兜底
+        if cmd in ("奸商", "虚空商人"):
+            await _send_void_trader(bot, event)
+            return
 
         # 菜单卡（2026-12-02）：「菜单」不再回 60+ 行纯文本 HELP 瀑布，改发双列网格
         # 图片卡（AI创作/群聊小游戏/二游攻略/星际战甲/任务与图库/其它）。

@@ -1,0 +1,175 @@
+# -*- coding: utf-8 -*-
+"""奸商口令：容量与行为守门。
+
+守的是用户感受得到的行为：
+  1. 没营业只回文本，绝不出卡；
+  2. 营业卡只含官方当前货单字段（名/图标/价格），不混入第三方预测；
+  3. 图标缺失不画占位，整单降级文本；
+  4. 口令表保持「奸商 / 虚空商人」不变。
+"""
+from __future__ import annotations
+
+import asyncio
+import io
+import sys
+from pathlib import Path
+
+import pytest
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src" / "plugins"))
+
+from qq_bridge.game_tools import void_trader as vt  # noqa: E402
+import qq_bridge.game_tools as gt  # noqa: E402
+from qq_bridge.pic.templates import void_trader as tpl  # noqa: E402
+
+
+def _png(seed: int = 0) -> bytes:
+    im = Image.new("RGBA", (32, 32), (seed * 30 % 255, 80, 160, 255))
+    b = io.BytesIO()
+    im.save(b, format="PNG")
+    return b.getvalue()
+
+
+def _data(n: int = 3, missing_icon: bool = False) -> dict:
+    items = []
+    for i in range(n):
+        items.append({
+            "name": "测试物品%d" % i,
+            "category": "MOD" if i % 2 == 0 else "其他",
+            "credits": 1000 * (i + 1),
+            "ducats": 10 * (i + 1),
+            "icon": None if (missing_icon and i == 0) else _png(i),
+        })
+    return {"title": "Baro Ki'Teer", "location": "水神中继站", "remain": "1天",
+            "items": items, "counts": {}, "source": "官方数据"}
+
+
+class _Bot:
+    def __init__(self):
+        self.sent = []
+        self.calls = []
+
+    async def send(self, event, text, **kw):
+        self.sent.append(str(text))
+        return {"message_id": 1}
+
+    async def call_api(self, name, **kw):
+        self.calls.append((name, kw))
+        return None
+
+
+def test_01_reply_kind_only_active_goes_card():
+    assert vt.reply_kind({"active": True}) == "card"
+    assert vt.reply_kind({"active": False}) == "text"
+    assert vt.reply_kind(None) == "text"
+
+
+def test_02_inactive_status_text_has_no_card_marker(monkeypatch):
+    async def fake_worldstate():
+        return {"voidtraders": {"data": [{
+            "name": "Baro Ki'Teer", "location": "Mercury/Larunda Relay",
+            "start": 2000000000, "end": 2000000100, "active": False,
+        }]}}
+
+    monkeypatch.setattr(vt._wf, "_worldstate", fake_worldstate)
+    monkeypatch.setattr(vt._wf, "_now", lambda: 1000)
+    st = asyncio.run(vt.status())
+    assert st["active"] is False
+    assert "还没来" in st["text"]
+    assert "@" not in st["text"]
+
+
+def test_03_inactive_handler_sends_text_only(monkeypatch):
+    bot = _Bot()
+
+    async def fake_status():
+        return {"active": False, "text": "还没来"}
+
+    monkeypatch.setattr(vt, "status", fake_status)
+    seen = []
+    monkeypatch.setattr(gt, "_send_guide",
+                        lambda *a, **kw: seen.append("card"))
+    asyncio.run(gt._send_void_trader(bot, object()))
+    assert bot.sent == ["还没来"]
+    assert not seen
+    assert bot.calls == []
+
+
+def test_04_card_data_requires_active(monkeypatch):
+    monkeypatch.setattr(vt, "status", lambda: {"active": False})
+    assert asyncio.run(vt.card_data({"active": False})) is None
+
+
+def test_05_card_data_uses_wfwiki_inventory(monkeypatch):
+    st = {"active": True, "name": "Baro Ki'Teer", "location": "水神中继站",
+          "end": 2000000100}
+    html = "<html></html>"
+    payload = {"voidTrader": {"active": True, "inventory": [
+        {"name": "火焰装填 Prime", "ducats": 350, "credits": 175000,
+         "icon": "/images/worldstate-items/A.png"},
+        {"name": "库娃守护面罩", "ducats": 500, "credits": 200000,
+         "icon": "https://content.warframe.com/x.png"},
+    ]}}
+
+    async def fake_html():
+        return html
+
+    monkeypatch.setattr(vt._wf, "_wfwiki_html", fake_html)
+    monkeypatch.setattr(vt._wf, "_wfwiki_payload", lambda _h: payload)
+    monkeypatch.setattr(vt._wf, "_now", lambda: 1000)
+
+    async def fake_icon(url):
+        return _png(len(url))
+
+    monkeypatch.setattr(vt, "_icon_bytes", fake_icon)
+    data = asyncio.run(vt.card_data(st))
+    assert data is not None
+    assert len(data["items"]) == 2
+    assert [i["name"] for i in data["items"]] == ["火焰装填 Prime", "库娃守护面罩"]
+    assert data["items"][0]["category"] == "MOD"
+    assert data["items"][1]["category"] == "外观"
+    assert all(i["icon"] for i in data["items"])
+    assert all(i["ducats"] > 0 and i["credits"] > 0 for i in data["items"])
+
+
+def test_06_missing_icon_kills_whole_card(monkeypatch):
+    st = {"active": True, "name": "Baro", "location": "水神中继站", "end": 1}
+    payload = {"voidTrader": {"inventory": [
+        {"name": "A", "ducats": 1, "credits": 1, "icon": "a"},
+        {"name": "B", "ducats": 1, "credits": 1, "icon": "b"},
+    ]}}
+
+    async def fake_html():
+        return "x"
+
+    async def fake_icon(url):
+        return _png(1) if url == "a" else None
+
+    monkeypatch.setattr(vt._wf, "_wfwiki_html", fake_html)
+    monkeypatch.setattr(vt._wf, "_wfwiki_payload", lambda _h: payload)
+    monkeypatch.setattr(vt, "_icon_bytes", fake_icon)
+    assert asyncio.run(vt.card_data(st)) is None
+
+
+def test_07_card_template_raises_on_missing_icon():
+    from qq_bridge.pic import resolve_theme
+    with pytest.raises(ValueError, match="图标缺失"):
+        tpl.build(resolve_theme(None, "星际战甲·虚空商人"),
+                  data=_data(missing_icon=True))
+
+
+def test_08_card_has_no_prediction_words():
+    src = (ROOT / "src" / "plugins" / "qq_bridge" / "game_tools" /
+           "void_trader.py").read_text(encoding="utf-8")
+    body = src.split('"""', 2)[-1]
+    for bad in ("预测", "下期", "上次日期", "间隔", "概率"):
+        assert bad not in body
+
+
+def test_09_commands_keep_alias():
+    src = (ROOT / "src" / "plugins" / "qq_bridge" / "game_tools" /
+           "__init__.py").read_text(encoding="utf-8")
+    assert 'cmd in ("奸商", "虚空商人")' in src

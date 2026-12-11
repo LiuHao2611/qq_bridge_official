@@ -903,24 +903,9 @@ async def sortie_text() -> str:
 
 
 async def void_trader_text() -> str:
-    d = await _worldstate()
-    vt = _slice(d, "voidtraders")
-    if not vt:
-        return "虚空商人（奸商）数据暂时没拉到，稍后再试～"
-    vt = vt[0]
-    name = vt.get("name", "Baro Ki'Teer")
-    loc = _zh_text(_zh_loc(vt.get("location", "?")))
-    start, end = int(vt.get("start") or 0), int(vt.get("end") or 0)
-    now = _now()
-    lines = [f"奸商：{name}", f"地点：{loc}"]
-    if vt.get("active"):
-        lines.append(f"正在营业！剩余：{_fmt_dur(end - now)}")
-    elif start > now:
-        lines.append(f"还没来，距离抵达约 {_fmt_dur(start - now)}")
-    else:
-        lines.append("这轮已离开，等下一轮～")
-    lines.append("小贴士：奸商每两周来一次，周五到周日；带够杜卡德金币（Ducats）")
-    return "\n".join(lines)
+    """兼容文本入口；唯一状态判据来自 game_tools.void_trader.status()。"""
+    from .void_trader import status as _vt_status  # noqa: PLC0415 — 避免在模块顶层成环
+    return str((await _vt_status()).get("text") or "虚空商人（奸商）数据暂时没拉到，稍后再试～")
 
 
 async def daily_deals_text() -> str:
@@ -1953,7 +1938,8 @@ def _wfwiki_payload(html: str) -> dict:
         full = "".join(parts)
         out: dict = {}
         dec = json.JSONDecoder()
-        for key in ("bountyBoard", "groups", "bounties"):
+        # voidTrader 与赏金同页同源：奸商营业期 inventory 带中文名/真实 icon/价格。
+        for key in ("bountyBoard", "groups", "bounties", "voidTrader"):
             i = full.find(f'"{key}":')
             if i < 0:
                 continue
