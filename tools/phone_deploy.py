@@ -86,6 +86,10 @@ ALLOWED_BINARY_DIRS = (
     # 赋能真图标 = 底板 + DE 符文两层叠加（wiki 信息框就是这么显示的），缺底板时
     # 卡片只有纯符文、和官方 wiki 视觉完全不同，属运行必需美术资产。
     "src/plugins/qq_bridge/game_tools/arcane_plates/",
+    # 2026-12-11 wiki-only 战甲立绘（Nokko/Follie/Narin/Oraxia/Uriel）：
+    # 这些战甲不在 DE 导出快照里，立绘只能从 wiki 页面缓存；缺图时战甲卡没有
+    # 右上角立绘，与电男卡不一致。只放行 wiki_icons 一个目录，不泛开 .png。
+    "src/plugins/qq_bridge/game_tools/wiki_icons/",
 )
 
 
