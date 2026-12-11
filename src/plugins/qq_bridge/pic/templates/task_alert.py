@@ -23,6 +23,8 @@ card-design 设计前分析（动工前逐项填好，缺一项不渲染）：
 from __future__ import annotations
 
 from ..canvas import Canvas
+from ..icon_paste import paste_icon
+from ..item_icons import planet_crop
 from ..theme import Theme
 
 # ---- 画布 / 配色（与 fissure 卡同源，保证系列观感一致）----
@@ -36,6 +38,9 @@ C_TEXT = "#2B3A4A"
 C_DIM = "#8A94A6"
 C_REMAIN = "#D35400"
 C_LINE = "#DCE3EC"
+C_ICON_BG = "#F1F6FB"     # 星球徽章浅底
+C_PLANET = "#8E9FB5"      # 星球图标取不到时的灰蓝回落
+PLANET_SZ = 76            # 放大后的星球徽章；明显大于裂隙卡的 26px
 
 PAD = 24            # 页面外边距
 PAD_IN = 24         # 卡片内边距（内容安全区）
@@ -89,6 +94,8 @@ def build(t: Theme, task: dict | None = None, sub_id: str = "",
     mode = str(task.get("mode") or "")
     node = str(task.get("node") or "—")
     planet = str(task.get("planet") or "—")
+    planet_en = str(task.get("planet_en") or "")
+    planet_icon = str(task.get("_planet_icon") or "")
     faction = str(task.get("faction") or "—")
     remain = str(task.get("remain") or "—")
     sid = str(sub_id or "").strip()
@@ -158,11 +165,15 @@ def build(t: Theme, task: dict | None = None, sub_id: str = "",
     rules.append(y)
     y += GAP_L
 
-    # 信息行：固定标签列 / 值列，同列起点全卡不变
+    # 信息行：固定标签列 / 值列，同列起点全卡不变。
+    # 右侧给星球徽章留出安全区；图标越大，值列越早截断，绝不压字。
     info = [("节点", node), ("星球", planet), ("派系", faction)]
+    info_top = y
+    reserve = (PLANET_SZ + GAP_L) if planet_icon else 0
+    value_max = max(40, CONTENT_RIGHT - VALUE_X - reserve)
     for i, (label, value) in enumerate(info):
         h_lab = _h(label, FS_LABEL, "regular")
-        val = _ellipsis(value, FS_VALUE, "regular", CONTENT_RIGHT - VALUE_X)
+        val = _ellipsis(value, FS_VALUE, "regular", value_max)
         h_val = _h(val, FS_VALUE, "regular")
         rh = max(h_lab, h_val)
         emit("label:%s" % label, CONTENT_LEFT, y + (rh - h_lab) // 2,
@@ -170,6 +181,7 @@ def build(t: Theme, task: dict | None = None, sub_id: str = "",
         emit("value:%s" % label, VALUE_X, y + (rh - h_val) // 2,
              val, FS_VALUE, C_TEXT)
         y += rh + (GAP_M if i < len(info) - 1 else 0)
+    info_bottom = y
     y += GAP_L
 
     rules.append(y)
@@ -203,4 +215,20 @@ def build(t: Theme, task: dict | None = None, sub_id: str = "",
                role=role, anchor="lm")
         if boxes is not None:
             boxes.append((label, x, y_top, x + w, y_top + hh))
+
+    # 星球徽章：放在信息区右侧，放大到 76px，不与三行值列抢位。
+    if planet_icon:
+        cx = CONTENT_RIGHT - PLANET_SZ // 2 - 4
+        cy = (info_top + info_bottom) // 2
+        r = PLANET_SZ // 2 + 6
+        c.ellipse((cx - r, cy - r, cx + r, cy + r), fill=C_ICON_BG,
+                  outline=C_LINE, width=1)
+        if not paste_icon(c, planet_icon, cx, cy, PLANET_SZ - 10,
+                          crop=planet_crop(planet_en)):
+            # 下载/缓存失败也要有稳定的视觉占位，不留空洞
+            rr = (PLANET_SZ - 10) // 2
+            c.ellipse((cx - rr, cy - rr, cx + rr, cy + rr),
+                      fill=C_PLANET)
+        if boxes is not None:
+            boxes.append(("planet_icon", cx - r, cy - r, cx + r, cy + r))
     return c

@@ -305,6 +305,7 @@ def describe_task(f: dict) -> dict:
         "faction": (letter + "系") if letter else faction,
         "node": node,
         "planet": _planet_zh(planet_en) or planet_en,
+        "planet_en": planet_en,
         "remain": remain,
         "end": int(f.get("end") or 0),
         "hard": hard,

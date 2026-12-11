@@ -2201,6 +2201,14 @@ async def _task_sub_notify(sub: dict, f: dict) -> None:
         "channel": sub.get("channel") or "napcat",
     }
     task = describe_task(f)
+    # 星球奖杯图先落盘，再由模板同步贴上；失败模板回落到灰蓝圆点，不挡出卡
+    try:
+        from ..pic import item_icons as _item_icons  # noqa: PLC0415
+        task["_planet_icon"] = await asyncio.wait_for(
+            _item_icons.ensure_planet_icon(str(task.get("planet_en") or "")),
+            timeout=12.0)
+    except Exception:  # noqa: BLE001 — 图标是增强项
+        task["_planet_icon"] = None
     png = await asyncio.wait_for(
         pic_mod.render("task_alert", theme_name=None, card="星际战甲·任务订阅",
                        task=task, sub_id=str(sub.get("id") or ""),
