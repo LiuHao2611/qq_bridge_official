@@ -77,6 +77,12 @@ _ARCANE_RARITY = {
 #: doupo_item_icons / void_predict_icons 同类，按源码资产随包走。
 _ARCANE_PLATE_DIR = Path(__file__).resolve().parent / "arcane_plates"
 
+#: 官方赋能图标合成画布宽高比 512:328（Module:ArcaneInfobox 的容器尺寸）。
+#: 图层偏移也是同一份源码给的：底板 512px `top:-41`、符文 330px `left=91 top:-20`，
+#: 外层 overflow:hidden 裁掉超出 328 高的部分 —— 照抄，别自己拍脑袋定尺寸。
+_ARCANE_CANVAS = (512, 328)
+_ARCANE_ICON_ASPECT = 512.0 / 328.0
+
 
 def _arcane_plate_path(tier: str) -> str | None:
     """稀有度 → 底板图本地路径；档位未知或无图返回 None（卡片退化为只有符文）。"""
@@ -611,6 +617,9 @@ def _arcane(word: str) -> dict | None:
         # 缺底板时卡片看着和 wiki 完全不同（2026-12-11 用户「图片拿错了」）。
         "plate": _arcane_plate_path(str((_ARCANE_RARITY.get(
             str(full.get("rarity") or "").strip(), "")) or "")),
+        # 官方合成画布宽高比（Module:ArcaneInfobox 容器 512×328）。模板据此把图标
+        # 盒按比例做横向，而不是塞进正方形（否则符文和底板比例全错）。
+        "icon_aspect": _ARCANE_ICON_ASPECT,
     }
 
 

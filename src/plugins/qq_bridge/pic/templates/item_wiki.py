@@ -36,6 +36,28 @@ GOLD = "#E6C173"
 ICON = 152          # 右上角官方图边长（DE PublicExport 贴图；2026-12-11 由 116 放大）
 ICON_PAD = 10
 
+
+def _icon_size(data: dict | None) -> tuple[int, int]:
+    """图标盒边长 (宽, 高)：按 ``icon_aspect`` 自适应。
+
+    赋能官方合成图是 512×328 横图（Module:ArcaneInfobox 容器尺寸），硬塞进正方形会让
+    符文和底板比例全错、位置也不对（2026-12-11 用户「大小和图标位置跟官网不一样」）。
+    方形贴图（战甲/武器/MOD/遗物）aspect=1.0，行为与原来完全一致。
+
+    ``_layout`` 与 ``build`` 是两套函数，尺寸必须从这里统一取，否则 build 里拿不到
+    layout 的局部变量（曾 NameError 被 except 吞掉 → 图标区整块空白）。
+    """
+    aspect = 1.0
+    try:
+        aspect = float((data or {}).get("icon_aspect") or 1.0)
+    except (TypeError, ValueError):
+        aspect = 1.0
+    if aspect <= 0:
+        aspect = 1.0
+    if aspect >= 1.0:
+        return ICON, max(1, int(round(ICON / aspect)))
+    return max(1, int(round(ICON * aspect))), ICON
+
 GRID_COLS = 4
 CELL_H = 34
 ROW_H = 24
@@ -116,22 +138,24 @@ def _layout(data: dict, boxes=None):
     badge = str(data.get("badge") or "")
     bw = (_w(badge, 11, "bold") + 16) if badge else 0
     has_icon = bool(data.get("icon_file"))
-    right = INNER - (ICON + 16 if has_icon else bw + 10)
+    # 图标盒按图片真实宽高比自适应（见 _icon_size 注释）。
+    icon_w, icon_h = _icon_size(data)
+    right = INNER - (icon_w + 16 if has_icon else bw + 10)
     emit("title", M, y + 16,
          _ell(str(data.get("title") or ""), 24, "bold", right), 24, TEXT, "bold")
     if badge:
-        bx = M + INNER - bw - (ICON + 8 if has_icon else 0)
+        bx = M + INNER - bw - (icon_w + 8 if has_icon else 0)
         rect((bx, y + 6, bx + bw, y + 28), GOLD, 11)
         emit("badge", bx + 8, y + 17, badge, 11, BG, "bold")
     sub = str(data.get("sub") or "")
     emit("subtitle", M, y + 40, _ell(sub, 12, "regular", right), 12, SUB)
     head_bottom = y + 54
+    ix0, iy0 = M + INNER - icon_w, 8   # 供下方绘制复用（无图时也不会 NameError）
     if has_icon:
-        ix0, iy0 = M + INNER - ICON, 8
-        rect((ix0, iy0, ix0 + ICON, iy0 + ICON), HEAD, 8)
+        rect((ix0, iy0, ix0 + icon_w, iy0 + icon_h), HEAD, 8)
         if boxes is not None:
-            boxes.append(("icon", ix0, iy0, ix0 + ICON, iy0 + ICON))
-        head_bottom = max(head_bottom, iy0 + ICON + 4)
+            boxes.append(("icon", ix0, iy0, ix0 + icon_w, iy0 + icon_h))
+        head_bottom = max(head_bottom, iy0 + icon_h + 4)
     rect((M, head_bottom, M + INNER, head_bottom + 1), LINE)
 
     # ---------- 信息格 ----------
@@ -241,12 +265,20 @@ def build(t=None, data: dict | None = None, width: int | None = None,
     icon_file = data.get("icon_file")
     if icon_file:
         try:
+            # 图标盒尺寸与 _layout 同源（_icon_size），横图不会被塞成方形
+            icon_w, icon_h = _icon_size(data)
+            ix0, iy0 = M + INNER - icon_w, 8
             im = Image.open(str(icon_file)).convert("RGBA")
-            im.thumbnail((ICON - 2 * ICON_PAD, ICON - 2 * ICON_PAD), Image.LANCZOS)
-            c.paste_alpha(im, (M + INNER - ICON + (ICON - im.width) // 2,
-                               8 + (ICON - im.height) // 2))
-        except Exception:  # noqa: BLE001 — 图坏了也不能让卡片出不来
-            pass
+            im.thumbnail((max(1, icon_w - 2 * ICON_PAD),
+                          max(1, icon_h - 2 * ICON_PAD)), Image.LANCZOS)
+            c.paste_alpha(im, (ix0 + (icon_w - im.width) // 2,
+                               iy0 + (icon_h - im.height) // 2))
+        except Exception as e:  # noqa: BLE001 — 图坏了也不能让卡片出不来
+            # 不再静默：图标画不出来记一条，否则「图标区空白」无人可查
+            # （2026-12-11 曾因 NameError 被裸 pass 吞掉，卡片整块空缺）。
+            import logging as _lg
+            _lg.getLogger(__name__).warning("item_wiki icon draw failed: %s: %s",
+                                            type(e).__name__, e)
 
     fy = H - 30
     c.rounded_rect((M, fy, M + INNER, fy + 1), radius=0, fill=LINE)

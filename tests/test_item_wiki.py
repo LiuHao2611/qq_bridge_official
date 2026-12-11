@@ -443,6 +443,33 @@ def test_13_arcane_source_and_icon():
     src2 = open(os.path.join(BASE, "game_tools", "__init__.py"), encoding="utf-8").read()
     check("渲染层有底板合成逻辑",
           'payload.get("plate")' in src2 and "alpha_composite" in src2)
+    # 🚨 合成规格必须照抄官方 Module:ArcaneInfobox，不能自己拍尺寸：
+    #   容器 512×328；底板 512px top:-41；符文 330px left=91 top:-20。
+    check("合成画布=512×328（官方容器）", iw._ARCANE_CANVAS == (512, 328),
+          str(iw._ARCANE_CANVAS))
+    check("图标宽高比=512/328", abs(iw._ARCANE_ICON_ASPECT - 512 / 328) < 1e-9)
+    check("赋能数据带 icon_aspect", abs(float((d or {}).get("icon_aspect") or 0)
+                                        - 512 / 328) < 1e-9)
+    check("合成用官方偏移(-41 / 330 / 91 / -20)",
+          "base.crop((0, 41" in src2 and "(330, 330)" in src2 and "(91, 0)" in src2)
+
+    # 模板图标盒按 aspect 自适应：横图不能塞进正方形（用户「大小和位置跟官网不一样」）。
+    # _layout 与 build 两套函数必须同源取尺寸（曾各算一份 → build 里 NameError 被吞）。
+    sys.path.insert(0, os.path.join(BASE, "pic", "templates"))
+    tpl_mod = sys.modules.get("iwtest.pic.templates.item_wiki")
+    if tpl_mod is not None:
+        check("模板有 _icon_size 自适应", hasattr(tpl_mod, "_icon_size"))
+        w_sq, h_sq = tpl_mod._icon_size({})            # 无 aspect → 方形
+        check("方形物品图标盒仍为正方形", w_sq == h_sq == tpl_mod.ICON,
+              "%dx%d" % (w_sq, h_sq))
+        w_ar, h_ar = tpl_mod._icon_size({"icon_aspect": 512 / 328})
+        check("赋能图标盒为横向", w_ar > h_ar, "%dx%d" % (w_ar, h_ar))
+        check("赋能图标盒比例≈512:328",
+              abs(w_ar / h_ar - 512 / 328) < 0.05, "%dx%d" % (w_ar, h_ar))
+        tsrc = open(os.path.join(BASE, "pic", "templates", "item_wiki.py"),
+                    encoding="utf-8").read()
+        check("build 用 _icon_size 取尺寸（不各自算）",
+              tsrc.count("_icon_size(") >= 3)
 
 
 def _run_all() -> int:
