@@ -1502,6 +1502,10 @@ def _item_jump_links(blocks, kind: str, title: str = "") -> list[tuple[str, str]
                 relic = "%s %s" % (m.group(1), m.group(2).upper())
                 prefix = _component_short(comp)
                 add(relic, (prefix + " " + relic) if prefix else relic)
+    if kind == "战甲":
+        # 固定顺序：头 → 机 → 系 → 总（用户口径，别跟数据行序）
+        order = {"头": 0, "机": 1, "系": 2, "总": 3}
+        out.sort(key=lambda x: order.get(str(x[0]).split(" ")[0], 99))
     return out[:6]
 
 
