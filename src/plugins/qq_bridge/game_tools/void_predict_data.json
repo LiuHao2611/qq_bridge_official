@@ -5,7 +5,7 @@
   "expected_count": 38,
   "common_range": "32-42",
   "page1_note": "历史估算，不代表 DE 官方概率。",
-  "odds_note": "竞猜赔率为当前值，下注时锁定；使用\"奸商 竞猜\"查看全部可竞猜物品，\"奸商 下注 物品 数量\"参与。",
+  "odds_note": "竞猜赔率为当前参考值，随下注浮动；本机器人只做预测，不设竞猜下注。",
   "footer": "第1页为物品预测，第2页为类型数量与包模型。使用\"奸商 预测 -2\"查看下一页。",
   "ratio_odds_x_prob": "1.31~1.37 (mean≈1.33)",
   "rows": [
@@ -25,7 +25,7 @@
     {"group": "散件", "category": "遗物",  "name": "后纪 M5 遗物",         "prob": 38, "odds": "3.45",  "icon": "13.png"},
     {"group": "散件", "category": "装饰",  "name": "虚空天使浮印",        "prob": 30, "odds": "",      "icon": "14.png"},
     {"group": "散件", "category": "装饰",  "name": "Jade 之影 登录音乐",   "prob": 25, "odds": "",      "icon": "15.png"},
-    {"group": "散件", "category": "装饰",  "name": "10 0 班 海报",         "prob": 21, "odds": "",      "icon": "16.png"},
+    {"group": "散件", "category": "装饰",  "name": "100 班 海报",         "prob": 21, "odds": "",      "icon": "16.png"},
     {"group": "散件", "category": "装饰",  "name": "甲辰浮印",            "prob": 21, "odds": "",      "icon": "17.png"},
     {"group": "散件", "category": "装饰",  "name": "Koumei 掷骰浮印",      "prob": 21, "odds": "",      "icon": "18.png"},
     {"group": "散件", "category": "装饰",  "name": "科腐者浮印",          "prob": 21, "odds": "",      "icon": "19.png"},
@@ -46,6 +46,6 @@
     {"group": "散件", "category": "外观",  "name": "奥堤克光子枪 镀铜外观", "prob": 16, "odds": "",     "icon": "34.png"},
     {"group": "散件", "category": "外观",  "name": "耀目纹章",            "prob": 16, "odds": "",      "icon": "35.png"},
     {"group": "散件", "category": "外观",  "name": "镀铜拉特昂手枪外观",  "prob": 14, "odds": "",      "icon": "36.png"},
-    {"group": "散件", "category": "其他",  "name": "10 x Ki'Teer 烟花",   "prob": 19, "odds": "",      "icon": "37.png"}
+    {"group": "散件", "category": "其他",  "name": "10 × Ki'Teer 烟花",   "prob": 19, "odds": "",      "icon": "37.png"}
   ]
 }

@@ -87,7 +87,11 @@ def _icon_path(icon: str) -> Path:
 
 def _height(rows: list[dict], page: int) -> int:
     if page == 2:
-        return 660
+        # 第 2 页高度由「分组数 + 类别数」实算，避免底部大片留白
+        ng = len({str(r.get("group") or "未知") for r in rows}) or 1
+        nc = len({str(r.get("category") or "未知") for r in rows}) or 1
+        last = (TABLE_TOP + 12 + 40 + 26 + 28 * ng + 12 + 26 + 28 * nc + 20)
+        return last + 40 + FOOT_H
     return TABLE_TOP + HEADER_H + len(rows) * ROW_H + FOOT_H + MARGIN
 
 
@@ -137,11 +141,13 @@ def build(t: Theme, data: dict | None = None, width: int | None = None,
     fy = H - FOOT_H + 8
     rect((MARGIN, fy - 4, W - MARGIN, fy - 3), LINE)
     foot = str(data.get("footer") or "")
+    if page == 2:
+        foot = "第2页为类型数量与包模型。使用\"奸商 预测\"返回第 1 页。"
     emit("footer", MARGIN, fy + 12,
          _ellipsis(foot, 10, "regular", W - MARGIN * 2), 10, SUB)
     pno = "页码:%d/2" % page
     emit("footer.page", W - MARGIN - _width(pno, 10), fy + 12, pno, 10, SUB)
-    src = "Warframe Robot · 非官方预测 · 不代表 DE 概率"
+    src = "非官方预测 · 不代表 DE 官方概率 · 仅供娱乐参考"
     emit("footer.src", MARGIN, fy + 32,
          _ellipsis(src, 10, "regular", W - MARGIN * 2), 10, SUB)
 
@@ -251,4 +257,4 @@ def _build_page2(emit, rect, data, rows, boxes) -> None:
         y += 28
 
     emit("p2.src", MARGIN, y + 20,
-         "统计自本预测 38 件真源数据；概率为第三方估算，非 DE 官方。", 11, SUB)
+         "统计自本期预测的 %d 件物品；概率为估算，非 DE 官方。" % total, 11, SUB)

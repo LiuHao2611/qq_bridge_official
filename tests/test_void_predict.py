@@ -82,7 +82,7 @@ def test_03_source_rows():
     check("标题不变", d["card"] == "奸商下期预测")
     check("期数 320", str(d["issue"]) == "320")
     check("首行伏打电能", d["rows"][0]["name"] == "伏打电能")
-    check("末行烟花", d["rows"][-1]["name"] == "10 x Ki'Teer 烟花")
+    check("末行烟花", d["rows"][-1]["name"] == "10 × Ki'Teer 烟花")
     check("赔率仅前14行有", sum(1 for r in d["rows"] if r["odds"]) == 14)
 
 
@@ -128,6 +128,33 @@ def test_07_icons_real():
         with Image.open(os.path.join(icons, f)) as im:
             ok += (im.size[0] > 10 and im.size[1] > 10)
     check("图标均为有效图", ok == 38, str(ok))
+
+
+def test_08_copy_discipline():
+    """玩家可见文案纪律：不冒充第三方机器人、不宣告未实现的口令。"""
+    d = vp.card_data(1)
+    note = str(d.get("odds_note") or "")
+    footer = str(d.get("footer") or "")
+    for bad in ("Warframe Robot", "Rabbit", "Warframe Rabbit"):
+        check("不冒充第三方品牌:%s" % bad, bad not in note and bad not in footer)
+    for bad in ("奸商 竞猜", "奸商 下注", "物品 数量"):
+        check("不宣告未实现口令:%s" % bad, bad not in note)
+    check("名称订正 100 班", any(r["name"] == "100 班 海报" for r in d["rows"]))
+    check("无空名/空类别",
+          all(r["name"].strip() and r["category"].strip() for r in d["rows"]))
+
+
+def test_09_icon_fixtures_geometry():
+    """图标夹具统一 30×30（按截图行中心等窗裁切，保证逐行对齐）。"""
+    from PIL import Image
+    icons = os.path.join(ROOT, "src", "plugins", "qq_bridge", "game_tools",
+                         "void_predict_icons")
+    sizes = set()
+    for f in sorted(os.listdir(icons)):
+        if f.endswith(".png"):
+            with Image.open(os.path.join(icons, f)) as im:
+                sizes.add(im.size)
+    check("图标尺寸统一 30x30", sizes == {(30, 30)}, str(sizes))
 
 
 def _run_all() -> int:
