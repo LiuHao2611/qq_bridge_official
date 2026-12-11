@@ -27,6 +27,7 @@ import json
 import re
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -144,7 +145,7 @@ class WikiApi:
     def __init__(self, gap: float = 1.1):
         self.gap = gap
         self._last = 0.0
-        self._pw = self._browser = self._page = None
+        self._pw = self._browser = self._page = self._ctx = None
 
     async def __aenter__(self):
         from playwright.async_api import async_playwright
@@ -156,9 +157,17 @@ class WikiApi:
             locale="zh-CN", viewport={"width": 1280, "height": 900},
             user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                         "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"))
+        self._ctx = ctx
         self._page = await ctx.new_page()
         await self._page.goto(BASE + "/wiki/首页", wait_until="domcontentloaded", timeout=90000)
         return self
+
+    async def fetch_bytes(self, url: str) -> bytes:
+        """带浏览器 cookie 下载图片等二进制（绕过页面 fetch 的 CORS 限制）。"""
+        resp = await self._ctx.request.get(url, timeout=30000)
+        if resp.status != 200:
+            return b""
+        return await resp.body()
 
     async def __aexit__(self, *exc):
         try:
@@ -417,6 +426,32 @@ def parse_abilities_text(text: str) -> dict:
     return out
 
 
+async def save_wiki_icon(api: "WikiApi", html: str, title: str) -> str:
+    """从 infobox HTML 取立绘；走浏览器上下文（防盗链 567），缓存到包内。"""
+    best = ""
+    for m in re.finditer(r'<img[^>]+src="([^"]+)"[^>]*>', html or ""):
+        u = m.group(1)
+        if title.lower() in u.lower():
+            best = u
+            if "/260px-" in u:
+                break
+    if not best:
+        return ""
+    d = OUT / "wiki_icons"
+    d.mkdir(exist_ok=True)
+    name = re.sub(r"[^0-9A-Za-z]+", "_", title).strip("_") + ".png"
+    p = d / name
+    if p.exists():
+        return name
+    try:
+        data = await api.fetch_bytes(best)
+        if len(data) > 64:
+            p.write_bytes(data)
+    except Exception as e:
+        print("    icon 失败 %s" % type(e).__name__, flush=True)
+    return name if p.exists() else ""
+
+
 async def fill_warframe_details(api: "WikiApi", pages: dict, titles: list[str]) -> int:
     """wiki-only 战甲：抓 Codex + `/Abilities` 子页，拼成与电男同构的战甲卡数据。"""
     got = 0
@@ -440,10 +475,16 @@ async def fill_warframe_details(api: "WikiApi", pages: dict, titles: list[str]) 
         if da and (da.get("parse") or {}).get("text"):
             ab = parse_abilities_text(html_to_text(str(da["parse"]["text"])))
         if codex or ab.get("abilities"):
+            dp = await api.api({"action": "parse", "page": t, "prop": "text",
+                                "section": "0", "disableeditsection": "1",
+                                "redirects": "1"})
+            icon = await save_wiki_icon(
+                api, str(((dp or {}).get("parse") or {}).get("text") or ""), t)
             rec["wiki_warframe"] = {
                 "codex": codex,
                 "passive": ab.get("passive") or "",
                 "abilities": ab.get("abilities") or [],
+                "icon_file": icon,
             }
             got += 1
         if n % 5 == 0 or n == len(titles):

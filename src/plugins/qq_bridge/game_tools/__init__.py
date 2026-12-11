@@ -1450,14 +1450,16 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     payload = data["mod"] if data.get("mod") else data
     # 官方图：给 uniqueName 就走 DE PublicExport 全量贴图（手机实测 200），
     # 拿不到就退回 CDN / WFCD 镜像；全失败只是没图，卡片照出（绝不因图挂掉整张卡）。
-    icon_path = None
+    # wiki-only 战甲在同步阶段已下载 wiki 立绘并写进 data["icon_file"]；
+    # 有就直接用，别再被下面 icon_ref 的空结果覆盖成 None。
+    icon_path = str(payload.get("icon_file") or "") or None
     try:
         # ⚠️ weapon_icons 在 pic 包里（``pic/weapon_icons.py``），不是 qq_bridge 顶层。
         # 2026-12-11 写成 ``from .. import weapon_icons`` → 每次 ImportError 被下面
         # 的 except 吞掉，于是「战甲/武器/遗物全都没图」且日志里只有一行 info。
         from ..pic import weapon_icons as _icons  # noqa: PLC0415
 
-        ref = _iw.icon_ref(data)
+        ref = {} if icon_path else _iw.icon_ref(data)
         if ref.get("image") or ref.get("en"):
             fname = await asyncio.wait_for(
                 _icons.ensure_icon(ref.get("image"), ref.get("en"), timeout=8.0,

@@ -317,13 +317,19 @@ def wiki_warframe_card(page: PageContent, spell: str = "") -> dict:
     if not blocks:
         blocks.append({"kind": "text", "title": "收录状态",
                        "body": "wiki 页面没有可引用的正文摘要，点官网按钮查看原文。"})
-    return {
+    icon_file = str(wf.get("icon_file") or "")
+    out = {
         "card": "item_wiki", "kind": "战甲", "title": page.title,
         "sub": " · ".join([x for x in (page.title, "战甲", "普通") if x]),
         "badge": "WIKI",
         "stats": stats, "blocks": blocks, "icon": {},
         "wiki_url": page.url or wiki_page_url(page.title),
     }
+    if icon_file:
+        p = BASE / "wiki_icons" / icon_file
+        if p.exists():
+            out["icon_file"] = str(p)
+    return out
 
 
 def build(word: str, index: WikiIndex | None = None) -> dict | None:
