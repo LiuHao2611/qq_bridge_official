@@ -627,6 +627,12 @@ def test_18_item_jump_and_wiki_link():
     check("P 武器按钮有部件前缀",
           any(lb.startswith("枪管 ") for lb in zlabels)
           and any(lb.startswith("总 ") for lb in zlabels), str(zlabels))
+    # 普通/特殊武器：部件有来源也要带前缀（弗拉克斯·亡魂）
+    fw = iw.build("Furax Wraith") or {}
+    flabels = [lb for lb, _ in (fw.get("howto_links") or [])]
+    check("特殊武器部件来源有前缀",
+          any(lb.startswith("总 ") for lb in flabels)
+          and any(lb.startswith("左拳套 ") for lb in flabels), str(flabels))
     # 每个互跳目标都必须真能出卡（不许死按钮）
     dead = [c for w in ("Axi A1", "牢大p")
             for _, c in ((iw.build(w) or {}).get("item_links") or [])

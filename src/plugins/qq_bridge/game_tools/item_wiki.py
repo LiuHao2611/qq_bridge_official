@@ -1414,7 +1414,42 @@ def _component_short(name: str) -> str:
                           ("蓝图", "总")):
         if s.endswith(suffix):
             return short
-    return s[:2]
+    return s
+
+
+def _component_source_links(blocks, title: str = "", kind: str = "") -> list[tuple[str, str]]:
+    """没有遗物的普通/特殊武器：部件 → 首条来源的 wiki 跳转（带部件前缀）。
+
+    P 武器/战甲的遗物行由 :func:`_item_jump_links` 生成 `wk` 按钮；这里只处理
+    「部件获取」表里不是遗物的行，例如弗拉克斯·亡魂的「希图斯，地球」。
+    目标是来源词的 wiki 搜索页，不伪造具体卡片；前缀统一 `总/枪管/左拳套…`。
+    """
+    # 只给武器做「部件→来源」按钮；战甲的部件行是 Prime 遗物，走 item_links，
+    # 普通战甲的来源又是一整段攻略文字，套进来会生成垃圾搜索按钮（Volt 实测）。
+    if kind != "武器":
+        return []
+    out: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for b in blocks or []:
+        if str(b.get("title") or "").find("部件获取") < 0 or b.get("kind") != "table":
+            continue
+        for r in (b.get("rows") or []):
+            src = " ".join(str(c) for c in (r[1:] or [])).strip()
+            if not src or _RELIC_TOKEN.search(src):
+                continue
+            first = src.split(" · ")[0].strip()
+            first = re.sub(r"\s+\d+(?:\.\d+)?%.*$", "", first).strip()
+            first = re.sub(r"\s*等\s*\d+\s*处.*$", "", first).strip()
+            if not first or first in ("—", "无", "-") or len(first) > 24:
+                continue
+            prefix = _component_short(str(r[0]) if r else "")
+            label = (prefix + " " + first) if prefix else first
+            url = wiki_search_url(first)
+            key = label[:10] + "|" + url
+            if url and key not in seen:
+                seen.add(key)
+                out.append((label[:10], url))
+    return out[:6]
 
 
 def _item_jump_links(blocks, kind: str, title: str = "") -> list[tuple[str, str]]:
@@ -1555,6 +1590,10 @@ def build(word: str) -> dict | None:
     jumps = _item_jump_links(payload.get("blocks") or [], _kind, _title)
     if jumps:
         data["item_links"] = jumps
+    # 普通/特殊武器没有遗物来源时，部件 → 首条来源的 wiki 跳转（仍带部件前缀）
+    comp_links = _component_source_links(payload.get("blocks") or [], _title, _kind)
+    if comp_links:
+        data["howto_links"] = comp_links
     # 入手方法正文里的蓝色 wiki 链（2026-12-11 Volt 截图那条 `[[Conclave|武形秘仪]]`）：
     #   * 目标若**精确**匹配到真物品 → `wk 目标` 回调按钮，点了直接出那件物品的卡片
     #     （用户：「跳转的结果最好生成卡片展示出来」）
@@ -1585,7 +1624,9 @@ def build(word: str) -> dict | None:
                 hw_links.append((label[:10], url))
     if hw_cards:
         data["howto_cards"] = hw_cards[:4]
-    if hw_links:
+    # 部件来源按钮优先：它带「总/枪管/左拳套」前缀，比旧 wiki 蓝链更直白；
+    # 没有部件来源的卡才用旧蓝链兜底。
+    if not data.get("howto_links") and not data.get("item_links") and hw_links:
         data["howto_links"] = hw_links[:4]
     # 官网搜索跳转（每张卡一个，link 型按钮）
     _url = wiki_search_url(_title)
