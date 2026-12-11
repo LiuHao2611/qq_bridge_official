@@ -33,7 +33,7 @@ SUB = "#7FA6BC"
 CYAN = "#5BC8E8"
 GOLD = "#E6C173"
 
-ICON = 116          # 右上角官方图边长（DE PublicExport 贴图）
+ICON = 152          # 右上角官方图边长（DE PublicExport 贴图；2026-12-11 由 116 放大）
 ICON_PAD = 10
 
 GRID_COLS = 4

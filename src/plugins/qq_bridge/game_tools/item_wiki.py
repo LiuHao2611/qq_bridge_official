@@ -65,6 +65,14 @@ _ARCANE_TYPE_ZH = {
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _PH_RE = re.compile(r"\|[A-Z_0-9]+\|")
+#: 中文官方名里的间隔点：`终极·螺钉拐刃` / `圣洁·执法者` / `赋能·加速`。
+#: 玩家手打时几乎不会带这个点，比对前两边都得去掉，否则「终极螺钉拐刃」查不到。
+_SEP_RE = re.compile(r"[·・•･‧]")
+
+
+def _wkey(s) -> str:
+    """比对用的键：小写 + 去空白 + 去间隔点（``mw._norm`` 的放宽版）。"""
+    return _SEP_RE.sub("", mw._norm(s))
 
 #: 紫卡倾向现行口径：2026-10-22 Hotfix 44.1.3 起 DE 取消武器间差异，全部 1.2，
 #: 快照里的 ``disposition`` 字段仍是作废的 1~5 星级 —— **不得**再展示星级。
@@ -167,22 +175,63 @@ def _weapons() -> dict[str, tuple[str, dict]]:
         except (OSError, ValueError):
             continue
         for w in rows:
-            n = mw._norm(str(w.get("name") or ""))
+            n = _wkey(str(w.get("name") or ""))
             if n:
                 idx.setdefault(n, (kind, w))
             zh = (lang.get(str(w.get("uniqueName") or "")) or ("", ""))[0]
             if zh:
-                idx.setdefault(mw._norm(zh), (kind, w))
+                idx.setdefault(_wkey(zh), (kind, w))
     return idx
+
+
+@lru_cache(maxsize=1)
+def _zh_en() -> dict[str, list[str]]:
+    """中文名 → 英文原名（``zh_names.json`` 的 ``zh2en``，686 条，其中 577 条是中文键）。
+
+    补齐 ``_weapon_lang()`` 的盲区：那套是按 ``uniqueName`` 末段推 DE 语言表 key，
+    只覆盖 344/964 把武器（``Bronco`` 的 uniqueName 末段是 ``HandShotGun``，可 DE 语言表
+    里的键却叫 ``HandCannonName`` —— 推不出来，中文名「野马」就整条丢了）。
+    ``zh2en`` 是整理好的官方译名反查表，补这一刀后 ``wk 野马`` 才认。
+    """
+    try:
+        d = _read_json("zh_names.json")
+    except (OSError, ValueError):
+        return {}
+    out: dict[str, list[str]] = {}
+    for zh, ens in (d.get("zh2en") or {}).items():
+        k = _wkey(zh)
+        if k and isinstance(ens, list) and ens:
+            out.setdefault(k, [str(x) for x in ens])
+    return out
+
+
+@lru_cache(maxsize=1)
+def _zh_by_en() -> dict[str, str]:
+    """英文名（归一化）→ 中文官方译名（``zh_names.json`` 的 ``map``，686 条）。
+
+    ``_weapon_lang()`` 只覆盖 344/964 把武器，剩下的（如 ``Bronco``）靠这张表补显示名，
+    卡面才不是干巴巴的英文。
+    """
+    try:
+        d = _read_json("zh_names.json")
+    except (OSError, ValueError):
+        return {}
+    out: dict[str, str] = {}
+    for en_low, info in (d.get("map") or {}).items():
+        info = info or {}
+        zh = str(info.get("zh") or "")
+        k = _wkey(en_low)
+        if k and zh:
+            out.setdefault(k, zh)
+    return out
 
 
 @lru_cache(maxsize=1)
 def _alias_map() -> dict[str, str]:
     """社区外号 → 英文原名（``aliases.json``，现 106 条：战甲 80 / 主武器 14 / 近战 7 / 副武器 5）。
 
-    与 :mod:`warframe` 的 ``_alias_lookup`` 读的是**同一份表**、同一套归一化口径
-    （:func:`mod_wiki._norm`：小写 + 去空白），所以 ``wk 猴子`` 与紫卡查询 ``猴子``
-    认的是同一个东西，不会两套说法。
+    与 :mod:`warframe` 的 ``_alias_lookup`` 读的是**同一份表**、同一套归一化口径，
+    所以 ``wk 猴子`` 与紫卡查询 ``猴子`` 认的是同一个东西，不会两套说法。
 
     只做「外号 → 官方原名」这**一步**翻译，不把普通甲自动升级成 Prime：
     ``wk`` 是精确查询，打 ``轮椅`` 出 Ash（``warframe`` 那边顺手升级 Prime 的行为
@@ -198,7 +247,7 @@ def _alias_map() -> dict[str, str]:
         en = str(info.get("en") or en_low)
         keys = [en_low, en, str(info.get("zh") or "")] + list(info.get("aliases") or [])
         for k in keys:
-            kk = mw._norm(k)
+            kk = _wkey(k)
             if kk:
                 out.setdefault(kk, en)
     return out
@@ -206,7 +255,7 @@ def _alias_map() -> dict[str, str]:
 
 def _alias(word: str) -> str | None:
     """外号 → 英文原名；不是外号（或别名表里没有）返回 ``None``。"""
-    key = mw._norm(word)
+    key = _wkey(word)
     if not key:
         return None
     return _alias_map().get(key)
@@ -325,18 +374,29 @@ def _component_rows(comps) -> list[list[str]]:
 
 
 # ---------------------------------------------------------------- 战甲
+def _wf_hit(key: str) -> dict | None:
+    """按键取战甲条目（``key`` 已归一化）。"""
+    return next((w for w in _warframes() if _wkey(str(w.get("name") or "")) == key), None)
+
+
 def _warframe(word: str) -> dict | None:
-    key = mw._norm(word)
+    key = _wkey(word)
     if not key:
         return None
-    entry = next((w for w in _warframes() if mw._norm(str(w.get("name") or "")) == key), None)
+    entry = _wf_hit(key)
+    if not entry and len(key) > 1 and key.endswith("p"):
+        entry = _wf_hit(key[:-1] + "prime")   # 玩家简写：Wukongp → Wukong Prime
     if not entry:
         # 社区外号（猴子 / 轮椅 / 土甲 …）翻成官方原名再查一次
         alt = _alias(word)
         if alt:
-            ak = mw._norm(alt)
-            entry = next((w for w in _warframes()
-                          if mw._norm(str(w.get("name") or "")) == ak), None)
+            entry = _wf_hit(_wkey(alt))
+    if not entry:
+        # 中文名反查（zh_names.json）：官方名带间隔点、或本地名字表漏收时兜底
+        for en in _zh_en().get(key, ()):
+            entry = _wf_hit(_wkey(en))
+            if entry:
+                break
     if not entry:
         return None
     name = str(entry.get("name") or key)
@@ -469,21 +529,43 @@ def _arcane(word: str) -> dict | None:
 
 
 # ---------------------------------------------------------------- 武器
-def _weapon(word: str) -> dict | None:
-    key = mw._norm(word)
+def _weapon_hit(word: str) -> tuple[str, dict] | None:
+    """名称 → (类别, 条目)。三路：精确名 → 社区外号 → 中文名反查。"""
+    key = _wkey(word)
     if not key:
         return None
     hit = _weapons().get(key)
-    if not hit:
-        # 社区外号（托里德 / 月神 / 绝路 …）翻成官方原名再查一次
-        alt = _alias(word)
-        if alt:
-            hit = _weapons().get(mw._norm(alt))
+    if hit:
+        return hit
+    # 玩家简写「结尾 P = Prime」（野马p / 席芭莉丝p），与 MOD 那边同一套习惯
+    if len(key) > 1 and key.endswith("p"):
+        hit = _weapons().get(key[:-1] + "prime")
+        if hit:
+            return hit
+    # 社区外号（托里德 / 月神 / 绝路 …）翻成官方原名再查一次
+    alt = _alias(word)
+    if alt:
+        hit = _weapons().get(_wkey(alt))
+        if hit:
+            return hit
+    # 中文名反查（zh_names.json）：名字表漏收 / 官方名带间隔点时兜底
+    for en in _zh_en().get(key, ()):
+        hit = _weapons().get(_wkey(en))
+        if hit:
+            return hit
+    return None
+
+
+def _weapon(word: str) -> dict | None:
+    hit = _weapon_hit(word)
     if not hit:
         return None
+    key = _wkey(word)
     cat, entry = hit
     name = str(entry.get("name") or key)
     zh_name, zh_desc = _weapon_lang().get(str(entry.get("uniqueName") or ""), ("", ""))
+    if not zh_name:
+        zh_name = _zh_by_en().get(_wkey(name), "")
     stats = [
         ("伤害", _num(entry.get("totalDamage"))),
         ("暴击几率", _pct(entry.get("criticalChance"))),
@@ -642,12 +724,17 @@ def _relic(word: str) -> dict | None:
         rows.append([_RARITY_ZH.get(rarity, rarity),
                      str(item.get("name") or ""), _pct((r.get("chance") or 0) / 100.0)])
     places = _drop_index().get(name + " Relic") or []
-    srcs = _places_to_rows(places)
+    # 去重后是全量；表格只列几率最高的 12 处，标题里写清总处数（免得 20 条 vs 12 行对不上）
+    all_srcs = _places_to_rows(places, limit=10 ** 6)
+    srcs = all_srcs[:12]
+    # 表格只列几率最高的 12 处；总处数写进信息格，免得「107 条」和 12 行对不上
+    places_txt = ("%d 处（列 %d）" % (len(all_srcs), len(srcs))
+                  if len(all_srcs) > len(srcs) else "%d 处" % len(all_srcs))
     stats = [
         ("纪元", _ERA_ZH.get(era, era)),
         ("状态", "已入库" if vaulted else "可获取"),
         ("奖励", "%d 件" % len(rows)),
-        ("掉落地点", "%d 条" % len(places)),
+        ("掉落地点", places_txt),
         ("精炼", "未精炼（Intact）"),
         ("编号", name.split(" ", 1)[1] if " " in name else name),
     ]

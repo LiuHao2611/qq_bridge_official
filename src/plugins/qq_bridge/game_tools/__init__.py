@@ -1441,7 +1441,10 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     # 拿不到就退回 CDN / WFCD 镜像；全失败只是没图，卡片照出（绝不因图挂掉整张卡）。
     icon_path = None
     try:
-        from .. import weapon_icons as _icons  # noqa: PLC0415
+        # ⚠️ weapon_icons 在 pic 包里（``pic/weapon_icons.py``），不是 qq_bridge 顶层。
+        # 2026-12-11 写成 ``from .. import weapon_icons`` → 每次 ImportError 被下面
+        # 的 except 吞掉，于是「战甲/武器/遗物全都没图」且日志里只有一行 info。
+        from ..pic import weapon_icons as _icons  # noqa: PLC0415
 
         ref = _iw.icon_ref(data)
         if ref.get("image") or ref.get("en"):
@@ -1460,6 +1463,7 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
                            data=payload), timeout=20.0)
         await asyncio.wait_for(send_pic(ctx, png), timeout=60.0)
         _flog.info(_jlog("gt_wiki_item_sent", kind=kind, name=str(data.get("title") or ""),
+                         icon=int(bool(icon_path)),
                          missions=len(payload.get("missions") or []),
                          enemies=len(payload.get("enemies") or []),
                          blocks=len(payload.get("blocks") or [])))

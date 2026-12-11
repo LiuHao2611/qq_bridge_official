@@ -38,7 +38,7 @@ ATTR_X = (M, M + 320)
 ATTR_W = 300
 ATTR_LV_W = 52
 ATTR_EFF_W = 62
-ICON_M = 96         # 右上角官方 MOD 卡面图边长
+ICON_M = 128        # 右上角官方 MOD 卡面图边长（2026-12-11 由 96 放大）
 ATTR_ROW = 22
 ROW_H = 24
 
@@ -99,10 +99,12 @@ def _layout(data: dict, boxes=None):
                                   str(data.get("rarity") or "")) if x])
     emit("subtitle", M, y + 40,
          _ell(sub, 12, "regular", INNER - ICON_M - 16 if has_icon else INNER), 12, SUB)
-    rect((M, y + 54, M + INNER, y + 55), LINE)
+    # 官方图放大后，标题栏要跟着长高，分隔线与正文一律让到图下面（不然会压图）
+    head_bottom = max(y + 54, (8 + ICON_M + 6) if has_icon else 0)
+    rect((M, head_bottom, M + INNER, head_bottom + 1), LINE)
 
     # ---------- 满级效果 ----------
-    y = 84
+    y = head_bottom + 16
     emit("max.label", M, y, "满级效果", 11, SUB)
     mx = M + 64
     for i, eff in enumerate(data.get("max_effects") or ["—"]):
@@ -110,8 +112,6 @@ def _layout(data: dict, boxes=None):
         mx += _w(str(eff), 13, "bold") + 14
     emit("max.rank", mx + 4, y + 1, "（%d 级）" % int(data.get("max_rank") or 0), 10, SUB)
     y += 24
-    if has_icon:  # 官方卡面图占右上角，基本信息整块下移，避免压图
-        y = max(y, 8 + ICON_M + 6)
 
     # ---------- 基本信息 ----------
     info = [

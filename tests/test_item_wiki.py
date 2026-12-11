@@ -56,7 +56,9 @@ def _kind(word):
 
 
 def _table(d, title):
-    return next((b for b in d.get("blocks") or [] if b.get("title") == title), None)
+    """按标题取块；标题带「共 N 处，列前 M」这类后缀时按前缀匹配。"""
+    return next((b for b in d.get("blocks") or []
+                 if str(b.get("title") or "").startswith(title)), None)
 
 
 def test_01_dispatch():
@@ -235,7 +237,7 @@ def test_07e_alias():
              ("悟空", "战甲", "Wukong"), ("轮椅", "战甲", "Ash"),
              ("阿屎", "战甲", "Ash"), ("土甲", "战甲", "Atlas"),
              ("龙甲", "战甲", "Chroma"), ("猴子p", "战甲", "Wukong Prime"),
-             ("托里德", "武器", "Torid"), ("月神", "武器", "Soma Prime"),
+             ("托里德", "武器", "托里德"), ("月神", "武器", "月神 Prime"),
              ("赤毒沙皇", "武器", "赤毒·沙皇"))
     for q, kind, title in cases:
         d = iw.build(q)
@@ -248,6 +250,27 @@ def test_07e_alias():
     check("别名不改精确名", (iw.build("Ash") or {}).get("title") == "Ash")
     check("别名不抢 MOD", (iw.build("膛线") or {}).get("kind") == "MOD")
     check("别名不认得就返回空", iw._alias("这显然不是外号") is None)
+
+
+def test_07g_sep_and_zhname():
+    """带间隔点的官方中文名 / 名字表漏收的中文名 / 「结尾 P = Prime」都要认。
+
+    2026-12-11 用户实测 ``wk 终极螺钉拐刃`` 无响应：官方名是「终极·螺钉拐刃」，
+    归一化时那个 ``·`` 没去掉，整条查不到。
+    """
+    for q, want in (("终极螺钉拐刃", "终极·螺钉拐刃"), ("终极·螺钉拐刃", "终极·螺钉拐刃"),
+                    ("圣洁执法者", "圣洁·执法者"), ("圣洁·执法者", "圣洁·执法者")):
+        d = iw.build(q)
+        check("%s → %s" % (q, want), d and d["kind"] == "武器" and d["title"] == want,
+              str(((d or {}).get("kind"), (d or {}).get("title"))))
+    # Bronco 的 uniqueName 末段是 HandShotGun，DE 语言表 key 却叫 HandCannonName ——
+    # 名字表推不出来，只能靠 zh_names.json 反查
+    d = iw.build("野马")
+    check("野马 → 副武器 Bronco", d and d["kind"] == "武器" and d["title"] == "野马",
+          str(((d or {}).get("kind"), (d or {}).get("title"))))
+    check("野马p → 野马 Prime", (iw.build("野马p") or {}).get("title") == "野马 Prime")
+    check("wukongp → Wukong Prime", (iw.build("wukongp") or {}).get("title") == "Wukong Prime")
+    check("去间隔点后仍认赋能", (iw.build("赋能加速") or {}).get("title") == "赋能·加速")
 
 
 def test_07f_disposition():
@@ -264,6 +287,22 @@ def test_07f_disposition():
     d = iw.build("Torid")   # 快照里 disposition=4（星级），卡面不许出现 4
     stats = dict(d.get("stats") or [])
     check("卡面倾向 = 1.2", stats.get("紫卡倾向") == "1.2", str(stats.get("紫卡倾向")))
+
+
+def test_07h_send_icon_import():
+    """发送侧取图那行 import 必须指向真位置。
+
+    2026-12-11 踩过：写成 ``from .. import weapon_icons``（该模块在 pic 包里），
+    每次 ImportError 被 except 吞掉 → 所有卡都没图，日志只留一行 info。
+    """
+    src = open(os.path.join(BASE, "game_tools", "__init__.py"), encoding="utf-8").read()
+    check("发送侧用 from ..pic import weapon_icons", "from ..pic import weapon_icons" in src)
+    check("不再写成顶层 import", "from .. import weapon_icons as _icons" not in src)
+    check("weapon_icons 真在 pic 包里",
+          os.path.exists(os.path.join(BASE, "pic", "weapon_icons.py")))
+    icons = _load("iwtest.pic.weapon_icons", os.path.join(BASE, "pic", "weapon_icons.py"))
+    check("ensure_icon 存在", hasattr(icons, "ensure_icon"))
+    check("icon_cache_path 存在", hasattr(icons, "icon_cache_path"))
 
 
 def test_08_text_fallback():

@@ -38,7 +38,7 @@ W = 760
 
 WORDS = ["Ash", "Rhino Prime", "赋能·加速", "赋能·神盾", "Acceltra", "Skana",
          "Kuva Bramma", "迅发电浆炮", "Axi A1", "Lith Q3", "Orokin Cell", "Forma",
-         "猴子", "轮椅", "托里德"]
+         "猴子", "轮椅", "托里德", "终极螺钉拐刃", "野马"]
 
 
 def _load_standalone():

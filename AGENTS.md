@@ -4450,3 +4450,65 @@ Torid Incarnon / Tenet Arc`）—— 查不到就照旧回「没找到」，不�
 - 手机实测（重启 pid 15532，启动日志零 ERROR）：
   `猴子→战甲 Wukong / 轮椅→战甲 Ash / 托里德→武器 Torid / 月神→武器 Soma Prime /
   悟空→战甲 Wukong / 土甲→战甲 Atlas`，`dispo 1.2`；`drift 383/383` 逐字节一致。
+
+---
+
+## 2026-12-11（再修）：`wk` 卡片全都没图 —— 一行 import 写错，被 except 吞了
+
+### 亲代（用户报「战甲/武器/遗物都没展示图片」）的真相
+上一轮「八类卡都带官方图」是**在探针里手写了一遍取图逻辑**验的，正主 `_send_wiki_item`
+里那行却写成：
+
+```python
+from .. import weapon_icons as _icons      # ❌ 该模块在 pic 包里
+```
+
+`weapon_icons.py` 在 `src/plugins/qq_bridge/pic/`，`qq_bridge` 顶层没有它 →
+每张卡都 `ImportError`，而取图代码外面包着 `except Exception → logger.info`，
+于是**静默降级成没图**。文本日志是 `logger.info`，落在 `logs/service.log` 里：
+
+```text
+12-11 15:59:37 [INFO] qq_bridge | gt_wiki_icon_skip: ImportError: cannot import name
+'weapon_icons' from 'src.plugins.qq_bridge'
+```
+
+（`qq_bridge.log` 只看得到 `event=gt_wiki_item_sent`，没有 icon 字段，所以从这条日志
+根本看不出来 —— 现在该事件带 `icon=0/1` 了。）
+
+修复：`from ..pic import weapon_icons as _icons`；发送事件加 `icon=int(bool(icon_path))`。
+教训写进测试 `test_07h_send_icon_import`：源码里必须出现 `from ..pic import weapon_icons`，
+且 `pic/weapon_icons.py` 真实存在、`ensure_icon` 可真导入 —— 这种「except 吞掉 import 错」
+的坑只能靠静态断言盯。
+
+### 图片放大
+- 通用物品卡 `ICON` 116 → **152**（`pic/templates/item_wiki.py`）
+- MOD 卡 `ICON_M` 96 → **128**（`pic/templates/mod_wiki.py`）
+  MOD 原来分隔线固定在 `y+54`、满级效果固定在 `y=84`，图一放大就压字；改成
+  `head_bottom = max(y+54, 8+ICON_M+6)`，分隔线与正文一起让到图下面。
+
+### `wk 终极螺钉拐刃` 查不到 —— 间隔点
+DE 官方中文名带中点：`终极·螺钉拐刃`（Telos Boltace）/ `圣洁·执法者`（Sancti Magistar），
+玩家不会打那个 `·`。原先键值只用 `mw._norm`（小写 + 去空白），点还在，于是整条 miss。
+
+- 新增 `_wkey()`：`mw._norm` + 去 `· ・ • ･ ‧`；武器/战甲索引键、查询键、别名键全改它。
+- 顺带补 `zh_names.json` 两用：
+  * `zh2en`（686 条 / 577 条中文键）→ `_zh_en()`，作为武器/战甲第三路兜底。
+    补的是 `_weapon_lang()` 的盲区：那套按 `uniqueName` 末段推 DE 语言表 key，只覆盖
+    344/964 把武器（`Bronco` 的末段是 `HandShotGun`，DE 键却叫 `HandCannonName`，
+    推不出来 → 中文名「野马」整条丢掉）。
+  * `map` → `_zh_by_en()`，卡面标题兜底显示中文（`wk 野马` 出「野马」，不再是裸英文）。
+- 玩家简写「结尾 P = Prime」：`野马p` → 野马 Prime、`wukongp` → Wukong Prime
+  （与 MOD 那边既有习惯一致）。
+- 遗物「掉落地点」计数与表格对齐：表只列几率最高的 12 处，信息格写
+  `20 处（列 12）`，不再出现「20 条」配 12 行的对不上。
+
+### 门禁与实测
+- `tests/test_item_wiki.py` **131/131**（新增 `07g` 间隔点/中文反查/P 简写 10 条、
+  `07h` 发送侧 import 5 条；别名断言改为中文标题）。
+- `check_item_wiki_layout --check` 词表 15 → **17**（加 `终极螺钉拐刃` / `野马`）；
+  `check_mod_wiki_layout --check` 在 128px 下仍 PASS（分隔线让位生效）。
+- 手机端**生产路径**实测（打桩 `send_pic`，不走 QQ）：
+  `终极螺钉拐刃 53881B / 猴子→Wukong 134418B / Axi V10 112198B / 膛线 171658B`，
+  四张都以 PNG 魔数开头、日志 `icon=1`，无文本兜底。
+- `test_pic_templates` 6 条红是**基线就有**的（斗破卡配色计数、riven_analysis 缺 WFM 数据），
+  在 HEAD 的干净 worktree 上跑同样 6 红，与本轮无关。
