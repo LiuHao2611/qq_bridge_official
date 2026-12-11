@@ -1,0 +1,136 @@
+# -*- coding: utf-8 -*-
+"""wiki_core 三段式查询 + 双分母覆盖门禁（2026-12-11）。
+
+直接跑：``py -3 tests/test_wiki_core.py``（本机无 pytest）。
+"""
+from __future__ import annotations
+
+import importlib.util
+import os
+import sys
+import types
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+CHECKS: list[tuple[str, bool, str]] = []
+
+
+def check(name, cond, detail=""):
+    CHECKS.append((name, bool(cond), detail))
+
+
+def _mkpkg(name, path):
+    m = types.ModuleType(name)
+    m.__path__ = [str(path)]
+    sys.modules[name] = m
+    return m
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, str(path))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+BASE = ROOT / "src" / "plugins" / "qq_bridge"
+_mkpkg("wctest", BASE)
+_mkpkg("wctest.game_tools", BASE / "game_tools")
+_mkpkg("wctest.pic", BASE / "pic")
+_mkpkg("wctest.pic.templates", BASE / "pic" / "templates")
+for n, f in (("wctest.pic.fonts", "fonts.py"), ("wctest.pic.theme", "theme.py"),
+             ("wctest.pic.canvas", "canvas.py")):
+    _load(n, BASE / "pic" / f)
+_load("wctest.game_tools.mod_wiki", BASE / "game_tools" / "mod_wiki.py")
+iw = _load("wctest.game_tools.item_wiki", BASE / "game_tools" / "item_wiki.py")
+wc = _load("wctest.game_tools.wiki_core", BASE / "game_tools" / "wiki_core.py")
+
+
+def test_01_norm():
+    check("norm 去掉间隔点/空白/大小写", wc.norm(" 顶天立地 Prime ") == "顶天立地prime",
+          wc.norm(" 顶天立地 Prime "))
+    check("norm 别名同样生效", wc.norm("蘑菇 甲") == "蘑菇甲", wc.norm("蘑菇 甲"))
+
+
+def test_02_index():
+    idx = wc.WikiIndex.load()
+    check("目录分片非空", len(idx.catalog) >= 1000, str(len(idx.catalog)))
+    check("摘要分片非空", len(idx.pages) >= 100, str(len(idx.pages)))
+    check("同步游标存在", bool(idx.rev), idx.rev)
+
+
+def test_03_resolve():
+    idx = wc.WikiIndex.load()
+    # 老精确查询不能被三段式挡住
+    old = iw.build("Volt")
+    check("老精确查询不变", bool(old) and wc.build("Volt", idx) == old, "")
+    # 蘑菇甲：别名表有、快照与 wiki 模块都还没有 Nokko → 必须出诚实兜底卡
+    m = wc.resolve("蘑菇甲", idx)
+    check("外号解析到正式名", bool(m) and m.title.lower() == "nokko", str(m))
+    card = wc.build("蘑菇甲", idx)
+    check("外号出卡不出没找到", bool(card) and card.get("kind") == "wiki", str(card and card.get("title")))
+    if card:
+        body = " ".join(str(b.get("body") or "") for b in card.get("blocks") or [])
+        check("兜底卡不编造属性", "没有可引用" in body and "|攻击|" not in body, body[:80])
+
+
+def test_04_wiki_summary():
+    idx = wc.WikiIndex.load()
+    # 找一条有 wiki 摘要、但本地没有结构化卡的目标
+    picked = None
+    for title, rec in idx.pages.items():
+        if str(rec.get("extract") or "") and not iw.build(title):
+            picked = title
+            break
+    if picked:
+        card = wc.build(picked, idx)
+        check("wiki 摘要卡能出", bool(card) and card.get("kind") == "wiki", str(picked))
+        body = " ".join(str(b.get("body") or "") for b in (card or {}).get("blocks") or [])
+        check("摘要是 wiki 原文", bool(body.strip()), body[:60])
+    else:
+        check("wiki 摘要卡能出", True, "当前快照中所有 wiki 页都有结构化卡")
+
+
+def test_05_no_dead_button():
+    idx = wc.WikiIndex.load()
+    dead = []
+    for word in ("蘑菇甲", "Volt", "Nokko", "Follie"):
+        card = wc.build(word, idx)
+        if card and not str(card.get("wiki_url") or "").startswith("https://"):
+            dead.append(word)
+    check("每张兜底卡都有官网入口", not dead, str(dead))
+
+
+def test_06_wiring_and_render():
+    src = (BASE / "game_tools" / "__init__.py").read_text(encoding="utf-8")
+    check("wk 命令走三段式", "_wc.build(word)" in src, "")
+    check("缺查不再说没找到", 'wiki 目录里还没有' in src and '没找到「{word}」' not in src, "")
+    # 兜底卡必须能真的渲染（不是只有数据结构）
+    tpl = _load("wctest.pic.templates.item_wiki", BASE / "pic" / "templates" / "item_wiki.py")
+    idx = wc.WikiIndex.load()
+    for word in ("蘑菇甲", "阿卡腾"):
+        card = wc.build(word, idx)
+        try:
+            png = tpl.build(data=card)
+            check("兜底卡可渲染:%s" % word, bool(png), "")
+        except Exception as e:  # noqa: BLE001
+            check("兜底卡可渲染:%s" % word, False, "%s: %s" % (type(e).__name__, e))
+
+
+def _run_all() -> int:
+    fns = sorted((v for k, v in globals().items()
+                  if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)
+    for fn in fns:
+        fn()
+    ok = sum(1 for _, c, _ in CHECKS if c)
+    print("[wiki_core] %d/%d pass" % (ok, len(CHECKS)))
+    for name, c, detail in CHECKS:
+        if not c:
+            print("  FAIL:", name, detail)
+    return 0 if ok == len(CHECKS) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(_run_all())

@@ -1,0 +1,1658 @@
+{
+"bansheeprime": {
+"title": "Banshee Prime",
+"kind": "战甲",
+"aliases": [],
+"source": "export"
+},
+"bonewidow": {
+"title": "Bonewidow",
+"kind": "战甲",
+"aliases": [],
+"source": "export"
+},
+"titania": {
+"title": "Titania",
+"kind": "战甲",
+"aliases": [
+"蝶妹",
+"扑棱蛾子",
+"蝶甲",
+"幻蝶仙灵",
+"蝴蝶妹",
+"Titania"
+],
+"source": "export",
+"zh": "Titania"
+},
+"trinity": {
+"title": "Trinity",
+"kind": "战甲",
+"aliases": [
+"奶妈",
+"奶",
+"蹦蹦",
+"圣三角",
+"三位",
+"Trinity"
+],
+"source": "export",
+"zh": "Trinity"
+},
+"argonak": {
+"title": "Argonak",
+"kind": "主武器",
+"aliases": [],
+"source": "export"
+},
+"astillaprime": {
+"title": "Astilla Prime",
+"kind": "主武器",
+"aliases": [],
+"source": "export"
+},
+"bubonico": {
+"title": "Bubonico",
+"kind": "主武器",
+"aliases": [
+"病毒炮",
+"Bubonico"
+],
+"source": "export",
+"zh": "Bubonico"
+},
+"dexsybaris": {
+"title": "Dex Sybaris",
+"kind": "主武器",
+"aliases": [],
+"source": "export"
+},
+"purgator1": {
+"title": "Purgator 1",
+"kind": "主武器",
+"aliases": [],
+"source": "export"
+},
+"tigris": {
+"title": "Tigris",
+"kind": "主武器",
+"aliases": [],
+"source": "export"
+},
+"afurisprime": {
+"title": "Afuris Prime",
+"kind": "副武器",
+"aliases": [],
+"source": "export"
+},
+"akbroncoprime": {
+"title": "Akbronco Prime",
+"kind": "副武器",
+"aliases": [],
+"source": "export"
+},
+"aklex": {
+"title": "Aklex",
+"kind": "副武器",
+"aliases": [],
+"source": "export"
+},
+"aksomati": {
+"title": "Aksomati",
+"kind": "副武器",
+"aliases": [],
+"source": "export"
+},
+"akvasto": {
+"title": "Akvasto",
+"kind": "副武器",
+"aliases": [],
+"source": "export"
+},
+"bolto": {
+"title": "Bolto",
+"kind": "副武器",
+"aliases": [],
+"source": "export"
+},
+"cobra&craneprime": {
+"title": "Cobra & Crane Prime",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"dexnikana": {
+"title": "Dex Nikana",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"dualichor": {
+"title": "Dual Ichor",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"etherdaggers": {
+"title": "Ether Daggers",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"fragor": {
+"title": "Fragor",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"harmony": {
+"title": "Harmony",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"hate": {
+"title": "Hate",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"heliocor": {
+"title": "Heliocor",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"innodem": {
+"title": "Innodem",
+"kind": "近战武器",
+"aliases": [
+"隐诺",
+"Innodem"
+],
+"source": "export",
+"zh": "Innodem"
+},
+"kronenprime": {
+"title": "Kronen Prime",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"mk1-bo": {
+"title": "Mk1-Bo",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"ooltha": {
+"title": "Ooltha",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"paracesis": {
+"title": "Paracesis",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"plagueakwin": {
+"title": "Plague Akwin",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"sarofang": {
+"title": "Sarofang",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"skana": {
+"title": "Skana",
+"kind": "近战武器",
+"aliases": [],
+"source": "export"
+},
+"arbucep": {
+"title": "Arbucep",
+"kind": "曲翼枪械",
+"aliases": [],
+"source": "export"
+},
+"kuvagrattler": {
+"title": "Kuva Grattler",
+"kind": "曲翼枪械",
+"aliases": [],
+"source": "export"
+},
+"lacerten": {
+"title": "Lacerten",
+"kind": "守护武器",
+"aliases": [],
+"source": "export"
+},
+"arcanepistoleer": {
+"title": "Arcane Pistoleer",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"arcanesteadfast": {
+"title": "Arcane Steadfast",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"exodiabrave": {
+"title": "Exodia Brave",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"magusaccelerant": {
+"title": "Magus Accelerant",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"magusglitch": {
+"title": "Magus Glitch",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"meleeinfluence": {
+"title": "Melee Influence",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"paxsoar": {
+"title": "Pax Soar",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"secondarydeadhead": {
+"title": "Secondary Deadhead",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"virtuosfury": {
+"title": "Virtuos Fury",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"virtuostrojan": {
+"title": "Virtuos Trojan",
+"kind": "赋能",
+"aliases": [],
+"source": "export"
+},
+"acidicspittle": {
+"title": "Acidic Spittle",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"airmartial": {
+"title": "Air Martial",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"amalgamdaikyutargetacquired": {
+"title": "Amalgam Daikyu Target Acquired",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"armoredagility": {
+"title": "Armored Agility",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"astralslash": {
+"title": "Astral Slash",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"bloodforenergy": {
+"title": "Blood For Energy",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"carniscarapace": {
+"title": "Carnis Carapace",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"chargedchamber": {
+"title": "Charged Chamber",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"chillingreload": {
+"title": "Chilling Reload",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"combatreload": {
+"title": "Combat Reload",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"condition'sperfection": {
+"title": "Condition's Perfection",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"countermeasures": {
+"title": "Countermeasures",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"counterweight": {
+"title": "Counterweight",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"criticalmutation": {
+"title": "Critical Mutation",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"disarmingpurity": {
+"title": "Disarming Purity",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"distilledcontamination": {
+"title": "Distilled Contamination",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"drive-duster": {
+"title": "Drive-Duster",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"dualrounds": {
+"title": "Dual Rounds",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"envelopingcloud": {
+"title": "Enveloping Cloud",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"equilibrium": {
+"title": "Equilibrium",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"exposingharpoon": {
+"title": "Exposing Harpoon",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"fatefultruth": {
+"title": "Fateful Truth",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"feverstrike": {
+"title": "Fever Strike",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"flamegland": {
+"title": "Flame Gland",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"focusradon": {
+"title": "Focus Radon",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"focuseddefense": {
+"title": "Focused Defense",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"frigidblast": {
+"title": "Frigid Blast",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"gleamingblight": {
+"title": "Gleaming Blight",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"gorgonfrenzy": {
+"title": "Gorgon Frenzy",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"guardianblast": {
+"title": "Guardian Blast",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"hardenedwellspring": {
+"title": "Hardened Wellspring",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"harkonarscope": {
+"title": "Harkonar Scope",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"healingreturn": {
+"title": "Healing Return",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"healthconversion": {
+"title": "Health Conversion",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"hunteradrenaline": {
+"title": "Hunter Adrenaline",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"ironcladmatrix": {
+"title": "Ironclad Matrix",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"lasersight": {
+"title": "Laser Sight",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"maliciousraptor": {
+"title": "Malicious Raptor",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"martyrsymbiosis": {
+"title": "Martyr Symbiosis",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"momentousbond": {
+"title": "Momentous Bond",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"muzzleflash": {
+"title": "Muzzle Flash",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"narrowminded": {
+"title": "Narrow Minded",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"nocurrentleap": {
+"title": "No Current Leap",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"perpetualagony": {
+"title": "Perpetual Agony",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"primalrage": {
+"title": "Primal Rage",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"primedbaneofcorpus": {
+"title": "Primed Bane Of Corpus",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"primedconvulsion": {
+"title": "Primed Convulsion",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"primedmagazinewarp": {
+"title": "Primed Magazine Warp",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"primedpistolammomutation": {
+"title": "Primed Pistol Ammo Mutation",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"primedsmiteorokin": {
+"title": "Primed Smite Orokin",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"primedstabilizer": {
+"title": "Primed Stabilizer",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"primedsteadyhands": {
+"title": "Primed Steady Hands",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"railguards": {
+"title": "Rail Guards",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"rimevault": {
+"title": "Rime Vault",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"saxumcarapace": {
+"title": "Saxum Carapace",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"shellshock": {
+"title": "Shell Shock",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"shepherd": {
+"title": "Shepherd",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"shotgunelementalist": {
+"title": "Shotgun Elementalist",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"shotgunrivenmod": {
+"title": "Shotgun Riven Mod",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"shrapnelrounds": {
+"title": "Shrapnel Rounds",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"sinisterreach": {
+"title": "Sinister Reach",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"slayboard": {
+"title": "Slay Board",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"smiteinfested": {
+"title": "Smite Infested",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"staggeringshield": {
+"title": "Staggering Shield",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"stretch": {
+"title": "Stretch",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"swordalone": {
+"title": "Sword Alone",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"tacticalreload": {
+"title": "Tactical Reload",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"taintedshell": {
+"title": "Tainted Shell",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"targetingsubsystem": {
+"title": "Targeting Subsystem",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"tripletap": {
+"title": "Triple Tap",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"untraceable": {
+"title": "Untraceable",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"vengefulrevenant": {
+"title": "Vengeful Revenant",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"voidsiphon": {
+"title": "Void Siphon",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"wrathofukko": {
+"title": "Wrath Of Ukko",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"zodiacshred": {
+"title": "Zodiac Shred",
+"kind": "MOD",
+"aliases": [],
+"source": "export"
+},
+"阿索代": {
+"title": "阿索代",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"半人马": {
+"title": "半人马",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"草原猎手": {
+"title": "草原猎手",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"赤毒寇恩热能枪": {
+"title": "赤毒寇恩热能枪",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"赤炎流星": {
+"title": "赤炎流星",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"虫置": {
+"title": "虫置",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"创伤": {
+"title": "创伤",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"恶狼战锤": {
+"title": "恶狼战锤",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"鳄神": {
+"title": "鳄神",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"绯红布里斯提卡": {
+"title": "绯红布里斯提卡",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"分离": {
+"title": "分离",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"弧电离子枪": {
+"title": "弧电离子枪",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"甲龙双拳prime": {
+"title": "甲龙双拳Prime",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"疆南星刺": {
+"title": "疆南星刺",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"救赎者prime": {
+"title": "救赎者Prime",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"科加基prime": {
+"title": "科加基Prime",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"蝰蛇": {
+"title": "蝰蛇",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"狼牙prime": {
+"title": "狼牙Prime",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"雷石祭": {
+"title": "雷石祭",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"脉纹": {
+"title": "脉纹",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"欧特鲁斯prime": {
+"title": "欧特鲁斯Prime",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"潘塔": {
+"title": "潘塔",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"蜻蛉薙": {
+"title": "蜻蛉薙",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"驱魔之刃": {
+"title": "驱魔之刃",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"锐铁": {
+"title": "锐铁",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"沙皇": {
+"title": "沙皇",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"闪劫prime": {
+"title": "闪劫Prime",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"圣洁猛虎": {
+"title": "圣洁猛虎",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"施拉克孙支架": {
+"title": "施拉克孙支架",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"史提托双枪prime": {
+"title": "史提托双枪Prime",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"施瓦克棱镜": {
+"title": "施瓦克棱镜",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"守望者prime": {
+"title": "守望者Prime",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"枢议咖玛腕甲枪": {
+"title": "枢议咖玛腕甲枪",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"泰瑟步枪": {
+"title": "泰瑟步枪",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"武使之力": {
+"title": "武使之力",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"席瓦&神盾prime": {
+"title": "席瓦&神盾Prime",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"信条格里高利": {
+"title": "信条格里高利",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"信条通量步枪": {
+"title": "信条通量步枪",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"血肢": {
+"title": "血肢",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"驯象钩刃": {
+"title": "驯象钩刃",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"氩格纳克": {
+"title": "氩格纳克",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"眼镜蛇&鹤": {
+"title": "眼镜蛇&鹤",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"夜枭（武器）": {
+"title": "夜枭（武器）",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"影生": {
+"title": "影生",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"原子矿融炮": {
+"title": "原子矿融炮",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"zaw": {
+"title": "Zaw",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"侦察者": {
+"title": "侦察者",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"执法者": {
+"title": "执法者",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"重力奇点拟成枪": {
+"title": "重力奇点拟成枪",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"终幕病囊飞刃": {
+"title": "终幕病囊飞刃",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"终幕脓痘": {
+"title": "终幕脓痘",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"追踪安格斯壮": {
+"title": "追踪安格斯壮",
+"kind": "武器",
+"aliases": [],
+"source": "wiki"
+},
+"庇护烟幕": {
+"title": "庇护烟幕",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"并合弗拉克斯杀伤计数": {
+"title": "并合弗拉克斯杀伤计数",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"步枪增幅": {
+"title": "步枪增幅",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"残盾转换": {
+"title": "残盾转换",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"持久圣约": {
+"title": "持久圣约",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"持续清理": {
+"title": "持续清理",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"冲击预感": {
+"title": "冲击预感",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"充沛射击": {
+"title": "充沛射击",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"穿刺弹药": {
+"title": "穿刺弹药",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"捶击": {
+"title": "捶击",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"弹链": {
+"title": "弹链",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"弹药漩涡": {
+"title": "弹药漩涡",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"低温弹头": {
+"title": "低温弹头",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"电光冲刺": {
+"title": "电光冲刺",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"定位辅助": {
+"title": "定位辅助",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"镀层增幅线圈": {
+"title": "镀层增幅线圈",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"镀层准确射手": {
+"title": "镀层准确射手",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"毒素数列": {
+"title": "毒素数列",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"恩肖": {
+"title": "恩肖",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"反射否认": {
+"title": "反射否认",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"反重力阵列": {
+"title": "反重力阵列",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"辐能装填": {
+"title": "辐能装填",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"复元": {
+"title": "复元",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"高效光束": {
+"title": "高效光束",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"贯彻始终": {
+"title": "贯彻始终",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"诡秘姿势": {
+"title": "诡秘姿势",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"合成充能": {
+"title": "合成充能",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"轰隆石者": {
+"title": "轰隆石者",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"恢复连结": {
+"title": "恢复连结",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"活泼静电": {
+"title": "活泼静电",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"机甲充能": {
+"title": "机甲充能",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"坚忍": {
+"title": "坚忍",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"狡诈面貌": {
+"title": "狡诈面貌",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"净化orokin": {
+"title": "净化Orokin",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"精算射击": {
+"title": "精算射击",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"锯齿边缘": {
+"title": "锯齿边缘",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"可靠战友": {
+"title": "可靠战友",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"空飞边际": {
+"title": "空飞边际",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"快速休整": {
+"title": "快速休整",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"狂暴追猎": {
+"title": "狂暴追猎",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"雷电米特尔": {
+"title": "雷电米特尔",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"力量汲取": {
+"title": "力量汲取",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"连击狂怒": {
+"title": "连击狂怒",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"疗愈漩涡": {
+"title": "疗愈漩涡",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"琉璃碎击（mod）": {
+"title": "琉璃碎击（MOD）",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"漏斗状云": {
+"title": "漏斗状云",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"免疫护盾": {
+"title": "免疫护盾",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"灭亡infestedprime": {
+"title": "灭亡InfestedPrime",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"殁世机甲闪击": {
+"title": "殁世机甲闪击",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"平稳滑步": {
+"title": "平稳滑步",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"启明物悬浮驱动": {
+"title": "启明物悬浮驱动",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"潜隐恐惧": {
+"title": "潜隐恐惧",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"强力猛击": {
+"title": "强力猛击",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"强者祝福": {
+"title": "强者祝福",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"切换增幅": {
+"title": "切换增幅",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"驱逐corpusprime": {
+"title": "驱逐CorpusPrime",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"肉碾虫巨颚": {
+"title": "肉碾虫巨颚",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"闪现急袭": {
+"title": "闪现急袭",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"山之锋芒": {
+"title": "山之锋芒",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"生化弹药": {
+"title": "生化弹药",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"生命力": {
+"title": "生命力",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"失效保险": {
+"title": "失效保险",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"双重连击": {
+"title": "双重连击",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"私法军备": {
+"title": "私法军备",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"撕裂翻转": {
+"title": "撕裂翻转",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"剃刀弹药": {
+"title": "剃刀弹药",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"调节跳跃": {
+"title": "调节跳跃",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"铁甲回溯": {
+"title": "铁甲回溯",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"同化授粉": {
+"title": "同化授粉",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"痛苦阈值": {
+"title": "痛苦阈值",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"团结一致": {
+"title": "团结一致",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"万用自修": {
+"title": "万用自修",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"嗅索取物": {
+"title": "嗅索取物",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"虚伪连结": {
+"title": "虚伪连结",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"夜枭群袭": {
+"title": "夜枭群袭",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"一击必杀": {
+"title": "一击必杀",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"医疗射线": {
+"title": "医疗射线",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"幽暗枯竭": {
+"title": "幽暗枯竭",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"原木冲击": {
+"title": "原木冲击",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"战斗装填": {
+"title": "战斗装填",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"振奋劫掠": {
+"title": "振奋劫掠",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"正午": {
+"title": "正午",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"肢解": {
+"title": "肢解",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"治愈羽箭": {
+"title": "治愈羽箭",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"重大连结": {
+"title": "重大连结",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"逐电结局": {
+"title": "逐电结局",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"灼热跳跃": {
+"title": "灼热跳跃",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"纵观全局": {
+"title": "纵观全局",
+"kind": "MOD",
+"aliases": [],
+"source": "wiki"
+},
+"残差电击": {
+"title": "残差电击",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"残差毒血": {
+"title": "残差毒血",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"次要失活": {
+"title": "次要失活",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"复原赋能": {
+"title": "复原赋能",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"和平追寻者": {
+"title": "和平追寻者",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"灵敏赋能": {
+"title": "灵敏赋能",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"魔导穿破": {
+"title": "魔导穿破",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"坦克赋能": {
+"title": "坦克赋能",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"通牒赋能": {
+"title": "通牒赋能",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"蜕化活力": {
+"title": "蜕化活力",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"优雅赋能": {
+"title": "优雅赋能",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+},
+"主要镀金弹头": {
+"title": "主要镀金弹头",
+"kind": "赋能",
+"aliases": [],
+"source": "wiki"
+}
+}

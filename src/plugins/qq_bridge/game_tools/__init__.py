@@ -1413,6 +1413,7 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     其余三类走通用物品卡模板（同视觉语言）。
     """
     from . import item_wiki as _iw  # noqa: PLC0415
+    from . import wiki_core as _wc  # noqa: PLC0415
     from .. import pic as pic_mod  # noqa: PLC0415
     from ..media import send_pic  # noqa: PLC0415
 
@@ -1423,14 +1424,21 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
                               "也认社区外号：wk 猴子 / wk 轮椅 / wk 托里德")
         return
     try:
-        data = _iw.build(word)
+        # 三段式：精确卡 → 本地目录对齐（外号/重定向）→ wiki 摘要/诚实兜底卡。
+        # 老物品行为仍由 item_wiki.build() 原样处理，零回归。
+        data = _wc.build(word)
     except Exception as e:  # noqa: BLE001 — 数据坏掉也要给话，不许静默
         logger.warning(f"gt_wiki_build_failed: {type(e).__name__}: {e}")
         data = None
     if not data:
-        await bot.send(event, f"没找到「{word}」；可试 MOD 中文名（膛线 / 重锤射击 / "
-                              f"顶天立地prime）、英文名（serration），或战甲 / 武器 / 赋能 / "
-                              f"遗物原名（Rhino / Acceltra / 赋能·加速 / Axi A1）")
+        try:
+            hints = [h.title for h in _wc.WikiIndex.load().search(word, limit=5)]
+        except Exception:
+            hints = []
+        tip = ("；相似条目：" + "、".join(hints)) if hints else ""
+        await bot.send(event, f"wiki 目录里还没有「{word}」这个条目{tip}。"
+                              f"可试 MOD 中文名（膛线 / 重锤射击）、英文名（serration），"
+                              f"或战甲 / 武器 / 赋能 / 遗物原名（Rhino / Acceltra / Axi A1）")
         return
     ctx = {
         "user_id": getattr(event, "user_id", 0),

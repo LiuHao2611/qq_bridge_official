@@ -1,0 +1,297 @@
+# -*- coding: utf-8 -*-
+"""wiki_core —— `wk` 的三段式查询层（2026-12-11 按见山 wiki_query 设计搬来）。
+
+三段式（与 `JianShanAgent/agent-core` 的 wiki_query 同构，MIT 设计）：
+  1. ``search(q)``        —— 名字/外号 → 候选（本地目录优先，在线搜索兜底）
+  2. ``lookup_name(q)``   —— 玩家叫法 → 正式名（外号 / wiki 重定向 / 本地别名）
+  3. ``get_page(title)``  —— 正式名 → 结构化数据或 wiki 摘要（**离线优先**）
+
+为什么离线优先：生产=手机，灰机 API 有 Cloudflare 挑战，提问时现场联网既慢又不稳。
+真正的"实时更新"是电脑侧 `tools/wiki_sync.py` 定时拉 recentchanges，把变化写进
+本模块的本地目录分片，再用 `phone_deploy.py` 推手机；玩家发口令只查本地缓存。
+
+数据来源（全部是本地快照，不猜、不编）：
+  * ``wiki_catalog_{0..N}.json`` —— 名字索引：normalize key → {title, kind, url}
+  * ``wiki_pages_{0..N}.json``   —— wiki 摘要：title → {extract, url, revid}
+  * ``data/warframe_items/*.json`` —— 官方导出的物品全集（由同步脚本并进目录）
+
+本模块**零 nonebot 依赖**，可在电脑裸 Python、手机 venv、测试桩里直接加载。
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+_WIKI_BASE = "https://warframe.huijiwiki.com"
+_WIKI_SEARCH = _WIKI_BASE + "/index.php?search="
+
+#: 归一化：小写 + 去所有空白 + 去间隔点（`item_wiki._wkey` 同口径，避免两套）。
+_SEP = re.compile(r"[·・•･‧]")
+def norm(s) -> str:
+    return _SEP.sub("", re.sub(r"\s+", "", str(s or ""))).lower()
+
+
+@dataclass(frozen=True)
+class SearchHit:
+    title: str
+    kind: str = "page"
+    exact: bool = False
+    url: str = ""
+
+
+@dataclass(frozen=True)
+class NameMatch:
+    title: str
+    kind: str = "page"
+    aliases: tuple[str, ...] = ()
+    exact: bool = True
+    url: str = ""
+
+
+@dataclass
+class PageContent:
+    title: str
+    kind: str = "page"
+    url: str = ""
+    extract: str = ""
+    data: dict = field(default_factory=dict)
+
+
+def wiki_page_url(title: str) -> str:
+    from urllib.parse import quote
+    t = str(title or "").strip().replace(" ", "_")
+    return (_WIKI_BASE + "/wiki/" + quote(t, safe="()_',.&-")) if t else ""
+
+
+def wiki_search_url(name: str) -> str:
+    from urllib.parse import quote
+    return (_WIKI_SEARCH + quote(str(name or ""), safe="")) if name else ""
+
+
+def _shards(prefix: str) -> list[dict]:
+    out = []
+    for p in sorted(BASE.glob(prefix + "*.json")):
+        # 只认 `prefix` + 数字.json，避免把别的分片数据吸进来
+        if not re.fullmatch(re.escape(prefix) + r"\d+\.json", p.name):
+            continue
+        try:
+            d = json.loads(p.read_text(encoding="utf-8")) or {}
+            if isinstance(d, dict):
+                out.append(d)
+        except Exception:
+            continue
+    return out
+
+
+@dataclass
+class WikiIndex:
+    """本地目录 + 别名 + 摘要。加载一次，查多次；分片缺失不影响其它分片。"""
+
+    catalog: dict = field(default_factory=dict)
+    pages: dict = field(default_factory=dict)
+    rev: str = ""
+
+    @classmethod
+    def load(cls) -> "WikiIndex":
+        cat: dict[str, dict] = {}
+        for shard in _shards("wiki_catalog_"):
+            for k, v in shard.items():
+                if isinstance(v, dict):
+                    cat.setdefault(norm(k), v)
+        pages: dict[str, dict] = {}
+        for shard in _shards("wiki_pages_"):
+            for k, v in shard.items():
+                if isinstance(v, dict):
+                    pages.setdefault(str(k), v)
+        state = BASE / "wiki_sync_state.json"
+        rev = ""
+        try:
+            st = json.loads(state.read_text(encoding="utf-8")) or {}
+            rev = str(st.get("cursor") or st.get("timestamp") or "")
+        except Exception:
+            pass
+        return cls(cat, pages, rev)
+
+    def lookup_name(self, name: str) -> NameMatch | None:
+        """玩家叫法（正式名/中文名/外号）→ wiki 正式条目，精确优先。"""
+        key = norm(name)
+        if not key:
+            return None
+        hit = self.catalog.get(key)
+        if not hit:
+            # 外号存在别名列（不是主键）：别名表里的「蘑菇甲→Nokko」走这里
+            for _k, _v in self.catalog.items():
+                aliases = (_v or {}).get("aliases") or ()
+                if isinstance(aliases, str):
+                    aliases = (aliases,)
+                if key in {norm(a) for a in aliases}:
+                    hit = _v
+                    break
+        if not hit:
+            # 目录没登记时，摘要页标题本身也算一个可查条目
+            for title in self.pages:
+                if norm(title) == key:
+                    hit = {"title": title, "kind": "wiki"}
+                    break
+        if not hit:
+            return None
+        title = str(hit.get("title") or "").strip()
+        if not title:
+            return None
+        aliases = hit.get("aliases") or ()
+        if isinstance(aliases, str):
+            aliases = (aliases,)
+        return NameMatch(
+            title=title,
+            kind=str(hit.get("kind") or "wiki"),
+            aliases=tuple(str(a) for a in aliases),
+            exact=True,
+            url=str(hit.get("url") or wiki_page_url(title)),
+        )
+
+    def search(self, q: str, limit: int = 5) -> list[SearchHit]:
+        key = norm(q)
+        if not key:
+            return []
+        out: list[SearchHit] = []
+        seen: set[str] = set()
+        # 精确优先，其次前缀/包含（与见山 `_CharacterIndex.match` 同口径）
+        for k, hit in self.catalog.items():
+            title = str(hit.get("title") or "")
+            if not title or norm(title) in seen:
+                continue
+            exact = k == key or key in {norm(a) for a in (hit.get("aliases") or ())}
+            partial = (not exact) and (k.startswith(key) or key in k)
+            if exact or partial:
+                out.append(SearchHit(title, str(hit.get("kind") or "wiki"),
+                                     exact, str(hit.get("url") or wiki_page_url(title))))
+                seen.add(norm(title))
+        out.sort(key=lambda h: (not h.exact, len(h.title)))
+        return out[:limit]
+
+    def get_page(self, title: str) -> PageContent | None:
+        t = str(title or "").strip()
+        if not t:
+            return None
+        rec = self.pages.get(t)
+        if rec is None:
+            for k, v in self.pages.items():
+                if norm(k) == norm(t):
+                    rec = v
+                    break
+        if rec is None:
+            return None
+        return PageContent(
+            title=t,
+            kind=str(rec.get("kind") or "wiki"),
+            url=str(rec.get("url") or wiki_page_url(t)),
+            extract=str(rec.get("extract") or ""),
+            data=dict(rec.get("data") or {}),
+        )
+
+
+def resolve(word: str, index: WikiIndex | None = None) -> NameMatch | None:
+    """只做"名字对齐"，不取内容；`wk` 的第二步。"""
+    return (index or WikiIndex.load()).lookup_name(word)
+
+
+def get_page(title: str, index: WikiIndex | None = None) -> PageContent | None:
+    """只取内容；`wk` 的第三步。"""
+    return (index or WikiIndex.load()).get_page(title)
+
+
+def wiki_summary_card(page: PageContent, spell: str = "") -> dict:
+    """wiki 条目 → `item_wiki` 模板能吃的数据；没有结构化属性也不回"没找到"。
+
+    只放 wiki 原文摘要（``prop=extracts`` 逐字取回）与可核实的元数据，
+    不拿字段推断数值、不编造来源。
+    """
+    title = page.title
+    extract = str(page.extract or "").strip()
+    if len(extract) > 420:
+        extract = extract[:417].rstrip("，。；、 ") + "…"
+    stats = [("条目", "灰机 Wiki"), ("类型", "wiki 摘要")]
+    if spell:
+        stats.append(("查询", str(spell)[:18]))
+    blocks: list[dict] = []
+    if extract:
+        blocks.append({"kind": "text", "title": "wiki 摘要（原文）", "body": extract})
+    else:
+        blocks.append({"kind": "text", "title": "wiki 摘要（原文）",
+                       "body": "这条 wiki 条目目前没有可引用的正文摘要，点官网按钮查看原文。"})
+    return {
+        "card": "item_wiki",
+        "kind": "wiki",
+        "title": title,
+        "sub": "灰机 Wiki · 本地快照" + ((" · " + str(spell)) if spell else ""),
+        "badge": "wiki",
+        "stats": stats,
+        "blocks": blocks,
+        "icon": {},
+        "wiki_url": page.url or wiki_page_url(title),
+    }
+
+
+def catalog_only_card(match: NameMatch, spell: str = "") -> dict:
+    """目录有这个名字、但 wiki 正文还没抓到时的诚实兜底卡。
+
+    例：别名表已有「蘑菇甲→Nokko」，但 wiki 模块与官方快照都还没有 Nokko 条目。
+    **不许编数值/技能**，只告诉玩家"目录已登记、详情未收录"，并给 wiki 搜索入口。
+    """
+    title = match.title
+    blocks = [{
+        "kind": "text", "title": "收录状态",
+        "body": ("本地目录已登记这个名字，但 wiki 正文 / 官方快照还没有可引用的详细资料。"
+                 "不编造属性与技能；可点官网按钮到灰机 wiki 查最新译文。"),
+    }]
+    aliases = [str(a) for a in (match.aliases or []) if a]
+    if aliases:
+        blocks.append({"kind": "text", "title": "已知叫法",
+                       "body": "、".join(aliases[:8])})
+    return {
+        "card": "item_wiki", "kind": "wiki", "title": title,
+        "sub": "目录已登记 · 正文未收录" + ((" · " + str(spell)) if spell else ""),
+        "badge": "目录", "stats": [("来源", str(match.kind or "wiki"))],
+        "blocks": blocks, "icon": {},
+        "wiki_url": match.url or wiki_page_url(title),
+    }
+
+
+def build(word: str, index: WikiIndex | None = None) -> dict | None:
+    """`wk` 总入口：精确卡 → 别名对齐 → wiki 摘要卡，三段式。
+
+    1. 先走老 `item_wiki.build(word)`：全部既有物品行为逐字节不变；
+    2. 没命中则用本地目录对齐正式名（外号 / wiki 重定向），再试一次精确卡；
+    3. 仍没有结构化数据：有 wiki 摘要就出摘要卡，只有目录就出诚实兜底卡。
+       任何情况下都不回"没找到"（除了玩家输入本来就没有任何候选）。
+    """
+    from . import item_wiki as iw  # noqa: PLC0415 — 避免模块级循环 import
+    spell = str(word or "").strip()
+    data = iw.build(spell)
+    if data:
+        return data
+    idx = index or WikiIndex.load()
+    match = idx.lookup_name(spell)
+    if not match:
+        # 目录没有精确命中，给候选提示（由调用方决定怎么发）
+        return None
+    canonical = iw.build(match.title)
+    if canonical:
+        return canonical
+    page = idx.get_page(match.title)
+    if page and page.extract:
+        return wiki_summary_card(page, spell)
+    return catalog_only_card(match, spell)
+
+
+def coverage(index: WikiIndex | None = None) -> dict:
+    """A/B 双分母覆盖率（给门禁/报告用，不参与玩家查询）。"""
+    idx = index or WikiIndex.load()
+    return {
+        "catalog_keys": len(idx.catalog),
+        "wiki_pages": len(idx.pages),
+        "cursor": idx.rev,
+    }

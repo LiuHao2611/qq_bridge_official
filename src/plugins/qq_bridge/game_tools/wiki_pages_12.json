@@ -1,0 +1,830 @@
+{
+"Ember": {
+"extract": "明亮的星火照亮了我们的世界。炽热如烈日，Ember用怒火吞噬她的敌人，并在太阳风中挥洒他们的灰烬。用她的野火烧灼大地。控制她的怒火，或是利用她的热力爆发毁灭性的焚烧，让烧焦的尸骨和尘埃沉浸在她绯红的火海中。Ember发布于公测版本，并在更新 26.0远古之血版本中被重新设计技能。",
+"url": "https://warframe.huijiwiki.com/wiki/Ember",
+"revid": 4078,
+"kind": "wiki"
+},
+"Helminth凶恶终结": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/Helminth%E5%87%B6%E6%81%B6%E7%BB%88%E7%BB%93",
+"revid": 13640,
+"kind": "wiki"
+},
+"Garuda": {
+"extract": "发布日期：2018年11月8日\n她的双爪被血染红，土壤也被浸成血色。 为了平息无尽的嗜血欲望，Garuda这位杀气腾腾的女王以冷酷的优雅杀死猎物，并轻盈地跨过他们可怖的残肢断臂。 用她的利爪切开敌人，从敌人的鲜血中汲取力量。\n\n== 入手方法 ==\nGaruda的蓝图可以通过完成系列任务索拉里斯之声获得。Garuda的部件蓝图则可以通过完成奥布山谷的赏金任务获得。\n\nGaruda的蓝图也可以从无尽回廊中获得。\n\n== 漏洞 ==\n在查看游戏中的个人资料时，Garuda的尊贵站姿会让她的左爪穿过指挥官的头部。\n在轨道飞行器中，Garuda的尊贵站姿也让她的利爪在她静止不动时在她身后远处的平台产生大的倒置反射。 对于其他站姿也可能是这种情况，这会导致反射可能出现在不可见的位置。\n在拿着量子切割器或异融量子枪的同时，Garuda的尊贵站姿让枪的下臂进入她的左大腿。\n在有装备近战武器的情况下，Garuda的其他可复制主体颜色的物品可能无法正确复制主体颜色（会复制成除能量光色为黑色外，其他皆为白色或灰色。）\nGaruda的被动技能累计计量槽并不需要亲自击杀敌人只需要对死亡的敌人造成过伤害即可。\n\n== 小常识 ==\nGaruda（即“迦楼罗…",
+"url": "https://warframe.huijiwiki.com/wiki/Garuda",
+"revid": 26116,
+"kind": "wiki"
+},
+"Gyre": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/Gyre",
+"revid": 54312,
+"kind": "wiki"
+},
+"AX-52": {
+"extract": "AX-52是亚瑟在1999中使用的突击步枪。腰射时，增加弹药效率。瞄准时对敌人造成的爆头伤害会提高暴击几率。",
+"url": "https://warframe.huijiwiki.com/wiki/AX-52",
+"revid": 60529,
+"kind": "wiki"
+},
+"Valkyr": {
+"extract": "发布日期: 2013年11月20日\n战甲可能总是精巧设计的杀手，但Valkyr用她的怒吼向世人展现了野性的一面。在无尽的怒火中，她将撕碎胆敢阻挡她的敌人。",
+"url": "https://warframe.huijiwiki.com/wiki/Valkyr",
+"revid": 5171,
+"kind": "wiki"
+},
+"Xata神祈": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/Xata%E7%A5%9E%E7%A5%88",
+"revid": 59476,
+"kind": "wiki"
+},
+"Sentient切口": {
+"extract": "Sentient切口是一张适用于 脉纹（Prime）的武器强化MOD。能使武器应对不同类型敌人时额外造成固定数值的弱点属性伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/Sentient%E5%88%87%E5%8F%A3",
+"revid": 66055,
+"kind": "wiki"
+},
+"中空子弹": {
+"extract": "空尖弹是一张能增加Archwing枪械暴击伤害的MOD。每级增加20%，满级3级时增加80%。",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%B8%AD%E7%A9%BA%E5%AD%90%E5%BC%B9",
+"revid": 6088,
+"kind": "wiki"
+},
+"丧钟Prime": {
+"extract": "丧钟Prime是 Harrow与 Harrow Prime的标志性手枪 丧钟的Prime版本，相较于原版提升了基础伤害，暴击几率与暴击倍率。爆头攻击能够在一段时间内提供100%弹药效率，同时提高暴击伤害与触发几率。\n丧钟Prime在更新 31：《新纪之战》与 Harrow Prime和 祸根Prime一同释出。",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%B8%A7%E9%92%9FPrime",
+"revid": 42141,
+"kind": "wiki"
+},
+"乌卡": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%B9%8C%E5%8D%A1",
+"revid": 64006,
+"kind": "wiki"
+},
+"优势距离": {
+"extract": "优势距离是一张适用于 觉醒双枪系列武器的武器强化MOD。能够提升对一定距离外的敌人的伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%BC%98%E5%8A%BF%E8%B7%9D%E7%A6%BB",
+"revid": 54199,
+"kind": "wiki"
+},
+"保障潘塔": {
+"extract": "保障 潘塔是潘塔的佩兰数列定制版本。相比起原版拥有更高的射速，弹匣容量爆炸伤害，并内置了数列效果。",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%BF%9D%E9%9A%9C%E6%BD%98%E5%A1%94",
+"revid": 9180,
+"kind": "wiki"
+},
+"信条纵横双枪": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%BF%A1%E6%9D%A1%E7%BA%B5%E6%A8%AA%E5%8F%8C%E6%9E%AA",
+"revid": 41269,
+"kind": "wiki"
+},
+"克拉莫阿棱镜": {
+"extract": "克拉莫阿棱镜是一个增幅器棱镜组件，发射短程大范围虚空光束。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%85%8B%E6%8B%89%E8%8E%AB%E9%98%BF%E6%A3%B1%E9%95%9C",
+"revid": 27477,
+"kind": "wiki"
+},
+"兰佐鱼叉": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%85%B0%E4%BD%90%E9%B1%BC%E5%8F%89",
+"revid": 31265,
+"kind": "wiki"
+},
+"冲刺": {
+"extract": "冲刺MOD能增加战甲冲刺时的速度，它还能增加水平或垂直方向上的壁面蹬冲速度。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%86%B2%E5%88%BA",
+"revid": 5905,
+"kind": "wiki"
+},
+"冰封护罩": {
+"extract": "冰封护罩是 Frost的 冰雪护罩技能的战甲强化MOD，它能对进入范围内的敌人有几率施加10层 冰冻异常状态来冻结敌人。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%86%B0%E5%B0%81%E6%8A%A4%E7%BD%A9",
+"revid": 7276,
+"kind": "wiki"
+},
+"准确射手": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%87%86%E7%A1%AE%E5%B0%84%E6%89%8B",
+"revid": 11723,
+"kind": "wiki"
+},
+"净化Orokin": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%87%80%E5%8C%96Orokin",
+"revid": 13352,
+"kind": "wiki"
+},
+"冰冷赋能": {
+"extract": "冰冷赋能是一个适用于战甲的赋能。使战甲有几率免疫 火焰异常状态。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%86%B0%E5%86%B7%E8%B5%8B%E8%83%BD",
+"revid": 14558,
+"kind": "wiki"
+},
+"列阵归队": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%88%97%E9%98%B5%E5%BD%92%E9%98%9F",
+"revid": 32719,
+"kind": "wiki"
+},
+"勒克塔": {
+"extract": "勒克塔是一把Corpus鞭类武器。\n\n该武器能以‍5,000的价格出售。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8B%92%E5%85%8B%E5%A1%94",
+"revid": 5713,
+"kind": "wiki"
+},
+"化像之道": {
+"extract": "化像之道是一个战甲强化MOD。它能让 Atlas的 土石坍方技能制造出一条能石化敌人的轨迹。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8C%96%E5%83%8F%E4%B9%8B%E9%81%93",
+"revid": 10923,
+"kind": "wiki"
+},
+"包覆游云": {
+"extract": "包覆游云是 Wukong技能 筋斗游云的战甲强化MOD，使其能够给予周围的友军临时隐身。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8C%85%E8%A6%86%E6%B8%B8%E4%BA%91",
+"revid": 24058,
+"kind": "wiki"
+},
+"协议覆盖": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8D%8F%E8%AE%AE%E8%A6%86%E7%9B%96",
+"revid": 27037,
+"kind": "wiki"
+},
+"协同招股": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8D%8F%E5%90%8C%E6%8B%9B%E8%82%A1",
+"revid": 41510,
+"kind": "wiki"
+},
+"卓越者优势": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8D%93%E8%B6%8A%E8%80%85%E4%BC%98%E5%8A%BF",
+"revid": 56473,
+"kind": "wiki"
+},
+"半自动霰弹枪炮轰": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8D%8A%E8%87%AA%E5%8A%A8%E9%9C%B0%E5%BC%B9%E6%9E%AA%E7%82%AE%E8%BD%B0",
+"revid": 60442,
+"kind": "wiki"
+},
+"双子巴萨克": {
+"extract": "双子巴萨克是一把Grineer双剑类武器。能够造成 火焰伤害，拥有极高触发几率与高基础伤害，但暴击几率极低。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8F%8C%E5%AD%90%E5%B7%B4%E8%90%A8%E5%85%8B",
+"revid": 9355,
+"kind": "wiki"
+},
+"卫士赋能": {
+"extract": "卫士赋能是一个适用于战甲的赋能。在30秒内用近战武器击杀6次后能治疗同伴。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8D%AB%E5%A3%AB%E8%B5%8B%E8%83%BD",
+"revid": 31544,
+"kind": "wiki"
+},
+"哈利卡": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%93%88%E5%88%A9%E5%8D%A1",
+"revid": 5531,
+"kind": "wiki"
+},
+"反射防御": {
+"extract": "反射防御是一张战甲MOD，能在格挡时获得额外连击数几率。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8F%8D%E5%B0%84%E9%98%B2%E5%BE%A1",
+"revid": 5836,
+"kind": "wiki"
+},
+"咬碎": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%92%AC%E7%A2%8E",
+"revid": 7111,
+"kind": "wiki"
+},
+"复仇亡灵": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A4%8D%E4%BB%87%E4%BA%A1%E7%81%B5",
+"revid": 8020,
+"kind": "wiki"
+},
+"增压弹匣": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A2%9E%E5%8E%8B%E5%BC%B9%E5%8C%A3",
+"revid": 8051,
+"kind": "wiki"
+},
+"复原装甲": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A4%8D%E5%8E%9F%E8%A3%85%E7%94%B2",
+"revid": 11532,
+"kind": "wiki"
+},
+"复仇真相": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A4%8D%E4%BB%87%E7%9C%9F%E7%9B%B8",
+"revid": 12414,
+"kind": "wiki"
+},
+"坚守": {
+"extract": "坚守是一张仅可用于玩家间对抗任务的近战武器MOD。当玩家在格挡时，它能够减少敌方技能对玩家造成的伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%9D%9A%E5%AE%88",
+"revid": 13051,
+"kind": "wiki"
+},
+"坚决专注": {
+"extract": "坚决专注是一个可以在使用Archwing枪械瞄准时增加抵挡失衡/击倒的几率同时减少武器扩散的MOD。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%9D%9A%E5%86%B3%E4%B8%93%E6%B3%A8",
+"revid": 27345,
+"kind": "wiki"
+},
+"坚毅乌尔佛伦": {
+"extract": "坚毅乌尔佛伦是 Voruna 乌尔佛伦之裔技能的战甲强化MOD，能使附近敌人死于 切割异常状态时为Voruna恢复冲锋次数。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%9D%9A%E6%AF%85%E4%B9%8C%E5%B0%94%E4%BD%9B%E4%BC%A6",
+"revid": 58726,
+"kind": "wiki"
+},
+"坚韧姿势": {
+"extract": "坚韧姿势是一张利爪姿势类MOD，能使野兽同伴选的一个敌人后不停地攻击，并增加同伴的 冲击伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%9D%9A%E9%9F%A7%E5%A7%BF%E5%8A%BF",
+"revid": 60807,
+"kind": "wiki"
+},
+"多流抽击": {
+"extract": "多流抽击 是一种长棍架式。 \n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A4%9A%E6%B5%81%E6%8A%BD%E5%87%BB",
+"revid": 13057,
+"kind": "wiki"
+},
+"天圣践踏": {
+"extract": "天圣践踏 是   Wukong  的一个 战甲强化MOD，可以在技能  天圣双身 开启时再次长按技能键触发震地攻击，使范围内的敌人悬停。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A4%A9%E5%9C%A3%E8%B7%B5%E8%B8%8F",
+"revid": 30861,
+"kind": "wiki"
+},
+"天薙刀": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A4%A9%E8%96%99%E5%88%80",
+"revid": 60705,
+"kind": "wiki"
+},
+"守望者Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%AE%88%E6%9C%9B%E8%80%85Prime",
+"revid": 9207,
+"kind": "wiki"
+},
+"守护者": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%AE%88%E6%8A%A4%E8%80%85",
+"revid": 11642,
+"kind": "wiki"
+},
+"幽影之护": {
+"extract": "幽影之护是一种战甲强化MOD。它使 Nekros的亡者幽影招唤出来的友军可以为自身分担伤害，但必须在50米内。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%B9%BD%E5%BD%B1%E4%B9%8B%E6%8A%A4",
+"revid": 7376,
+"kind": "wiki"
+},
+"弧刃回天": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%BC%A7%E5%88%83%E5%9B%9E%E5%A4%A9",
+"revid": 9678,
+"kind": "wiki"
+},
+"庇护焚炉": {
+"extract": "庇护焚炉是 Harrow的战甲强化MOD。它能够使得引导 聚能焚炉时减少范围内友军收到的伤害，并且能够在受保护的友军受到伤害的时候回复额外的能量。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%BA%87%E6%8A%A4%E7%84%9A%E7%82%89",
+"revid": 21684,
+"kind": "wiki"
+},
+"战刃": {
+"extract": "战刃是一把Tenno投掷型武器。蓄力投掷拥有较高的暴击倍率。\n\n== 入手方法 ==\n战刃的蓝图可以从午夜电波商店中获取。\n\n== 特性 ==\n游戏内出售价格：\n可以在仓库中以 ‍5000 的价格出售。\n该武器有以下标签：\nTenno\n\n== 附注 ==\n战刃在重击引爆时会对爆炸范围内的敌人强制造成1层 冲击异常。\n投掷型近战具有其独特的操作模式，详见投掷型近战。\n\n== 小常识 ==\n战刃有着和其他投掷武器一样外观的鞘，在鞘中战刃收缩并附着在右臂上。\n战刃\"Glaive\"在历史上指代了很多不同的武器，但作为投掷武器的它只是虚构的。\n现实生活中，“Glaive”是一种起源于欧洲的长柄武器，外观和功能上和关刀或者是薙刀很像。\n在1983年的电影\"Krull（电光飞镖侠）\"中， \"The Glaive\" 是一种只能被“选中之人”使用的传说武器的名字。它是个五边形投掷武器，并且可以在掷出后由使用者控制方向。\n更新 11.0的片头展示了Ember Prime挥舞着一把战刃Prime，还佩戴有一把暗杀者Prime。\n战刃能够在半空中引爆的能力可能是借鉴于Dark Sector中的同名武器原理。\n战刃的处决攻击和黑暗地带中的一样：玩家踢击敌人，并从天而降将敌人刺死…",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%88%98%E5%88%83",
+"revid": 3995,
+"kind": "wiki"
+},
+"感染者阻抗": {
+"extract": "感染者阻抗是一个能降低玩家周围Infested敌人移动速度的光环MOD。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%84%9F%E6%9F%93%E8%80%85%E9%98%BB%E6%8A%97",
+"revid": 4041,
+"kind": "wiki"
+},
+"悲痛之刃": {
+"extract": "悲痛之刃是一把Tenno剑鞭武器。能够造成 电击伤害。拥有极高触发几率，但暴击几率极低。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%82%B2%E7%97%9B%E4%B9%8B%E5%88%83",
+"revid": 10041,
+"kind": "wiki"
+},
+"战无不克": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%88%98%E6%97%A0%E4%B8%8D%E5%85%8B",
+"revid": 12172,
+"kind": "wiki"
+},
+"战术上膛Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%88%98%E6%9C%AF%E4%B8%8A%E8%86%9BPrime",
+"revid": 41003,
+"kind": "wiki"
+},
+"手枪元素师": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%89%8B%E6%9E%AA%E5%85%83%E7%B4%A0%E5%B8%88",
+"revid": 60448,
+"kind": "wiki"
+},
+"托里德": {
+"extract": "托里德是 食人女魔的Infested版本，可通过在道场的生物实验室研究获得蓝图。发射能够产生毒云的榴弹。 \n这把武器能以‍7,500的价格卖出。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%89%98%E9%87%8C%E5%BE%B7",
+"revid": 3975,
+"kind": "wiki"
+},
+"扫描生命体": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%89%AB%E6%8F%8F%E7%94%9F%E5%91%BD%E4%BD%93",
+"revid": 26319,
+"kind": "wiki"
+},
+"执刑官持久力": {
+"extract": "执刑官持久力是持久力的执刑官变体版本，满级10级时能提升55%技能持续时间，并且在战甲技能造成 毒素触发时触发腐蚀同时造成 腐蚀触发。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%89%A7%E5%88%91%E5%AE%98%E6%8C%81%E4%B9%85%E5%8A%9B",
+"revid": 55726,
+"kind": "wiki"
+},
+"拉托": {
+"extract": "拉托是觉醒教程序幕中可以获得的副武器之一。相比于 MK1-苦无，拉托拥有更低的伤害，但射速更高，不喜欢隐匿行动的玩家可以选择该武器。\n该武器能以‍2,500的价格出售，它也是制作 螺钉手枪的所需的部件。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%8B%89%E6%89%98",
+"revid": 5165,
+"kind": "wiki"
+},
+"拉托双枪": {
+"extract": "拉托双枪 是 拉托的双持版本， 拥有更高的射速，翻倍的弹匣容量，但大幅降低了装填速度。同时拥有更高的 切割伤害占比。\n该武器能以‍5,000的价格出售。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%8B%89%E6%89%98%E5%8F%8C%E6%9E%AA",
+"revid": 5311,
+"kind": "wiki"
+},
+"探推－挽拉": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%8E%A2%E6%8E%A8%EF%BC%8D%E6%8C%BD%E6%8B%89",
+"revid": 11371,
+"kind": "wiki"
+},
+"护盾速充": {
+"extract": "护盾速充是一个玩家间对抗模式专用的战甲MOD，它能以牺牲护盾容量为代价减少护盾自然恢复延迟。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%8A%A4%E7%9B%BE%E9%80%9F%E5%85%85",
+"revid": 11560,
+"kind": "wiki"
+},
+"收割赋能": {
+"extract": "收割赋能是一个适用于战甲的赋能。使每次近战击杀时获得10秒生命值回复和护甲增益。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%94%B6%E5%89%B2%E8%B5%8B%E8%83%BD",
+"revid": 57702,
+"kind": "wiki"
+},
+"效价炼成": {
+"extract": "效价炼成是 Lavos的被动技能强化MOD。能够在施放具有额外元素伤害的技能时根据当前元素池组合给予武器元素加成，并必定触发异常状态，持续20秒。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%95%88%E4%BB%B7%E7%82%BC%E6%88%90",
+"revid": 60131,
+"kind": "wiki"
+},
+"显赫刀剑（MOD）": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%98%BE%E8%B5%AB%E5%88%80%E5%89%91%EF%BC%88MOD%EF%BC%89",
+"revid": 9759,
+"kind": "wiki"
+},
+"旋风虎击": {
+"extract": "旋风虎击  是一个双剑的架式mod . 它特色的横扫式攻击能对多个敌人造成伤害.\n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器\n​",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%97%8B%E9%A3%8E%E8%99%8E%E5%87%BB",
+"revid": 11221,
+"kind": "wiki"
+},
+"暗影收割": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9A%97%E5%BD%B1%E6%94%B6%E5%89%B2",
+"revid": 13106,
+"kind": "wiki"
+},
+"无尽催眠曲": {
+"extract": "无尽催眠曲 是 Baruuk的 战甲强化MOD，能够强化  镇静技能，当玩家处决或者直接击杀一名沉睡中的敌人时，镇静将重新触发，持续时间为剩余持续时间的一个百分比，这一百分比取决于该MOD的等级，以处决之外的击杀方式触发效果具有3秒的冷却时间。同时，该MOD的被动效果将增加50%的沉睡时间。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%97%A0%E5%B0%BD%E5%82%AC%E7%9C%A0%E6%9B%B2",
+"revid": 33217,
+"kind": "wiki"
+},
+"易爆反弹": {
+"extract": "易爆反弹是一张投掷类近战武器专属MOD，禁用穿透效果，但使得投掷攻击在弹跳时有几率爆炸。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%98%93%E7%88%86%E5%8F%8D%E5%BC%B9",
+"revid": 38805,
+"kind": "wiki"
+},
+"枪膛": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9E%AA%E8%86%9B",
+"revid": 11032,
+"kind": "wiki"
+},
+"松弛枪膛": {
+"extract": "松弛枪膛是一张PVP专用的霰弹枪MOD，它将增加霰弹枪的装填速度，但会增加后坐力。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9D%BE%E5%BC%9B%E6%9E%AA%E8%86%9B",
+"revid": 12987,
+"kind": "wiki"
+},
+"枪炮赋能": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9E%AA%E7%82%AE%E8%B5%8B%E8%83%BD",
+"revid": 31549,
+"kind": "wiki"
+},
+"正直打击": {
+"extract": "正直打击是适用于增幅器的赋能。暴击后有20%几率提升暴击伤害，持续4秒。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%AD%A3%E7%9B%B4%E6%89%93%E5%87%BB",
+"revid": 17896,
+"kind": "wiki"
+},
+"正直节奏": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%AD%A3%E7%9B%B4%E8%8A%82%E5%A5%8F",
+"revid": 17934,
+"kind": "wiki"
+},
+"欺谋狼主之恨": {
+"extract": "欺谋狼主之恨是一张能够增加护甲和技能强度的组合Mod。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%AC%BA%E8%B0%8B%E7%8B%BC%E4%B8%BB%E4%B9%8B%E6%81%A8",
+"revid": 42229,
+"kind": "wiki"
+},
+"歌颂": {
+"extract": "歌颂是 Jade的标志性投掷匕首，丢出的匕首会停留在命中处并在装填时返回弹匣，匕首在返回时会对穿过的敌人造成伤害。返回时击中敌人能为小队增加装填速度。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%AD%8C%E9%A2%82",
+"revid": 60301,
+"kind": "wiki"
+},
+"残余": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%AE%8B%E4%BD%99",
+"revid": 11671,
+"kind": "wiki"
+},
+"殁世机甲训戒": {
+"extract": "殁世机甲训戒 是一张殁世机甲MOD。能够在护盾耗尽时对附近敌人造成 电击伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%AE%81%E4%B8%96%E6%9C%BA%E7%94%B2%E8%AE%AD%E6%88%92",
+"revid": 39101,
+"kind": "wiki"
+},
+"氮气喷射": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%B0%AE%E6%B0%94%E5%96%B7%E5%B0%84",
+"revid": 27167,
+"kind": "wiki"
+},
+"海波斯库拉对剑": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%B5%B7%E6%B3%A2%E6%96%AF%E5%BA%93%E6%8B%89%E5%AF%B9%E5%89%91",
+"revid": 5720,
+"kind": "wiki"
+},
+"渗透": {
+"extract": "渗透是 Ivara的一个战甲强化MOD，它能让她在使用 潜影猎手时安全通过警戒屏障，并同时提升移动速度。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%B8%97%E9%80%8F",
+"revid": 8947,
+"kind": "wiki"
+},
+"混沌蛇主之鄙": {
+"extract": "混沌蛇主之鄙是一张适用于鞭类武器的组合Mod，能够增加近战伤害和触发几率。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%B7%B7%E6%B2%8C%E8%9B%87%E4%B8%BB%E4%B9%8B%E9%84%99",
+"revid": 42244,
+"kind": "wiki"
+},
+"瀑流溢能": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%80%91%E6%B5%81%E6%BA%A2%E8%83%BD",
+"revid": 54886,
+"kind": "wiki"
+},
+"溶灵尊": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%BA%B6%E7%81%B5%E5%B0%8A",
+"revid": 57575,
+"kind": "wiki"
+},
+"灭亡低语者Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%81%AD%E4%BA%A1%E4%BD%8E%E8%AF%AD%E8%80%85Prime",
+"revid": 63667,
+"kind": "wiki"
+},
+"狂怒": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8B%82%E6%80%92",
+"revid": 6117,
+"kind": "wiki"
+},
+"爆裂刀刃": {
+"extract": "爆裂刀刃是一张能增加 火焰伤害和触发几率的MOD。每级提升15%两种属性，满级3级时提升60%。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%88%86%E8%A3%82%E5%88%80%E5%88%83",
+"revid": 9626,
+"kind": "wiki"
+},
+"牺牲（MOD）": {
+"extract": "牺牲可以使守护牺牲自己的生命来复活其主人。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%89%BA%E7%89%B2%EF%BC%88MOD%EF%BC%89",
+"revid": 12766,
+"kind": "wiki"
+},
+"爆破护盾": {
+"extract": "爆破护盾是一个恐鸟同伴 MOD，装备后使得恐鸟可以跳跃冲向一定范围内敌人，造成一定的 冲击伤害，并立即将恐鸟的护盾重新装满，并释放冲击波将敌人击倒。当铸造一只拥有尼丘斯单元的恐鸟可获得。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%88%86%E7%A0%B4%E6%8A%A4%E7%9B%BE",
+"revid": 35682,
+"kind": "wiki"
+},
+"狙击枪弹药转换Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8B%99%E5%87%BB%E6%9E%AA%E5%BC%B9%E8%8D%AF%E8%BD%AC%E6%8D%A2Prime",
+"revid": 42772,
+"kind": "wiki"
+},
+"狂暴姿势": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8B%82%E6%9A%B4%E5%A7%BF%E5%8A%BF",
+"revid": 60825,
+"kind": "wiki"
+},
+"狭窄枪膛": {
+"extract": "狭窄枪膛是一个霰弹枪MOD，能在命中敌人后的一段时间内提升瞄准时的精准度。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8B%AD%E7%AA%84%E6%9E%AA%E8%86%9B",
+"revid": 8094,
+"kind": "wiki"
+},
+"猛烈发狂": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8C%9B%E7%83%88%E5%8F%91%E7%8B%82",
+"revid": 29106,
+"kind": "wiki"
+},
+"电冲刺鱼叉": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%94%B5%E5%86%B2%E5%88%BA%E9%B1%BC%E5%8F%89",
+"revid": 31268,
+"kind": "wiki"
+},
+"生存本能": {
+"extract": "生存本能能让狡黠狐帕菲拉在其主人进行旋身飞跃动作时，使敌人暂时无法看到其主人。\n此MOD是狡黠狐帕菲拉的专属MOD，在玩家获得一只狡黠狐帕菲拉后即可获得该MOD。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%94%9F%E5%AD%98%E6%9C%AC%E8%83%BD",
+"revid": 36473,
+"kind": "wiki"
+},
+"皇家节奏": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%9A%87%E5%AE%B6%E8%8A%82%E5%A5%8F",
+"revid": 11380,
+"kind": "wiki"
+},
+"盖霜跳马": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%9B%96%E9%9C%9C%E8%B7%B3%E9%A9%AC",
+"revid": 11563,
+"kind": "wiki"
+},
+"皇家拐刃Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%9A%87%E5%AE%B6%E6%8B%90%E5%88%83Prime",
+"revid": 18091,
+"kind": "wiki"
+},
+"病毒风暴": {
+"extract": "病毒风暴是一个战甲强化MOD，它能让 Hydroid的 暴风雨弹幕技能所发射出的投射物有一定几率触发 病毒异常。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%97%85%E6%AF%92%E9%A3%8E%E6%9A%B4",
+"revid": 59048,
+"kind": "wiki"
+},
+"破损珽杖": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A0%B4%E6%8D%9F%E7%8F%BD%E6%9D%96",
+"revid": 11387,
+"kind": "wiki"
+},
+"碎裂者Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A2%8E%E8%A3%82%E8%80%85Prime",
+"revid": 40862,
+"kind": "wiki"
+},
+"神威流行病": {
+"extract": "神威流行病是一个适用于Zaw的赋能。在旋身飞跃或者二段跳后进行震地攻击会向前释放一道冲击波，造成伤害并使敌人悬空一段时间。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A5%9E%E5%A8%81%E6%B5%81%E8%A1%8C%E7%97%85",
+"revid": 18062,
+"kind": "wiki"
+},
+"磁场循环": {
+"extract": "磁场循环是一个适用于曲翼枪械的MOD，可增加 磁力伤害和射速。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A3%81%E5%9C%BA%E5%BE%AA%E7%8E%AF",
+"revid": 61220,
+"kind": "wiki"
+},
+"磁化利爪": {
+"extract": "磁化利爪是一张利爪类MOD，可增加 磁力伤害和触发时间。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A3%81%E5%8C%96%E5%88%A9%E7%88%AA",
+"revid": 61242,
+"kind": "wiki"
+},
+"积秽骁龙": {
+"extract": "积秽骁龙 是一个 剑鞭 的 架式 MOD .\n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A7%AF%E7%A7%BD%E9%AA%81%E9%BE%99",
+"revid": 12356,
+"kind": "wiki"
+},
+"空气动力": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A9%BA%E6%B0%94%E5%8A%A8%E5%8A%9B",
+"revid": 31538,
+"kind": "wiki"
+},
+"空中连结": {
+"extract": "空中连结是一张同伴MOD，能让空中击杀和爆头击杀减少同伴恢复时间。战甲在空中时，同伴会创造冰冻区域。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A9%BA%E4%B8%AD%E8%BF%9E%E7%BB%93",
+"revid": 59042,
+"kind": "wiki"
+},
+"稳定枪手Prime": {
+"extract": "稳定枪手Prime是稳定枪手的Prime版本，能够降低手枪类武器的后坐力。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A8%B3%E5%AE%9A%E6%9E%AA%E6%89%8BPrime",
+"revid": 62632,
+"kind": "wiki"
+},
+"簧压膛室": {
+"extract": "簧压膛室是一张适用于步枪类武器的MOD，能在装填之后的一段时间内提升瞄准时的射速。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%B0%A7%E5%8E%8B%E8%86%9B%E5%AE%A4",
+"revid": 8048,
+"kind": "wiki"
+},
+"红晶枪管Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BA%A2%E6%99%B6%E6%9E%AA%E7%AE%A1Prime",
+"revid": 35719,
+"kind": "wiki"
+},
+"红隼Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BA%A2%E9%9A%BCPrime",
+"revid": 63666,
+"kind": "wiki"
+},
+"终幕血肢": {
+"extract": "终幕血肢是 血肢的终幕变体。拥有更高的暴击几率，暴击伤害，基础伤害，射速，触发几率与弹匣容量。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E8%A1%80%E8%82%A2",
+"revid": 62126,
+"kind": "wiki"
+},
+"终幕异化者": {
+"extract": "终幕异化者是 异化者的终幕变体。拥有更高的触发几率，基础伤害与弹匣容量，并能在装填时投掷3个弹匣炸弹，但每个弹匣爆炸的伤害降低。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E5%BC%82%E5%8C%96%E8%80%85",
+"revid": 62163,
+"kind": "wiki"
+},
+"绘墨": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BB%98%E5%A2%A8",
+"revid": 66133,
+"kind": "wiki"
+},
+"脱离速度": {
+"extract": "脱离速度是 Nova的战甲强化MOD，它能让穿越 虫洞的Nova及其队友获得额外的速度。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%84%B1%E7%A6%BB%E9%80%9F%E5%BA%A6",
+"revid": 7415,
+"kind": "wiki"
+},
+"蓄积长鞭": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%93%84%E7%A7%AF%E9%95%BF%E9%9E%AD",
+"revid": 24049,
+"kind": "wiki"
+},
+"葬铭Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%91%AC%E9%93%ADPrime",
+"revid": 60627,
+"kind": "wiki"
+},
+"蛇发女妖": {
+"extract": "蛇发女妖是Grineer制造的重机枪，被Lech Kril中尉和重型机枪手等敌人使用。需要预热达到最高射速。拥有高弹匣容量和射速，蛇发女妖适合火力压制对手。\n在商店中售卖的武器蓝图于更新 10.3后被移除。现在蓝图可以通过重型机枪手掉落或每日献礼奖励获得。\n这把武器可以‍7,500价格卖出。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%9B%87%E5%8F%91%E5%A5%B3%E5%A6%96",
+"revid": 5102,
+"kind": "wiki"
+},
+"蜂群德特昂": {
+"extract": "蜂群德特昂是德特昂的改良版本，由Corpus的扰敌员和驱逐员使用。虽然视觉上、听觉上与普通版本没有区别，但这个改良版本的投射物飞行速度更低，且有索敌追踪效果；会对玩家造成 爆炸伤害而不是 辐射伤害， 爆炸效果会导致玩家被击倒。\n虽然比普通德特昂的投射物飞行速度更低，但实际上仍然很快。如果没有使用 隐身等隐匿技能或隐藏在障碍物后，很难进行躲避。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%9C%82%E7%BE%A4%E5%BE%B7%E7%89%B9%E6%98%82",
+"revid": 24117,
+"kind": "wiki"
+},
+"虚无审计": {
+"extract": "虚无审计是猎犬（同伴）的专属指令MOD。能够复制卓越者的光环和技能，并削减其超宏防护效果。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%99%9A%E6%97%A0%E5%AE%A1%E8%AE%A1",
+"revid": 41512,
+"kind": "wiki"
+},
+"角斗士圣盾": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%A7%92%E6%96%97%E5%A3%AB%E5%9C%A3%E7%9B%BE",
+"revid": 15296,
+"kind": "wiki"
+},
+"赤毒布拉克": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E5%B8%83%E6%8B%89%E5%85%8B",
+"revid": 31891,
+"kind": "wiki"
+},
+"赤毒夸塔克": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E5%A4%B8%E5%A1%94%E5%85%8B",
+"revid": 31901,
+"kind": "wiki"
+},
+"赐福赋能": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%B5%90%E7%A6%8F%E8%B5%8B%E8%83%BD",
+"revid": 56397,
+"kind": "wiki"
+},
+"赤毒海克": {
+"extract": "赤毒海克是 海克的赤毒变体，拥有比原版及 勇气海克更高的伤害和暴击几率，触发几率，以及射程。次要开火模式能够进行四管齐射。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E6%B5%B7%E5%85%8B",
+"revid": 41300,
+"kind": "wiki"
+},
+"过激真相": {
+"extract": "过激真相是一个适用于 蝰蛇的武器强化Mod，能够增加弹匣容量并附加真相特效。每级提升10弹匣容量和0.2真相，满级时提升40弹匣容量和1真相。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%BF%87%E6%BF%80%E7%9C%9F%E7%9B%B8",
+"revid": 12746,
+"kind": "wiki"
+},
+"近战疾驰": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%BF%91%E6%88%98%E7%96%BE%E9%A9%B0",
+"revid": 64094,
+"kind": "wiki"
+},
+"近战同化": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%BF%91%E6%88%98%E5%90%8C%E5%8C%96",
+"revid": 66973,
+"kind": "wiki"
+},
+"避雷针": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%81%BF%E9%9B%B7%E9%92%88",
+"revid": 5893,
+"kind": "wiki"
+},
+"野猪": {
+"extract": "野猪是一把Tenno霰弹枪，相比其他霰弹枪，野猪拥有更高的射速，能够在近距作战中提供强大的火力覆盖。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%87%8E%E7%8C%AA",
+"revid": 3998,
+"kind": "wiki"
+},
+"量子切割器破坏者": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%87%8F%E5%AD%90%E5%88%87%E5%89%B2%E5%99%A8%E7%A0%B4%E5%9D%8F%E8%80%85",
+"revid": 9173,
+"kind": "wiki"
+},
+"防护射击": {
+"extract": "防护射击是一种综合型航电设备，当护盾高于75%时，增加炮台伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%98%B2%E6%8A%A4%E5%B0%84%E5%87%BB",
+"revid": 39786,
+"kind": "wiki"
+},
+"雷火": {
+"extract": "雷火MOD能让弓类武器射出的箭矢在命中目标后以一定几率发生爆炸，每级能提升7.5%的爆炸几率，最高3级时能有30%的爆炸几率。爆炸能对目标造成250点 爆炸伤害，且目标周围10米的敌人也会受到伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%9B%B7%E7%81%AB",
+"revid": 5952,
+"kind": "wiki"
+},
+"雷射瞄具": {
+"extract": "雷射瞄具是一个霰弹枪MOD，能在爆头后的一段时间内提升瞄准时的暴击几率。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%9B%B7%E5%B0%84%E7%9E%84%E5%85%B7",
+"revid": 8113,
+"kind": "wiki"
+},
+"雷霆暴君": {
+"extract": "雷霆暴君是诡文枭主的标志性长柄武器，通过特殊连招可以触发一次强力震地攻击。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%9B%B7%E9%9C%86%E6%9A%B4%E5%90%9B",
+"revid": 42188,
+"kind": "wiki"
+},
+"驱逐Infested": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%A9%B1%E9%80%90Infested",
+"revid": 9668,
+"kind": "wiki"
+},
+"高射炮击": {
+"extract": "高射炮击是PvP专用的霰弹枪mod，能够转换其他物理伤害变成 切割伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%AB%98%E5%B0%84%E7%82%AE%E5%87%BB",
+"revid": 12977,
+"kind": "wiki"
+}
+}

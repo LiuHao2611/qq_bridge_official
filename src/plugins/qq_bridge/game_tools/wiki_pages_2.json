@@ -1,0 +1,884 @@
+{
+"Chroma": {
+"extract": "发布日期: 2015年3月19日\n作为原始自然之力的象征的Chroma能操纵元素之力扰乱敌人并支援战友。",
+"url": "https://warframe.huijiwiki.com/wiki/Chroma",
+"revid": 6269,
+"kind": "wiki"
+},
+"Garuda之爪": {
+"extract": "Garuda之爪是 Garuda的专属双爪类武器。不同于一般的显赫武器需要技能激活，只要没有装备其他近战武器，Garuda之爪便可以使用。而且该武器没有专属的架势MOD，使用的是常规的双爪类架势。拥有极高触发几率和高基础伤害。\n\n== 特性 ==\n该武器有以下标签：\nTenno\n\n== 附注 ==\n由于玩家实际上没有装备近战武器，所以Garuda之爪不能在近战限定条件的突击任务中使用。\n和其他显赫武器一样，它们都是从属于各自的战甲。所以Garuda的利爪不能提供段位经验。\n虽然属于显赫武器，但是并不需要消耗能量或者其他资源，因为该武器不需要技能来激活。\nGaruda的利爪可以伤害处于 Limbo的 灾变中的敌人。\n\n== 小常识 ==\nGaruda使用Garuda的利爪的时候，双爪外观由Garuda之爪的外观配置，如果携带有其他近战，双爪的外观按照战甲外观中的军械库高亮色来显示。\n不像其他双爪类的武器，Garuda的利爪是可以抓握的，就像在她的闲置动画中，拿着霰弹枪时显示的那样。\nGaruda的利爪的外观配置中，能量色不会改变武器元素的粒子颜色（例如， 毒气一般为绿色），但是可以通过改变战甲外观的能量色来改变。\n\n== 更新历史… ==",
+"url": "https://warframe.huijiwiki.com/wiki/Garuda%E4%B9%8B%E7%88%AA",
+"revid": 26711,
+"kind": "wiki"
+},
+"Mesa": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/Mesa",
+"revid": 4533,
+"kind": "wiki"
+},
+"Lohk颂歌": {
+"extract": "Lohk颂歌是一张适用于 魔典的特殊功能槽MOD。能在使用魔典击杀敌人时使提升经验共享范围内友军的射速，持续15秒。",
+"url": "https://warframe.huijiwiki.com/wiki/Lohk%E9%A2%82%E6%AD%8C",
+"revid": 59467,
+"kind": "wiki"
+},
+"Wisp": {
+"extract": "发布日期：2019年5月22日\n怪异。难以捉摸。神秘。在维度的门扉之间玩弄着空间的交叉点，空灵的魔术师Wisp能召唤出常理之外的奇特幻影。她可以分割自己的灵魂以逃脱死亡，夺走敌人的视觉，还能在光天化日之下凭空消失。\n\n== 入手方法 ==\n所有部件，包括总蓝图均由击败蝠力使（木星的蝠力使节点）获得。\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 附注 ==\n在Wisp使用其标志性武器 雷霆时，武器的开火模式切换动作耗时将从1秒缩减至0.5秒。\nWisp与 Volt Prime、 Chroma Prime、 Saryn Prime、 Ivara Prime， Baruuk和 Yareli并列拥有所有战甲中最高的能量上限：0级时200，30级时300。\n此数值可以用MOD进一步增加，装配满级川流不息时可达600，装配满级川流不息Prime时可达850，装配满级川流不息Prime和坚忍窜升时可达880。\n\n== 小常识 ==\nWisp在Devstream…",
+"url": "https://warframe.huijiwiki.com/wiki/Wisp",
+"revid": 30433,
+"kind": "wiki"
+},
+"伯斯顿": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%BC%AF%E6%96%AF%E9%A1%BF",
+"revid": 3965,
+"kind": "wiki"
+},
+"伏打电能": {
+"extract": "伏打电能是一张能增加近战武器 电击和触发几率的MOD。每级增加15%两种属性，满级3级时增加60%。",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%BC%8F%E6%89%93%E7%94%B5%E8%83%BD",
+"revid": 9618,
+"kind": "wiki"
+},
+"人群驱散": {
+"extract": "人群驱散可以让蛟龙在被多名敌人围住时释放一个震荡波。",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%BA%BA%E7%BE%A4%E9%A9%B1%E6%95%A3",
+"revid": 11632,
+"kind": "wiki"
+},
+"亚达": {
+"extract": "亚达是 Vazarin学派的古董Mod，能够增加指挥官生命值。",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%BA%9A%E8%BE%BE",
+"revid": 64109,
+"kind": "wiki"
+},
+"侦敌雷达": {
+"extract": "侦敌雷达是一个能增加侦敌范围的光环MOD。",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%BE%A6%E6%95%8C%E9%9B%B7%E8%BE%BE",
+"revid": 4039,
+"kind": "wiki"
+},
+"充能反弹": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%85%85%E8%83%BD%E5%8F%8D%E5%BC%B9",
+"revid": 5835,
+"kind": "wiki"
+},
+"保卫者赋能": {
+"extract": "保卫者赋能是一个适用于战甲的赋能。受到伤害后有15%几率提升护甲，持续20秒。提升的护甲值随着赋能等级提升而提升。",
+"url": "https://warframe.huijiwiki.com/wiki/%E4%BF%9D%E5%8D%AB%E8%80%85%E8%B5%8B%E8%83%BD",
+"revid": 13695,
+"kind": "wiki"
+},
+"光明纯净": {
+"extract": "光明纯净是一张适用于 空刃的武器强化MOD，能够增加近战伤害和纯净特效。每级增加25%近战伤害和0.25纯净，满级5级时增加100%近战伤害和1纯净。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%85%89%E6%98%8E%E7%BA%AF%E5%87%80",
+"revid": 9763,
+"kind": "wiki"
+},
+"冰冷疾风": {
+"extract": "冰冷疾风是一张能增加霰弹枪 冰冻伤害和触发几率的MOD。每级增加15%，满级3级时增加60%两种属性。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%86%B0%E5%86%B7%E7%96%BE%E9%A3%8E",
+"revid": 10226,
+"kind": "wiki"
+},
+"冰风暴": {
+"extract": "冰风暴是一张噩梦MOD，能够增加弹匣容量和 冰冻伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%86%B0%E9%A3%8E%E6%9A%B4",
+"revid": 12186,
+"kind": "wiki"
+},
+"凯瑞斯双刀": {
+"extract": "凯瑞斯双刀是 Khora的标志性双剑武器，拥有高暴击几率与暴击倍率，较高的攻击速度，但触发几率和基础伤害较低。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%87%AF%E7%91%9E%E6%96%AF%E5%8F%8C%E5%88%80",
+"revid": 18843,
+"kind": "wiki"
+},
+"分子裂变": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%88%86%E5%AD%90%E8%A3%82%E5%8F%98",
+"revid": 28719,
+"kind": "wiki"
+},
+"刀锋迫击": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%88%80%E9%94%8B%E8%BF%AB%E5%87%BB",
+"revid": 62829,
+"kind": "wiki"
+},
+"卑劣加速": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8D%91%E5%8A%A3%E5%8A%A0%E9%80%9F",
+"revid": 5953,
+"kind": "wiki"
+},
+"半自动手枪炮轰": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8D%8A%E8%87%AA%E5%8A%A8%E6%89%8B%E6%9E%AA%E7%82%AE%E8%BD%B0",
+"revid": 60440,
+"kind": "wiki"
+},
+"双短柄战镰Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8F%8C%E7%9F%AD%E6%9F%84%E6%88%98%E9%95%B0Prime",
+"revid": 9299,
+"kind": "wiki"
+},
+"压制者": {
+"extract": "压制者 是一把禁卫航道星舰舰员在远古之战时期使用的古老的武器。其主要开火模式为全自动并造成高 穿刺伤害，次要开火模式发射范围较小的 冰冻光束。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8E%8B%E5%88%B6%E8%80%85",
+"revid": 32243,
+"kind": "wiki"
+},
+"双重弹头Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%8F%8C%E9%87%8D%E5%BC%B9%E5%A4%B4Prime",
+"revid": 60405,
+"kind": "wiki"
+},
+"喷射战锤": {
+"extract": "喷射战锤是一把Grineer锤类武器。拥有较高的触发几率和攻击速度，但基础伤害极低。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%96%B7%E5%B0%84%E6%88%98%E9%94%A4",
+"revid": 5527,
+"kind": "wiki"
+},
+"喉骨刃者脊刺": {
+"extract": "喉骨刃者脊刺是一张组合MOD，能够增加 穿刺伤害和触发几率。\n组合效果：震地攻击产生卷须对一定范围内(最高10m)的敌人造成25(最高75)点 穿刺伤害并使他们僵直3s。冷却时间12s(最低6s)。卷须的数量取决于当前的近战连击倍率和范围内的敌人数量。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%96%89%E9%AA%A8%E5%88%83%E8%80%85%E8%84%8A%E5%88%BA",
+"revid": 36558,
+"kind": "wiki"
+},
+"填弹加速": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A1%AB%E5%BC%B9%E5%8A%A0%E9%80%9F",
+"revid": 11882,
+"kind": "wiki"
+},
+"堪提克棱镜": {
+"extract": "堪提克棱镜是一个增幅器的棱镜组件。能够进行三连发射击。拥有较高的基础伤害与暴击几率。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A0%AA%E6%8F%90%E5%85%8B%E6%A3%B1%E9%95%9C",
+"revid": 27475,
+"kind": "wiki"
+},
+"失衡护盾": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A4%B1%E8%A1%A1%E6%8A%A4%E7%9B%BE",
+"revid": 7370,
+"kind": "wiki"
+},
+"大久和弓": {
+"extract": "大久和弓 是一把Tenno设计的弓，可通过在氏族道场中的Tenno实验室研究获得蓝图。拥有很高的基础伤害，触发几率以及较快的投射物飞行速度。但是蓄力时间较长，并且只能在完全蓄力后进行射击。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A4%A7%E4%B9%85%E5%92%8C%E5%BC%93",
+"revid": 9169,
+"kind": "wiki"
+},
+"天界黄昏": {
+"extract": "天界黄昏是一个在玩家间对抗模式中独有的战刃武器架式Mod。\n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A4%A9%E7%95%8C%E9%BB%84%E6%98%8F",
+"revid": 13074,
+"kind": "wiki"
+},
+"奇袭赋能": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A5%87%E8%A2%AD%E8%B5%8B%E8%83%BD",
+"revid": 61261,
+"kind": "wiki"
+},
+"完美平衡": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%AE%8C%E7%BE%8E%E5%B9%B3%E8%A1%A1",
+"revid": 28725,
+"kind": "wiki"
+},
+"奴仆契约": {
+"extract": "奴仆契约是 Revenant 奴役意志技能的战甲强化MOD，能使被控制的敌人提供主要武器伤害加成。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%A5%B4%E4%BB%86%E5%A5%91%E7%BA%A6",
+"revid": 38876,
+"kind": "wiki"
+},
+"宗师锐势": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%AE%97%E5%B8%88%E9%94%90%E5%8A%BF",
+"revid": 59430,
+"kind": "wiki"
+},
+"崛起之刃": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%B4%9B%E8%B5%B7%E4%B9%8B%E5%88%83",
+"revid": 13102,
+"kind": "wiki"
+},
+"巡航速度": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%B7%A1%E8%88%AA%E9%80%9F%E5%BA%A6",
+"revid": 35243,
+"kind": "wiki"
+},
+"屠戮盛宴": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%B1%A0%E6%88%AE%E7%9B%9B%E5%AE%B4",
+"revid": 41678,
+"kind": "wiki"
+},
+"屠煞": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%B1%A0%E7%85%9E",
+"revid": 55931,
+"kind": "wiki"
+},
+"席瓦&神盾": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%B8%AD%E7%93%A6%26%E7%A5%9E%E7%9B%BE",
+"revid": 5736,
+"kind": "wiki"
+},
+"并合燃焰标枪弹匣增幅": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%B9%B6%E5%90%88%E7%87%83%E7%84%B0%E6%A0%87%E6%9E%AA%E5%BC%B9%E5%8C%A3%E5%A2%9E%E5%B9%85",
+"revid": 30812,
+"kind": "wiki"
+},
+"幽影之爪": {
+"extract": "幽影之爪是 Sevagoth的标志性显赫武器，只能在激活 显赫幽影时使用。该武器使用独特的贪婪怨灵架式。拥有极高暴击几率与高暴击倍率，高基础伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%B9%BD%E5%BD%B1%E4%B9%8B%E7%88%AA",
+"revid": 40841,
+"kind": "wiki"
+},
+"弹匣增幅": {
+"extract": "弹匣增幅是一张能够提升步枪类武器弹匣容量的MOD。每级提升5%，满级5级时提升30%。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%BC%B9%E5%8C%A3%E5%A2%9E%E5%B9%85",
+"revid": 5934,
+"kind": "wiki"
+},
+"弹能过继": {
+"extract": "弹能过继是一张适用于 鳄神和 赤毒鳄神的武器强化MOD。装填时，当前弹匣的每一次射击命中都可以为下一个弹匣积累触发几率和 多重射击。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%BC%B9%E8%83%BD%E8%BF%87%E7%BB%A7",
+"revid": 60396,
+"kind": "wiki"
+},
+"怨怒报复": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%80%A8%E6%80%92%E6%8A%A5%E5%A4%8D",
+"revid": 7163,
+"kind": "wiki"
+},
+"急冻控场": {
+"extract": "急冻控场是一张能提升霰弹枪 冰冻伤害的MOD。每级提升15%，满级5级时提升90%。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%80%A5%E5%86%BB%E6%8E%A7%E5%9C%BA",
+"revid": 10205,
+"kind": "wiki"
+},
+"怯薛": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%80%AF%E8%96%9B",
+"revid": 11346,
+"kind": "wiki"
+},
+"快速收回": {
+"extract": "快速收回是一张能减少投掷类近战武器弹跳次数的MOD。",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%BF%AB%E9%80%9F%E6%94%B6%E5%9B%9E",
+"revid": 12435,
+"kind": "wiki"
+},
+"恐惧屏障": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%81%90%E6%83%A7%E5%B1%8F%E9%9A%9C",
+"revid": 29871,
+"kind": "wiki"
+},
+"快速修正": {
+"extract": "快速修正",
+"url": "https://warframe.huijiwiki.com/wiki/%E5%BF%AB%E9%80%9F%E4%BF%AE%E6%AD%A3",
+"revid": 63008,
+"kind": "wiki"
+},
+"战利品探测器": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%88%98%E5%88%A9%E5%93%81%E6%8E%A2%E6%B5%8B%E5%99%A8",
+"revid": 9061,
+"kind": "wiki"
+},
+"战位": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%88%98%E4%BD%8D",
+"revid": 32751,
+"kind": "wiki"
+},
+"抚慰之风": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%8A%9A%E6%85%B0%E4%B9%8B%E9%A3%8E",
+"revid": 7440,
+"kind": "wiki"
+},
+"技巧之剑": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%8A%80%E5%B7%A7%E4%B9%8B%E5%89%91",
+"revid": 9295,
+"kind": "wiki"
+},
+"手枪精通": {
+"extract": "手枪精通是一张能增加次要武器暴击几率的MOD。每级增加20%，满级5级增加120%。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%89%8B%E6%9E%AA%E7%B2%BE%E9%80%9A",
+"revid": 13869,
+"kind": "wiki"
+},
+"托里德灵化之源": {
+"extract": "托里德灵化之源是能灵化 托里德的一种升级配备。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%89%98%E9%87%8C%E5%BE%B7%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
+"revid": 57938,
+"kind": "wiki"
+},
+"掠夺（MOD）": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%8E%A0%E5%A4%BA%EF%BC%88MOD%EF%BC%89",
+"revid": 7374,
+"kind": "wiki"
+},
+"护轨器": {
+"extract": "护轨器是一张K式悬浮板MOD，能够提升悬浮板卡杆时的速度。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%8A%A4%E8%BD%A8%E5%99%A8",
+"revid": 27188,
+"kind": "wiki"
+},
+"招架": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%8B%9B%E6%9E%B6",
+"revid": 58544,
+"kind": "wiki"
+},
+"撕裂之风": {
+"extract": "撕裂之风是一个玩家间对抗模式中独有的大砍刀类武器的架式MOD。\n能够装备在：\n\n短柄战镰*\n马谢特砍刀*\n马谢特砍刀亡魂*\n海波单剑*\n普罗沃破坏者*\n*意味着与武器拥有相同的极性。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%92%95%E8%A3%82%E4%B9%8B%E9%A3%8E",
+"revid": 13100,
+"kind": "wiki"
+},
+"撕裂Prime": {
+"extract": "撕裂Prime是撕裂的Prime版本，每级能增加步枪类武器5%的射速和0.2米的穿透，满级10级时能增加55%射速和2.2米穿透。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%92%95%E8%A3%82Prime",
+"revid": 13761,
+"kind": "wiki"
+},
+"暗夜追迹者": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9A%97%E5%A4%9C%E8%BF%BD%E8%BF%B9%E8%80%85",
+"revid": 13021,
+"kind": "wiki"
+},
+"有去无回": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9C%89%E5%8E%BB%E6%97%A0%E5%9B%9E",
+"revid": 12678,
+"kind": "wiki"
+},
+"曲翼枪械行家": {
+"extract": "曲翼枪械行家是一个Archwing枪械MOD。能在爆头击杀后短时间内提升武器的射速、蓄力速度和装填速度。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9B%B2%E7%BF%BC%E6%9E%AA%E6%A2%B0%E8%A1%8C%E5%AE%B6",
+"revid": 27233,
+"kind": "wiki"
+},
+"架式": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9E%B6%E5%BC%8F",
+"revid": 5626,
+"kind": "wiki"
+},
+"杀星": {
+"extract": "杀星是Grineer制造的子母榴弹发射器。发射的榴弹在命中时会爆炸并分裂出3个更小的榴弹进一步造成伤害。按次要开火键可在半空中引爆榴弹。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9D%80%E6%98%9F",
+"revid": 9216,
+"kind": "wiki"
+},
+"松弛弹匣": {
+"extract": "松弛弹匣是一张PVP专用的手枪MOD，它将提升霰弹枪的装填速度，但会增加后坐力。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9D%BE%E5%BC%9B%E5%BC%B9%E5%8C%A3",
+"revid": 13017,
+"kind": "wiki"
+},
+"染棱镜": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%9F%93%E6%A3%B1%E9%95%9C",
+"revid": 22902,
+"kind": "wiki"
+},
+"步枪弹药搜集者": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%AD%A5%E6%9E%AA%E5%BC%B9%E8%8D%AF%E6%90%9C%E9%9B%86%E8%80%85",
+"revid": 4046,
+"kind": "wiki"
+},
+"欧特鲁斯": {
+"extract": "欧特鲁斯是一把Tenno长柄武器。\n该武器能以‍5,000的价格出售。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%AC%A7%E7%89%B9%E9%B2%81%E6%96%AF",
+"revid": 5724,
+"kind": "wiki"
+},
+"次要爆发": {
+"extract": "次要爆发是一个适用于次要武器的赋能。能在切换至次要武器时消耗所有近战连击来提升暴击几率和暴击伤害，持续30秒。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%AC%A1%E8%A6%81%E7%88%86%E5%8F%91",
+"revid": 58507,
+"kind": "wiki"
+},
+"永恒苦痛": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%B0%B8%E6%81%92%E8%8B%A6%E7%97%9B",
+"revid": 12687,
+"kind": "wiki"
+},
+"液压准心": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%B6%B2%E5%8E%8B%E5%87%86%E5%BF%83",
+"revid": 8120,
+"kind": "wiki"
+},
+"涡卷俯冲": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%B6%A1%E5%8D%B7%E4%BF%AF%E5%86%B2",
+"revid": 8668,
+"kind": "wiki"
+},
+"混乱领域": {
+"extract": "混乱领域是 Nyx的战甲强化MOD，它能让 混乱产生出一个拥有原有技能一部分持续时间的圆形区域，并且进入该区域的敌人会受到混乱效果的影响。",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%B7%B7%E4%B9%B1%E9%A2%86%E5%9F%9F",
+"revid": 7432,
+"kind": "wiki"
+},
+"潘查支架": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E6%BD%98%E6%9F%A5%E6%94%AF%E6%9E%B6",
+"revid": 17728,
+"kind": "wiki"
+},
+"火焰防护": {
+"extract": "火焰防护是一张能提升战甲的 火焰伤害抗性的MOD。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%81%AB%E7%84%B0%E9%98%B2%E6%8A%A4",
+"revid": 4121,
+"kind": "wiki"
+},
+"灵敏扳机": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%81%B5%E6%95%8F%E6%89%B3%E6%9C%BA",
+"revid": 5655,
+"kind": "wiki"
+},
+"灭亡Orokin": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%81%AD%E4%BA%A1Orokin",
+"revid": 18076,
+"kind": "wiki"
+},
+"燃烧弹头": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%87%83%E7%83%A7%E5%BC%B9%E5%A4%B4",
+"revid": 6081,
+"kind": "wiki"
+},
+"爆发质量": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%88%86%E5%8F%91%E8%B4%A8%E9%87%8F",
+"revid": 29451,
+"kind": "wiki"
+},
+"炽燃劫掠": {
+"extract": "炽燃劫掠是一张 Hildryn 掠夺（技能）的战甲强化MOD，使 掠夺（技能）对受到 和平之地影响的敌人造成一定量的 火焰伤害并增加 掠夺（技能）的护盾恢复量。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%82%BD%E7%87%83%E5%8A%AB%E6%8E%A0",
+"revid": 34133,
+"kind": "wiki"
+},
+"狂怒标枪": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8B%82%E6%80%92%E6%A0%87%E6%9E%AA",
+"revid": 7211,
+"kind": "wiki"
+},
+"牺牲压迫点": {
+"extract": "牺牲压迫点是压迫点的Umbra版，能增加近战武器的基础伤害以及对Sentient敌人的伤害。\n此MOD是牺牲套装的一部分，套装奖励效果依据装备的套装MOD数量而增加。\n牺牲套装组合效果：提升25%组合MOD数值。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%89%BA%E7%89%B2%E5%8E%8B%E8%BF%AB%E7%82%B9",
+"revid": 21714,
+"kind": "wiki"
+},
+"狙击特昂破坏者": {
+"extract": "狙击特昂 破坏者是狙击特昂的破坏者版本。牺牲了暴击几率换取了其他属性的提升。\n该武器可以‍7,500的价格出售。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8B%99%E5%87%BB%E7%89%B9%E6%98%82%E7%A0%B4%E5%9D%8F%E8%80%85",
+"revid": 5122,
+"kind": "wiki"
+},
+"猫眼": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8C%AB%E7%9C%BC",
+"revid": 9478,
+"kind": "wiki"
+},
+"狡狐诈面": {
+"extract": "狡狐诈面（Vulpine Mask）是一个用于细剑类武器的架式MOD。\n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8B%A1%E7%8B%90%E8%AF%88%E9%9D%A2",
+"revid": 12382,
+"kind": "wiki"
+},
+"猎人骨锯": {
+"extract": "猎人骨锯是适用于锐卡斯的武器强化MOD，能使锐卡斯增加伤害，并且在对倒地敌人进行攻击时增加处决伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8C%8E%E4%BA%BA%E9%AA%A8%E9%94%AF",
+"revid": 12760,
+"kind": "wiki"
+},
+"猎豹Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%8C%8E%E8%B1%B9Prime",
+"revid": 35905,
+"kind": "wiki"
+},
+"瑕疵的MOD": {
+"extract": "瑕疵的MOD是一类特殊的MOD，它们只能在位于钢铁守望的钢铁防线剩余品中使用现金购买获得，MOD上会标有“瑕疵的”字样。这类MOD是一些已有MOD的弱化版本，它们主要是为新玩家准备的。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%91%95%E7%96%B5%E7%9A%84MOD",
+"revid": 5260,
+"kind": "wiki"
+},
+"痉挛": {
+"extract": "痉挛是一张能增加次要武器 电击伤害的MOD。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%97%89%E6%8C%9B",
+"revid": 11010,
+"kind": "wiki"
+},
+"瘟疫奇沃": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%98%9F%E7%96%AB%E5%A5%87%E6%B2%83",
+"revid": 17234,
+"kind": "wiki"
+},
+"痉挛Prime": {
+"extract": "痉挛Prime是痉挛的Prime版。满级10级时能增加165% 电击伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%97%89%E6%8C%9BPrime",
+"revid": 59571,
+"kind": "wiki"
+},
+"痛点": {
+"extract": "痛点是一张适用于 阿索代的武器强化MOD。主要射击模式命中敌人弱点时可提升武器弱点伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%97%9B%E7%82%B9",
+"revid": 62560,
+"kind": "wiki"
+},
+"真理巨剑": {
+"extract": "真理巨剑是一把Archwing巨剑武器。它的攻击方式为五连击。在玩家制造完成Odonata后会自动获得该武器。拥有高基础伤害。但攻击速度低。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%9C%9F%E7%90%86%E5%B7%A8%E5%89%91",
+"revid": 6072,
+"kind": "wiki"
+},
+"破灭": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A0%B4%E7%81%AD",
+"revid": 10234,
+"kind": "wiki"
+},
+"私法追踪": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A7%81%E6%B3%95%E8%BF%BD%E8%B8%AA",
+"revid": 15396,
+"kind": "wiki"
+},
+"神威触染": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A5%9E%E5%A8%81%E8%A7%A6%E6%9F%93",
+"revid": 17940,
+"kind": "wiki"
+},
+"神威狩猎": {
+"extract": "神威狩猎是一个适用于Zaw的赋能，进行震地攻击时，有一定几率拉近附近的敌人。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A5%9E%E5%A8%81%E7%8B%A9%E7%8C%8E",
+"revid": 18510,
+"kind": "wiki"
+},
+"空刃双刀": {
+"extract": "空刃双刀是 空刃的双持版本。与空刃拥有完全相同的伤害属性。\n该武器能以‍5,000的价格出售，也是制造觉醒双枪、救赎者和暗黑分合剑所需的部件。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A9%BA%E5%88%83%E5%8F%8C%E5%88%80",
+"revid": 5509,
+"kind": "wiki"
+},
+"穿甲口径": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%A9%BF%E7%94%B2%E5%8F%A3%E5%BE%84",
+"revid": 9962,
+"kind": "wiki"
+},
+"精算蓄能": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%B2%BE%E7%AE%97%E8%93%84%E8%83%BD",
+"revid": 11661,
+"kind": "wiki"
+},
+"精湛赋能": {
+"extract": "精湛赋能是一个适用于战甲的赋能。能让技能强度调整值应用于最大护盾。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%B2%BE%E6%B9%9B%E8%B5%8B%E8%83%BD",
+"revid": 64077,
+"kind": "wiki"
+},
+"终极螺钉步枪": {
+"extract": "终极螺钉步枪是均衡仲裁者特供的特殊版螺钉步枪。所有属性都得到了提升，并内置了真相效果。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E6%9E%81%E8%9E%BA%E9%92%89%E6%AD%A5%E6%9E%AA",
+"revid": 8805,
+"kind": "wiki"
+},
+"绯红西诺斯": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BB%AF%E7%BA%A2%E8%A5%BF%E8%AF%BA%E6%96%AF",
+"revid": 9176,
+"kind": "wiki"
+},
+"绝路": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BB%9D%E8%B7%AF",
+"revid": 9823,
+"kind": "wiki"
+},
+"能量转化": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%83%BD%E9%87%8F%E8%BD%AC%E5%8C%96",
+"revid": 6039,
+"kind": "wiki"
+},
+"翁": {
+"extract": "翁是一把Tenno双匕首。拥有较高的攻击速度。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BF%81",
+"revid": 9307,
+"kind": "wiki"
+},
+"胜利赋能": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%83%9C%E5%88%A9%E8%B5%8B%E8%83%BD",
+"revid": 14858,
+"kind": "wiki"
+},
+"翠雀": {
+"extract": "翠雀是Hildryn的标志性曲翼枪械，发射 辐射光束，拥有极高触发几率，能够连锁攻击多个敌人。而次要开火模式可以切换为半自动，发射造成 爆炸伤害的榴弹，拥有较高的暴击几率与暴击倍率。可在道场的Tenno实验室进行研究获得。",
+"url": "https://warframe.huijiwiki.com/wiki/%E7%BF%A0%E9%9B%80",
+"revid": 29269,
+"kind": "wiki"
+},
+"聚精滑翔": {
+"extract": "聚精滑翔是一个战甲强化MOD，它会解除 Zephyr的被动技能从而获得额外的技能强度。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%81%9A%E7%B2%BE%E6%BB%91%E7%BF%94",
+"revid": 33830,
+"kind": "wiki"
+},
+"致命一击": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%87%B4%E5%91%BD%E4%B8%80%E5%87%BB",
+"revid": 5938,
+"kind": "wiki"
+},
+"自动破解": {
+"extract": "自动破解是一个灭骸之刃 Mod 。 它能使每一次骇入有30%的概率自动完成。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%87%AA%E5%8A%A8%E7%A0%B4%E8%A7%A3",
+"revid": 31938,
+"kind": "wiki"
+},
+"致命机动": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%87%B4%E5%91%BD%E6%9C%BA%E5%8A%A8",
+"revid": 35384,
+"kind": "wiki"
+},
+"苍穹之剑": {
+"extract": "苍穹之剑是一把Tenno单手剑，属于苍穹系列。拥有高触发几率和较高的基础伤害，但暴击几率较低，暴击倍率极低。\n该武器能以‍5,000的价格出售。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%8B%8D%E7%A9%B9%E4%B9%8B%E5%89%91",
+"revid": 5505,
+"kind": "wiki"
+},
+"苦痛德特昂": {
+"extract": "苦痛德特昂是 德特昂的特殊版本，拥有更高的暴击几率，触发几率，弹匣容量和衰减距离。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%8B%A6%E7%97%9B%E5%BE%B7%E7%89%B9%E6%98%82",
+"revid": 11973,
+"kind": "wiki"
+},
+"苍鹰": {
+"extract": "苍鹰是一把无声的Tenno冲锋枪，拥有极高的精准度、暴击几率和暴击倍率。但受到伤害衰减影响，只适合中近距离战斗。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%8B%8D%E9%B9%B0",
+"revid": 15846,
+"kind": "wiki"
+},
+"节流降耗": {
+"extract": "节流降耗是一种综合型航道星舰MOD，可减少万用工具通用耗材的消耗量。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%8A%82%E6%B5%81%E9%99%8D%E8%80%97",
+"revid": 33780,
+"kind": "wiki"
+},
+"螺钉步枪": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%9E%BA%E9%92%89%E6%AD%A5%E6%9E%AA",
+"revid": 3920,
+"kind": "wiki"
+},
+"薇娜丽的护卫": {
+"extract": "薇娜丽的护卫 是Khora技能薇娜丽的战甲强化MOD。此MOD以增加薇娜丽复活时间的代价换取薇娜丽代替khora阵亡的能力，薇娜丽等待复活时，Khora每击杀一名敌人都能缩短薇娜丽的复活时间。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%96%87%E5%A8%9C%E4%B8%BD%E7%9A%84%E6%8A%A4%E5%8D%AB",
+"revid": 28729,
+"kind": "wiki"
+},
+"蝰首骨妖": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%9D%B0%E9%A6%96%E9%AA%A8%E5%A6%96",
+"revid": 42195,
+"kind": "wiki"
+},
+"西诺斯": {
+"extract": "西诺斯是一把Tenno设计的弓箭，主要造成 冲击伤害。\n该武器能以‍7,500的价格卖出。并且是制作 异融西诺斯的所需的部件之一。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%A5%BF%E8%AF%BA%E6%96%AF",
+"revid": 5098,
+"kind": "wiki"
+},
+"触媒连动": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%A7%A6%E5%AA%92%E8%BF%9E%E5%8A%A8",
+"revid": 8075,
+"kind": "wiki"
+},
+"视使之触": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%A7%86%E4%BD%BF%E4%B9%8B%E8%A7%A6",
+"revid": 26200,
+"kind": "wiki"
+},
+"觉醒双枪Prime": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%A7%89%E9%86%92%E5%8F%8C%E6%9E%AAPrime",
+"revid": 26910,
+"kind": "wiki"
+},
+"角力拳套": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%A7%92%E5%8A%9B%E6%8B%B3%E5%A5%97",
+"revid": 40643,
+"kind": "wiki"
+},
+"赤毒北海巨妖": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E5%8C%97%E6%B5%B7%E5%B7%A8%E5%A6%96",
+"revid": 31895,
+"kind": "wiki"
+},
+"赤毒布拉玛": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E5%B8%83%E6%8B%89%E7%8E%9B",
+"revid": 33203,
+"kind": "wiki"
+},
+"赤毒努寇微波枪": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E5%8A%AA%E5%AF%87%E5%BE%AE%E6%B3%A2%E6%9E%AA",
+"revid": 33230,
+"kind": "wiki"
+},
+"转轮弹匣": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%BD%AC%E8%BD%AE%E5%BC%B9%E5%8C%A3",
+"revid": 8117,
+"kind": "wiki"
+},
+"轰炸落地": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%BD%B0%E7%82%B8%E8%90%BD%E5%9C%B0",
+"revid": 38862,
+"kind": "wiki"
+},
+"赤毒葛拉特勒": {
+"extract": "赤毒葛拉特勒是 葛拉特勒的赤毒版本，拥有更高的暴击几率，暴击倍率，触发几率，弹匣容量以及更高的大气层内伤害和更短的装填速度。并不再需要预热达到最大射速，但是其基础射速相比完全预热的普通葛拉特勒更低。",
+"url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E8%91%9B%E6%8B%89%E7%89%B9%E5%8B%92",
+"revid": 41298,
+"kind": "wiki"
+},
+"通电刀刃": {
+"extract": "通电刀刃是一张能增加Archwing近战武器 电击伤害的MOD。每级增加20%，满级5级时增加120%。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%80%9A%E7%94%B5%E5%88%80%E5%88%83",
+"revid": 6121,
+"kind": "wiki"
+},
+"钻石皮肤": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%92%BB%E7%9F%B3%E7%9A%AE%E8%82%A4",
+"revid": 4107,
+"kind": "wiki"
+},
+"量子切割器": {
+"extract": "量子切割器是Corpus用于挖掘矿物的射线工具改造而来的武器。主要开火模式发射出两道射线，拥有高触发几率；次要开火模式发射一个可以弹跳的方块炸弹，可以射击引爆造成小范围伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%87%8F%E5%AD%90%E5%88%87%E5%89%B2%E5%99%A8",
+"revid": 5120,
+"kind": "wiki"
+},
+"镀金真相": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%95%80%E9%87%91%E7%9C%9F%E7%9B%B8",
+"revid": 11994,
+"kind": "wiki"
+},
+"镀层地狱弹膛": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%95%80%E5%B1%82%E5%9C%B0%E7%8B%B1%E5%BC%B9%E8%86%9B",
+"revid": 41323,
+"kind": "wiki"
+},
+"雌鹿": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%9B%8C%E9%B9%BF",
+"revid": 5106,
+"kind": "wiki"
+},
+"阿利乌双枪Prime": {
+"extract": "阿利乌双枪Prime是 阿利乌双枪的Prime版本。相较原版拥有更高的基础伤害、暴击几率、暴击伤害、触发几率、爆炸半径、装填速度、弹药上限和弹药拾取，但牺牲了一些射速和弹匣容量。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%98%BF%E5%88%A9%E4%B9%8C%E5%8F%8C%E6%9E%AAPrime",
+"revid": 59704,
+"kind": "wiki"
+},
+"静谧无踪": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%9D%99%E8%B0%A7%E6%97%A0%E8%B8%AA",
+"revid": 7072,
+"kind": "wiki"
+},
+"震撼冲拳": {
+"extract": "震撼冲拳是拳套近战武器例如弗拉克斯所使用的3个架式Mod之一。 它的特点是能够击倒敌人或使敌人陷入蹒跚状态。\n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%9C%87%E6%92%BC%E5%86%B2%E6%8B%B3",
+"revid": 13064,
+"kind": "wiki"
+},
+"霰弹枪元素师": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%9C%B0%E5%BC%B9%E6%9E%AA%E5%85%83%E7%B4%A0%E5%B8%88",
+"revid": 60450,
+"kind": "wiki"
+},
+"音波虹吸": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%9F%B3%E6%B3%A2%E8%99%B9%E5%90%B8",
+"revid": 67548,
+"kind": "wiki"
+},
+"领袖": {
+"extract": "领袖是一个能使玩家的每次近战攻击来治疗野兽同伴或模块化机械同伴生命值的MOD，超额治疗可转化为具有最大值上限的超宏防护。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%A2%86%E8%A2%96",
+"revid": 9497,
+"kind": "wiki"
+},
+"马赫崩毁": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%A9%AC%E8%B5%AB%E5%B4%A9%E6%AF%81",
+"revid": 38879,
+"kind": "wiki"
+},
+"高射水弹(武器)": {
+"extract": "高射水弹是一件三伏天战术警报任务限定的投掷武器，击中障碍物或敌人会造成范围伤害。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%AB%98%E5%B0%84%E6%B0%B4%E5%BC%B9(%E6%AD%A6%E5%99%A8)",
+"revid": 58899,
+"kind": "wiki"
+},
+"龙辰": {
+"extract": "",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%BE%99%E8%BE%B0",
+"revid": 29267,
+"kind": "wiki"
+},
+"黑鸦Prime": {
+"extract": "黑鸦Prime是 黑鸦的Prime版本。相较原版拥有更高的伤害与暴击几率，曲翼模式未蓄力射击拥有更高的暴击倍率。但降低了弹匣容量。同时曲翼模式与大气层内模式拥有了相同的伤害构成，并且都变为发射大范围投射物而不是霰弹。",
+"url": "https://warframe.huijiwiki.com/wiki/%E9%BB%91%E9%B8%A6Prime",
+"revid": 53756,
+"kind": "wiki"
+}
+}
