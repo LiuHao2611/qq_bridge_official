@@ -167,6 +167,68 @@ def test_07_render():
         check("%s 页脚不压字" % w, bool(foot) and max(b[4] for b in body) <= foot[0][2] - 6)
 
 
+def test_07b_relic():
+    """遗物：纪元 / 入库状态 / 六件奖励 / 官方掉落地点，全部来自真数据。"""
+    d = iw.build("Axi A1")
+    check("Axi A1 → 遗物", d and d["kind"] == "遗物")
+    check("中文纪元也能查（后纪 A1）", (iw.build("后纪 A1") or {}).get("title") == "后纪 A1")
+    check("带 Relic 后缀也认", (iw.build("Axi A1 Relic") or {}).get("title") == "后纪 A1")
+    stats = dict(d["stats"])
+    check("纪元=后纪", stats.get("纪元") == "后纪")
+    check("Axi A1 已入库", stats.get("状态") == "已入库")
+    tab = _table(d, "奖励（官方未精炼概率）")
+    check("奖励 6 件", len((tab or {}).get("rows") or []) == 6, str(tab))
+    rows = {r[1]: float(r[2].rstrip("%")) for r in (tab or {}).get("rows") or []}
+    check("奖励几率来自官方（Nikana Prime Blueprint 2%）",
+          abs(rows.get("Nikana Prime Blueprint", -1) - 2.0) < 1e-9, str(rows))
+    src = _table(d, "掉落地点（官方掉落表）")
+    check("入库遗物允许没有掉落地点", bool(src), str(src))
+    check("入库遗物地点为空", not (src or {}).get("rows"))
+
+    d2 = iw.build("Lith Q3")
+    check("Lith Q3 可获取", dict(d2["stats"]).get("状态") == "可获取")
+    src2 = _table(d2, "掉落地点（官方掉落表）")
+    check("Lith Q3 有掉落地点", len((src2 or {}).get("rows") or []) > 0)
+    check("Lith Q3 地点行有轮次/几率",
+          all(len(r) == 4 and r[0] in ("敌人", "节点", "活动") for r in src2["rows"]))
+
+
+def test_07c_special():
+    """特殊物品：材料 / 消耗品 / 现金匣，来源必须是官方掉落表里真有的条目。"""
+    d = iw.build("Orokin Cell")
+    check("Orokin Cell → 特殊物品", d and d["kind"] == "特殊物品")
+    src = _table(d, "来源（官方掉落表）")
+    check("有来源表", bool((src or {}).get("rows")))
+    idx = iw._drop_index()
+    official = idx.get("Orokin Cell") or []
+    node_names = set()
+    for place, _r, _c in official:
+        if "/" in place:
+            node_names.add(iw.mw._norm(place.split("/")[1].split(" (")[0].split(",")[0]))
+    shown = [r for r in src["rows"] if r[0] == "节点"]
+    check("来源条数不超过官方条目数", len(src["rows"]) <= len(official))
+    check("节点来源都来自官方表", all(
+        iw.mw._norm(r[1].split("，")[0]) in node_names for r in shown), str(shown[:2]))
+    enemy = _table(d, "敌人掉落（官方掉落表）")
+    check("有敌人掉落表", bool((enemy or {}).get("rows")))
+    check("Forma 也查得到", (iw.build("Forma") or {}).get("kind") == "特殊物品")
+    check("现金匣也查得到", (iw.build("2,000 Credits Cache") or {}).get("kind") == "特殊物品")
+
+
+def test_07d_icon_ref():
+    """每种卡都要给出官方图引用（DE uniqueName 是全量源，手机实测 200）。"""
+    for q, want_un in (("膛线", True), ("Rhino", True), ("Acceltra", True),
+                       ("赋能·加速", True), ("Axi A1", True)):
+        d = iw.build(q)
+        ref = iw.icon_ref(d)
+        check("%s 有图标引用" % q, bool(ref.get("image") or ref.get("en")), str(ref))
+        if want_un:
+            check("%s 有 DE uniqueName" % q, bool(ref.get("un")), str(ref))
+    d = iw.build("膛线")
+    check("MOD 走 image_name/unique_name",
+          bool(d["mod"].get("image_name")) and bool(d["mod"].get("unique_name")))
+
+
 def test_08_text_fallback():
     d = iw.build("Rhino")
     t = iw.text_dump(d)

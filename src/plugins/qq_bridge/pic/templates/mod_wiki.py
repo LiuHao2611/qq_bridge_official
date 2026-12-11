@@ -17,6 +17,8 @@ boxes 登记每个文本与表块的包围盒，供门禁做溢出 / 重叠 / �
 """
 from __future__ import annotations
 
+from PIL import Image
+
 from ..canvas import Canvas
 
 W = 760
@@ -36,6 +38,7 @@ ATTR_X = (M, M + 320)
 ATTR_W = 300
 ATTR_LV_W = 52
 ATTR_EFF_W = 62
+ICON_M = 96         # 右上角官方 MOD 卡面图边长
 ATTR_ROW = 22
 ROW_H = 24
 
@@ -83,12 +86,19 @@ def _layout(data: dict, boxes=None):
         rect((M, y + 24, M + INNER, y + 25), LINE)
         return y + 40
 
-    # ---------- 标题 ----------
+    # ---------- 标题 + 右上角官方图 ----------
+    has_icon = bool(data.get("icon_file"))
     y = 14
-    emit("title", M, y + 16, str(data.get("zh") or ""), 24, TEXT, "bold")
+    if has_icon and boxes is not None:
+        boxes.append(("icon", M + INNER - ICON_M, 8,
+                      M + INNER, 8 + ICON_M))
+    emit("title", M, y + 16,
+         _ell(str(data.get("zh") or ""), 24, "bold", INNER - ICON_M - 16 if has_icon else INNER),
+         24, TEXT, "bold")
     sub = " · ".join([x for x in (str(data.get("en") or ""), str(data.get("type") or ""),
                                   str(data.get("rarity") or "")) if x])
-    emit("subtitle", M, y + 40, _ell(sub, 12, "regular", INNER), 12, SUB)
+    emit("subtitle", M, y + 40,
+         _ell(sub, 12, "regular", INNER - ICON_M - 16 if has_icon else INNER), 12, SUB)
     rect((M, y + 54, M + INNER, y + 55), LINE)
 
     # ---------- 满级效果 ----------
@@ -100,6 +110,8 @@ def _layout(data: dict, boxes=None):
         mx += _w(str(eff), 13, "bold") + 14
     emit("max.rank", mx + 4, y + 1, "（%d 级）" % int(data.get("max_rank") or 0), 10, SUB)
     y += 24
+    if has_icon:  # 官方卡面图占右上角，基本信息整块下移，避免压图
+        y = max(y, 8 + ICON_M + 6)
 
     # ---------- 基本信息 ----------
     info = [
@@ -218,6 +230,16 @@ def build(t=None, data: dict | None = None, width: int | None = None,
 
     for box, fill, radius in rects:
         c.rounded_rect(box, radius=radius, fill=fill)
+
+    icon_file = data.get("icon_file")
+    if icon_file:
+        try:
+            im = Image.open(str(icon_file)).convert("RGBA")
+            im.thumbnail((ICON_M - 8, ICON_M - 8), Image.LANCZOS)
+            c.paste_alpha(im, (M + INNER - ICON_M + (ICON_M - im.width) // 2,
+                               8 + (ICON_M - im.height) // 2))
+        except Exception:  # noqa: BLE001 — 图坏了也不能让卡片出不来
+            pass
 
     fy = H - 30
     c.rounded_rect((M, fy, M + INNER, fy + 1), radius=0, fill=LINE)

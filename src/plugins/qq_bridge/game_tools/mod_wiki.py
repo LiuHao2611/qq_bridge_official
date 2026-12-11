@@ -549,5 +549,9 @@ def build(word: str, prefix: bool = True) -> dict | None:
         "missions": missions,
         "mission_empty": empty_note,
         "enemies": enemies,
+        # 卡面右上角官方图：image_name 是 DE 快照里的图名（缓存键），
+        # unique_name 直接命中 content.warframe.com 的 PublicExport 全量贴图
+        "image_name": str((main or {}).get("imageName") or "") or None,
+        "unique_name": str((main or {}).get("uniqueName") or "") or None,
     }
     return data

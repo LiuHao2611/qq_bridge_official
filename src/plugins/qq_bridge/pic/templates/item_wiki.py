@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import re
 
+from PIL import Image
+
 from ..canvas import Canvas
 
 W = 760
@@ -30,6 +32,9 @@ TEXT = "#D7E4EC"
 SUB = "#7FA6BC"
 CYAN = "#5BC8E8"
 GOLD = "#E6C173"
+
+ICON = 116          # 右上角官方图边长（DE PublicExport 贴图）
+ICON_PAD = 10
 
 GRID_COLS = 4
 CELL_H = 34
@@ -106,21 +111,31 @@ def _layout(data: dict, boxes=None):
         rect((M, y + 24, M + INNER, y + 25), LINE)
         return y + 40
 
-    # ---------- 标题 ----------
+    # ---------- 标题 + 右上角官方图 ----------
     y = 14
     badge = str(data.get("badge") or "")
     bw = (_w(badge, 11, "bold") + 16) if badge else 0
+    has_icon = bool(data.get("icon_file"))
+    right = INNER - (ICON + 16 if has_icon else bw + 10)
     emit("title", M, y + 16,
-         _ell(str(data.get("title") or ""), 24, "bold", INNER - bw - 10), 24, TEXT, "bold")
+         _ell(str(data.get("title") or ""), 24, "bold", right), 24, TEXT, "bold")
     if badge:
-        rect((M + INNER - bw, y + 6, M + INNER, y + 28), GOLD, 11)
-        emit("badge", M + INNER - bw + 8, y + 17, badge, 11, BG, "bold")
+        bx = M + INNER - bw - (ICON + 8 if has_icon else 0)
+        rect((bx, y + 6, bx + bw, y + 28), GOLD, 11)
+        emit("badge", bx + 8, y + 17, badge, 11, BG, "bold")
     sub = str(data.get("sub") or "")
-    emit("subtitle", M, y + 40, _ell(sub, 12, "regular", INNER - bw - 10), 12, SUB)
-    rect((M, y + 54, M + INNER, y + 55), LINE)
+    emit("subtitle", M, y + 40, _ell(sub, 12, "regular", right), 12, SUB)
+    head_bottom = y + 54
+    if has_icon:
+        ix0, iy0 = M + INNER - ICON, 8
+        rect((ix0, iy0, ix0 + ICON, iy0 + ICON), HEAD, 8)
+        if boxes is not None:
+            boxes.append(("icon", ix0, iy0, ix0 + ICON, iy0 + ICON))
+        head_bottom = max(head_bottom, iy0 + ICON + 4)
+    rect((M, head_bottom, M + INNER, head_bottom + 1), LINE)
 
     # ---------- 信息格 ----------
-    y = 74
+    y = head_bottom + 20
     stats = data.get("stats") or []
     cell_w = INNER // GRID_COLS
     for i, (k, v) in enumerate(stats):
@@ -222,6 +237,16 @@ def build(t=None, data: dict | None = None, width: int | None = None,
 
     for box, fill, radius in rects:
         c.rounded_rect(box, radius=radius, fill=fill)
+
+    icon_file = data.get("icon_file")
+    if icon_file:
+        try:
+            im = Image.open(str(icon_file)).convert("RGBA")
+            im.thumbnail((ICON - 2 * ICON_PAD, ICON - 2 * ICON_PAD), Image.LANCZOS)
+            c.paste_alpha(im, (M + INNER - ICON + (ICON - im.width) // 2,
+                               8 + (ICON - im.height) // 2))
+        except Exception:  # noqa: BLE001 — 图坏了也不能让卡片出不来
+            pass
 
     fy = H - 30
     c.rounded_rect((M, fy, M + INNER, fy + 1), radius=0, fill=LINE)

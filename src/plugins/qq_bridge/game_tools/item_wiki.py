@@ -116,7 +116,8 @@ def _weapon_lang() -> dict[str, tuple[str, str]]:
     d = _dict_zh()
     out: dict[str, tuple[str, str]] = {}
     for _f, _k in (("Primary.json", "主武器"), ("Secondary.json", "副武器"),
-                   ("Melee.json", "近战武器")):
+                   ("Melee.json", "近战武器"), ("Arch-Gun.json", "曲翼枪械"),
+                   ("SentinelWeapons.json", "守护武器")):
         try:
             rows = _read_json(_f)
         except (OSError, ValueError):
@@ -152,7 +153,8 @@ def _weapons() -> dict[str, tuple[str, dict]]:
     idx: dict[str, tuple[str, dict]] = {}
     lang = _weapon_lang()
     for fname, kind in (("Primary.json", "主武器"), ("Secondary.json", "副武器"),
-                        ("Melee.json", "近战武器")):
+                        ("Melee.json", "近战武器"), ("Arch-Gun.json", "曲翼枪械"),
+                        ("SentinelWeapons.json", "守护武器")):
         try:
             rows = _read_json(fname)
         except (OSError, ValueError):
@@ -173,11 +175,12 @@ def _clean(text: str) -> str:
     占位符是游戏运行时才代入的数值，快照里没有真值 —— 一律换成 ``X``，
     **不猜具体数字**；``\\n`` 是官方换行，卡片里收成空格。
     """
-    s = str(text or "").replace("\\n", " ").replace("\n", " ")
+    s = str(text or "").replace("\\n", "，").replace("\n", "，")
     s = _TAG_RE.sub("", s)
     s = _PH_RE.sub("X", s)
     # DE 中文文案自带「（英文：ACCELTRA）」前缀，卡面副标已有原名，这里去掉避免重复
     s = re.sub(r"^（英文：[^）]*）\s*", "", s)
+    s = re.sub(r"[，,]{2,}", "，", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -214,7 +217,11 @@ def _loc_label(kind: str, where: str, node: str, with_mode: bool = True) -> tupl
         node_name, mode = mw._split_node(node)
         label = "%s，%s" % (node_name, mw.planet_zh(where))
         if mode and with_mode:
-            label += "（%s）" % mw.mode_zh(mode)
+            zh = mw.mode_zh(mode)
+            # 已确认的短模式才展示；赏金档位那类「Level 100 - 100 Orb Vallis Bounty」
+            # 又长又和节点重名，塞进去只会被省略号切碎，直接不显示
+            if zh != mode or len(mode) <= 18:
+                label += "（%s）" % zh
         return "节点", label
     base = re.sub(r"\s*\([^)]+\)\s*$", "", where).strip()
     if where in mw._enemy_names() or base in mw._enemy_names():
@@ -328,6 +335,8 @@ def _warframe(word: str) -> dict | None:
         "sub": " · ".join([x for x in (name, "战甲", "Prime" if prime else "普通") if x]),
         "badge": "PRIME" if prime else "",
         "stats": stats, "blocks": blocks,
+        "icon": {"image": str(entry.get("imageName") or "") or None,
+                 "en": name, "un": str(entry.get("uniqueName") or "") or None},
     }
 
 
@@ -404,6 +413,8 @@ def _arcane(word: str) -> dict | None:
         "sub": " · ".join([x for x in (name, "赋能") if x]),
         "badge": "",
         "stats": stats, "blocks": blocks,
+        "icon": {"image": str(entry.get("imageName") or "") or None,
+                 "en": name, "un": str(entry.get("uniqueName") or "") or None},
     }
 
 
@@ -465,6 +476,197 @@ def _weapon(word: str) -> dict | None:
         "sub": " · ".join([x for x in sub_parts if x]),
         "badge": "PRIME" if entry.get("isPrime") else "",
         "stats": stats, "blocks": blocks,
+        "icon": {"image": str(entry.get("imageName") or "") or None,
+                 "en": name, "un": str(entry.get("uniqueName") or "") or None},
+    }
+
+
+# ---------------------------------------------------------------- 遗物 / 特殊物品
+#: 遗物纪元中文（官方客户端用词）
+_ERA_ZH = {"Lith": "古纪", "Meso": "前纪", "Neo": "中纪", "Axi": "后纪"}
+_ERA_REV = {v: k for k, v in _ERA_ZH.items()}
+_RARITY_ZH = {"Common": "普通", "Uncommon": "罕见", "Rare": "稀有",
+              "Legendary": "传说", "Uncommon ": "罕见"}
+_TAG_B = re.compile(r"</?b>", re.I)
+
+
+@lru_cache(maxsize=1)
+def _relics() -> list[dict]:
+    return _read_json("drop_data/relics.json")
+
+
+@lru_cache(maxsize=1)
+def _drop_index() -> dict[str, list[tuple[str, str, float]]]:
+    """扁平官方掉落表 ``all.slim.json`` → ``物品名 → [(地点, 稀有度, 几率%)]``。
+
+    这张表是遗物掉落地点与「特殊物品」来源的唯一真源：``relics.json`` 只有
+    34/773 条带 ``locations``，星图奖励表里又没有「Xxx Relic」条目，
+    所以遗物在哪掉只能查这里（实测 4056 条遗物行）。
+    """
+    try:
+        rows = _read_json("drop_data/all.slim.json")
+    except (OSError, ValueError):
+        return {}
+    idx: dict[str, list[tuple[str, str, float]]] = {}
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        item = str(r.get("item") or "")
+        if not item:
+            continue
+        try:
+            ch = float(r.get("chance") or 0)
+        except (TypeError, ValueError):
+            continue
+        idx.setdefault(item, []).append(
+            (_TAG_B.sub("", str(r.get("place") or "")), str(r.get("rarity") or ""), ch))
+    return idx
+
+
+@lru_cache(maxsize=1)
+def _misc_items() -> list[dict]:
+    return _read_json("drop_data/miscItems.json").get("miscItems") or []
+
+
+def _places_to_rows(entries, limit: int = 12) -> list[dict]:
+    """``[(place, rarity, chance)]`` → 来源行（类型 / 来源 / 轮次 / 几率）。"""
+    seen: dict[tuple, dict] = {}
+    for place, _rarity, chance in entries:
+        kind, where, node, rot = mw._parse_location(place)
+        if not where:
+            continue
+        typ, label = _loc_label(kind, where, node)
+        key = (typ, label, rot, round(chance, 2))
+        if key in seen:
+            seen[key]["count"] += 1
+        else:
+            seen[key] = {"type": typ, "label": label, "rot": rot,
+                         "chance": round(chance, 2), "count": 1}
+    rows = sorted(seen.values(), key=lambda r: (-r["chance"], r["type"], r["label"]))
+    return rows[:limit]
+
+
+def _source_table(title: str, rows: list[dict], empty: str) -> dict:
+    return {
+        "kind": "table", "title": title,
+        "cols": [("类型", 52), ("来源", 0), ("轮次", 52), ("几率", 78)],
+        "rows": [[r["type"], r["label"], r["rot"] or "—", _pct(r["chance"] / 100.0)]
+                 for r in rows],
+        "empty": empty,
+    }
+
+
+def _relic(word: str) -> dict | None:
+    """遗物卡：纪元 + 入库状态 + 六件奖励（官方未精炼概率）+ 掉落地点。"""
+    w = str(word or "").strip()
+    if not w:
+        return None
+    raw = w
+    for suf in (" Relic", " relic", "遗物", " 遗物"):
+        if raw.endswith(suf):
+            raw = raw[: -len(suf)]
+    raw = raw.strip()
+    for zh, en in _ERA_REV.items():
+        if raw.startswith(zh):
+            raw = en + raw[len(zh):]
+            break
+    key = mw._norm(raw)
+    if not key:
+        return None
+    entry = next((r for r in _relics() if mw._norm(str(r.get("name") or "")) == key), None)
+    if not entry:
+        return None
+    name = str(entry.get("name") or raw)
+    era = name.split(" ")[0]
+    vaulted = bool((entry.get("vaultInfo") or {}).get("vaulted"))
+    rewards = [r for r in entry.get("rewards") or [] if isinstance(r, dict)]
+    rows = []
+    for r in rewards:
+        item = r.get("item") or {}
+        rarity = str(r.get("rarity") or "")
+        rows.append([_RARITY_ZH.get(rarity, rarity),
+                     str(item.get("name") or ""), _pct((r.get("chance") or 0) / 100.0)])
+    places = _drop_index().get(name + " Relic") or []
+    srcs = _places_to_rows(places)
+    stats = [
+        ("纪元", _ERA_ZH.get(era, era)),
+        ("状态", "已入库" if vaulted else "可获取"),
+        ("奖励", "%d 件" % len(rows)),
+        ("掉落地点", "%d 条" % len(places)),
+        ("精炼", "未精炼（Intact）"),
+        ("编号", name.split(" ", 1)[1] if " " in name else name),
+    ]
+    blocks = [
+        {"kind": "table", "title": "奖励（官方未精炼概率）",
+         "cols": [("稀有度", 64), ("物品", 0), ("几率", 78)],
+         "rows": rows, "wrap": 1, "empty": "官方数据里没有这件遗物的奖励记录"},
+        _source_table("掉落地点（官方掉落表）", srcs,
+                      "官方掉落表里没有这件遗物的掉落地点（多为入库遗物，暂时掉不到）"),
+    ]
+    return {
+        "card": CARD_TITLE, "kind": "遗物",
+        "title": "%s %s" % (_ERA_ZH.get(era, era), name.split(" ", 1)[-1]),
+        "sub": " · ".join([x for x in (name, "遗物") if x]),
+        "badge": "入库" if vaulted else "",
+        "stats": stats, "blocks": blocks,
+        "icon": {"image": None, "en": name, "un": str(entry.get("uniqueName") or "") or None},
+    }
+
+
+def _special(word: str) -> dict | None:
+    """特殊物品卡：官方掉落表里出现的任何非 MOD / 装备物品（材料 / 消耗品 / 蓝图 / 现金匣 …）。"""
+    w = str(word or "").strip()
+    if not w:
+        return None
+    idx = _drop_index()
+    key = mw._norm(w)
+    name = next((k for k in idx if mw._norm(k) == key), None)
+    if not name:
+        return None
+    entries = idx.get(name) or []
+    srcs = _places_to_rows(entries)
+    enemies = []
+    for e in _misc_items():
+        for it in e.get("items") or []:
+            if not isinstance(it, dict) or it.get("itemName") != name:
+                continue
+            try:
+                t = float(e.get("enemyItemDropChance") or 0)
+                c = float(it.get("chance") or 0)
+            except (TypeError, ValueError):
+                continue
+            enemies.append({
+                "name": str(e.get("enemyName") or ""),
+                "table": t, "item": c, "total": t * c / 100.0,
+                "kill": (100.0 / (t * c / 100.0)) if t * c else 0.0,
+            })
+    enemies.sort(key=lambda r: -r["total"])
+    from collections import Counter
+    rarities = {r[1] for r in entries if r[1]}
+    rarity = Counter(r[1] for r in entries if r[1]).most_common(1)
+    stats = [
+        ("名称", name),
+        ("稀有度", _RARITY_ZH.get(rarity[0][0], rarity[0][0])
+         if rarity and len(rarities) == 1 else "—"),
+        ("掉落条目", str(len(entries))),
+        ("敌人掉落", str(len(enemies))),
+    ]
+    blocks = [
+        _source_table("来源（官方掉落表）", srcs, "官方掉落表里没有这件物品的来源记录"),
+    ]
+    if enemies:
+        blocks.append({
+            "kind": "table", "title": "敌人掉落（官方掉落表）",
+            "cols": [("敌人", 0), ("物品几率", 78), ("期望击杀", 78)],
+            "rows": [[e["name"], _pct(e["item"] / 100.0), "%d" % round(e["kill"])]
+                     for e in enemies[:10]],
+            "wrap": 0, "empty": "",
+        })
+    return {
+        "card": CARD_TITLE, "kind": "特殊物品",
+        "title": name, "sub": "特殊物品 · 官方掉落表",
+        "badge": "", "stats": stats, "blocks": blocks,
+        "icon": {"image": None, "en": name, "un": None},
     }
 
 
@@ -492,9 +694,14 @@ def build_mod(word: str, prefix: bool = True) -> dict | None:
 def build(word: str) -> dict | None:
     """通用物品解析：返回带 ``kind`` 的卡数据；查不到返回 ``None``。
 
+    分类不是「等用户报菜名」——按本地数据快照里真实存在的集合逐个试：
+
+    MOD / 战甲 / 主武器 / 副武器 / 近战武器 / 曲翼枪械 / 守护武器 / 赋能 /
+    遗物 / 特殊物品（官方掉落表里出现的材料、消耗品、蓝图、现金匣 …）。
+
     两轮匹配（顺序很重要）：
 
-    1. **精确轮**：赋能全名 → MOD 精确 → 战甲 → 武器 → 赋能英文名。
+    1. **精确轮**：赋能全名 → MOD 精确 → 战甲 → 武器 → 遗物 → 特殊物品。
        精确轮里 MOD 排在战甲前，因为 ``wk 膛线`` 是最常用问法；
        但只认精确，否则「Ash」会被 MOD 前缀兜底拽到占位条目 ``ashensetmod``。
     2. **前缀轮**：只剩 MOD（玩家常打半截中文名，如 ``wk 聚精``）。
@@ -506,11 +713,27 @@ def build(word: str) -> dict | None:
         got = _arcane(w)
         if got:
             return got
-    for fn in (lambda s: build_mod(s, prefix=False), _warframe, _weapon, _arcane):
+    for fn in (lambda s: build_mod(s, prefix=False), _warframe, _weapon,
+               _relic, _arcane, _special):
         got = fn(w)
         if got:
             return got
     return build_mod(w, prefix=True)
+
+
+def icon_ref(data: dict | None) -> dict:
+    """取这张卡该用哪张官方图：``{image, en, un}``。
+
+    * ``image``：官方 ``imageName``（缓存文件名，MOD / 武器 / 战甲 / 赋能都有）
+    * ``en``：英文原名（没有 imageName 时按它推缓存名，如遗物 ``Axi A1``）
+    * ``un``：DE ``uniqueName``，直接命中 ``PublicExport`` 全量贴图（遗物图标也在里面）
+    """
+    if not data:
+        return {}
+    if data.get("mod"):
+        d = data["mod"]
+        return {"image": d.get("image_name"), "en": d.get("en"), "un": d.get("unique_name")}
+    return dict(data.get("icon") or {})
 
 
 def text_dump(data: dict | None) -> str:

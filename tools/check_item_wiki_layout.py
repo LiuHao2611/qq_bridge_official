@@ -29,6 +29,7 @@ import importlib.util
 import os
 import sys
 import types
+from pathlib import Path
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, _ROOT)
@@ -36,7 +37,7 @@ sys.path.insert(0, _ROOT)
 W = 760
 
 WORDS = ["Ash", "Rhino Prime", "赋能·加速", "赋能·神盾", "Acceltra", "Skana",
-         "Kuva Bramma", "迅发电浆炮"]
+         "Kuva Bramma", "迅发电浆炮", "Axi A1", "Lith Q3", "Orokin Cell", "Forma"]
 
 
 def _load_standalone():
@@ -167,9 +168,82 @@ def check_data(iw, d: dict) -> list[str]:
             s = sum(float(r[1]) for r in (tab or {}).get("rows") or [])
             if total and abs(s - total) > 0.6:
                 errs.append("伤害分项和 %.2f ≠ 官方总伤害 %.2f" % (s, total))
+    elif kind == "遗物":
+        entry = next((r for r in iw._relics()
+                      if iw.mw._norm(str(r.get("name") or ""))
+                      == iw.mw._norm(d.get("sub", "").split(" · ")[0])), None)
+        if not entry:
+            errs.append("遗物条目找不到: %s" % d.get("sub"))
+        else:
+            rewards = entry.get("rewards") or []
+            tab = tables.get("奖励（官方未精炼概率）")
+            if rewards and not tab:
+                errs.append("有奖励却没有奖励表")
+            elif tab and len(tab.get("rows") or []) != len(rewards):
+                errs.append("奖励行数 %d ≠ 官方 %d"
+                            % (len(tab.get("rows") or []), len(rewards)))
+            for r in (tab or {}).get("rows") or []:
+                v = r[2].rstrip("%")
+                try:
+                    f = float(v)
+                except ValueError:
+                    errs.append("遗物几率不是数字: %r" % r[2])
+                    continue
+                if not 0 < f <= 100:
+                    errs.append("遗物几率越界: %s %s = %s" % (r[1], r[0], v))
+            vaulted = bool((entry.get("vaultInfo") or {}).get("vaulted"))
+            want = "已入库" if vaulted else "可获取"
+            if stats.get("状态") != want:
+                errs.append("入库状态 %s ≠ %s" % (stats.get("状态"), want))
+        src = tables.get("掉落地点（官方掉落表）")
+        if not src:
+            errs.append("遗物缺掉落地点表")
+        for r in (src or {}).get("rows") or []:
+            v = r[3].rstrip("%")
+            try:
+                f = float(v)
+            except ValueError:
+                errs.append("地点几率不是数字: %r" % r[3])
+                continue
+            if not 0 < f <= 100:
+                errs.append("地点几率越界: %s = %s" % (r[1], v))
+
+    elif kind == "特殊物品":
+        if not str(d.get("title") or "").strip():
+            errs.append("特殊物品没有名字")
+        src = tables.get("来源（官方掉落表）")
+        if not src:
+            errs.append("特殊物品缺来源表")
+        for r in (src or {}).get("rows") or []:
+            v = r[3].rstrip("%")
+            try:
+                f = float(v)
+            except ValueError:
+                errs.append("来源几率不是数字: %r" % r[3])
+                continue
+            if not 0 < f <= 100:
+                errs.append("来源几率越界: %s = %s" % (r[1], v))
+        # 来源必须真的能在扁平掉落表里查到（不许凭空造条目）
+        idx = iw._drop_index()
+        if str(d.get("title")) not in idx:
+            errs.append("特殊物品不在官方掉落表里: %s" % d.get("title"))
+
     else:
         errs.append("未知物品类型: %r" % kind)
     return errs
+
+
+def _icon_fixture() -> str:
+    """生成一张 96×96 的假图标（带 alpha），用于「带图版式」闸。"""
+    from PIL import Image, ImageDraw
+
+    p = Path(_ROOT) / "tmp" / "gate_icon.png"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    im = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((4, 4, 92, 92), fill=(91, 200, 232, 220))
+    im.save(p)
+    return str(p)
 
 
 def run_check(iw, tpl, chk, words, out=None) -> list[str]:
@@ -184,6 +258,15 @@ def run_check(iw, tpl, chk, words, out=None) -> list[str]:
         errs += ["[%s] %s" % (w, e) for e in check_data(iw, d)]
         boxes: list = []
         c = tpl.build(None, data=d, boxes=boxes)
+        # 带图版：真实贴一张缩略图，确认 icon 盒不压任何文字
+        d_icon = dict(d)
+        d_icon["icon_file"] = _icon_fixture()
+        boxes_i: list = []
+        c_i = tpl.build(None, data=d_icon, boxes=boxes_i)
+        errs += ["[%s+图] %s" % (w, e) for e in chk.check_boxes(boxes_i, c_i.img.size[1])]
+        errs += ["[%s+图] %s" % (w, e) for e in chk.check_footer(boxes_i)]
+        if not any(b[0] == "icon" for b in boxes_i):
+            errs.append("[%s+图] 没有登记 icon 盒" % w)
         errs += ["[%s] %s" % (w, e) for e in chk.check_boxes(boxes, c.img.size[1])]
         errs += ["[%s] %s" % (w, e) for e in chk.check_footer(boxes)]
         if out:

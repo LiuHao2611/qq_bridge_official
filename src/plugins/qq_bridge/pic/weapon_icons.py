@@ -458,11 +458,17 @@ def _path_key(url: str) -> str:
 
 
 async def ensure_icon(image_name: str | None, en_name: str | None = None,
-                      timeout: float = 8.0) -> str | None:
-    """异步下载官方武器图标到缓存；成功返回缓存文件名，失败返回 None。
+                      timeout: float = 8.0, unique_name: str | None = None) -> str | None:
+    """异步下载官方图标到缓存；成功返回缓存文件名，失败返回 None。
 
     幂等：已缓存则直接返回，不重复下载。``image_name`` 缺省时按 ``en_name`` 推导缓存名，
     从而支持「本地武器库没收、但 DE/WFCD 有图」的武器。
+
+    ``unique_name``：**任意物品**（战甲 / MOD / 赋能 / 遗物 / 特殊物品）的 DE
+    ``uniqueName``。给了它就跳过「武器库反查」直接用 DE 全量 CDN
+    （``_de_weapon_map.json`` 覆盖 20154 条，含 MOD 卡面 jpg、遗物图标、赋能图标），
+    图鉴卡因此不再只有武器有图。手机实测该源 200（warframestat CDN 403、WFCD 仓库
+    只覆盖约 2/3），是真正的全量源。
 
     取图策略（2026-11-04 起）：**DE 官方全量 CDN 优先**。manifest 若已落盘则直接
     读盘（~30ms）拿到本武器的 ``textureLocation``；若尚未落盘，先走旧的 CDN/镜像，
@@ -475,7 +481,7 @@ async def ensure_icon(image_name: str | None, en_name: str | None = None,
         return name
     if (os.environ.get("WF_ICON_DISABLE") or "").strip() not in ("", "0", "false", "False"):
         return None  # 显式关闭外呼（测试/离线场景）：只吃缓存，不回源
-    un = weapon_unique_name(image_name, en_name)
+    un = unique_name or weapon_unique_name(image_name, en_name)
     # manifest 已在盘上 → 只读盘（快），让 DE 图源排在第一位
     if un and _DE_MAP is None and _DE_MANIFEST_CACHE.exists():
         await asyncio.to_thread(_de_manifest, False)

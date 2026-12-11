@@ -4339,3 +4339,60 @@ file_send / parallel_upload / reference_recall）**79 passed**。
 ### 口令形态
 仍是 `wk <名称>` 一条口令自动识别类型（不新增未实测的子命令）；
 裸 `wk` 回格式提示，示例覆盖四类：`wk 膛线 / wk 顶天立地prime / wk Rhino / wk 赋能·加速 / wk Acceltra`。
+
+## 2026-12-11 `wk` 加官方图 + 遗物 / 特殊物品（分类自己盘，不等用户报）
+
+### 图片：别再说「没有图源」
+- 旧结论「wiki.warframe.com/images 403、api.warframe.market 403」只说明**那几个域名**不通，
+  不等于没有图。真正可用的全量图源是 **DE 官方 `content.warframe.com/PublicExport/`**
+  （与游戏客户端同源），映射表早已在盘上：`data/warframe_icons/_de_weapon_map.json`
+  （20154 条 `uniqueName → textureLocation`）。
+- 手机实测四种互证后定案：
+  | 源 | 结果 |
+  |---|---|
+  | `content.warframe.com/PublicExport/<textureLocation>` | **200**（战甲立绘 / MOD 卡面 jpg / 遗物图标 / 赋能图标全部命中） |
+  | `cdn.warframestat.us/img/<imageName>` | 403 |
+  | `ghfast.top` + WFCD `data/img/<CamelCase>.png` | 200，但只覆盖约 2/3（无后缀本体缺图） |
+  | 手机端无 `curl` | 用 venv python 的 urllib 探针 |
+- 实现：`pic/weapon_icons.ensure_icon(..., unique_name=...)` 新增 `unique_name` 入参，
+  给了就跳过「武器库反查」直奔 DE 全量源；任意物品都能取图。
+- 卡片侧：`wk` 发送前预取图（`ensure_icon`，8s 超时 / 12s 上限），把本地缓存路径塞进
+  `icon_file`；模板右上角贴图（MOD 96px、通用卡 116px），**图坏了/取不到只是没图，卡片照出**。
+- 已知抖动：进程内首次访问 DE 偶发超时（实测一次 12.7s 后落 600s 负缓存），
+  同一物品重发即命中（624ms）。故发送侧超时放宽到 8s，且 DE 有候选图时不受负缓存拦截。
+
+### 分类：从数据快照自己盘，不靠用户点名
+`data/warframe_items/` 里真实存在的条目集合才是分类真源：
+`Mods(1733) / Warframes(110) / Primary(184) / Secondary(144) / Melee(257) /
+Arch-Gun(20) / SentinelWeapons(24) / Arcanes(172) / drop_data/relics(773) /
+drop_data/all.slim(44016 行，覆盖材料·消耗品·蓝图·现金匣 …)`。
+
+- 新增 **遗物卡**：`drop_data/relics.json` —— 纪元（古纪/前纪/中纪/后纪）、入库状态
+  （739/773 已入库）、六件奖励 + **官方未精炼概率**、掉落地点。
+  掉落地点只能查 `all.slim.json`（4056 条遗物行；`relics.json` 自身只有 34/773 带 locations，
+  星图奖励表里没有「Xxx Relic」条目）。
+- 新增 **特殊物品卡**：任何在 `all.slim.json` / `miscItems.json` 里出现的非装备物品
+  （`Orokin Cell` / `Forma` / `2,000 Credits Cache` …）→ 来源表 + 敌人掉落表。
+- 武器索引补 `Arch-Gun` / `SentinelWeapons` 两类。
+- 解析顺序（精确轮）：赋能全名 → MOD → 战甲 → 武器 → 遗物 → 赋能英文 → **特殊物品**；
+  前缀轮只剩 MOD。特殊物品必须排最后，否则 `Arcane Acceleration` 会被
+  「掉落表里也有这个物品名」抢走。
+- 裸 `wk` 的提示直接列出全部类型：`MOD / 战甲 / 武器 / 赋能 / 遗物 / 特殊物品`。
+
+### 口径
+- 遗物奖励几率是**未精炼（Intact）** 的官方值，卡面明写「官方未精炼概率」，
+  不编精炼后概率（数据里没有）。
+- 遗物副标不带「Prime」（遗物本来就都是 Prime，纯噪音）。
+- 赏金档位这类长模式（`Level 100 - 100 Orb Vallis Bounty`）不进地点列：
+  又长又和节点重名，只会被省略号切碎；已确认的短模式才展示。
+- 多来源稀有度不一致时，`稀有度` 显示 `—`，不硬给一个。
+
+### 门禁与测试
+- `tests/test_item_wiki.py` **88/88**（新增遗物 6 件奖励/入库状态/中文纪元、特殊物品种类与
+  官方表一致性、五类卡的图标引用与 DE `uniqueName`）。
+- `tools/check_item_wiki_layout.py --check`：词表扩到 12 项（含 `Axi A1` / `Lith Q3` /
+  `Orokin Cell` / `Forma`）；每张卡**再跑一遍带图版式**（真实贴 96×96 假图，
+  断言 icon 盒已登记且不压字）。
+- `tools/check_mod_wiki_layout.py --check`、`tools/check_void_predict_layout.py --check` 全过。
+- 手机实测：八类各出一张（`760×570` ~ `760×1214`），除一次 DE 首连抖动外图标全 OK；
+  图标缓存 1045 → 1093。

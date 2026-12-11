@@ -1414,8 +1414,9 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     from ..media import send_pic  # noqa: PLC0415
 
     if not str(word or "").strip():
-        await bot.send(event, "格式：wk <名称>，例如 wk 膛线 / wk 顶天立地prime / "
-                              "wk Rhino / wk 赋能·加速 / wk Acceltra")
+        await bot.send(event, "格式：wk <名称>，物品类型自动识别：MOD / 战甲 / 武器 / 赋能 / "
+                              "遗物 / 特殊物品。例如 wk 膛线 / wk 顶天立地prime / "
+                              "wk Rhino / wk Axi A1 / wk Acceltra")
         return
     try:
         data = _iw.build(word)
@@ -1423,9 +1424,9 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
         logger.warning(f"gt_wiki_build_failed: {type(e).__name__}: {e}")
         data = None
     if not data:
-        await bot.send(event, f"没找到「{word}」；MOD 可试中文名（膛线 / 重锤射击 / "
-                              f"顶天立地prime）或英文名（serration）；"
-                              f"战甲 / 赋能 / 武器用原名，如 Rhino / 赋能·加速 / Acceltra")
+        await bot.send(event, f"没找到「{word}」；可试 MOD 中文名（膛线 / 重锤射击 / "
+                              f"顶天立地prime）、英文名（serration），或战甲 / 武器 / 赋能 / "
+                              f"遗物原名（Rhino / Acceltra / 赋能·加速 / Axi A1）")
         return
     ctx = {
         "user_id": getattr(event, "user_id", 0),
@@ -1435,6 +1436,23 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     kind = str(data.get("kind") or "")
     tpl = "mod_wiki" if data.get("mod") else "item_wiki"
     payload = data["mod"] if data.get("mod") else data
+    # 官方图：给 uniqueName 就走 DE PublicExport 全量贴图（手机实测 200），
+    # 拿不到就退回 CDN / WFCD 镜像；全失败只是没图，卡片照出（绝不因图挂掉整张卡）。
+    icon_path = None
+    try:
+        from .. import weapon_icons as _icons  # noqa: PLC0415
+
+        ref = _iw.icon_ref(data)
+        if ref.get("image") or ref.get("en"):
+            fname = await asyncio.wait_for(
+                _icons.ensure_icon(ref.get("image"), ref.get("en"), timeout=8.0,
+                                   unique_name=ref.get("un")), timeout=12.0)
+            if fname:
+                p = _icons.icon_cache_path(ref.get("image"), ref.get("en"))
+                icon_path = str(p) if p else None
+    except Exception as e:  # noqa: BLE001 — 没图不算错，记一条就走
+        logger.info(f"gt_wiki_icon_skip: {type(e).__name__}: {e}")
+    payload["icon_file"] = icon_path
     try:
         png = await asyncio.wait_for(
             pic_mod.render(tpl, theme_name=None, card=str(data.get("card") or ""),
