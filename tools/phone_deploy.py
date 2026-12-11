@@ -79,6 +79,9 @@ ALLOWED_BINARY_DIRS = (
     # （丹药 83 + 异火 26，约 1.36MB）是**运行必需的美术资产**，不是截图。
     # 同样只放行这一个目录，绝不泛开 .png。
     "src/plugins/qq_bridge/pic/templates/assets/doupo_item_icons/",
+    # 2026-12-11 奸商下期预测卡：38 张从用户截图逐行裁切的真实物品图标，
+    # 与预测数据夹具配套，缺一即整单回文本，属运行必需美术资产。
+    "src/plugins/qq_bridge/game_tools/void_predict_icons/",
 )
 
 
