@@ -19,6 +19,7 @@
     py -3 tools/fetch_wiki_howto.py --all --gap 1.2 --limit 50
     py -3 tools/fetch_wiki_howto.py --one "Volt"
     py -3 tools/fetch_wiki_howto.py --links     # 只补正文里的蓝色 wiki 链接目标
+    py -3 tools/fetch_wiki_howto.py --all-items # 全分类批量补蓝链（一次 40 个标题）
 """
 from __future__ import annotations
 
@@ -34,8 +35,44 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src" / "plugins" / "qq_bridge" / "game_tools" / "wiki_howto.json"
 #: 2026-12-11 补：正文里的蓝色 wiki 链接目标。旧抓取把 `[[Conclave|武形秘仪]]`
 #: 压成「武形秘仪」，目标 Conclave 直接丢了 ⇒ 卡片没法复刻官网的蓝色跳转链接。
-#: 另存一个文件，避免改动 wiki_howto.json 的「名字→字符串」契约（169 条已核对）。
-OUT_LINKS = OUT.with_name("wiki_howto_links.json")
+#: 另存，避免改动 wiki_howto.json 的「名字→字符串」契约（169 条已核对）。
+#: 🚨 全分类扫出 1970 条 / 354KB，单文件撞 200KB 闸 ⇒ 按 item_wiki.links_shard
+#: 分 4 片写；读取端把 4 片 merge 回一张表。
+LINKS_SHARDS = 4
+OUT_LINKS = OUT.with_name("wiki_howto_links.json")   # 历史单文件，读完即迁走后删除
+
+
+def links_path(i: int) -> Path:
+    return OUT.with_name("wiki_howto_links_%d.json" % i)
+
+
+def read_links() -> dict:
+    out = {}
+    for i in range(LINKS_SHARDS):
+        p = links_path(i)
+        if p.exists():
+            try:
+                out.update(json.loads(p.read_text(encoding="utf-8")) or {})
+            except Exception:
+                pass
+    if not out and OUT_LINKS.exists():   # 兼容迁移前的单文件
+        try:
+            out = json.loads(OUT_LINKS.read_text(encoding="utf-8")) or {}
+        except Exception:
+            pass
+    return out
+
+
+def write_links(data: dict) -> None:
+    from src.plugins.qq_bridge.game_tools import item_wiki as iw
+    buckets: list[dict] = [{} for _ in range(LINKS_SHARDS)]
+    for name, links in data.items():
+        buckets[iw.links_shard(name)][name] = links
+    for i, part in enumerate(buckets):
+        links_path(i).write_text(json.dumps(part, ensure_ascii=False, indent=1),
+                                 encoding="utf-8")
+    if OUT_LINKS.exists():              # 迁移完成，删掉超限的老文件
+        OUT_LINKS.unlink()
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -143,6 +180,59 @@ def targets() -> list[str]:
     return out
 
 
+def all_item_names() -> list[str]:
+    """``wk`` 能出的**全部分类**物品名（2026-12-11 用户「其它分类别遗漏」）。
+
+    和 :func:`targets` 的区别：那个只收「掉落表为空、需要 wiki 来源兜底」的
+    169 件；这里收战甲/全武器/赋能/遗物/特殊物品全部名字，逐页看正文有没有
+    蓝色 wiki 链接。一次 API 请求最多 40 个标题（批量），避免逐页抓要半小时。
+    """
+    from src.plugins.qq_bridge.game_tools import item_wiki as iw
+
+    names: set[str] = set()
+    for f in ("Warframes.json", "Primary.json", "Secondary.json", "Melee.json",
+              "Arch-Gun.json", "SentinelWeapons.json", "ExtraWeapons.json",
+              "Arcanes.json"):
+        try:
+            rows = iw._read_json(f)
+        except Exception:
+            continue
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            nm = str(r.get("name") or "").strip()
+            if nm:
+                names.add(nm)
+    for r in iw._relics():
+        nm = str((r or {}).get("name") or "").strip()
+        if nm:
+            names.add(nm)
+    names.update(k for k in iw._drop_index() if k)
+    return sorted(names)
+
+
+def _batch_titles(qd: dict, wanted: list[str]) -> dict[str, dict]:
+    """把批量 API 的 pages 按**请求顺序**对回名字（pages 按 pageid 排，不能按序取）。"""
+    norm = {str(x.get("from") or ""): str(x.get("to") or "")
+            for x in (qd.get("normalized") or [])}
+    red = {str(x.get("from") or ""): str(x.get("to") or "")
+           for x in (qd.get("redirects") or [])}
+    pages = {str(p.get("title") or ""): p
+             for p in (qd.get("pages") or {}).values() if "missing" not in p}
+    out: dict[str, dict] = {}
+    for w in wanted:
+        t = norm.get(w, w)
+        for _ in range(4):     # 重定向链最多追 4 跳，防循环
+            nxt = red.get(t, t)
+            if nxt == t:
+                break
+            t = nxt
+        p = pages.get(t)
+        if p:
+            out[w] = p
+    return out
+
+
 # ---------------------------------------------------------------------------
 # 过盾抓取（async + 系统 Edge）
 # ---------------------------------------------------------------------------
@@ -217,12 +307,7 @@ async def run(names: list[str], gap: float, links_only: bool = False) -> None:
             have = json.loads(OUT.read_text(encoding="utf-8"))
         except Exception:
             have = {}
-    have_links = {}
-    if OUT_LINKS.exists():
-        try:
-            have_links = json.loads(OUT_LINKS.read_text(encoding="utf-8"))
-        except Exception:
-            have_links = {}
+    have_links = read_links()
     # 两种模式：默认抓「入手方法」正文；--links 只补已有 169 条的链接目标。
     todo = [x for x in names if x and x not in (have_links if links_only else have)]
     print(f"待抓 {len(todo)} 条（已有 {len(have_links if links_only else have)} 条"
@@ -271,15 +356,51 @@ async def run(names: list[str], gap: float, links_only: bool = False) -> None:
                 if i % 10 == 0:
                     OUT.write_text(json.dumps(have, ensure_ascii=False, indent=1),
                                    encoding="utf-8")
-                    OUT_LINKS.write_text(json.dumps(have_links, ensure_ascii=False, indent=1),
-                                         encoding="utf-8")
+                    write_links(have_links)
             except Exception as e:  # noqa: BLE001 — 单页失败不影响整轮
                 miss += 1
                 print(f"[{i}/{len(todo)}] {name} !! {type(e).__name__}: {str(e)[:60]}", flush=True)
     OUT.write_text(json.dumps(have, ensure_ascii=False, indent=1), encoding="utf-8")
-    OUT_LINKS.write_text(json.dumps(have_links, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_links(have_links)
     print(f"完成：抓到 {ok}，未抓到 {miss}，正文 {len(have)} 条 -> {OUT}，"
-          f"链接 {len(have_links)} 条 -> {OUT_LINKS}")
+          f"链接 {len(have_links)} 条 -> {LINKS_SHARDS} 个分片")
+
+
+async def run_all_items(batch: int, gap: float) -> None:
+    """全分类批量补链：一次 API 请求 40 个标题，已核对过的条目不覆写。"""
+    have_links = read_links()
+    names = [n for n in all_item_names() if n not in have_links]
+    print(f"全分类待扫 {len(names)} 个（已有链接 {len(have_links)} 条）", flush=True)
+    ok = miss = 0
+    async with WikiApi(api_gap=gap) as api:
+        for i in range(0, len(names), batch):
+            chunk = names[i:i + batch]
+            q = ("action=query&titles=%s&prop=revisions&rvslots=main&rvprop=content"
+                 "&format=json&redirects=1" % "|".join(_q(n) for n in chunk))
+            data = await api.get_json(q)
+            got: dict[str, list[list[str]]] = {}
+            if data:
+                mapped = _batch_titles(data.get("query", {}) or {}, chunk)
+                for name, page in mapped.items():
+                    try:
+                        txt = page["revisions"][0]["slots"]["main"]["*"]
+                    except Exception:
+                        continue
+                    links = extract_howto_links(txt)
+                    if links:
+                        got[name] = links
+                        ok += 1
+                    else:
+                        miss += 1
+            else:
+                miss += len(chunk)
+            # 不覆写之前逐条核对过的 164 条（setdefault，不是 update）
+            for k, v in got.items():
+                have_links.setdefault(k, v)
+            write_links(have_links)
+            print(f"[{i + len(chunk)}/{len(names)}] 本批 +{len(got)} 条链接，"
+                  f"累计 {len(have_links)}", flush=True)
+    print(f"完成：新增 {ok} 条有链、{miss} 条无链；累计 {len(have_links)} -> {LINKS_SHARDS} 个分片")
 
 
 def main() -> int:
@@ -290,7 +411,13 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--links", action="store_true",
                     help="只补已有正文的 wiki 蓝色链接目标（不重抓正文）")
+    ap.add_argument("--all-items", action="store_true",
+                    help="全分类（战甲/全武器/赋能/遗物/特殊物品）批量补蓝链")
+    ap.add_argument("--batch", type=int, default=40, help="批量标题数（API 上限 50）")
     args = ap.parse_args()
+    if args.all_items:
+        asyncio.run(run_all_items(max(1, min(50, args.batch)), args.gap))
+        return 0
     if args.links:
         # 只处理 wiki_howto.json 里已经逐字核对过的物品，避免引入没核对的新条目
         try:

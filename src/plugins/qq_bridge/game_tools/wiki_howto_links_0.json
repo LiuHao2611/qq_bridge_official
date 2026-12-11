@@ -1,0 +1,7370 @@
+{
+ "Amprex": [
+  [
+   "道场",
+   "Dojo"
+  ],
+  [
+   "能源实验室",
+   "能源实验室"
+  ]
+ ],
+ "Argo & Vel": [
+  [
+   "Teshin的洞穴",
+   "Teshin's Cave"
+  ]
+ ],
+ "Cestra": [
+  [
+   "商店",
+   "商店"
+  ],
+  [
+   "锡斯特双枪",
+   "Dual Cestra"
+  ]
+ ],
+ "Cortege": [
+  [
+   "殁世械灵",
+   "Necraloid"
+  ],
+  [
+   "重力磁抵器",
+   "Gravimag"
+  ],
+  [
+   "钢化铁岩",
+   "Fersteel Alloy"
+  ],
+  [
+   "Ostron",
+   "Ostron"
+  ],
+  [
+   "隔离库",
+   "Isolation Vault"
+  ],
+  [
+   "赏金",
+   "Bounty"
+  ]
+ ],
+ "Corvas": [
+  [
+   "曲翼",
+   "Archwing"
+  ],
+  [
+   "集团",
+   "集团"
+  ],
+  [
+   "中枢苏达",
+   "中枢苏达"
+  ],
+  [
+   "钢铁防线",
+   "钢铁防线"
+  ],
+  [
+   "均衡仲裁者",
+   "均衡仲裁者"
+  ]
+ ],
+ "Corvas Prime": [
+  [
+   "铸造",
+   "Foundry"
+  ],
+  [
+   "商店",
+   "Market"
+  ],
+  [
+   "蓝图",
+   "Blueprints"
+  ],
+  [
+   "虚空遗物",
+   "虚空遗物"
+  ],
+  [
+   "入库",
+   "Prime宝库"
+  ],
+  [
+   "虚空商人",
+   "虚空商人"
+  ]
+ ],
+ "Daikyu": [
+  [
+   "氏族道场",
+   "氏族道场"
+  ]
+ ],
+ "Dark Dagger": [
+  [
+   "午夜电波",
+   "Nightwave"
+  ]
+ ],
+ "Dorrclave": [
+  [
+   "标志性",
+   "标志性武器"
+  ],
+  [
+   "氏族道场",
+   "Clan Dojo"
+  ],
+  [
+   "Dagath的空阁",
+   "Research/Dagath's Hollow"
+  ],
+  [
+   "研究",
+   "Research"
+  ]
+ ],
+ "Dragon Nikana": [
+  [
+   "商店",
+   "Market"
+  ]
+ ],
+ "Excalibur Umbra": [
+  [
+   "牺牲",
+   "The Sacrifice"
+  ],
+  [
+   "Orokin反应堆",
+   "Orokin Reactor"
+  ]
+ ],
+ "Flux Rifle": [
+  [
+   "Corpus",
+   "Corpus"
+  ],
+  [
+   "精英船员",
+   "Elite Crewman"
+  ],
+  [
+   "道场",
+   "道场"
+  ]
+ ],
+ "Glaxion": [
+  [
+   "道场",
+   "Dojo"
+  ],
+  [
+   "能量实验室",
+   "Research"
+  ]
+ ],
+ "Heat Dagger": [
+  [
+   "午夜电波",
+   "Nightwave"
+  ]
+ ],
+ "Ignis": [
+  [
+   "怒焚者",
+   "Scorch"
+  ],
+  [
+   "鬣猫驯兽师",
+   "Hyekka Master"
+  ],
+  [
+   "道场",
+   "Dojo"
+  ],
+  [
+   "研究",
+   "Research"
+  ]
+ ],
+ "Ignis Wraith": [
+  [
+   "和平者之叛",
+   "The Pacifism Defect"
+  ],
+  [
+   "氏族",
+   "Clan"
+  ],
+  [
+   "Orokin催化剂",
+   "Orokin Catalyst"
+  ],
+  [
+   "研究",
+   "Research"
+  ],
+  [
+   "前哨战",
+   "前哨战"
+  ]
+ ],
+ "Kroostra": [
+  [
+   "Ostron",
+   "Ostron"
+  ],
+  [
+   "Hok",
+   "Hok"
+  ]
+ ],
+ "Kuva Karak": [
+  [
+   "赤毒玄骸",
+   "Kuva Lich"
+  ],
+  [
+   "铸造厂",
+   "Foundry"
+  ]
+ ],
+ "Kuva Ogris": [
+  [
+   "赤毒玄骸",
+   "Kuva Lich"
+  ],
+  [
+   "铸造厂",
+   "Foundry"
+  ]
+ ],
+ "Latron Wraith": [
+  [
+   "永冻晶矿前线",
+   "Operation Cryotic Front"
+  ],
+  [
+   "永冻晶矿",
+   "Cryotic"
+  ],
+  [
+   "Orokin催化剂",
+   "Orokin Catalyst"
+  ],
+  [
+   "突击",
+   "Sortie"
+  ],
+  [
+   "入侵",
+   "入侵"
+  ]
+ ],
+ "Lecta": [
+  [
+   "Corpus",
+   "Corpus"
+  ],
+  [
+   "土星",
+   "土星"
+  ],
+  [
+   "天王星",
+   "天王星"
+  ],
+  [
+   "接合点",
+   "接合点"
+  ]
+ ],
+ "Nikana": [
+  [
+   "Tenno",
+   "Tenno"
+  ],
+  [
+   "Tenno实验室",
+   "Tenno Lab"
+  ],
+  [
+   "研究",
+   "Research"
+  ],
+  [
+   "龙之侍刃",
+   "Dragon Nikana"
+  ]
+ ],
+ "Ogris": [
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "道场",
+   "dojo"
+  ],
+  [
+   "化学实验室",
+   "化学实验室"
+  ],
+  [
+   "研究",
+   "Research"
+  ]
+ ],
+ "Paracesis": [
+  [
+   "战争前奏",
+   "战争前奏"
+  ],
+  [
+   "虚妄嵌合序言",
+   "Chimera Prologue"
+  ]
+ ],
+ "Paracyst": [
+  [
+   "Infested",
+   "Infested"
+  ],
+  [
+   "异融者Alad V",
+   "Mutalist Alad V"
+  ]
+ ],
+ "Peye": [
+  [
+   "Ostron",
+   "Ostron"
+  ],
+  [
+   "Hok",
+   "Hok"
+  ]
+ ],
+ "Plasma Sword": [
+  [
+   "午夜电波",
+   "Nightwave"
+  ]
+ ],
+ "Proboscis Cernos": [
+  [
+   "商店",
+   "Market"
+  ]
+ ],
+ "Shtung": [
+  [
+   "Ostron",
+   "Ostron"
+  ],
+  [
+   "Hok",
+   "Hok"
+  ]
+ ],
+ "Strun Wraith": [
+  [
+   "周末生存活动（限时）",
+   "Survival Weekend Event"
+  ],
+  [
+   "行动代号：库狛的巢穴",
+   "Tactical Alert"
+  ],
+  [
+   "入侵",
+   "Invasion"
+  ]
+ ],
+ "Synapse": [
+  [
+   "Infested",
+   "Infested"
+  ],
+  [
+   "道场",
+   "Dojo"
+  ],
+  [
+   "研究",
+   "Research"
+  ]
+ ],
+ "Tenet Diplos": [
+  [
+   "帕尔沃斯的姐妹们",
+   "帕尔沃斯的姐妹们"
+  ],
+  [
+   "铸造厂",
+   "Foundry"
+  ]
+ ],
+ "Tenet Envoy": [
+  [
+   "帕尔沃斯的姐妹们",
+   "帕尔沃斯的姐妹们"
+  ],
+  [
+   "铸造厂",
+   "Foundry"
+  ]
+ ],
+ "Tenet Flux Rifle": [
+  [
+   "帕尔沃斯的姐妹们",
+   "帕尔沃斯的姐妹们"
+  ],
+  [
+   "铸造厂",
+   "Foundry"
+  ]
+ ],
+ "Viper": [
+  [
+   "商店",
+   "商店"
+  ],
+  [
+   "双子蝰蛇",
+   "Twin Vipers"
+  ],
+  [
+   "豪猪",
+   "Hystrix"
+  ]
+ ],
+ "Zephyr": [
+  [
+   "道场",
+   "道场"
+  ]
+ ],
+ "Accelerated Deflection": [
+  [
+   "守护",
+   "守护"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ]
+ ],
+ "Acrid": [
+  [
+   "Grineer",
+   "Grineer"
+  ]
+ ],
+ "Adhesive Blast": [
+  [
+   "特殊功能Mod",
+   "特殊功能Mod"
+  ]
+ ],
+ "Aegrit": [
+  [
+   "卡尔驻军",
+   "卡尔驻军"
+  ],
+  [
+   "切片哥",
+   "切片哥"
+  ]
+ ],
+ "Aeolak": [
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "凶魂副将",
+   "凶魂副将"
+  ],
+  [
+   "羽化之穹",
+   "羽化之穹"
+  ],
+  [
+   "赏金",
+   "赏金"
+  ],
+  [
+   "虚空洪流",
+   "虚空洪流"
+  ],
+  [
+   "虚空覆涌",
+   "虚空覆涌"
+  ]
+ ],
+ "Aerodynamic": [
+  [
+   "光环MOD",
+   "光环MOD"
+  ],
+  [
+   "飞身瞄准",
+   "Aim Glide"
+  ],
+  [
+   "壁面攀附",
+   "Aim Glide"
+  ]
+ ],
+ "Afentis": [
+  [
+   "卡尔驻军",
+   "卡尔驻军"
+  ],
+  [
+   "切片哥",
+   "切片哥"
+  ]
+ ],
+ "Afterburn": [
+  [
+   "战甲强化MOD",
+   "战甲强化MOD"
+  ],
+  [
+   "中枢苏达",
+   "中枢苏达"
+  ],
+  [
+   "佩兰数列",
+   "佩兰数列"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Akarius Prime": [
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "仲裁警报",
+   "仲裁"
+  ],
+  [
+   "仲裁者神盾无人机",
+   "仲裁者神盾无人机"
+  ],
+  [
+   "超宏防护",
+   "超宏防护"
+  ]
+ ],
+ "Akbronco": [
+  [
+   "野马",
+   "野马"
+  ]
+ ],
+ "Aklex Prime": [
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ],
+  [
+   "虚空遗物",
+   "Void Relic"
+  ]
+ ],
+ "Aksomati Prime": [
+  [
+   "Prime",
+   "Prime"
+  ]
+ ],
+ "Akzani": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Amalgam Furax Body Count": [
+  [
+   "武器强化",
+   "武器强化MOD"
+  ],
+  [
+   "蝠力使",
+   "蝠力使"
+  ]
+ ],
+ "Amar's Anguish": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "跑酷",
+   "操控"
+  ],
+  [
+   "冲刺",
+   "操控"
+  ]
+ ],
+ "Ambassador": [
+  [
+   "Corpus",
+   "Corpus"
+  ],
+  [
+   "次要开火模式",
+   "Alternate Fire"
+  ],
+  [
+   "装填速度",
+   "装填速度"
+  ],
+  [
+   "生存",
+   "生存"
+  ],
+  [
+   "傲金锁战蛛形机",
+   "傲金锁战蛛形机"
+  ]
+ ],
+ "Anticipation": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "特殊功能MOD",
+   "特殊功能MOD"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "Enguard",
+   "Enguard"
+  ]
+ ],
+ "Antimatter Mine": [
+  [
+   "战甲强化MOD",
+   "战甲强化MOD"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "集团",
+   "集团"
+  ]
+ ],
+ "Arca Titron": [
+  [
+   "Corpus",
+   "Corpus"
+  ]
+ ],
+ "Arcane Agility": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "跑酷",
+   "操控"
+  ],
+  [
+   "夜灵巨力使",
+   "夜灵巨力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ]
+ ],
+ "Arcane Avenger": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "夜灵水力使",
+   "夜灵水力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "行动代号：奥影之毒",
+   "行动代号：奥影之毒"
+  ]
+ ],
+ "Arcane Barrier": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ],
+  [
+   "夜灵水力使",
+   "夜灵水力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ]
+ ],
+ "Arcane Blessing": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "生命球",
+   "可拾取物"
+  ],
+  [
+   "哲士扬塔",
+   "哲士扬塔"
+  ],
+  [
+   "联结生存",
+   "联结生存"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ]
+ ],
+ "Arcane Concentration": [
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "大教堂",
+   "大教堂"
+  ],
+  [
+   "罗瑟",
+   "罗瑟"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "沉沦之地",
+   "沉沦之地"
+  ]
+ ],
+ "Arcane Consequence": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "跑酷",
+   "操控"
+  ],
+  [
+   "夜灵兆力使",
+   "夜灵兆力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ]
+ ],
+ "Arcane Expertise": [
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "大教堂",
+   "大教堂"
+  ],
+  [
+   "罗瑟",
+   "罗瑟"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "沉沦之地",
+   "沉沦之地"
+  ]
+ ],
+ "Arcane Fury": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "近战武器",
+   "近战武器"
+  ],
+  [
+   "夜灵水力使",
+   "夜灵水力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ]
+ ],
+ "Arcane Guardian": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "护甲",
+   "护甲"
+  ],
+  [
+   "夜灵巨力使",
+   "夜灵巨力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ]
+ ],
+ "Arcane Hot Shot": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "霍瓦尼亚",
+   "霍瓦尼亚"
+  ],
+  [
+   "时光科研",
+   "时光科研"
+  ],
+  [
+   "卡娅",
+   "卡娅"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "洛德（人类）",
+   "洛德（人类）"
+  ]
+ ],
+ "Arcane Precision": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "夜灵巨力使",
+   "夜灵巨力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "行动代号：奥影之毒",
+   "行动代号：奥影之毒"
+  ]
+ ],
+ "Arcane Tanker": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "曲翼枪械",
+   "曲翼枪械"
+  ],
+  [
+   "护甲",
+   "护甲"
+  ],
+  [
+   "仲裁",
+   "仲裁"
+  ],
+  [
+   "仲裁阁下",
+   "仲裁阁下"
+  ]
+ ],
+ "Arcane Tempo": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "霰弹枪",
+   "霰弹枪"
+  ],
+  [
+   "射速",
+   "射速"
+  ],
+  [
+   "夜灵兆力使",
+   "夜灵兆力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ]
+ ],
+ "Arcane Trickery": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "处决",
+   "处决"
+  ],
+  [
+   "夜灵水力使",
+   "夜灵水力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ]
+ ],
+ "Arcane Victory": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "生命值",
+   "生命值"
+  ],
+  [
+   "夜灵兆力使",
+   "夜灵兆力使"
+  ],
+  [
+   "行动代号：猩红之矛",
+   "行动代号：猩红之矛"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ]
+ ],
+ "Archon Continuity": [
+  [
+   "卡尔驻军",
+   "卡尔驻军"
+  ]
+ ],
+ "Archon Flow": [
+  [
+   "执刑官",
+   "执刑官"
+  ],
+  [
+   "卡尔驻军",
+   "卡尔驻军"
+  ]
+ ],
+ "Archon Stretch": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "技能范围",
+   "技能范围"
+  ],
+  [
+   "卡尔驻军",
+   "卡尔驻军"
+  ]
+ ],
+ "Archon Vitality": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "生命值",
+   "生命值"
+  ],
+  [
+   "卡尔驻军",
+   "卡尔驻军"
+  ]
+ ],
+ "Argent Scourge": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "架式",
+   "架式"
+  ],
+  [
+   "病变",
+   "病变"
+  ],
+  [
+   "欧特鲁斯",
+   "欧特鲁斯"
+  ],
+  [
+   "欧特鲁斯Prime",
+   "欧特鲁斯Prime"
+  ],
+  [
+   "电能斩锯",
+   "电能斩锯"
+  ]
+ ],
+ "Argon Plating": [
+  [
+   "曲翼",
+   "曲翼"
+  ],
+  [
+   "护甲",
+   "护甲"
+  ]
+ ],
+ "Argon Scope": [
+  [
+   "暴击",
+   "暴击"
+  ]
+ ],
+ "Argonak": [
+  [
+   "Grineer",
+   "Grineer"
+  ]
+ ],
+ "Asita Rakta Syandana": [
+  [
+   "魅影自由之战",
+   "Specters Of Liberty"
+  ],
+  [
+   "血色面纱",
+   "Red Veil"
+  ],
+  [
+   "暗杀",
+   "Melee"
+  ],
+  [
+   "近战暗杀",
+   "Melee"
+  ]
+ ],
+ "Astral Slash": [
+  [
+   "Archwing近战",
+   "Archwing近战"
+  ]
+ ],
+ "Atlantis Vulcan": [
+  [
+   "双截棍",
+   "双截棍"
+  ],
+  [
+   "架式",
+   "架式"
+  ]
+ ],
+ "Atomos": [
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "双子巴萨克",
+   "Twin Basolk"
+  ]
+ ],
+ "Atterax": [
+  [
+   "Grineer",
+   "Grineer"
+  ]
+ ],
+ "Auger Strike": [
+  [
+   "异融者入侵",
+   "异融者入侵"
+  ],
+  [
+   "神圣意志",
+   "神圣意志"
+  ],
+  [
+   "战术警报",
+   "战术警报"
+  ],
+  [
+   "利刃豺狼",
+   "利刃豺狼"
+  ],
+  [
+   "夜灵巨力使",
+   "夜灵巨力使"
+  ]
+ ],
+ "Augur Accord": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "护盾容量",
+   "护盾容量"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "能量",
+   "能量"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ]
+ ],
+ "Augur Pact": [
+  [
+   "次要武器",
+   "次要武器"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "能量",
+   "能量"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ]
+ ],
+ "Augur Reach": [
+  [
+   "技能范围",
+   "技能范围"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "能量",
+   "能量"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ]
+ ],
+ "Augur Secrets": [
+  [
+   "技能强度",
+   "技能强度"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "能量",
+   "能量"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ]
+ ],
+ "Ayatan Cyan Star": [
+  [
+   "塑像",
+   "阿耶檀识宝物"
+  ],
+  [
+   "精通段位",
+   "Mastery Rank"
+  ],
+  [
+   "缩略图|右|青蓝星和琥珀星的地图标记(左边是青蓝星)",
+   "文件:Stars.png"
+  ],
+  [
+   "储存容器",
+   "储存容器"
+  ],
+  [
+   "曲翼",
+   "Archwing"
+  ],
+  [
+   "集团勋章",
+   "Syndicate Medallions"
+  ]
+ ],
+ "Ballistica": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Baruuk": [
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "索拉里斯之声",
+   "Vox Solaris (Syndicate)"
+  ],
+  [
+   "无尽回廊",
+   "The Circuit"
+  ]
+ ],
+ "Baruuk Prime": [
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "眼镜蛇&鹤Prime",
+   "眼镜蛇&鹤Prime"
+  ],
+  [
+   "盗贼双枪Prime",
+   "盗贼双枪Prime"
+  ]
+ ],
+ "Batoten": [
+  [
+   "铎玛",
+   "型号"
+  ]
+ ],
+ "Bellow Voca": [
+  [
+   "阿尔布雷希特的实验室",
+   "Albrecht's Laboratories"
+  ],
+  [
+   "集团勋章",
+   "Syndicate Medallions"
+  ],
+  [
+   "音魂",
+   "音魂"
+  ],
+  [
+   "贪囤断肢",
+   "贪囤断肢"
+  ],
+  [
+   "斐波那契",
+   "Fibonacci"
+  ],
+  [
+   "解剖圣所赏金",
+   "Bounty"
+  ]
+ ],
+ "Big Bytes Pizza": [
+  [
+   "兹克",
+   "Zeke"
+  ],
+  [
+   "On-Lyne（翻译提示：线上时代）",
+   "On-lyne"
+  ],
+  [
+   "Höllvania",
+   "Höllvania"
+  ]
+ ],
+ "Biting Piranha": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "架式",
+   "架式"
+  ],
+  [
+   "苍穹匕首",
+   "苍穹匕首"
+  ],
+  [
+   "狼牙",
+   "狼牙"
+  ],
+  [
+   "狼牙Prime",
+   "狼牙Prime"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Bladed Rounds": [
+  [
+   "暴击",
+   "暴击"
+  ]
+ ],
+ "Blaze": [
+  [
+   "噩梦MOD",
+   "噩梦MOD"
+  ]
+ ],
+ "Blazing Steel": [
+  [
+   "Archwing",
+   "Archwing"
+  ]
+ ],
+ "Blood For Energy": [
+  [
+   "灭骸之刃 mod",
+   "灭骸之刃 mod"
+  ]
+ ],
+ "Blood For Life": [
+  [
+   "灭骸之刃Mod",
+   "灭骸之刃Mod"
+  ],
+  [
+   "生命球",
+   "可拾取物"
+  ]
+ ],
+ "Blunderbuss": [
+  [
+   "暴击",
+   "暴击"
+  ]
+ ],
+ "Bo Prime": [
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "触发几率",
+   "status chance"
+  ],
+  [
+   "攻击速度",
+   "attack speed"
+  ],
+  [
+   "蛟龙 Prime",
+   "Wyrm Prime"
+  ]
+ ],
+ "Boar": [
+  [
+   "Tenno",
+   "Tenno"
+  ],
+  [
+   "龙舰骑兵",
+   "龙舰骑兵"
+  ]
+ ],
+ "Body Count": [
+  [
+   "近战连击持续时间",
+   "近战"
+  ]
+ ],
+ "Boltace": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Boltor": [
+  [
+   "螺钉拐刃",
+   "Boltace"
+  ]
+ ],
+ "Brain Storm": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "葛拉卡达",
+   "葛拉卡达"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ]
+ ],
+ "Brakk": [
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "荧惑",
+   "The Gradivus Dilemma"
+  ],
+  [
+   "Grustrag三霸",
+   "The Grustrag Three"
+  ]
+ ],
+ "Broad Eye": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "霰弹枪MOD",
+   "霰弹枪MOD"
+  ],
+  [
+   "变焦",
+   "变焦"
+  ],
+  [
+   "PvP玩家间对抗",
+   "PvP玩家间对抗"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Burst Laser": [
+  [
+   "阴影",
+   "Shade"
+  ]
+ ],
+ "Burston": [
+  [
+   "Orokin",
+   "Orokin"
+  ],
+  [
+   "伯斯顿Prime",
+   "Burston Prime"
+  ]
+ ],
+ "Cantare": [
+  [
+   "天王星",
+   "Uranus"
+  ],
+  [
+   "Brutus",
+   "Brutus"
+  ],
+  [
+   "扬升",
+   "Ascension"
+  ],
+  [
+   "漂泊者营地",
+   "漂泊者营地"
+  ],
+  [
+   "Ordis",
+   "Ordis"
+  ]
+ ],
+ "Cascadia Flare": [
+  [
+   "次要武器",
+   "次要武器"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "坚守者",
+   "坚守者"
+  ],
+  [
+   "卡瓦莱罗",
+   "卡瓦莱罗"
+  ],
+  [
+   "扎里曼号",
+   "扎里曼号"
+  ],
+  [
+   "凶魂百夫长",
+   "凶魂百夫长"
+  ]
+ ],
+ "Cat's Eye": [
+  [
+   "镜像型库娃",
+   "镜像型库娃"
+  ],
+  [
+   "暴击",
+   "暴击"
+  ]
+ ],
+ "Caustacyst": [
+  [
+   "Infested",
+   "Infested"
+  ],
+  [
+   "重击",
+   "Melee"
+  ]
+ ],
+ "Cedo": [
+  [
+   "“父亲”",
+   "Father"
+  ],
+  [
+   "英择谛",
+   "Entrati"
+  ],
+  [
+   "行动代号：奥影之毒",
+   "Operation: Orphix Venom"
+  ]
+ ],
+ "Celestial Nightfall": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "架式",
+   "架式"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "集团",
+   "集团"
+  ]
+ ],
+ "Charged Chamber": [
+  [
+   "狙击枪MOD",
+   "狙击枪MOD"
+  ]
+ ],
+ "Cinta": [
+  [
+   "禁卫弓箭手",
+   "禁卫弓箭手"
+  ],
+  [
+   "双衍王境",
+   "双衍王境"
+  ],
+  [
+   "奥理谜题",
+   "双衍王境"
+  ]
+ ],
+ "Cleanse Grineer": [
+  [
+   "Grineer",
+   "Grineer"
+  ]
+ ],
+ "Cleaving Whirlwind": [
+  [
+   "架式",
+   "架式"
+  ]
+ ],
+ "Coda Caustacyst": [
+  [
+   "科技细胞终幕者",
+   "科技细胞终幕者"
+  ],
+  [
+   "埃莉诺",
+   "埃莉诺"
+  ]
+ ],
+ "Coda Motovore": [
+  [
+   "科技细胞终幕者",
+   "科技细胞终幕者"
+  ],
+  [
+   "埃莉诺",
+   "埃莉诺"
+  ]
+ ],
+ "Coda Pox": [
+  [
+   "科技细胞终幕者",
+   "科技细胞终幕者"
+  ],
+  [
+   "埃莉诺",
+   "埃莉诺"
+  ]
+ ],
+ "Cold Arrival": [
+  [
+   "K式悬浮板",
+   "K式悬浮板"
+  ]
+ ],
+ "Collision Force": [
+  [
+   "变造利益",
+   "变造利益"
+  ],
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ]
+ ],
+ "Combustion Beam": [
+  [
+   "喷射型武器",
+   "喷射型武器"
+  ]
+ ],
+ "Concealed Explosives": [
+  [
+   "投掷类副武器",
+   "投掷类副武器"
+  ]
+ ],
+ "Coolant Leak": [
+  [
+   "守护",
+   "守护"
+  ],
+  [
+   "异常状态",
+   "异常状态"
+  ]
+ ],
+ "Coprite Alloy": [
+  [
+   "Ostron",
+   "Ostron"
+  ],
+  [
+   "希图斯",
+   "希图斯"
+  ],
+  [
+   "老者Suumbaat",
+   "老者Suumbaat"
+  ],
+  [
+   "巨牙重击者",
+   "巨牙重击者"
+  ]
+ ],
+ "Corinth": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Corpus Ship Hangar Scene": [
+  [
+   "缩略图|新按钮位置",
+   "文件:Captura位置.png"
+  ],
+  [
+   "Warframe",
+   "战甲"
+  ],
+  [
+   "场景",
+   "Captura摄像棚"
+  ],
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "Infested",
+   "Infested"
+  ],
+  [
+   "<!--Forgotten (Rare) Crates-->遗落的Grineer储存容器",
+   "Storage Container"
+  ]
+ ],
+ "Creeping Bullseye": [
+  [
+   "暴击",
+   "暴击"
+  ],
+  [
+   "射速",
+   "射速"
+  ]
+ ],
+ "Crimson Dervish": [
+  [
+   "架式",
+   "架式"
+  ]
+ ],
+ "Crowd Dispersion": [
+  [
+   "蛟龙",
+   "蛟龙"
+  ]
+ ],
+ "Cryotra": [
+  [
+   "索拉里斯联盟",
+   "Solaris United"
+  ],
+  [
+   "Legs",
+   "Legs"
+  ]
+ ],
+ "Cunning Aspect": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "架式",
+   "架式"
+  ],
+  [
+   "技巧之剑",
+   "技巧之剑"
+  ],
+  [
+   "技巧之剑Prime",
+   "技巧之剑Prime"
+  ],
+  [
+   "三叶坚韧",
+   "三叶坚韧"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Cyclone Kraken": [
+  [
+   "架式",
+   "架式"
+  ]
+ ],
+ "Cyte-09": [
+  [
+   "洛德",
+   "Loid (Original)"
+  ],
+  [
+   "战甲",
+   "Warframes"
+  ],
+  [
+   "六人组",
+   "The Hex (Quest)"
+  ],
+  [
+   "蓝图",
+   "blueprints"
+  ],
+  [
+   "霍瓦尼亚",
+   "霍瓦尼亚"
+  ],
+  [
+   "赏金",
+   "Bounty"
+  ]
+ ],
+ "Damaged Necramech Engine": [
+  [
+   "魔胎之境",
+   "Cambion Drift"
+  ],
+  [
+   "殁世机甲",
+   "殁世机甲"
+  ],
+  [
+   "隔离库",
+   "隔离库"
+  ],
+  [
+   "“父亲”",
+   "Father"
+  ],
+  [
+   "虚空锐将",
+   "Voidrig Necramech"
+  ],
+  [
+   "骨骸寡妇",
+   "骨骸寡妇"
+  ]
+ ],
+ "Damaged Necramech Weapon Receiver": [
+  [
+   "隔离库",
+   "Isolation Vault"
+  ],
+  [
+   "奥秘隔离库",
+   "Isolation Vault"
+  ],
+  [
+   "热修29.5.9",
+   "Update_29"
+  ],
+  [
+   "交易",
+   "trading"
+  ]
+ ],
+ "Damaged Necramech Weapon Stock": [
+  [
+   "隔离库",
+   "Isolation Vault"
+  ],
+  [
+   "奥秘隔离库",
+   "Isolation Vault"
+  ],
+  [
+   "热修29.5.9",
+   "Update_29"
+  ],
+  [
+   "交易",
+   "trading"
+  ]
+ ],
+ "Deceptive Bond": [
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "战甲强化MOD",
+   "战甲强化MOD"
+  ],
+  [
+   "午夜电波",
+   "午夜电波"
+  ]
+ ],
+ "Defiled Snapdragon": [
+  [
+   "架式",
+   "架式"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ],
+  [
+   "Draco",
+   "Draco"
+  ],
+  [
+   "Naga",
+   "Naga"
+  ],
+  [
+   "Lindworm的德文名称",
+   "Lindworm的德文名称"
+  ],
+  [
+   "Leviathan",
+   "Leviathan"
+  ]
+ ],
+ "Deft Tempo": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "突击步枪MOD",
+   "突击步枪MOD"
+  ]
+ ],
+ "Dehtat": [
+  [
+   "Ostron",
+   "Ostron"
+  ],
+  [
+   "Hok",
+   "Hok"
+  ]
+ ],
+ "Depleted Reload": [
+  [
+   "狙击枪",
+   "狙击枪"
+  ],
+  [
+   "堕落MOD",
+   "堕落MOD"
+  ],
+  [
+   "装填速度",
+   "装填速度"
+  ]
+ ],
+ "Despair": [
+  [
+   "Stalker",
+   "Stalker"
+  ]
+ ],
+ "Destreza": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Destreza Prime": [
+  [
+   "Prime",
+   "Prime"
+  ]
+ ],
+ "Deth Machine Rifle Prime": [
+  [
+   "死亡魔方Prime",
+   "Dethcube Prime"
+  ]
+ ],
+ "Dex Dakra": [
+  [
+   "Orokin催化剂",
+   "Orokin催化剂"
+  ]
+ ],
+ "Dex Sybaris": [
+  [
+   "WARFRAME",
+   "WARFRAME"
+  ]
+ ],
+ "Double-Barrel Drift": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "霰弹枪MOD",
+   "霰弹枪MOD"
+  ],
+  [
+   "滑行",
+   "滑行"
+  ],
+  [
+   "后坐力",
+   "后坐力"
+  ],
+  [
+   "扩散",
+   "扩散"
+  ],
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ]
+ ],
+ "Drifting Contact": [
+  [
+   "噩梦MOD",
+   "噩梦MOD"
+  ],
+  [
+   "近战连击持续时间",
+   "近战"
+  ],
+  [
+   "触发几率",
+   "触发几率"
+  ]
+ ],
+ "Ebisu Spear": [
+  [
+   "英择谛",
+   "Entrati"
+  ],
+  [
+   "女儿",
+   "Daughter"
+  ],
+  [
+   "魔胎之境",
+   "Cambion Drift"
+  ],
+  [
+   "芳香信息素",
+   "Pharoma"
+  ]
+ ],
+ "Ember Prime": [
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "Prime特权",
+   "Prime Access"
+  ]
+ ],
+ "Encrypted Journal Fragment": [
+  [
+   "资料库",
+   "Codex"
+  ],
+  [
+   "WARFRAME",
+   "WARFRAME"
+  ],
+  [
+   "扫描器",
+   "Codex Scanner"
+  ],
+  [
+   "结合扫描器",
+   "Synthesis Scanner"
+  ],
+  [
+   "双衍王境",
+   "Duviri"
+  ],
+  [
+   "轨道飞行器",
+   "Orbiter"
+  ]
+ ],
+ "Energy Inversion": [
+  [
+   "曲翼",
+   "曲翼"
+  ]
+ ],
+ "Energy Nexus": [
+  [
+   "战甲",
+   "战甲"
+  ]
+ ],
+ "Energy Siphon": [
+  [
+   "能量",
+   "能量"
+  ],
+  [
+   "光环MOD",
+   "光环MOD"
+  ],
+  [
+   "午夜电波",
+   "午夜电波"
+  ]
+ ],
+ "Enhanced Vitality": [
+  [
+   "守护",
+   "守护"
+  ],
+  [
+   "生命",
+   "生命"
+  ]
+ ],
+ "Entrati Lanthorn": [
+  [
+   "衰退室",
+   "Netracells"
+  ],
+  [
+   "阿尔布雷希特的实验室",
+   "Albrecht's Laboratories"
+  ],
+  [
+   "元素转换",
+   "Alchemy"
+  ],
+  [
+   "生存",
+   "Survival"
+  ],
+  [
+   "镜像防御",
+   "Mirror Defense"
+  ],
+  [
+   "暴戾虚空锐将",
+   "Rogue Voidrig"
+  ]
+ ],
+ "Esti Vel-Ikha": [
+  [
+   "古董Mod",
+   "古董Mod"
+  ],
+  [
+   "虚空弹射",
+   "虚空弹射"
+  ],
+  [
+   "佩里塔叛乱",
+   "佩里塔叛乱"
+  ],
+  [
+   "乱入头目",
+   "乱入头目"
+  ],
+  [
+   "玛丽",
+   "玛丽"
+  ]
+ ],
+ "Evensong": [
+  [
+   "天王星",
+   "Uranus"
+  ],
+  [
+   "Brutus",
+   "Brutus"
+  ],
+  [
+   "扬升",
+   "Ascension"
+  ],
+  [
+   "漂泊者营地",
+   "漂泊者营地"
+  ],
+  [
+   "Ordis",
+   "Ordis"
+  ]
+ ],
+ "Expel Corpus": [
+  [
+   "Corpus",
+   "Corpus"
+  ]
+ ],
+ "Expel Orokin": [
+  [
+   "Orokin",
+   "堕落者"
+  ]
+ ],
+ "Expel The Murmur": [
+  [
+   "低语者",
+   "低语者"
+  ]
+ ],
+ "Experimental Arc-Relay": [
+  [
+   "霍瓦尼亚",
+   "Höllvania"
+  ],
+  [
+   "六人组",
+   "The Hex"
+  ]
+ ],
+ "Extreme Velocity": [
+  [
+   "K式悬浮板",
+   "K式悬浮板"
+  ]
+ ],
+ "Fang": [
+  [
+   "商店",
+   "Market"
+  ]
+ ],
+ "Fanged Fusillade": [
+  [
+   "摧毁传送门",
+   "摧毁传送门"
+  ],
+  [
+   "战术警报",
+   "战术警报"
+  ],
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ],
+  [
+   "夜灵水力使",
+   "夜灵水力使"
+  ]
+ ],
+ "Fetch": [
+  [
+   "库狛",
+   "库狛"
+  ],
+  [
+   "库娃",
+   "库娃"
+  ],
+  [
+   "Helminth疾冲者",
+   "Helminth疾冲者"
+  ],
+  [
+   "可拾取物",
+   "可拾取物"
+  ],
+  [
+   "弹药",
+   "弹药"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ]
+ ],
+ "Final Act": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "技能效率",
+   "技能效率"
+  ],
+  [
+   "技能范围",
+   "技能范围"
+  ]
+ ],
+ "Final Harbinger": [
+  [
+   "架式",
+   "架式"
+  ]
+ ],
+ "Final Tap": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "雌鹿",
+   "雌鹿"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ]
+ ],
+ "Fire Suppression": [
+  [
+   "航电设备",
+   "航电设备"
+  ]
+ ],
+ "Fired Up": [
+  [
+   "守护",
+   "守护"
+  ]
+ ],
+ "Firewall": [
+  [
+   "灭骸之刃Mod",
+   "灭骸之刃Mod"
+  ],
+  [
+   "骇入",
+   "骇入"
+  ]
+ ],
+ "Fortifying Fire": [
+  [
+   "航道星舰MOD",
+   "深控"
+  ]
+ ],
+ "Frost Jaw": [
+  [
+   "库狛",
+   "库狛"
+  ],
+  [
+   "库娃",
+   "库娃"
+  ],
+  [
+   "触发几率",
+   "触发几率"
+  ]
+ ],
+ "Frost Prime": [
+  [
+   "战甲",
+   "Warframe"
+  ],
+  [
+   "熔岩恐鸟军团歼灭行动",
+   "Fusion Moa Event"
+  ],
+  [
+   "熔岩恐鸟",
+   "Fusion MOA"
+  ],
+  [
+   "虚空",
+   "Void"
+  ]
+ ],
+ "Full Contact": [
+  [
+   "变造利益",
+   "变造利益"
+  ],
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ]
+ ],
+ "Fulmin Prime": [
+  [
+   "标志性",
+   "Signature_Weapon"
+  ]
+ ],
+ "Furax Wraith Left Gauntlet": [
+  [
+   "行动代号：Rathuum",
+   "Operation: Rathuum"
+  ],
+  [
+   "希图斯",
+   "Cetus"
+  ],
+  [
+   "赏金",
+   "Bounties"
+  ]
+ ],
+ "Furax Wraith Right Gauntlet": [
+  [
+   "行动代号：Rathuum",
+   "Operation: Rathuum"
+  ],
+  [
+   "希图斯",
+   "Cetus"
+  ],
+  [
+   "赏金",
+   "Bounties"
+  ]
+ ],
+ "Furor": [
+  [
+   "Archwing",
+   "Archwing"
+  ]
+ ],
+ "Fury": [
+  [
+   "攻击速度",
+   "攻击速度"
+  ]
+ ],
+ "Fusilai": [
+  [
+   "标志性",
+   "Signature_Weapon"
+  ]
+ ],
+ "Gallium": [
+  [
+   "火星",
+   "Mars"
+  ],
+  [
+   "天王星",
+   "Uranus"
+  ],
+  [
+   "火星",
+   "火星"
+  ],
+  [
+   "天王星",
+   "天王星"
+  ],
+  [
+   "Lech Kril",
+   "Lieutenant Lech Kril"
+  ],
+  [
+   "Tyl Regor",
+   "Tyl Regor"
+  ]
+ ],
+ "Gammacor": [
+  [
+   "中枢",
+   "中枢"
+  ],
+  [
+   "赫利俄光锤",
+   "Heliocor"
+  ]
+ ],
+ "Gara": [
+  [
+   "Lotus",
+   "Lotus"
+  ],
+  [
+   "Saya的守夜",
+   "Saya's Vigil"
+  ],
+  [
+   "夜灵平野",
+   "夜灵平野"
+  ],
+  [
+   "赏金任务",
+   "Bounties"
+  ],
+  [
+   "中枢Simaris",
+   "中枢Simaris"
+  ],
+  [
+   "无尽回廊",
+   "The Circuit"
+  ]
+ ],
+ "Gara Prime": [
+  [
+   "Ballas",
+   "Ballas"
+  ],
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "碎裂者Prime",
+   "Astilla Prime"
+  ],
+  [
+   "创伤Prime",
+   "Volnus Prime"
+  ]
+ ],
+ "Ghost": [
+  [
+   "阴影",
+   "阴影"
+  ]
+ ],
+ "Glacial Edge": [
+  [
+   "Archwing",
+   "Archwing"
+  ]
+ ],
+ "Gladiator Rush": [
+  [
+   "近战连击",
+   "近战连击"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "近战连击倍率",
+   "近战连击倍率"
+  ],
+  [
+   "暴击几率",
+   "暴击几率"
+  ]
+ ],
+ "Glaive Prime": [
+  [
+   "战刃",
+   "Glaive"
+  ],
+  [
+   "Ember Prime",
+   "Ember Prime"
+  ],
+  [
+   "暗杀者Prime",
+   "Sicarus Prime"
+  ],
+  [
+   "Prime宝库",
+   "Prime Vault"
+  ]
+ ],
+ "Goopolla Spleen": [
+  [
+   "希图斯",
+   "Cetus"
+  ],
+  [
+   "渔夫Hai-Luk",
+   "Fisher Hai-Luk"
+  ],
+  [
+   "白金",
+   "platinum"
+  ]
+ ],
+ "Gorgon": [
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "Lech Kril中尉",
+   "Lieutenant Lech Kril"
+  ],
+  [
+   "重型机枪手",
+   "Heavy Gunner"
+  ],
+  [
+   "每日献礼",
+   "每日献礼"
+  ]
+ ],
+ "Grakata": [
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "枪兵",
+   "Lancer"
+  ],
+  [
+   "恶棍",
+   "Hellion"
+  ],
+  [
+   "指挥官",
+   "Commander"
+  ],
+  [
+   "暴击几率",
+   "Critical Hit"
+  ],
+  [
+   "触发几率",
+   "Status Effect"
+  ]
+ ],
+ "Granum Crown": [
+  [
+   "Corpus",
+   "Corpus"
+  ],
+  [
+   "帕尔沃斯•格拉努",
+   "Parvos Granum"
+  ],
+  [
+   "Corpus飞船",
+   "Corpus Ship"
+  ],
+  [
+   "司库",
+   "Treasurer"
+  ],
+  [
+   "Tenno",
+   "Tenno"
+  ],
+  [
+   "僵局协议",
+   "The Deadlock Protocol"
+  ]
+ ],
+ "Grattler": [
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "曲翼",
+   "Archwing"
+  ]
+ ],
+ "Grineer Sealab Centrifuge Scene": [
+  [
+   "缩略图|新按钮位置",
+   "文件:Captura位置.png"
+  ],
+  [
+   "Warframe",
+   "战甲"
+  ],
+  [
+   "场景",
+   "Captura摄像棚"
+  ],
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "Infested",
+   "Infested"
+  ],
+  [
+   "<!--Forgotten (Rare) Crates-->遗落的Grineer储存容器",
+   "Storage Container"
+  ]
+ ],
+ "Grokdrul": [
+  [
+   "地球",
+   "Earth"
+  ],
+  [
+   "夜灵平野",
+   "Plains of Eidolon"
+  ],
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "赏金",
+   "Bounties"
+  ],
+  [
+   "Archwing发射器",
+   "Archwing Launcher"
+  ],
+  [
+   "Gara",
+   "Gara"
+  ]
+ ],
+ "Growing Power": [
+  [
+   "光环MOD",
+   "光环MOD"
+  ],
+  [
+   "异常状态",
+   "异常状态"
+  ],
+  [
+   "技能强度",
+   "技能强度"
+  ],
+  [
+   "Grineer丛林",
+   "Grineer丛林"
+  ],
+  [
+   "落银树庭",
+   "落银树庭"
+  ],
+  [
+   "夜幕药剂",
+   "落银树庭"
+  ]
+ ],
+ "Gyre": [
+  [
+   "Lotus",
+   "Lotus"
+  ],
+  [
+   "羽化之穹",
+   "Chrysalith"
+  ],
+  [
+   "坚守者",
+   "The Holdfasts"
+  ],
+  [
+   "赏金",
+   "Bounty"
+  ]
+ ],
+ "Hammer Shot": [
+  [
+   "暴击伤害",
+   "暴击伤害"
+  ]
+ ],
+ "Handspring": [
+  [
+   "特殊功能MOD",
+   "特殊功能MOD"
+  ]
+ ],
+ "Hard Reset": [
+  [
+   "灭骸之刃Mod",
+   "灭骸之刃Mod"
+  ]
+ ],
+ "Hastened Steps": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "战甲MOD",
+   "战甲MOD"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ]
+ ],
+ "Hayan-Dabor": [
+  [
+   "古董Mod",
+   "古董Mod"
+  ],
+  [
+   "增幅器",
+   "增幅器"
+  ],
+  [
+   "多重射击",
+   "多重射击"
+  ],
+  [
+   "佩里塔叛乱",
+   "佩里塔叛乱"
+  ],
+  [
+   "乱入头目",
+   "乱入头目"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ]
+ ],
+ "Health Restore (Large)": [
+  [
+   "生命值",
+   "health"
+  ],
+  [
+   "商店",
+   "Market"
+  ]
+ ],
+ "Heliocor": [
+  [
+   "中枢",
+   "中枢"
+  ],
+  [
+   "中枢Simaris",
+   "中枢Simaris"
+  ]
+ ],
+ "Hespar": [
+  [
+   "凶魂百夫长",
+   "凶魂百夫长"
+  ],
+  [
+   "羽化之穹",
+   "羽化之穹"
+  ],
+  [
+   "赏金",
+   "赏金"
+  ],
+  [
+   "虚空覆涌",
+   "虚空覆涌"
+  ],
+  [
+   "虚空决战",
+   "虚空决战"
+  ],
+  [
+   "轮次",
+   "rotation"
+  ]
+ ],
+ "High Voltage": [
+  [
+   "触发几率",
+   "触发几率"
+  ],
+  [
+   "泰斯拉末日",
+   "泰斯拉末日"
+  ],
+  [
+   "异融者入侵",
+   "异融者入侵"
+  ],
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ],
+  [
+   "清巢",
+   "清巢"
+  ]
+ ],
+ "Hind": [
+  [
+   "精英枪兵",
+   "Elite Lancer"
+  ],
+  [
+   "Grineer",
+   "Grineer"
+  ]
+ ],
+ "Hollow Point": [
+  [
+   "堕落MOD",
+   "堕落MOD"
+  ],
+  [
+   "暴击",
+   "暴击"
+  ],
+  [
+   "空尖弹",
+   "空尖弹"
+  ]
+ ],
+ "Hollowed Bullets": [
+  [
+   "Archwing枪械",
+   "Archwing枪械"
+  ],
+  [
+   "暴击伤害",
+   "暴击伤害"
+  ],
+  [
+   "空尖弹",
+   "空尖弹"
+  ]
+ ],
+ "Hunt": [
+  [
+   "匿踪型库狛",
+   "匿踪型库狛"
+  ]
+ ],
+ "Hunter Adrenaline": [
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "生命值",
+   "生命值"
+  ],
+  [
+   "能量",
+   "能量"
+  ]
+ ],
+ "Hunter Command": [
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "行动代号：瘟疫之星",
+   "行动代号：瘟疫之星"
+  ],
+  [
+   "免疫血胞体",
+   "免疫血胞体"
+  ],
+  [
+   "尸鬼净化",
+   "尸鬼净化"
+  ]
+ ],
+ "Hydraulic Crosshairs": [
+  [
+   "暴击",
+   "暴击"
+  ]
+ ],
+ "Hydraulic Gauge": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "突击步枪MOD",
+   "突击步枪MOD"
+  ],
+  [
+   "弹匣容量",
+   "弹匣容量"
+  ],
+  [
+   "后坐力",
+   "后坐力"
+  ]
+ ],
+ "Hydroid Prime": [
+  [
+   "Ballas",
+   "Ballas"
+  ],
+  [
+   "护甲",
+   "护甲"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ],
+  [
+   "能量",
+   "能量"
+  ]
+ ],
+ "Hypothermic Shell": [
+  [
+   "Archwing枪械",
+   "Archwing枪械"
+  ],
+  [
+   "触发几率",
+   "触发几率"
+  ],
+  [
+   "抢劫",
+   "抢劫"
+  ],
+  [
+   "利润收割者圆蛛",
+   "利润收割者圆蛛"
+  ],
+  [
+   "破坏巨人战舰",
+   "破坏巨人战舰"
+  ],
+  [
+   "九重天",
+   "九重天"
+  ]
+ ],
+ "Hystrix Prime": [
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "凯瑞斯双刀Prime",
+   "Dual_Keres_Prime"
+  ]
+ ],
+ "Immuno Shield": [
+  [
+   "MOD",
+   "Mod"
+  ],
+  [
+   "灭骸之刃",
+   "Parazon"
+  ],
+  [
+   "线上时代",
+   "On-lyne"
+  ],
+  [
+   "怜悯之击",
+   "Parazon"
+  ],
+  [
+   "科技细胞终幕者",
+   "Technocyte Coda"
+  ],
+  [
+   "杀毒Mod",
+   "Antivirus Mods"
+  ]
+ ],
+ "Impaler Munitions": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ],
+  [
+   "穿刺",
+   "穿刺"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "集团",
+   "集团"
+  ]
+ ],
+ "Indomitable Matrix": [
+  [
+   "航道星舰MOD",
+   "航道星舰MOD"
+  ]
+ ],
+ "Infected Palpators": [
+  [
+   "蓝图",
+   "blueprint"
+  ],
+  [
+   "巨兽",
+   "Juggernaut"
+  ],
+  [
+   "重装巨兽",
+   "Juggernaut Behemoth"
+  ],
+  [
+   "交易",
+   "交易"
+  ],
+  [
+   "爆破型巨兽",
+   "爆破使"
+  ]
+ ],
+ "Infested Impedance": [
+  [
+   "Infested",
+   "Infested"
+  ],
+  [
+   "光环MOD",
+   "光环MOD"
+  ],
+  [
+   "神器防御活动",
+   "神器防御活动"
+  ],
+  [
+   "警报",
+   "警报"
+  ],
+  [
+   "午夜电波",
+   "午夜电波"
+  ]
+ ],
+ "Instant Secure": [
+  [
+   "MOD",
+   "Mod"
+  ],
+  [
+   "灭骸之刃",
+   "Parazon"
+  ],
+  [
+   "线上时代",
+   "On-lyne"
+  ],
+  [
+   "怜悯之击",
+   "Parazon"
+  ],
+  [
+   "科技细胞终幕者",
+   "Technocyte Coda"
+  ],
+  [
+   "杀毒Mod",
+   "Antivirus Mods"
+  ]
+ ],
+ "Intensify": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "技能强度",
+   "技能强度"
+  ],
+  [
+   "沃尔的战利品",
+   "沃尔的战利品"
+  ],
+  [
+   "Focus",
+   "专心致志"
+  ]
+ ],
+ "Ion Burn": [
+  [
+   "航道星舰MOD",
+   "深控"
+  ]
+ ],
+ "Iron Shrapnel": [
+  [
+   "战甲强化MOD",
+   "战甲强化MOD"
+  ],
+  [
+   "钢铁防线",
+   "钢铁防线"
+  ],
+  [
+   "佩兰数列",
+   "佩兰数列"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Jahu": [
+  [
+   "安魂MOD",
+   "安魂MOD"
+  ],
+  [
+   "赤毒玄骸",
+   "赤毒玄骸"
+  ],
+  [
+   "帕尔沃斯的姐妹们",
+   "帕尔沃斯的姐妹们"
+  ],
+  [
+   "安魂永恒遗物、安魂遗物II",
+   "虚空遗物"
+  ],
+  [
+   "赤毒要塞",
+   "赤毒要塞"
+  ],
+  [
+   "安魂裂缝",
+   "虚空裂缝"
+  ]
+ ],
+ "Karkina Antenna": [
+  [
+   "希图斯",
+   "Cetus"
+  ],
+  [
+   "渔夫Hai-Luk",
+   "Fisher Hai-Luk"
+  ],
+  [
+   "白金",
+   "platinum"
+  ]
+ ],
+ "Karyst Prime": [
+  [
+   "Prime",
+   "Prime"
+  ]
+ ],
+ "Killing Blow": [
+  [
+   "重击",
+   "重击"
+  ]
+ ],
+ "Kinetic Ricochet": [
+  [
+   "武器强化MOD",
+   "武器强化MOD"
+  ]
+ ],
+ "Knell": [
+  [
+   "标志性",
+   "Signature_Weapon"
+  ]
+ ],
+ "Kohm": [
+  [
+   "Grineer",
+   "Grineer"
+  ]
+ ],
+ "Kraken": [
+  [
+   "北海巨妖",
+   "北海巨妖"
+  ],
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "追踪者",
+   "Seeker"
+  ],
+  [
+   "杀星",
+   "Kulstar"
+  ]
+ ],
+ "Kronen": [
+  [
+   "Tenno",
+   "Tenno"
+  ],
+  [
+   "螺钉拐刃",
+   "螺钉拐刃"
+  ]
+ ],
+ "Kronsh": [
+  [
+   "Ostron",
+   "Ostron"
+  ],
+  [
+   "Hok",
+   "Hok"
+  ]
+ ],
+ "Kuva": [
+  [
+   "赤毒要塞",
+   "Kuva Fortress"
+  ],
+  [
+   "星球",
+   "Planet"
+  ],
+  [
+   "希图斯赏金任务",
+   "赏金"
+  ],
+  [
+   "殁世幽都赏金任务",
+   "赏金"
+  ],
+  [
+   "突击",
+   "突击"
+  ],
+  [
+   "赤毒玄骸",
+   "Kuva Lich"
+  ]
+ ],
+ "Kuva Fortress Crevice Scene": [
+  [
+   "缩略图|新按钮位置",
+   "文件:Captura位置.png"
+  ],
+  [
+   "Warframe",
+   "战甲"
+  ],
+  [
+   "场景",
+   "Captura摄像棚"
+  ],
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "Infested",
+   "Infested"
+  ],
+  [
+   "<!--Forgotten (Rare) Crates-->遗落的Grineer储存容器",
+   "Storage Container"
+  ]
+ ],
+ "Laetum": [
+  [
+   "坚守者",
+   "坚守者"
+  ],
+  [
+   "卡瓦莱罗",
+   "卡瓦莱罗"
+  ]
+ ],
+ "Last Herald": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "架式",
+   "架式"
+  ],
+  [
+   "认知&冲击",
+   "认知&冲击"
+  ],
+  [
+   "席瓦&神盾",
+   "席瓦&神盾"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "集团",
+   "集团"
+  ]
+ ],
+ "Lato Prime": [
+  [
+   "创始人",
+   "Founders"
+  ]
+ ],
+ "Lato Vandal": [
+  [
+   "圣殿突袭",
+   "圣殿突袭"
+  ]
+ ],
+ "Lavan Cryophon Mk I": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Lavan Cryophon Mk Ii": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Lavan Photor Mk I": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Lavan Photor Mk Iii": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Lavos Prime": [
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "塞多Prime",
+   "塞多Prime"
+  ],
+  [
+   "佐伦双斧Prime",
+   "佐伦双斧Prime"
+  ]
+ ],
+ "Lesion": [
+  [
+   "Infested",
+   "Infested"
+  ],
+  [
+   "异常状态",
+   "Status Effect"
+  ],
+  [
+   "攻击速度",
+   "Attack Speed"
+  ]
+ ],
+ "Lex Prime": [
+  [
+   "雷克斯",
+   "Lex"
+  ],
+  [
+   "prime",
+   "prime"
+  ]
+ ],
+ "Life Strike": [
+  [
+   "重击",
+   "近战"
+  ],
+  [
+   "生命值",
+   "生命值"
+  ]
+ ],
+ "Lightning Dash": [
+  [
+   "战甲特殊功能MOD",
+   "战甲特殊功能MOD"
+  ],
+  [
+   "跑酷",
+   "跑酷"
+  ],
+  [
+   "飞身瞄准",
+   "瞄准"
+  ],
+  [
+   "壁面攀附",
+   "瞄准"
+  ]
+ ],
+ "Link Redirection": [
+  [
+   "库狛",
+   "库狛"
+  ],
+  [
+   "库娃",
+   "库娃"
+  ]
+ ],
+ "Loki Prime": [
+  [
+   "蛟龙Prime",
+   "蛟龙Prime"
+  ]
+ ],
+ "Longbow Sharpshot": [
+  [
+   "主要武器",
+   "主要武器"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "伤害",
+   "伤害"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "无尽回廊",
+   "无尽回廊"
+  ],
+  [
+   "双衍历程",
+   "双衍王境"
+  ]
+ ],
+ "Loose Chamber": [
+  [
+   "PVP",
+   "武形秘仪"
+  ],
+  [
+   "霰弹枪MOD",
+   "霰弹枪MOD"
+  ],
+  [
+   "装填速度",
+   "装填速度"
+  ],
+  [
+   "后坐力",
+   "后坐力"
+  ]
+ ],
+ "Loyal Companion": [
+  [
+   "非守护同伴",
+   "同伴"
+  ]
+ ],
+ "Machete": [
+  [
+   "每日献礼",
+   "每日献礼"
+  ],
+  [
+   "中枢Simaris",
+   "中枢Simaris"
+  ]
+ ],
+ "Mag Prime": [
+  [
+   "野猪Prime",
+   "野猪Prime"
+  ],
+  [
+   "达克拉Prime",
+   "达克拉Prime"
+  ],
+  [
+   "Prime宝库",
+   "Prime Vault"
+  ]
+ ],
+ "Magazine Warp": [
+  [
+   "弹匣容量",
+   "弹匣容量"
+  ],
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "蛇发女妖",
+   "蛇发女妖"
+  ]
+ ],
+ "Magistar": [
+  [
+   "Tenno",
+   "Tenno"
+  ],
+  [
+   "西伯利亚冰锤",
+   "Sibear"
+  ]
+ ],
+ "Magma Chamber": [
+  [
+   "Archwing枪械",
+   "Archwing枪械"
+  ],
+  [
+   "抢劫",
+   "抢劫"
+  ],
+  [
+   "利润收割者圆蛛",
+   "利润收割者圆蛛"
+  ],
+  [
+   "利刃豺狼舰队",
+   "利刃豺狼舰队"
+  ],
+  [
+   "九重天",
+   "九重天"
+  ],
+  [
+   "前哨战",
+   "前哨战"
+  ]
+ ],
+ "Magnetic Claws": [
+  [
+   "触发时间",
+   "触发时间"
+  ]
+ ],
+ "Magnetic Rush": [
+  [
+   "近战",
+   "近战"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ],
+  [
+   "攻击速度",
+   "攻击速度"
+  ]
+ ],
+ "Magus Accelerant": [
+  [
+   "指挥官",
+   "指挥官"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "虚空弹射",
+   "虚空弹射"
+  ],
+  [
+   "索拉里斯之声",
+   "索拉里斯之声"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ]
+ ],
+ "Magus Cloud": [
+  [
+   "指挥官",
+   "指挥官"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "虚空模式",
+   "虚空模式"
+  ],
+  [
+   "虚空弹射",
+   "虚空弹射"
+  ],
+  [
+   "夜羽",
+   "夜羽"
+  ],
+  [
+   "昂克",
+   "昂克"
+  ]
+ ],
+ "Magus Glitch": [
+  [
+   "指挥官",
+   "指挥官"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "传识干扰",
+   "加成与减益效果"
+  ],
+  [
+   "索拉里斯之声",
+   "索拉里斯之声"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ]
+ ],
+ "Magus Husk": [
+  [
+   "指挥官",
+   "指挥官"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "护甲",
+   "护甲"
+  ],
+  [
+   "夜羽",
+   "夜羽"
+  ],
+  [
+   "昂克",
+   "昂克"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ]
+ ],
+ "Magus Melt": [
+  [
+   "指挥官",
+   "指挥官"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "虚空弹射",
+   "虚空弹射"
+  ],
+  [
+   "索拉里斯之声",
+   "索拉里斯之声"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ]
+ ],
+ "Magus Revert": [
+  [
+   "指挥官",
+   "指挥官"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "虚空弹射",
+   "虚空弹射"
+  ],
+  [
+   "索拉里斯之声",
+   "索拉里斯之声"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ]
+ ],
+ "Magus Vigor": [
+  [
+   "指挥官",
+   "指挥官"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "生命值",
+   "生命值"
+  ],
+  [
+   "夜羽",
+   "夜羽"
+  ],
+  [
+   "昂克",
+   "昂克"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ]
+ ],
+ "Maim": [
+  [
+   "战术警报",
+   "战术警报"
+  ],
+  [
+   "行动代号：摧毁传送门",
+   "行动代号：摧毁传送门"
+  ],
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ],
+  [
+   "夜灵平野",
+   "夜灵平野"
+  ],
+  [
+   "水力使",
+   "夜灵水力使"
+  ]
+ ],
+ "Maprico": [
+  [
+   "地球",
+   "Earth"
+  ],
+  [
+   "夜灵平野",
+   "Plains of Eidolon"
+  ],
+  [
+   "赏金",
+   "Bounties"
+  ],
+  [
+   "查亚普",
+   "Jayap"
+  ],
+  [
+   "Zaw",
+   "Zaw"
+  ],
+  [
+   "德塔特",
+   "Dehtat"
+  ]
+ ],
+ "Marked Target": [
+  [
+   "Archwing枪械",
+   "Archwing枪械"
+  ],
+  [
+   "触发几率",
+   "触发几率"
+  ]
+ ],
+ "Mawfish Bones": [
+  [
+   "希图斯",
+   "Cetus"
+  ],
+  [
+   "渔夫Hai-Luk",
+   "Fisher Hai-Luk"
+  ],
+  [
+   "白金",
+   "platinum"
+  ]
+ ],
+ "Maximum Capacity": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "突击步枪MOD",
+   "突击步枪MOD"
+  ],
+  [
+   "弹药",
+   "弹药"
+  ],
+  [
+   "装填速度",
+   "装填速度"
+  ]
+ ],
+ "Measured Burst": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "狂鲨",
+   "狂鲨"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ],
+  [
+   "射速",
+   "射速"
+  ]
+ ],
+ "Mecha Empowered": [
+  [
+   "组合MOD",
+   "组合MOD"
+  ]
+ ],
+ "Melee Arcane Adapter": [
+  [
+   "鸟三",
+   "Bird 3"
+  ],
+  [
+   "科维兽",
+   "Cavia"
+  ],
+  [
+   "商店",
+   "Market"
+  ],
+  [
+   "衰退室",
+   "衰退室"
+  ],
+  [
+   "深层科研",
+   "深层科研"
+  ],
+  [
+   "1999日历",
+   "1999日历"
+  ]
+ ],
+ "Melee Careen": [
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "大教堂",
+   "大教堂"
+  ],
+  [
+   "罗瑟",
+   "罗瑟"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "沉沦之地",
+   "沉沦之地"
+  ]
+ ],
+ "Melee Doughty": [
+  [
+   "六人组（集团）",
+   "六人组（集团）"
+  ],
+  [
+   "埃莉诺·南丁格尔",
+   "埃莉诺·南丁格尔"
+  ],
+  [
+   "1999日历",
+   "1999日历"
+  ],
+  [
+   "歼灭",
+   "歼灭"
+  ],
+  [
+   "H-09艾弗旺坦克",
+   "H-09艾弗旺坦克"
+  ],
+  [
+   "舞台防御",
+   "舞台防御"
+  ]
+ ],
+ "Melee Elementalist": [
+  [
+   "近战武器",
+   "近战武器"
+  ],
+  [
+   "异常状态",
+   "异常状态"
+  ],
+  [
+   "重击",
+   "重击"
+  ]
+ ],
+ "Melee Riven Mod": [
+  [
+   "Prime",
+   "Prime"
+  ]
+ ],
+ "Melee Vortex": [
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "贪囤断肢",
+   "贪囤断肢"
+  ],
+  [
+   "低语",
+   "低语"
+  ],
+  [
+   "接肢",
+   "接肢"
+  ],
+  [
+   "鸟三",
+   "鸟三"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ]
+ ],
+ "Metal Auger": [
+  [
+   "穿透",
+   "穿透"
+  ]
+ ],
+ "Metem-Hakh": [
+  [
+   "古董Mod",
+   "古董Mod"
+  ],
+  [
+   "佩里塔叛乱",
+   "佩里塔叛乱"
+  ],
+  [
+   "乱入头目",
+   "乱入头目"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "玛丽",
+   "玛丽"
+  ]
+ ],
+ "Meteor Munitions": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ],
+  [
+   "冲击",
+   "冲击"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Mewan": [
+  [
+   "Ostron",
+   "Ostron"
+  ],
+  [
+   "Hok",
+   "Hok"
+  ]
+ ],
+ "Mios": [
+  [
+   "Infested",
+   "Infested"
+  ]
+ ],
+ "Mortal Conduct": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ]
+ ],
+ "Murex Console": [
+  [
+   "夜灵",
+   "Eidolon"
+  ],
+  [
+   "夜灵平野",
+   "Plains of Eidolon"
+  ],
+  [
+   "蛛形机",
+   "Raknoid"
+  ],
+  [
+   "奥布山谷",
+   "Orb Vallis"
+  ],
+  [
+   "保育活动",
+   "保育活动"
+  ],
+  [
+   "巨牙重击者",
+   "巨牙重击者"
+  ]
+ ],
+ "Nagantaka": [
+  [
+   "标志性",
+   "Signature_Weapon"
+  ],
+  [
+   "触发几率",
+   "status chance"
+  ],
+  [
+   "次要开火模式",
+   "Alternate Fire"
+  ]
+ ],
+ "Naramon Transmute Core": [
+  [
+   "转换",
+   "转换"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ],
+  [
+   "极性",
+   "极性"
+  ],
+  [
+   "现金",
+   "现金"
+  ],
+  [
+   "中枢Simaris",
+   "中枢Simaris"
+  ]
+ ],
+ "Narrow Barrel": [
+  [
+   "霰弹枪MOD",
+   "霰弹枪MOD"
+  ],
+  [
+   "瞄准",
+   "瞄准"
+  ],
+  [
+   "精准度",
+   "精准度"
+  ]
+ ],
+ "Necramech Continuity": [
+  [
+   "殁世机甲",
+   "殁世机甲"
+  ],
+  [
+   "技能持续时间",
+   "技能持续时间"
+  ]
+ ],
+ "Necramech Flow": [
+  [
+   "殁世机甲",
+   "殁世机甲"
+  ],
+  [
+   "殁世械灵",
+   "殁世械灵"
+  ],
+  [
+   "Loid",
+   "Loid"
+  ]
+ ],
+ "Necramech Fury": [
+  [
+   "殁世机甲",
+   "殁世机甲"
+  ],
+  [
+   "攻击速度",
+   "攻击速度"
+  ]
+ ],
+ "Necramech Hydraulics": [
+  [
+   "殁世机甲",
+   "殁世机甲"
+  ]
+ ],
+ "Necramech Rage": [
+  [
+   "能量",
+   "能量"
+  ],
+  [
+   "殁世机甲",
+   "殁世机甲"
+  ],
+  [
+   "行动代号：奥影之毒",
+   "行动代号：奥影之毒"
+  ],
+  [
+   "父亲",
+   "父亲"
+  ],
+  [
+   "惊惧喉骨刃王者",
+   "惊惧喉骨刃王者"
+  ],
+  [
+   "岩坑谜题",
+   "隔离库"
+  ]
+ ],
+ "Nekros Prime": [
+  [
+   "Ballas",
+   "Ballas"
+  ],
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "猛虎Prime",
+   "Tigris Prime"
+  ],
+  [
+   "迦伦提恩Prime",
+   "Galatine Prime"
+  ]
+ ],
+ "Nepheri": [
+  [
+   "欺谋狼主",
+   "Archon Amar"
+  ],
+  [
+   "新纪之战",
+   "The New War"
+  ],
+  [
+   "夜灵平野",
+   "Plains of Eidolon"
+  ],
+  [
+   "奥布山谷",
+   "Orb Vallis"
+  ],
+  [
+   "合一众赏金",
+   "Bounty"
+  ]
+ ],
+ "Nidus Prime": [
+  [
+   "Ballas",
+   "Ballas"
+  ],
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "护甲",
+   "护甲"
+  ],
+  [
+   "生命值",
+   "生命值"
+  ],
+  [
+   "能量",
+   "能量"
+  ]
+ ],
+ "Nitain Extract": [
+  [
+   "午夜电波",
+   "Nightwave"
+  ],
+  [
+   "核心破坏",
+   "Reactor Sabotage"
+  ],
+  [
+   "Orokin破坏",
+   "Orokin Sabotage"
+  ],
+  [
+   "月球",
+   "Lua"
+  ],
+  [
+   "赤毒要塞",
+   "Kuva Fortress"
+  ],
+  [
+   "尸鬼净化赏金",
+   "Ghoul Purge"
+  ]
+ ],
+ "Nitro Boost": [
+  [
+   "K式悬浮板",
+   "K式悬浮板"
+  ]
+ ],
+ "Noble Cadence": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "架式",
+   "架式"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "集团",
+   "集团"
+  ]
+ ],
+ "Norg": [
+  [
+   "地球",
+   "地球"
+  ],
+  [
+   "夜灵平原",
+   "Plains of Eidolon"
+  ],
+  [
+   "佩拉姆鱼叉",
+   "Peram"
+  ],
+  [
+   "电冲刺鱼叉",
+   "Shockprod Fishing Spear"
+  ],
+  [
+   "夜灵平野",
+   "Plains of Eidolon"
+  ],
+  [
+   "诺格鱼饵",
+   "Fishing"
+  ]
+ ],
+ "Nova Prime": [
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "护盾",
+   "shield"
+  ],
+  [
+   "能量",
+   "energy"
+  ]
+ ],
+ "Nukor": [
+  [
+   "Grineer",
+   "Grineer"
+  ]
+ ],
+ "Nyx Prime": [
+  [
+   "分裂斩斧Prime",
+   "分裂斩斧Prime"
+  ],
+  [
+   "飞扬Prime",
+   "飞扬Prime"
+  ]
+ ],
+ "Obex": [
+  [
+   "Corpus",
+   "Corpus"
+  ]
+ ],
+ "Omni Ammo Box": [
+  [
+   "商店",
+   "商店"
+  ],
+  [
+   "捕获",
+   "Capture"
+  ]
+ ],
+ "Onslaught Matrix": [
+  [
+   "航道星舰MOD",
+   "航道星舰MOD"
+  ]
+ ],
+ "Orthos Prime": [
+  [
+   "Prime",
+   "Prime"
+  ]
+ ],
+ "Pandero Prime": [
+  [
+   "标志性",
+   "Signature_Weapon"
+  ],
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "触发几率",
+   "status chance"
+  ]
+ ],
+ "Pax Bolt": [
+  [
+   "组合枪",
+   "组合枪"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "索拉里斯联盟",
+   "索拉里斯联盟"
+  ],
+  [
+   "粗鲁的Zuud",
+   "粗鲁的Zuud"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "洛德（人类）",
+   "洛德（人类）"
+  ]
+ ],
+ "Pax Charge": [
+  [
+   "组合枪",
+   "组合枪"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "循环离子枪",
+   "循环离子枪"
+  ],
+  [
+   "索拉里斯联盟",
+   "索拉里斯联盟"
+  ],
+  [
+   "粗鲁的Zuud",
+   "粗鲁的Zuud"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ]
+ ],
+ "Pax Seeker": [
+  [
+   "组合枪",
+   "组合枪"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "索拉里斯联盟",
+   "索拉里斯联盟"
+  ],
+  [
+   "粗鲁的Zuud",
+   "粗鲁的Zuud"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "洛德（人类）",
+   "洛德（人类）"
+  ]
+ ],
+ "Pax Soar": [
+  [
+   "组合枪",
+   "组合枪"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "索拉里斯联盟",
+   "索拉里斯联盟"
+  ],
+  [
+   "粗鲁的Zuud",
+   "粗鲁的Zuud"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "洛德（人类）",
+   "洛德（人类）"
+  ]
+ ],
+ "Peculiar Bloom": [
+  [
+   "怪奇类",
+   "怪奇类"
+  ],
+  [
+   "特殊功能MOD",
+   "特殊功能MOD"
+  ],
+  [
+   "暴击",
+   "暴击"
+  ]
+ ],
+ "Perfect Balance": [
+  [
+   "K式悬浮板",
+   "K式悬浮板"
+  ]
+ ],
+ "Phage": [
+  [
+   "Infested",
+   "Infested"
+  ]
+ ],
+ "Phase Specter Blueprint": [
+  [
+   "携带道具",
+   "Equipment"
+  ],
+  [
+   "魅影",
+   "Specter (Tenno)"
+  ],
+  [
+   "战甲",
+   "Warframe"
+  ],
+  [
+   "曲翼",
+   "Archwing"
+  ],
+  [
+   "竞技场",
+   "竞技场"
+  ],
+  [
+   "指数之场",
+   "指数之场"
+  ]
+ ],
+ "Physique": [
+  [
+   "生命值",
+   "生命值"
+  ],
+  [
+   "光环MOD",
+   "光环MOD"
+  ]
+ ],
+ "Pistol Acuity": [
+  [
+   "弱点",
+   "弱点"
+  ],
+  [
+   "暴击几率",
+   "暴击几率"
+  ],
+  [
+   "多重射击",
+   "多重射击"
+  ]
+ ],
+ "Pluto Resource Bundle": [
+  [
+   "虚空裂缝",
+   "Void Fissure"
+  ],
+  [
+   "九重天",
+   "Empyrean"
+  ],
+  [
+   "月球",
+   "Lua"
+  ],
+  [
+   "裂隙位面",
+   "Rift Plane"
+  ],
+  [
+   "虚空裂缝",
+   "虚空裂缝"
+  ],
+  [
+   "虚空光体",
+   "Void Traces"
+  ]
+ ],
+ "Pointed Wind": [
+  [
+   "架式",
+   "架式"
+  ]
+ ],
+ "Poisonous Sting": [
+  [
+   "Archwing",
+   "Archwing"
+  ]
+ ],
+ "Praedos": [
+  [
+   "坚守者",
+   "坚守者"
+  ],
+  [
+   "卡瓦莱罗",
+   "卡瓦莱罗"
+  ]
+ ],
+ "Precision Munition": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "征服榴炮",
+   "征服榴炮"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ],
+  [
+   "传说核心",
+   "传说核心"
+  ]
+ ],
+ "Predator": [
+  [
+   "航电设备",
+   "航电设备"
+  ],
+  [
+   "炮塔",
+   "航道星舰/军备"
+  ]
+ ],
+ "Pressure Point": [
+  [
+   "近战武器",
+   "近战武器"
+  ]
+ ],
+ "Primary Blight": [
+  [
+   "主要武器",
+   "主要武器"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "暴击伤害",
+   "暴击"
+  ],
+  [
+   "多重射击",
+   "多重射击"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "无尽回廊",
+   "无尽回廊"
+  ]
+ ],
+ "Primary Crux": [
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "触发几率",
+   "触发几率"
+  ],
+  [
+   "弹药效率",
+   "弹药效率"
+  ],
+  [
+   "六人组（集团）",
+   "六人组（集团）"
+  ],
+  [
+   "埃莉诺·南丁格尔",
+   "埃莉诺·南丁格尔"
+  ],
+  [
+   "1999日历",
+   "1999日历"
+  ]
+ ],
+ "Primary Dexterity": [
+  [
+   "主要武器",
+   "主要武器"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "近战连击",
+   "近战连击"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "追随者",
+   "追随者"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ]
+ ],
+ "Primary Obstruct": [
+  [
+   "主要武器",
+   "主要武器"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "无尽回廊",
+   "无尽回廊"
+  ],
+  [
+   "双衍历程",
+   "双衍王境"
+  ],
+  [
+   "言录使",
+   "言录使"
+  ]
+ ],
+ "Primary Plated Round": [
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "镜像防御",
+   "镜像防御"
+  ],
+  [
+   "奥塔",
+   "奥塔"
+  ],
+  [
+   "水晶碎片",
+   "水晶碎片"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "洛德（人类）",
+   "洛德（人类）"
+  ]
+ ],
+ "Prism Guard": [
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "战甲强化MOD",
+   "战甲强化MOD"
+  ],
+  [
+   "午夜电波",
+   "午夜电波"
+  ]
+ ],
+ "Prisma Angstrum": [
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ],
+  [
+   "集团武器",
+   "Weapon Augments"
+  ],
+  [
+   "Forma",
+   "Forma"
+  ],
+  [
+   "Orokin催化剂",
+   "Orokin Catalyst"
+  ]
+ ],
+ "Prisma Obex": [
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ]
+ ],
+ "Processed Fass Residue": [
+  [
+   "渔夫Hai-Luk",
+   "Fisher Hai-Luk"
+  ],
+  [
+   "开放地形",
+   "开放地形"
+  ],
+  [
+   "更新22",
+   "Update 22"
+  ],
+  [
+   "赏金任务",
+   "Bounties"
+  ],
+  [
+   "开放地形",
+   "Landscape"
+  ],
+  [
+   "声望",
+   "Standing"
+  ]
+ ],
+ "Protea": [
+  [
+   "Lotus",
+   "Lotus"
+  ],
+  [
+   "僵局协议",
+   "僵局协议"
+  ],
+  [
+   "格拉努虚空",
+   "Granum Void"
+  ],
+  [
+   "Corpus飞船",
+   "Corpus飞船"
+  ]
+ ],
+ "Protective Shots": [
+  [
+   "航电设备",
+   "航电设备"
+  ]
+ ],
+ "Proton Jet": [
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "壁面攀附",
+   "壁面攀附"
+  ],
+  [
+   "暴击几率",
+   "暴击几率"
+  ],
+  [
+   "触发几率",
+   "触发几率"
+  ]
+ ],
+ "Pummel": [
+  [
+   "行动代号：变造利益",
+   "行动代号：变造利益"
+  ],
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ]
+ ],
+ "Push & Pull": [
+  [
+   "战甲强化MOD",
+   "战甲强化MOD"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Pyrana": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Quanta": [
+  [
+   "Corpus",
+   "Corpus"
+  ]
+ ],
+ "Quassus": [
+  [
+   "标志性武器",
+   "Signature Weapon"
+  ],
+  [
+   "魔胎之境",
+   "Cambion Drift"
+  ]
+ ],
+ "Quellor": [
+  [
+   "九重天",
+   "Empyrean"
+  ],
+  [
+   "Glacik指挥官",
+   "Glacik Commander"
+  ],
+  [
+   "Lektro指挥官",
+   "Lektro Commander"
+  ],
+  [
+   "Pyr舰长",
+   "Pyr Captain"
+  ],
+  [
+   "Blite舰长",
+   "Blite Captain"
+  ],
+  [
+   "交易",
+   "Trading"
+  ]
+ ],
+ "Quick Reload": [
+  [
+   "Archwing枪械",
+   "Archwing枪械"
+  ],
+  [
+   "装填速度",
+   "装填速度"
+  ]
+ ],
+ "Quickening": [
+  [
+   "攻击速度",
+   "攻击速度"
+  ]
+ ],
+ "Radiated Reload": [
+  [
+   "装填速度",
+   "装填速度"
+  ]
+ ],
+ "Raider Matrix": [
+  [
+   "航道星舰MOD",
+   "航道星舰MOD"
+  ],
+  [
+   "Archwing",
+   "Archwing"
+  ]
+ ],
+ "Rebound": [
+  [
+   "投掷类近战武器",
+   "投掷类近战武器"
+  ]
+ ],
+ "Recuperate": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "手枪MOD",
+   "手枪MOD"
+  ],
+  [
+   "生命",
+   "生命"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "集团",
+   "集团"
+  ]
+ ],
+ "Redeemer": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Reflex Coil": [
+  [
+   "重击",
+   "重击"
+  ],
+  [
+   "枪兵",
+   "枪兵"
+  ],
+  [
+   "布莱顿",
+   "布莱顿"
+  ],
+  [
+   "葛拉卡达",
+   "葛拉卡达"
+  ]
+ ],
+ "Region Resource": [
+  [
+   "铸造厂",
+   "铸造厂"
+  ],
+  [
+   "蓝图",
+   "蓝图"
+  ],
+  [
+   "星球",
+   "Planets"
+  ],
+  [
+   "星图",
+   "星图"
+  ],
+  [
+   "青蓝星",
+   "阿耶檀识星星"
+  ],
+  [
+   "储存容器",
+   "储存容器"
+  ]
+ ],
+ "Rejuvenation": [
+  [
+   "光环",
+   "光环"
+  ]
+ ],
+ "Repeller Systems": [
+  [
+   "奥布山谷",
+   "Orb Vallis"
+  ],
+  [
+   "索拉里斯之声",
+   "Vox Solaris (Syndicate)"
+  ],
+  [
+   "抢劫",
+   "Heist"
+  ],
+  [
+   "赏金",
+   "Bounty"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "瑟图斯曲柄",
+   "Certus Brace"
+  ]
+ ],
+ "Residual Viremia": [
+  [
+   "组合枪",
+   "组合枪"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "魔胎之境",
+   "魔胎之境"
+  ],
+  [
+   "隔离库",
+   "隔离库"
+  ],
+  [
+   "奥秘隔离库",
+   "隔离库"
+  ],
+  [
+   "赏金",
+   "赏金"
+  ]
+ ],
+ "Resource Drop Chance Booster": [
+  [
+   "白金",
+   "Platinum"
+  ],
+  [
+   "突击",
+   "Sortie"
+  ],
+  [
+   "执刑官猎杀",
+   "Archon Hunt"
+  ],
+  [
+   "无尽回廊",
+   "The Circuit"
+  ],
+  [
+   "钢铁之路",
+   "The Steel Path"
+  ],
+  [
+   "1999日历",
+   "1999 Calendar"
+  ]
+ ],
+ "Revo Reducer": [
+  [
+   "航道星舰MOD",
+   "深控"
+  ]
+ ],
+ "Rhino": [
+  [
+   "Lotus",
+   "Lotus"
+  ],
+  [
+   "豺狼",
+   "Jackal"
+  ],
+  [
+   "金星",
+   "Venus"
+  ],
+  [
+   "无尽回廊",
+   "The Circuit"
+  ]
+ ],
+ "Rifle Ammo Mutation": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "突击步枪MOD",
+   "突击步枪MOD"
+  ],
+  [
+   "弹药",
+   "弹药"
+  ],
+  [
+   "行动代号：机弦",
+   "行动代号：机弦"
+  ],
+  [
+   "生存",
+   "生存"
+  ],
+  [
+   "挖掘",
+   "挖掘"
+  ]
+ ],
+ "Rifle Scavenger": [
+  [
+   "光环",
+   "光环"
+  ]
+ ],
+ "Rime Rounds": [
+  [
+   "触发几率",
+   "触发几率"
+  ],
+  [
+   "间谍",
+   "间谍"
+  ],
+  [
+   "永冻晶矿前线",
+   "永冻晶矿前线"
+  ]
+ ],
+ "Rime Vault": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "特殊功能MOD",
+   "特殊功能MOD"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "集团",
+   "集团"
+  ]
+ ],
+ "Ripper Rounds": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ],
+  [
+   "穿刺",
+   "穿刺"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Rubico": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Rubico Prime": [
+  [
+   "绝路",
+   "Rubico"
+  ],
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "暴击几率",
+   "critical chance"
+  ],
+  [
+   "触发几率",
+   "status chance"
+  ],
+  [
+   "射速",
+   "fire rate"
+  ],
+  [
+   "装填",
+   "reload"
+  ]
+ ],
+ "Sanctuary": [
+  [
+   "圣殿",
+   "Sanctuary (Cephalon Simaris)"
+  ],
+  [
+   "中枢Simaris",
+   "Cephalon Simaris"
+  ],
+  [
+   "中继站",
+   "Relay"
+  ],
+  [
+   "守护光罩",
+   "Sanctuary (MOD)"
+  ],
+  [
+   "守护",
+   "Sentinels"
+  ],
+  [
+   "MOD",
+   "Mod"
+  ]
+ ],
+ "Sarofang": [
+  [
+   "联结生存",
+   "联结生存"
+  ],
+  [
+   "哲士扬塔",
+   "哲士扬塔"
+  ],
+  [
+   "月球凶魂浆质",
+   "月球凶魂浆质"
+  ]
+ ],
+ "Savagery": [
+  [
+   "猎杀型库狛",
+   "猎杀型库狛"
+  ]
+ ],
+ "Scattering Inferno": [
+  [
+   "触发几率",
+   "触发几率"
+  ],
+  [
+   "间谍",
+   "间谍"
+  ]
+ ],
+ "Scintillant": [
+  [
+   "魔胎之境",
+   "Cambion Drift"
+  ],
+  [
+   "赏金",
+   "Bounty"
+  ],
+  [
+   "殁世机甲",
+   "Necramech"
+  ],
+  [
+   "希图斯幽魂",
+   "希图斯幽魂"
+  ]
+ ],
+ "Scourge Prime": [
+  [
+   "标志性",
+   "Signature_Weapon"
+  ],
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "暴击几率",
+   "critical chance"
+  ],
+  [
+   "暴击倍率",
+   "critical multiplier"
+  ],
+  [
+   "装填速度",
+   "reload speed"
+  ],
+  [
+   "磁吸力场",
+   "Bullet Attractor"
+  ]
+ ],
+ "Searing Steel": [
+  [
+   "Archwing近战",
+   "Archwing近战"
+  ],
+  [
+   "触发几率",
+   "触发几率"
+  ],
+  [
+   "行动代号：毁灭之眼",
+   "行动代号：毁灭之眼"
+  ],
+  [
+   "利刃豺狼舰队",
+   "利刃豺狼舰队"
+  ]
+ ],
+ "Secondary Deadhead": [
+  [
+   "次要武器",
+   "次要武器"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "弱点倍率",
+   "爆头倍率"
+  ],
+  [
+   "后坐力",
+   "后坐力"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "追随者",
+   "追随者"
+  ]
+ ],
+ "Secondary Fortifier": [
+  [
+   "次要武器",
+   "次要武器"
+  ],
+  [
+   "超宏防护",
+   "超宏防护"
+  ],
+  [
+   "扬升",
+   "扬升"
+  ],
+  [
+   "帕尔沃斯的姐妹们",
+   "帕尔沃斯的姐妹们"
+  ],
+  [
+   "漂泊者营地",
+   "漂泊者营地"
+  ],
+  [
+   "Ordis",
+   "Ordis"
+  ]
+ ],
+ "Secondary Irradiate": [
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "大教堂",
+   "大教堂"
+  ],
+  [
+   "罗瑟",
+   "罗瑟"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "沉沦之地",
+   "沉沦之地"
+  ]
+ ],
+ "Secondary Kinship": [
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "镜像防御",
+   "镜像防御"
+  ],
+  [
+   "奥塔",
+   "奥塔"
+  ],
+  [
+   "水晶碎片",
+   "水晶碎片"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "洛德（人类）",
+   "洛德（人类）"
+  ]
+ ],
+ "Secondary Wind": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "手枪MOD",
+   "手枪MOD"
+  ]
+ ],
+ "Section Density": [
+  [
+   "航电设备",
+   "航电设备"
+  ],
+  [
+   "炮塔",
+   "航道星舰/军备"
+  ]
+ ],
+ "Seeker Volley": [
+  [
+   "航道星舰MOD",
+   "航道星舰MOD"
+  ]
+ ],
+ "Semi-Rifle Cannonade": [
+  [
+   "半自动步枪",
+   "射击类型"
+  ],
+  [
+   "穿透",
+   "穿透"
+  ],
+  [
+   "射速",
+   "射速"
+  ]
+ ],
+ "Sentirum": [
+  [
+   "地球",
+   "Earth"
+  ],
+  [
+   "夜灵平野",
+   "Plains of Eidolon"
+  ],
+  [
+   "采矿",
+   "mining"
+  ],
+  [
+   "弧度心智晶核",
+   "Radian Sentirum"
+  ],
+  [
+   "老者Suumbaat",
+   "老者Suumbaat"
+  ],
+  [
+   "Ostron",
+   "Ostron"
+  ]
+ ],
+ "Seram Beetle Shell": [
+  [
+   "希图斯",
+   "Cetus"
+  ],
+  [
+   "渔夫Hai-Luk",
+   "Fisher Hai-Luk"
+  ]
+ ],
+ "Sevagoth Prime": [
+  [
+   "葬铭Prime",
+   "葬铭Prime"
+  ],
+  [
+   "鹦鹉螺Prime",
+   "鹦鹉螺Prime"
+  ]
+ ],
+ "Shell Compression": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ]
+ ],
+ "Shell Shock": [
+  [
+   "触发几率",
+   "触发几率"
+  ],
+  [
+   "泰斯拉末日",
+   "泰斯拉末日"
+  ],
+  [
+   "异融者入侵",
+   "异融者入侵"
+  ],
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ],
+  [
+   "清巢",
+   "清巢"
+  ]
+ ],
+ "Shield Overload": [
+  [
+   "战甲强化MOD",
+   "战甲强化MOD"
+  ],
+  [
+   "护盾极化",
+   "护盾极化"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Shotgun Ammo Mutation": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "弹药",
+   "弹药"
+  ],
+  [
+   "行动代号：机弦",
+   "行动代号：机弦"
+  ],
+  [
+   "生存",
+   "生存"
+  ],
+  [
+   "挖掘",
+   "挖掘"
+  ],
+  [
+   "间谍",
+   "间谍"
+  ]
+ ],
+ "Shotgun Elementalist": [
+  [
+   "霰弹枪",
+   "霰弹枪"
+  ],
+  [
+   "异常状态",
+   "异常状态"
+  ],
+  [
+   "弹匣容量",
+   "弹匣容量"
+  ]
+ ],
+ "Shrill Voca": [
+  [
+   "阿尔布雷希特的实验室",
+   "Albrecht's Laboratories"
+  ],
+  [
+   "集团勋章",
+   "Syndicate Medallions"
+  ],
+  [
+   "音魂",
+   "音魂"
+  ],
+  [
+   "贪囤断肢",
+   "贪囤断肢"
+  ],
+  [
+   "斐波那契",
+   "Fibonacci"
+  ],
+  [
+   "解剖圣所赏金",
+   "Bounty"
+  ]
+ ],
+ "Sibear": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Silent Battery": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "噪音等级",
+   "噪音等级"
+  ]
+ ],
+ "Sinister Reach": [
+  [
+   "喷射型",
+   "喷射型武器"
+  ]
+ ],
+ "Skaut": [
+  [
+   "破障者",
+   "破障者"
+  ],
+  [
+   "卡尔驻军",
+   "卡尔驻军"
+  ],
+  [
+   "切片哥",
+   "切片哥"
+  ]
+ ],
+ "Slip Magazine": [
+  [
+   "弹匣容量",
+   "弹匣容量"
+  ],
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ]
+ ],
+ "Sola Toroid": [
+  [
+   "金星",
+   "金星"
+  ],
+  [
+   "奥布山谷",
+   "奥布山谷"
+  ],
+  [
+   "凯塔蛛形机",
+   "凯塔蛛形机"
+  ],
+  [
+   "阿耶檀识塑像",
+   "Ayatan Sculpture"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "索拉里斯之声",
+   "Vox Solaris"
+  ]
+ ],
+ "Soma": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Spari Spear": [
+  [
+   "女儿",
+   "Daughter"
+  ],
+  [
+   "魔胎之境",
+   "Cambion Drift"
+  ]
+ ],
+ "Spring-Loaded Blade": [
+  [
+   "异常状态",
+   "异常状态"
+  ]
+ ],
+ "Sprint Boost": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "光环MOD",
+   "光环MOD"
+  ]
+ ],
+ "Stand United": [
+  [
+   "护甲",
+   "护甲"
+  ],
+  [
+   "光环MOD",
+   "光环MOD"
+  ]
+ ],
+ "Static Alacrity": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "静电能量导引枪",
+   "静电能量导引枪"
+  ],
+  [
+   "MOD",
+   "MOD"
+  ],
+  [
+   "投射物速度",
+   "投射物速度"
+  ]
+ ],
+ "Static Discharge": [
+  [
+   "武器强化MOD",
+   "武器强化MOD"
+  ],
+  [
+   "重击",
+   "近战"
+  ]
+ ],
+ "Steel Essence": [
+  [
+   "追随者",
+   "Acolyte"
+  ],
+  [
+   "资源数量加成",
+   "资源数量加成"
+  ],
+  [
+   "同伴",
+   "同伴"
+  ],
+  [
+   "钢铁之路",
+   "钢铁之路"
+  ],
+  [
+   "夜灵兆力使",
+   "Eidolon Teralyst"
+  ],
+  [
+   "夜灵巨力使",
+   "Eidolon Gantulyst"
+  ]
+ ],
+ "Steflos": [
+  [
+   "镜像防御",
+   "镜像防御"
+  ],
+  [
+   "Otak",
+   "Otak"
+  ],
+  [
+   "水晶碎片",
+   "水晶碎片"
+  ]
+ ],
+ "Strun Prime": [
+  [
+   "斯特朗",
+   "Strun"
+  ],
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "穿透",
+   "punch through"
+  ],
+  [
+   "Nidus Prime",
+   "Nidus Prime"
+  ],
+  [
+   "麦格努斯Prime",
+   "Magnus Prime"
+  ]
+ ],
+ "Stunna Fishing Spear": [
+  [
+   "索拉里斯联盟",
+   "索拉里斯联盟"
+  ],
+  [
+   "The Business",
+   "The Business"
+  ]
+ ],
+ "Stunning Speed": [
+  [
+   "装填",
+   "装填"
+  ],
+  [
+   "异常状态",
+   "异常状态"
+  ]
+ ],
+ "Sudden Impact": [
+  [
+   "Archwing近战",
+   "Archwing近战"
+  ]
+ ],
+ "Suppress": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "噪音等级",
+   "噪音等级"
+  ]
+ ],
+ "Supra Vandal": [
+  [
+   "行动代号：Ambulas重生",
+   "Operation: Ambulas Reborn"
+  ],
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ]
+ ],
+ "Sure Footed": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "击倒",
+   "击倒"
+  ],
+  [
+   "特殊功能MOD",
+   "特殊功能MOD"
+  ]
+ ],
+ "Swift Mercy": [
+  [
+   "灭骸之刃Mod",
+   "灭骸之刃Mod"
+  ]
+ ],
+ "Swift Momentum": [
+  [
+   "光环MOD",
+   "光环MOD"
+  ],
+  [
+   "重击",
+   "近战"
+  ],
+  [
+   "近战连击持续时间",
+   "近战"
+  ]
+ ],
+ "Sydon": [
+  [
+   "Grineer",
+   "Grineer"
+  ],
+  [
+   "爆燃喷射器",
+   "Detonite Injector"
+  ]
+ ],
+ "Synoid Heliocor": [
+  [
+   "中枢苏达",
+   "Cephalon Suda"
+  ],
+  [
+   "Forma",
+   "Forma"
+  ],
+  [
+   "Orokin催化剂",
+   "Orokin Catalyst"
+  ]
+ ],
+ "Synth Deconstruct": [
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "同伴",
+   "同伴"
+  ],
+  [
+   "生命球",
+   "生命球"
+  ]
+ ],
+ "Synth Reflex": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "旋身飞跃",
+   "操控"
+  ]
+ ],
+ "Tactical Reload": [
+  [
+   "对抗",
+   "对抗"
+  ],
+  [
+   "步枪MOD",
+   "步枪MOD"
+  ],
+  [
+   "装填",
+   "装填"
+  ],
+  [
+   "弹药",
+   "弹药"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Tactical Retreat": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ]
+ ],
+ "Tainted Shell": [
+  [
+   "堕落MOD",
+   "堕落MOD"
+  ],
+  [
+   "扩散",
+   "扩散"
+  ],
+  [
+   "射速",
+   "射速"
+  ]
+ ],
+ "Talsek-An": [
+  [
+   "古董Mod",
+   "古董Mod"
+  ],
+  [
+   "虚空模式",
+   "虚空模式"
+  ],
+  [
+   "佩里塔叛乱",
+   "佩里塔叛乱"
+  ],
+  [
+   "乱入头目",
+   "乱入头目"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "玛丽",
+   "玛丽"
+  ]
+ ],
+ "Targeting Subsystem": [
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "次要武器MOD",
+   "次要武器MOD"
+  ],
+  [
+   "瞄准",
+   "瞄准"
+  ],
+  [
+   "精准度",
+   "精准度"
+  ]
+ ],
+ "Tatsu": [
+  [
+   "标志性",
+   "Signature Weapon"
+  ],
+  [
+   "触发几率",
+   "Status Chance"
+  ]
+ ],
+ "Tear Gas": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "战甲强化MOD",
+   "战甲强化MOD"
+  ],
+  [
+   "目盲",
+   "目盲"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ],
+  [
+   "集团",
+   "集团"
+  ]
+ ],
+ "Tek Enhance": [
+  [
+   "库娃",
+   "库娃"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ]
+ ],
+ "Tek Gravity": [
+  [
+   "组合MOD",
+   "组合MOD"
+  ]
+ ],
+ "Tellurium": [
+  [
+   "Archwing",
+   "Archwing"
+  ],
+  [
+   "Grineer深海研究所",
+   "Grineer Sealab"
+  ],
+  [
+   "警报",
+   "Alert"
+  ],
+  [
+   "月球",
+   "Lua"
+  ],
+  [
+   "赤毒要塞",
+   "Kuva Fortress"
+  ],
+  [
+   "歼灭",
+   "Exterminate"
+  ]
+ ],
+ "Telos Boltace": [
+  [
+   "均衡仲裁者",
+   "Arbiters of Hexis"
+  ],
+  [
+   "Forma",
+   "Forma"
+  ],
+  [
+   "Orokin 催化剂",
+   "Orokin Catalyst"
+  ]
+ ],
+ "Tenora Prime": [
+  [
+   "标志性",
+   "Signature_Weapon"
+  ],
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "暴击几率",
+   "critical chance"
+  ],
+  [
+   "暴击倍率",
+   "critical multiplier"
+  ],
+  [
+   "触发几率",
+   "status chance"
+  ],
+  [
+   "装填速度",
+   "reload speed"
+  ]
+ ],
+ "Tetra": [
+  [
+   "Corpus",
+   "Corpus"
+  ]
+ ],
+ "Theorem Contagion": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "赋能",
+   "赋能"
+  ],
+  [
+   "魔胎之境",
+   "魔胎之境"
+  ],
+  [
+   "隔离库",
+   "隔离库"
+  ],
+  [
+   "奥秘隔离库",
+   "隔离库"
+  ],
+  [
+   "赏金",
+   "赏金"
+  ]
+ ],
+ "Thermal Sludge": [
+  [
+   "金星",
+   "Venus"
+  ],
+  [
+   "奥布山谷",
+   "Orb Vallis"
+  ],
+  [
+   "赏金",
+   "Bounties"
+  ],
+  [
+   "艾格隆",
+   "MOA (Companion)"
+  ],
+  [
+   "坏小孩",
+   "Bad Baby"
+  ],
+  [
+   "风箱",
+   "Bellows"
+  ]
+ ],
+ "Thermite Rounds": [
+  [
+   "触发几率",
+   "触发几率"
+  ],
+  [
+   "间谍",
+   "间谍"
+  ],
+  [
+   "天王星",
+   "天王星"
+  ],
+  [
+   "海王星",
+   "海王星"
+  ],
+  [
+   "赛德娜",
+   "赛德娜"
+  ],
+  [
+   "冥王星",
+   "冥王星"
+  ]
+ ],
+ "Thumper": [
+  [
+   "引灵",
+   "引灵"
+  ]
+ ],
+ "Thyst": [
+  [
+   "金星",
+   "Venus"
+  ],
+  [
+   "奥布山谷",
+   "Orb Vallis"
+  ],
+  [
+   "阳点等离子钻头",
+   "阳点等离子钻头"
+  ],
+  [
+   "福尔图娜",
+   "Fortuna"
+  ],
+  [
+   "索拉里斯联盟",
+   "Solaris United"
+  ],
+  [
+   "Smokefinger",
+   "Smokefinger"
+  ]
+ ],
+ "Tonkor": [
+  [
+   "Grineer",
+   "Grineer"
+  ]
+ ],
+ "Tralok Eyes": [
+  [
+   "希图斯",
+   "Cetus"
+  ],
+  [
+   "渔夫Hai-Luk",
+   "Fisher Hai-Luk"
+  ],
+  [
+   "白金",
+   "platinum"
+  ]
+ ],
+ "Tulok Fishing Spear": [
+  [
+   "海露",
+   "Hai-Luk"
+  ],
+  [
+   "塔洛",
+   "Tralok"
+  ],
+  [
+   "查克鳗",
+   "Charc Eel"
+  ],
+  [
+   "古泊拉",
+   "Goopolla"
+  ],
+  [
+   "卡其那",
+   "Karkina"
+  ],
+  [
+   "库特-库特",
+   "Khut-Khut"
+  ]
+ ],
+ "Turbo Protect": [
+  [
+   "MOD",
+   "Mod"
+  ],
+  [
+   "灭骸之刃",
+   "Parazon"
+  ],
+  [
+   "线上时代",
+   "On-lyne"
+  ],
+  [
+   "怜悯之击",
+   "Parazon"
+  ],
+  [
+   "科技细胞终幕者",
+   "Technocyte Coda"
+  ],
+  [
+   "杀毒Mod",
+   "Antivirus Mods"
+  ]
+ ],
+ "Twin Gremlins": [
+  [
+   "蓝图",
+   "blueprint"
+  ],
+  [
+   "谷神星",
+   "谷神星"
+  ],
+  [
+   "Lech Kril中尉",
+   "Lieutenant Lech Kril"
+  ],
+  [
+   "Vor上尉",
+   "Captain Vor"
+  ]
+ ],
+ "Twin Kohmak": [
+  [
+   "Kela De Thaym",
+   "Kela De Thaym"
+  ]
+ ],
+ "Twin Krohkur": [
+  [
+   "Grineer",
+   "Grineer"
+  ]
+ ],
+ "Ulashta-Shol": [
+  [
+   "古董Mod",
+   "古董Mod"
+  ],
+  [
+   "传识干扰",
+   "指挥官"
+  ],
+  [
+   "佩里塔叛乱",
+   "佩里塔叛乱"
+  ],
+  [
+   "乱入头目",
+   "乱入头目"
+  ],
+  [
+   "解剖圣所",
+   "解剖圣所"
+  ],
+  [
+   "玛丽",
+   "玛丽"
+  ]
+ ],
+ "Umbral Fiber": [
+  [
+   "Umbra",
+   "Umbra"
+  ],
+  [
+   "Warframe",
+   "Warframe"
+  ],
+  [
+   "护甲",
+   "护甲"
+  ],
+  [
+   "Sentient",
+   "Sentient"
+  ],
+  [
+   "牺牲",
+   "牺牲"
+  ],
+  [
+   "中枢Simaris",
+   "中枢Simaris"
+  ]
+ ],
+ "Umbral Intensify": [
+  [
+   "Umbra",
+   "Umbra"
+  ],
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "技能强度",
+   "技能强度"
+  ],
+  [
+   "Sentient",
+   "Sentient"
+  ],
+  [
+   "牺牲",
+   "牺牲"
+  ],
+  [
+   "中枢Simaris",
+   "中枢Simaris"
+  ]
+ ],
+ "Unairu Lens": [
+  [
+   "经验值",
+   "Affinity"
+  ],
+  [
+   "专精",
+   "Focus 3.0"
+  ],
+  [
+   "极化",
+   "Polarization"
+  ],
+  [
+   "专精",
+   "Focus"
+  ],
+  [
+   "轨道飞行器",
+   "Orbiter"
+  ],
+  [
+   "传识房间",
+   "Orbiter"
+  ]
+ ],
+ "Undying Will": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "濒死",
+   "濒死"
+  ],
+  [
+   "招募计划",
+   "招募计划"
+  ]
+ ],
+ "Vauban Prime": [
+  [
+   "Ballas",
+   "Ballas"
+  ],
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "史提托双枪Prime",
+   "Akstiletto Prime"
+  ],
+  [
+   "重击巨锤Prime",
+   "Fragor Prime"
+  ]
+ ],
+ "Vazarin Lens": [
+  [
+   "经验值",
+   "Affinity"
+  ],
+  [
+   "专精",
+   "Focus 3.0"
+  ],
+  [
+   "极化",
+   "Polarization"
+  ],
+  [
+   "专精",
+   "Focus"
+  ],
+  [
+   "轨道飞行器",
+   "Orbiter"
+  ],
+  [
+   "传识房间",
+   "Orbiter"
+  ]
+ ],
+ "Vectis Prime": [
+  [
+   "守望者",
+   "Vectis"
+  ],
+  [
+   "prime",
+   "prime"
+  ],
+  [
+   "搬运者 Prime",
+   "Carrier Prime"
+  ]
+ ],
+ "Vega Toroid": [
+  [
+   "金星",
+   "Venus"
+  ],
+  [
+   "奥布山谷",
+   "Orb Vallis"
+  ],
+  [
+   "奥布山谷",
+   "奥布山谷"
+  ],
+  [
+   "阿耶檀识塑像",
+   "Ayatan Sculpture"
+  ],
+  [
+   "Little Duck",
+   "Little Duck"
+  ],
+  [
+   "索拉里斯之声",
+   "Vox Solaris"
+  ]
+ ],
+ "Vengeful Revenant": [
+  [
+   "架势",
+   "架势"
+  ]
+ ],
+ "Venka": [
+  [
+   "Tenno",
+   "Tenno"
+  ]
+ ],
+ "Venomous Rise": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "特殊功能MOD",
+   "特殊功能MOD"
+  ],
+  [
+   "Teshin",
+   "Teshin"
+  ]
+ ],
+ "Verglas Prime": [
+  [
+   "鹦鹉螺Prime",
+   "Nautilus Prime"
+  ]
+ ],
+ "Vericres": [
+  [
+   "Baro Ki'Teer",
+   "Baro Ki'Teer"
+  ]
+ ],
+ "Vidar Apoc Mk I": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Vidar Photor Mk Ii": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Vigilante Armaments": [
+  [
+   "主要武器",
+   "主要武器"
+  ],
+  [
+   "多重射击",
+   "多重射击"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "暴击",
+   "暴击"
+  ]
+ ],
+ "Vigilante Supplies": [
+  [
+   "弹药",
+   "弹药"
+  ],
+  [
+   "特殊功能类",
+   "特殊功能类"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "暴击",
+   "暴击"
+  ]
+ ],
+ "Vigilante Vigor": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ],
+  [
+   "组合MOD",
+   "组合MOD"
+  ],
+  [
+   "暴击",
+   "暴击"
+  ]
+ ],
+ "Vital Systems Bypass": [
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "战甲MOD",
+   "战甲MOD"
+  ],
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "生命",
+   "生命"
+  ],
+  [
+   "护盾",
+   "护盾"
+  ]
+ ],
+ "Vitality": [
+  [
+   "战甲",
+   "战甲"
+  ],
+  [
+   "生命值",
+   "生命值"
+  ]
+ ],
+ "Voidplume Crest": [
+  [
+   "奎因",
+   "奎因"
+  ],
+  [
+   "羽化之穹赏金",
+   "赏金"
+  ],
+  [
+   "耀金奖章",
+   "耀金奖章"
+  ],
+  [
+   "中枢梅利卡",
+   "中枢梅利卡"
+  ],
+  [
+   "虚空天使",
+   "虚空天使"
+  ],
+  [
+   "虚空决战",
+   "虚空决战"
+  ]
+ ],
+ "Voruna": [
+  [
+   "联结生存",
+   "联结生存"
+  ],
+  [
+   "哲士扬塔",
+   "哲士扬塔"
+  ],
+  [
+   "月球凶魂浆质",
+   "月球凶魂浆质"
+  ]
+ ],
+ "Vulcax": [
+  [
+   "索拉里斯联盟",
+   "Solaris United"
+  ],
+  [
+   "Legs",
+   "Legs"
+  ]
+ ],
+ "Ward Recovery": [
+  [
+   "战甲强化MOD",
+   "战甲强化MOD"
+  ],
+  [
+   "玩家间对抗",
+   "玩家间对抗"
+  ],
+  [
+   "武形秘仪",
+   "武形秘仪"
+  ]
+ ],
+ "Warhead": [
+  [
+   "Elytron",
+   "Elytron"
+  ],
+  [
+   "技能强度",
+   "Power Strength"
+  ],
+  [
+   "技能范围",
+   "Power Range"
+  ],
+  [
+   "拦截",
+   "Interception"
+  ],
+  [
+   "Archwing",
+   "Archwing"
+  ],
+  [
+   "最大化",
+   "Maximization"
+  ]
+ ],
+ "Wolf Sledge": [
+  [
+   "土星六号之狼",
+   "Wolf of Saturn Six"
+  ]
+ ],
+ "Wukong Prime": [
+  [
+   "Prime",
+   "Prime"
+  ],
+  [
+   "诸葛连弩Prime",
+   "诸葛连弩Prime"
+  ],
+  [
+   "降灵追猎者Prime",
+   "降灵追猎者Prime"
+  ]
+ ],
+ "Zetki Apoc Mk I": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Zetki Apoc Mk Iii": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Zetki Cryophon Mk Iii": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Zetki Photor Mk Iii": [
+  [
+   "航道星舰",
+   "Railjack"
+  ],
+  [
+   "干船坞",
+   "Railjack"
+  ],
+  [
+   "加速修复无人机",
+   "Rush Repair Drone"
+  ],
+  [
+   "高克斯塔战舰",
+   "Gokstad Crewship"
+  ],
+  [
+   "斯考德战舰",
+   "Skold Crewship"
+  ],
+  [
+   "战舰",
+   "Crewship"
+  ]
+ ],
+ "Zid-An Asheir": [
+  [
+   "工匠使文物",
+   "工匠使文物"
+  ],
+  [
+   "Tauron打击",
+   "Tauron打击"
+  ],
+  [
+   "触发几率",
+   "触发几率"
+  ],
+  [
+   "玛丽",
+   "玛丽"
+  ],
+  [
+   "佩里塔叛乱",
+   "佩里塔叛乱"
+  ],
+  [
+   "乱入头目",
+   "乱入头目"
+  ]
+ ]
+}

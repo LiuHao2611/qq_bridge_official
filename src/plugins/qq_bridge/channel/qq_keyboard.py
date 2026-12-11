@@ -90,8 +90,9 @@ except ImportError:  # 单文件直载（离线单测 `_load()`）时，同目�
 class Btn:
     label: str        # 按钮显示文字（≤10 字符，平台限制）
     cmd: str          # 点击后触发的口令（回调 button_data），必须 ∈ inventory.commands
-    # 第四次修改后恒 False：primary 语义=「当前卡自己」，用户已要求移除该蓝色按钮。
-    # 字段保留是为了 make_keyboard 的 style 表达式与历史注入测试兼容，不再有 True 值。
+    # 第四次修改后 callback 按钮恒 False：primary 语义=「当前卡自己」，
+    # 用户已要求移除该蓝色按钮。2026-12-11 例外：**link 型（跳官网）为 True**，
+    # 用户要求跳转按钮显示蓝色（style=1）；callback 型仍恒 False。
     primary: bool = False
     #: 官方 action.type 语义（2026-11-26）：``callback``(type=1) / ``command``(type=2)
     #: / ``link``(type=0)。默认 callback，与改造前逐字节一致。
@@ -388,7 +389,10 @@ def _parse_src_links(payload: str) -> tuple:
             btn_kind = "callback"
         if any(b.cmd == data for b in out):
             continue
-        out.append(Btn(label[:10], data, False, btn_kind))
+        # 2026-12-11 用户：「跳转官网链接的按钮改成蓝色」。
+        # primary 在 RenderData 里映射 style=1（蓝色），只对 link 型开启；
+        # callback 型（来源/互跳）仍恒 False，遵守「无当前卡蓝色按钮」旧红线。
+        out.append(Btn(label[:10], data, btn_kind == "link", btn_kind))
         if len(out) >= _SRC_LINKS_MAX:
             break
     return tuple(out)

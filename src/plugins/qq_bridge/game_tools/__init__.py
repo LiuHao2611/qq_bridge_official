@@ -1493,6 +1493,9 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     #   link: 灰机 wiki 搜索页（兜底入口）
     _parts = []
     # 正文蓝链优先：这是官网原文里真实存在的跳转，玩家就是冲它来的
+    # 能出卡的先挂 wk 回调（点了直接生成卡片），其余才挂 link 跳官网条目页
+    for lb, cm in (data.get("howto_cards") or []):
+        _parts.append("wk:%s=%s" % (lb, cm))
     for lb, cm in (data.get("howto_links") or []):
         _parts.append("link:%s=%s" % (lb, cm))
     for lb, cm in (data.get("links") or []):

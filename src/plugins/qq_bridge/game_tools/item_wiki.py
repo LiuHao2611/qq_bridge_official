@@ -512,19 +512,34 @@ def _wiki_howto() -> dict[str, str]:
         return {}
 
 
+#: 蓝链数据 1970 条 / 354KB，单文件会撞 200KB 闸，按 md5 首位分 4 片存放。
+LINKS_SHARDS = 4
+
+
+def links_shard(name: str) -> int:
+    """物品名 → 固定分片号（抓取器与读取端必须共用这一个函数）。"""
+    import hashlib
+    return int(hashlib.md5(str(name).encode("utf-8")).hexdigest()[:1], 16) % LINKS_SHARDS
+
+
+@lru_cache(maxsize=1)
 def _wiki_howto_links() -> dict[str, list[list[str]]]:
-    """``wiki_howto_links.json``：入手方法正文里的蓝色 wiki 链接（显示名, 目标页）。
+    """``wiki_howto_links_{0..3}.json``：入手方法正文里的蓝色 wiki 链接（显示名, 目标页）。
 
     2026-12-11 用户甩 Volt 官网截图：正文「在**武形秘仪**达到台风等级后」是蓝链，
     点进去是 Conclave 页。旧抓取脚本把 `[[Conclave|武形秘仪]]` 压成「武形秘仪」，
     目标丢了 ⇒ 卡片只能挂一个「官网」搜索按钮，复刻不了官网的蓝链跳转。
-    单独存一份，保持 ``wiki_howto.json`` 的「名字→字符串」契约不动。
+    单独存，保持 ``wiki_howto.json`` 的「名字→字符串」契约不动；分片防 200KB 闸。
     """
-    p = Path(__file__).resolve().parent / "wiki_howto_links.json"
-    try:
-        return json.loads(p.read_text(encoding="utf-8")) or {}
-    except Exception:  # noqa: BLE001 — 缺文件只丢按钮，绝不能挂掉整张卡
-        return {}
+    base = Path(__file__).resolve().parent
+    out: dict[str, list[list[str]]] = {}
+    for i in range(LINKS_SHARDS):
+        p = base / ("wiki_howto_links_%d.json" % i)
+        try:
+            out.update(json.loads(p.read_text(encoding="utf-8")) or {})
+        except Exception:  # noqa: BLE001 — 缺分片只丢部分按钮，绝不能挂掉整张卡
+            continue
+    return out
 
 
 def _item_empty_note(entry: dict | None, name: str = "") -> str:
@@ -1444,6 +1459,58 @@ def wiki_page_url(target: str) -> str:
     return (_WIKI_BASE + "/wiki/" + quote(t, safe="_")) if t else ""
 
 
+@lru_cache(maxsize=1)
+def _exact_item_names() -> frozenset[str]:
+    """能出卡的**精确**物品名集合（中英都收），用于正文蓝链判定。
+
+    🚨 绝不能拿 ``_build_raw(nm)`` 代替精确匹配：MOD 前缀兜底会把
+    ``Melee`` 判成「近战指引」、`Sentient` 判成「Sentient 猛攻」、
+    ``Archwing`` 判成「曲翼枪械行家」，按钮点了出的是毫不相干的卡，比不给按钮更糟。
+    """
+    out: set[str] = set()
+    for f in ("Warframes.json", "Primary.json", "Secondary.json", "Melee.json",
+              "Arch-Gun.json", "SentinelWeapons.json", "ExtraWeapons.json",
+              "Arcanes.json"):
+        try:
+            rows = _read_json(f)
+        except (OSError, ValueError):
+            continue
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            nm = str(r.get("name") or "").strip()
+            if nm:
+                out.add(_wkey(nm))
+    for r in _warframes():
+        nm = str((r or {}).get("name") or "").strip()
+        if nm:
+            out.add(_wkey(nm))
+    for r in _arcanes():
+        nm = str((r or {}).get("name") or "").strip()
+        if nm:
+            out.add(_wkey(nm))
+    for r in _relics():
+        nm = str((r or {}).get("name") or "").strip()
+        if nm:
+            out.add(_wkey(nm))
+    for nm in _drop_index():
+        if nm:
+            out.add(_wkey(nm))
+    out.update(_wkey(k) for k in _weapons())
+    out.update(_wkey(k) for k in _zh_en())
+    return frozenset(out)
+
+
+def _exact_card_name(name: str) -> str:
+    """精确匹配到真能出卡的物品名；匹配不上返回空串（宁可跳网页也不出错卡）。"""
+    nm = str(name or "").strip()
+    if len(nm) < 2:
+        return ""
+    if _wkey(nm) not in _exact_item_names():
+        return ""
+    return nm if _build_raw(nm) else ""
+
+
 def build(word: str) -> dict | None:
     """通用物品解析（对外入口）：在 :func:`_build_raw` 结果上补「来源跳转按钮」。"""
     data = _build_raw(word)
@@ -1459,10 +1526,15 @@ def build(word: str) -> dict | None:
     jumps = _item_jump_links(payload.get("blocks") or [], _kind, _title)
     if jumps:
         data["item_links"] = jumps
-    # 入手方法正文里的蓝色 wiki 链 → 直达对应条目页（不是搜索页）。
-    # 2026-12-11 Volt 截图：`[[Conclave|武形秘仪]]` 必须出「武形秘仪」跳转按钮。
+    # 入手方法正文里的蓝色 wiki 链（2026-12-11 Volt 截图那条 `[[Conclave|武形秘仪]]`）：
+    #   * 目标若**精确**匹配到真物品 → `wk 目标` 回调按钮，点了直接出那件物品的卡片
+    #     （用户：「跳转的结果最好生成卡片展示出来」）
+    #   * 其余（道场/实验室/Conclave 这类非物品）→ 直达 wiki 条目页的 link 按钮
+    # 🚨 判定必须用 _exact_card_name（精确名单），不能用 _build_raw 的 MOD 前缀兜底。
+    hw_cards: list[tuple[str, str]] = []
     hw_links: list[tuple[str, str]] = []
     seen_url: set[str] = set()
+    seen_card: set[str] = set()
     link_map = _wiki_howto_links()
     for key in (str(word or "").strip(), _title,
                 str(payload.get("name") or ""), str(payload.get("en") or "")):
@@ -1470,11 +1542,20 @@ def build(word: str) -> dict | None:
             if not isinstance(pair, (list, tuple)) or len(pair) < 2:
                 continue
             label = str(pair[0] or "").strip()
-            url = wiki_page_url(str(pair[1] or ""))
-            if not label or not url or url in seen_url:
+            target = str(pair[1] or "")
+            if not label:
                 continue
-            seen_url.add(url)
-            hw_links.append((label[:10], url))
+            hit = _exact_card_name(target) or _exact_card_name(label)
+            if hit and hit not in seen_card:
+                seen_card.add(hit)
+                hw_cards.append((label[:10], "wk " + hit))
+                continue
+            url = wiki_page_url(target)
+            if url and url not in seen_url:
+                seen_url.add(url)
+                hw_links.append((label[:10], url))
+    if hw_cards:
+        data["howto_cards"] = hw_cards[:4]
     if hw_links:
         data["howto_links"] = hw_links[:4]
     # 官网搜索跳转（每张卡一个，link 型按钮）

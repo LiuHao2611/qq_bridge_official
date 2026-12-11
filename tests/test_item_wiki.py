@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import sys
 import types
@@ -739,6 +740,64 @@ def test_21_howto_wiki_links():
         check("反例：链接库清空则无按钮", not (iw.build("Volt") or {}).get("howto_links"), "")
     finally:
         iw._wiki_howto_links = old
+
+
+def test_22_howto_cards_and_blue_links():
+    """蓝链目标能出卡就生成卡片按钮；link 按钮蓝色（2026-12-11 用户三条要求）。"""
+    # 🚨 精确匹配：绝不能让 MOD 前缀兜底把类目词当成物品
+    for bad in ("Melee", "Sentient", "Archwing", "Conclave"):
+        check("类目词不误判成卡:%s" % bad, not iw._exact_card_name(bad),
+              iw._exact_card_name(bad))
+    for good in ("Lex", "雷克斯", "Axi A1"):
+        check("真物品精确识别:%s" % good, bool(iw._exact_card_name(good)), "")
+
+    d = iw.build("Aklex") or {}
+    cards = d.get("howto_cards") or []
+    cmds = [c for _, c in cards]
+    check("正文蓝链能出卡时给 wk 按钮", any(c.startswith("wk ") for c in cmds), str(cards))
+    # 出成卡的链接不该再重复挂成网页按钮
+    links = [u for _lb, u in (d.get("howto_links") or [])]
+    check("能出卡的不再挂网页按钮", all("Lex" not in u for u in links), str(links))
+    # 全库扫一遍：不许出现「近战指引 / Sentient 猛攻 / 曲翼枪械行家」这类错卡
+    wrong = []
+    for name in ("Ack & Brunt", "Basmu", "Corvas", "Volt", "Aklex"):
+        dd = iw.build(name) or {}
+        wrong += [c for _, c in (dd.get("howto_cards") or [])
+                  if any(x in c for x in ("近战指引", "Sentient 猛攻", "曲翼枪械行家"))]
+    check("无 MOD 前缀误跳", not wrong, str(wrong))
+
+    # link 按钮蓝色（RenderData.style=1），callback 仍灰
+    from src.plugins.qq_bridge.channel import qq_keyboard as kb
+    btns = kb.buttons_for(
+        "__src_links__|cmd:科研=科研;wk:雷克斯=wk 雷克斯;"
+        "link:武形秘仪=https://warframe.huijiwiki.com/wiki/Conclave")
+    check("按钮解析出三类", [b.kind for b in btns] == ["callback", "callback", "link"],
+          str([b.kind for b in btns]))
+    check("link 按钮为蓝色 primary", all(b.primary for b in btns if b.kind == "link"),
+          str([(b.label, b.primary, b.kind) for b in btns]))
+    check("callback 按钮不蓝", all(not b.primary for b in btns if b.kind != "link"),
+          str([(b.label, b.primary, b.kind) for b in btns]))
+
+
+def test_23_howto_links_full_coverage_and_shards():
+    """全分类蓝链已入库且分片不撞 200KB 闸（2026-12-11 用户「别遗漏」）。"""
+    lm = iw._wiki_howto_links()
+    check("全分类蓝链覆盖 ≥1900 件", len(lm) >= 1900, str(len(lm)))
+    check("蓝链总数 ≥6000", sum(len(v) for v in lm.values()) >= 6000,
+          str(sum(len(v) for v in lm.values())))
+    # 四个分类都要有真实样例（不只 169 件掉落表为空的武器/战甲）
+    for name in ("Arcane Acceleration", "Orokin Cell", "Forma", "Volt", "Aklex"):
+        check("蓝链覆盖:%s" % name, bool(lm.get(name)), str((lm.get(name) or [])[:2]))
+    base = Path(__file__).resolve().parents[1] / "src" / "plugins" / "qq_bridge" / "game_tools"
+    sizes = []
+    for i in range(iw.LINKS_SHARDS):
+        p = base / ("wiki_howto_links_%d.json" % i)
+        check("分片存在:%d" % i, p.exists(), str(p))
+        if p.exists():
+            sizes.append(p.stat().st_size)
+    check("每片都低于 200KB 闸", bool(sizes) and max(sizes) < 204800, str(sizes))
+    check("分片合计覆盖全部", sum(len(json.loads((base / ("wiki_howto_links_%d.json" % i))
+          .read_text(encoding="utf-8"))) for i in range(iw.LINKS_SHARDS)) >= 1900, "")
 
 
 def _run_all() -> int:
