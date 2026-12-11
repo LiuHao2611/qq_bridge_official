@@ -301,6 +301,9 @@ ZERO_ARG_OK = {
     "紫卡融合", "riven融合",
     "紫卡全面", "紫卡全面分析", "全面分析",
     "紫卡排行", "紫卡热度", "紫卡热度榜", "紫卡热度排行", "riven排行",
+    # 2026-12-11：裸发「词条范围」静默 return（同「信条」旧坑）——词表有、
+    # 零参数白名单没有。裸口令必须给用法提示；带武器名仍走 range_data 出真卡。
+    "紫卡词条范围", "词条范围", "riven词条范围",
 }
 NATURAL_ARG_MAX = 30
 
@@ -2850,8 +2853,12 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
         if _sh in _stat_range_words:
             cmd, _sr_arg = "紫卡词条范围", _st
     if cmd in _stat_range_words:
-        await _send_riven_stat_range(bot, event, _sr_arg)
-        return
+        # 裸口令（无武器名）放行到 dispatch 的文字用法提示，不渲染 error 卡：
+        # range_data("") 只会返回 status=error，先前的写法会让裸发也走 render。
+        # 2026-12-11：同时修「词条范围」不在零参数白名单导致的静默 return。
+        if _sr_arg.strip():
+            await _send_riven_stat_range(bot, event, _sr_arg)
+            return
     if not reply:
         _flog.info(_jlog("gt_dispatch_empty", cmd=cmd))
         return
