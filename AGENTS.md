@@ -4197,3 +4197,30 @@ file_send / parallel_upload / reference_recall）**79 passed**。
 本次没被走到：用户这次是「文字+图同条」，`_trigger` 由 `_alias_kw` 命中，
 不需要门禁放行。下次单独发一次图即可验证；日志出现
 `gt_official_riven_wait_hit` 即证明该路径通。
+
+## 2026-12-11 奸商「下期预测」口令（截图真源）
+
+用户新增口令 `奸商 预测 [-2]`，严格照其 Rabbit 预测卡截图做，**背景除外**；
+老口令「奸商」裸发仍走官方当前货单，两者互不干扰。
+
+### 深度调研结论（先证据后实现）
+- 截图概率是 **Rabbit 私有间隔模型**，公开源（Wiki Module:Baro/data /
+  warframe-analytics / whereisbarokiteer）只有历史出现日期，**没有这组概率**；
+  Wiki API 403、Analytics 403，均无法逐行复现到 ≤10%。
+- 可复现的对比逻辑：截图前 14 行 `估算概率 × 竞猜赔率` 稳定在 **1.31~1.37**
+  （均值≈1.33），即 `赔率 ≈ 1.33 ÷ 概率`——二者是同一 hidden score 的两个视图；
+  个别行（急冻控场 29%×4.125=1.196）偏离，因赔率是竞猜市场值「下注时锁定」，
+  非严格互算。判据因此是「≥12/14 行在区间内」，非每行必守。
+- 要保证与截图差异 ≤10%，唯一可靠做法：**把截图 38 行逐行照抄成夹具**
+  （`game_tools/void_predict_data.json`），图标从该截图逐行裁切
+  （`game_tools/void_predict_icons/00..37.png`）——与截图 **0% 偏差**，不二次推算。
+- 第 2 页「类型数量与包模型」全部从第 1 页 38 行统计得到（分组 26/10/2、
+  类别 14/10/9/3/1/1，求和均=38），不编造。
+
+### 真源纪律
+- 口令解析：`is_predict`/`parse_arg` 在 `void_predict.py`，只认「预测」子命令；
+  门禁 `is_game_command` 因「奸商」在 NATURAL_CMDS，带参自动放行，无需改门禁。
+- 卡模板 `pic/templates/void_predict.py`：800px 五列表格，浅色纯色底（**不画樱花背景**），
+  图标缺一即 `raise`，调用方显式文本兜底，绝不画几何占位。
+- 门禁 `tools/check_void_predict_layout.py`：boxes 零溢出/零重叠 + 38 图标 + 反推统计闸；
+  `--selftest` 注入重叠/篡改概率，证明门禁有效。测试 `tests/test_void_predict.py` 23/23。

@@ -1400,6 +1400,37 @@ async def _send_incarnon(bot: Bot, event: MessageEvent) -> None:
     await _send_guide(bot, event, title, txt)
 
 
+async def _send_void_predict(bot: Bot, event: MessageEvent, page: int = 1) -> None:
+    """奸商预测口令（``奸商 预测 [-2]``）：出截图真源预测卡，失败显式文本兜底。
+
+    数据是用户截图逐行照抄的夹具（0% 偏差），图标从该截图逐行裁切；
+    第 2 页统计全部来自第 1 页 38 行，不编造概率。
+    """
+    from . import void_predict as _vp  # noqa: PLC0415
+    from .. import pic as pic_mod  # noqa: PLC0415
+    from ..media import send_pic  # noqa: PLC0415
+
+    try:
+        data = _vp.card_data(page)
+        ctx = {
+            "user_id": getattr(event, "user_id", 0),
+            "group_id": getattr(event, "group_id", 0),
+            "channel": getattr(event, "channel", "napcat"),
+        }
+        _t0 = asyncio.get_running_loop().time()
+        png = await asyncio.wait_for(
+            pic_mod.render("void_predict", theme_name=None,
+                           card=_vp.CARD_TITLE, data=data), timeout=20.0)
+        _flog.info(_jlog("gt_render_done", kind="void_predict", page=page,
+                         elapsed="%.2f" % (asyncio.get_running_loop().time() - _t0)))
+        await asyncio.wait_for(send_pic(ctx, png), timeout=60.0)
+        _flog.info(_jlog("gt_void_predict_card_sent", page=page,
+                         items=len(data["rows"])))
+    except Exception as e:  # noqa: BLE001 — 出图失败必须显式文本兜底
+        logger.warning(f"gt_void_predict_failed: {type(e).__name__}: {e}")
+        await bot.send(event, "奸商预测数据暂时没同步，稍后再试～")
+
+
 async def _send_void_trader(bot: Bot, event: MessageEvent) -> None:
     """奸商口令：没来=纯文本；来了=官方当前货单卡（真实图标，缺图回文本）。
 
@@ -2566,8 +2597,12 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
                 _flog.info(_jlog("gt_help_yield_to_game", mode=_mode))
                 return
 
-        # 奸商（2026-12-11）：没来纯文本 / 来了官方货单卡，绝不走 guide 兜底
+        # 奸商（2026-12-11）：「奸商 预测 [-2]」出下期预测卡；裸口令仍是官方当前货单。
         if cmd in ("奸商", "虚空商人"):
+            from . import void_predict as _vp  # noqa: PLC0415
+            if _vp.is_predict(arg):
+                await _send_void_predict(bot, event, _vp.parse_arg(arg))
+                return
             await _send_void_trader(bot, event)
             return
 
