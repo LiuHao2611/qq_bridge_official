@@ -472,7 +472,14 @@ def _warframe(word: str) -> dict | None:
         return None
     entry = _wf_hit(key)
     if not entry and len(key) > 1 and key.endswith("p"):
-        entry = _wf_hit(key[:-1] + "prime")   # 玩家简写：Wukongp → Wukong Prime
+        stem = key[:-1]
+        entry = _wf_hit(stem + "prime")       # 玩家简写：Wukongp → Wukong Prime
+        if not entry:
+            # 外号 + p：`牢大p` 里的「牢大」是社区外号，拼成「牢大prime」永远查不到，
+            # 必须先翻成官方名再加 Prime（Atlas → Atlas Prime）。2026-12-11 用户反馈。
+            al = _alias(stem)
+            if al:
+                entry = (_wf_hit(_wkey(al + "prime")) or _wf_hit(_wkey(al)))
     if not entry:
         # 社区外号（猴子 / 轮椅 / 土甲 …）翻成官方原名再查一次
         alt = _alias(word)
@@ -546,16 +553,20 @@ def _arcane(word: str) -> dict | None:
     zh_map = _arcane_zh().get("map") or {}
     zh2en = _arcane_zh().get("zh2en") or {}
     en = ""
-    # 英文原名 / 中文全名（赋能·加速）都认；不给裸「加速」这种歧义写法兜底
-    if raw.startswith("赋能"):
-        for k, v in zh_map.items():
-            if mw._norm(v).replace("·", "") == raw:
-                en = str(k)
-                break
-        if not en:
-            hit = zh2en.get(w) or zh2en.get(str(word or "").strip())
-            if isinstance(hit, list) and hit:
-                en = str(hit[0])
+    # 中文全名匹配：**任何前缀都认**，不只有「赋能」。
+    # 中文赋能名按类别分前缀：赋能·加速 / 近战·刃影 / 主要·无情 / 次要·死首 /
+    # 魔导·XXX / 神威·XXX / 正直·XXX / 瀑流·XXX / 蜕化·XXX / 双枪·滑射 …
+    # 旧代码只认 startswith("赋能")，于是 `近战刃影`（官方名「近战·刃影」）永远查不到
+    # （2026-12-11 用户反馈）。全名去点比较不会误伤裸词：zh_map 的值都是「前缀·名」，
+    # 裸「加速」去点是「加速」，不等于「赋能加速」，所以歧义写法仍不被兜底。
+    for k, v in zh_map.items():
+        if mw._norm(v).replace("·", "") == raw:
+            en = str(k)
+            break
+    if not en and raw.startswith("赋能"):
+        hit = zh2en.get(w) or zh2en.get(str(word or "").strip())
+        if isinstance(hit, list) and hit:
+            en = str(hit[0])
     if not en:
         hit = next((a for a in _arcanes()
                     if mw._norm(str(a.get("name") or "")) == raw), None)
@@ -632,11 +643,18 @@ def _weapon_hit(word: str) -> tuple[str, dict] | None:
     hit = _weapons().get(key)
     if hit:
         return hit
-    # 玩家简写「结尾 P = Prime」（野马p / 席芭莉丝p），与 MOD 那边同一套习惯
+    # 玩家简写「结尾 P = Prime」（野马p / 席芭莉丝p），与 MOD 那边同一套习惯。
+    # 外号+p（如 `托里德p`）要先把外号翻成官方名再加 Prime，否则「外号prime」永远查不到。
     if len(key) > 1 and key.endswith("p"):
         hit = _weapons().get(key[:-1] + "prime")
         if hit:
             return hit
+        al = _alias(key[:-1])
+        if al:
+            hit = (_weapons().get(_wkey(al + "prime"))
+                   or _weapons().get(_wkey(al)))
+            if hit:
+                return hit
     # 社区外号（托里德 / 月神 / 绝路 …）翻成官方原名再查一次
     alt = _alias(word)
     if alt:

@@ -396,14 +396,22 @@ def test_13_arcane_source_and_icon():
     # 来源：Temporal Archimedea 三条奖励档 = 深层科研（conquest_zh.json 官方表）
     tab = _table(d, "获取（官方掉落表）")
     rows = tab["rows"] if tab else []
-    check("赋能来源是深层科研",
-          any("深层科研" in r[1] for r in rows), str(rows[:3]))
+    check("赋能来源是时光科研（Temporal，非 Deep）",
+          any("时光科研" in r[1] for r in rows), str(rows[:3]))
     check("赋能来源无纯英文奖励档",
           not any("Arcane Rewards" in r[1] or "Silver Rewards" in r[1]
                   for r in rows), str(rows[:3]))
-    check("act_zh 三条奖励档",
-          mw.act_zh("Temporal Archimedea Arcane Rewards") == "深层科研·赋能奖励"
-          and mw.act_zh("Temporal Archimedea Gold Rewards") == "深层科研·黄金奖励")
+    # 🚨 Temporal≠Deep：灰机 wiki 辐照赋能页写的是「时光科研」奖励，深层科研是 Deep。
+    check("act_zh Temporal=时光科研",
+          mw.act_zh("Temporal Archimedea Arcane Rewards") == "时光科研·赋能奖励"
+          and mw.act_zh("Temporal Archimedea Gold Rewards") == "时光科研·黄金奖励")
+    check("act_zh Deep=深层科研",
+          mw.act_zh("Deep Archimedea Arcane") == "深层科研·赋能"
+          and mw.act_zh("Deep Archimedea Gold Rewards") == "深层科研·黄金奖励")
+    check("act_zh Netracell=英择谛衰教室宝匣",
+          mw.act_zh("Entrati Netracell Coffer (Level 0 - 100)")
+          == "英择谛衰教室宝匣（等级 0-100）",
+          mw.act_zh("Entrati Netracell Coffer (Level 0 - 100)"))
     # 图标：**DE 的 ArcaneProjectionXX 是各赋能真实的官方图标**（2026-12-11 与灰机
     # wiki 逐像素比对：加速/辐照 mask 一致率 100%），不是通用占位图 —— 早期
     # 「占位图」判断是错的，绝不能再加「跳过赋能图标」的拦截（否则赋能卡全无图）。
@@ -470,6 +478,35 @@ def test_13_arcane_source_and_icon():
                     encoding="utf-8").read()
         check("build 用 _icon_size 取尺寸（不各自算）",
               tsrc.count("_icon_size(") >= 3)
+
+
+def test_14_alias_p_suffix_and_arcane_prefix():
+    """外号+p、不带「赋能」二字的中文赋能名（2026-12-11 用户反馈两例查不到）。"""
+    # `牢大p`：外号「牢大」=Atlas，旧代码拼「牢大prime」永远查不到，必须先翻外号再加 Prime
+    d = iw.build("牢大p")
+    check("外号+p 能识别", bool(d), str(d and d.get("title")))
+    check("外号+p 归一到 Prime",
+          (d or {}).get("title") == "Atlas Prime", str(d and d.get("title")))
+    check("外号本体仍可查", (iw.build("牢大") or {}).get("title") == "Atlas")
+    # 武器同款：野马p / Wukongp 既有行为不能被破坏
+    check("野马p=野马 Prime", (iw.build("野马p") or {}).get("title") == "野马 Prime")
+    check("Wukongp=Wukong Prime",
+          (iw.build("Wukongp") or {}).get("title") == "Wukong Prime")
+
+    # `近战刃影`：官方中文名「近战·刃影」，旧代码只认 startswith("赋能") → 永远查不到
+    m = iw.build("近战刃影")
+    check("近战刃影 能识别", bool(m), str(m and m.get("title")))
+    check("近战刃影 归一到官方名",
+          (m or {}).get("title") == "近战·刃影", str(m and m.get("title")))
+    check("近战刃影 是赋能", (m or {}).get("kind") == "赋能")
+    # 其他前缀类中文赋能名必须同样能查（主要/次要/魔导/神威）
+    for w, want in (("主要无情", "主要·无情"), ("魔导封锁", "魔导·封锁")):
+        got = (iw.build(w) or {}).get("title")
+        check("中文赋能名可查:%s" % w, got == want, str(got))
+    # 裸词歧义仍不被赋能兜底（「加速」应仍走 MOD，而不是赋能·加速）
+    bare = iw.build("加速")
+    check("裸「加速」仍走 MOD（未被赋能误吞）",
+          (bare or {}).get("kind") == "MOD", str((bare or {}).get("kind")))
 
 
 def _run_all() -> int:

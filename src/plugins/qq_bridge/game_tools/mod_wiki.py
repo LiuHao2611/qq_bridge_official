@@ -127,13 +127,25 @@ _ACT_ZH = (
     ("Sorties", "仲裁"),
     ("Operational Supply", "行动补给"),
     ("Corrupted Vor", "腐化沃夫"),
-    # Temporal Archimedea = 深层科研（本仓库 conquest_zh.json 来自官方语言表：
-    # /Lotus/Language/Conquest/Conquest_EOMRewardLabel=深层科研奖励），
-    # 三条奖励档按其确认译名翻（2026-12-11 赋能辐照卡来源全英文）。
-    ("Temporal Archimedea Arcane Rewards", "深层科研·赋能奖励"),
-    ("Temporal Archimedea Silver Rewards", "深层科研·白银奖励"),
-    ("Temporal Archimedea Gold Rewards", "深层科研·黄金奖励"),
-    ("Temporal Archimedea", "深层科研"),
+    # 🚨 Temporal ≠ Deep：灰机 wiki「辐照赋能」页把 Temporal Archimedea 的三档奖励写作
+    # 「时光科研奥秘/黄金/白银奖励」，而「深层科研」是 Deep Archimedea（多阶段任务，
+    # 英择谛实验室）。上一版把 Temporal 误翻成「深层科研」，2026-12-11 修正。
+    ("Temporal Archimedea Arcane Rewards", "时光科研·赋能奖励"),
+    ("Temporal Archimedea Silver Rewards", "时光科研·白银奖励"),
+    ("Temporal Archimedea Gold Rewards", "时光科研·黄金奖励"),
+    ("Temporal Archimedea", "时光科研"),
+    ("Deep Archimedea Arcane Rewards", "深层科研·赋能奖励"),
+    ("Deep Archimedea Arcane", "深层科研·赋能"),
+    ("Deep Archimedea Silver Rewards", "深层科研·白银奖励"),
+    ("Deep Archimedea Gold Rewards", "深层科研·黄金奖励"),
+    ("Deep Archimedea", "深层科研"),
+    # Netracell = 衰教室（灰机 wiki 页面标题「衰教室」，位于英择谛实验室）；
+    # Coffer = 宝匣。`Entrati Netracell Coffer (Level 0 - 100)` 是赋能来源之一。
+    ("Entrati Netracell Coffer", "英择谛衰教室宝匣"),
+    ("Entrati Netracell", "英择谛衰教室"),
+    ("Netracell Coffer", "衰教室宝匣"),
+    ("Netracell", "衰教室"),
+    ("Entrati", "英择谛"),
 )
 
 
@@ -152,8 +164,12 @@ def act_zh(name: str) -> str:
     for en, zh in _ACT_ZH:
         if en in s:
             s = s.replace(en, zh)
-    # 逗号后空格、残留英文单词不强行翻；只在整串已是纯中文时清理多余空格
-    return s
+    # 等级括号：`(Level 0 - 100)` → `（等级 0-100）`（衰教室宝匣等来源带这个尾缀）
+    s = re.sub(r"\(\s*Level\s*(\d+)\s*-\s*(\d+)\s*\)",
+               r"（等级 \1-\2）", s, flags=re.I)
+    # 全角括号前不留半角空格（替换后形如「英择谛衰教室宝匣 （等级 0-100）」）
+    s = re.sub(r"\s+(?=（)", "", s)
+    return s.strip()
 
 #: 官方 dict.zh.json 的 key 前缀——zh_text() 按这些拼 key 逐个查，只认含中文的值。
 _ZH_KEY_PREFIXES = (
