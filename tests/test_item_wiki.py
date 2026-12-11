@@ -113,7 +113,7 @@ def test_03_warframe():
     # 蓝图信用币 / 中性「商店·道场·入侵或活动」），**不许再出现裸的「无记录」**
     # ——那会让玩家以为这物品拿不到（用户「电男没有掉落来源？？别误导玩家」）。
     check("部件来源可核实（遗物/掉落/wiki/官网）",
-          any(k in body for k in ("遗物", "掉落", "实验室", "详见官网")),
+          any(k in body for k in ("遗物", "掉落", "实验室", "道场", "—")),
           body[:80])
     check("建造材料没混进部件表", "Orokin Cell" not in
           " ".join(r[0] for r in (comp or {}).get("rows") or []))
@@ -205,7 +205,7 @@ def test_07c_special():
     """特殊物品：材料 / 消耗品 / 现金匣，来源必须是官方掉落表里真有的条目。"""
     d = iw.build("Orokin Cell")
     check("Orokin Cell → 特殊物品", d and d["kind"] == "特殊物品")
-    src = _table(d, "来源（官方掉落表）")
+    src = _table(d, "来源")
     check("有来源表", bool((src or {}).get("rows")))
     idx = iw._drop_index()
     official = idx.get("Orokin Cell") or []
@@ -654,8 +654,8 @@ def test_19_no_misleading_no_source():
           "Tenno 实验室" in body or "道场" in body, body[:80])
     check("电男不再出现编造的商店白金价",
           "75 白金" not in body, body[:80])
-    check("电男不再出现裸「官方掉落表无记录」",
-          "官方掉落表无记录" not in body, body[:70])
+    check("电男不再出现「掉落表无记录」类废话",
+          "掉落表无记录" not in body and "无记录" not in body, body[:70])
     # 该批次的全库扫描：任何卡的获取表都不得出现裸「官方掉落表无记录」
     real_bad = []
     for w in ("电男", "Banshee", "Grendel", "Twin Vipers Wraith", "托里德", "Axi A1"):
@@ -663,15 +663,16 @@ def test_19_no_misleading_no_source():
         p = (dd or {}).get("mod") or dd or {}
         for b in (p.get("blocks") or []):
             txt = " ".join(" ".join(str(c) for c in r) for r in (b.get("rows") or []))
-            if "官方掉落表无记录" in txt:
+            if "无记录" in txt:
                 real_bad.append(w)
-    check("样本卡无误导表述", not real_bad, str(real_bad))
+    check("样本卡无废话表述", not real_bad, str(real_bad))
     # 空表文案也要中性（不能让人以为物品不存在）
     a = iw.build("Ekwana Ii Ruhang")
     empties = [str(b.get("empty") or "") for b in ((a or {}).get("mod") or a or {})
                .get("blocks") or [] if "部件获取" in str(b.get("title") or "")]
-    check("空表文案指向官网或说明整件获取",
-          any(("官网" in e) or ("整件获取" in e) for e in empties), str(empties))
+    # 2026-12-11 20:54 用户「不要有掉落表无记录这种词汇，纯废话」→ 查不到就留「—」
+    check("空表不再写废话（留短横线）",
+          all(("掉落表" not in e) and ("官网" not in e) for e in empties), str(empties))
     # 部件名不许漏英文（Barrels 曾因词表缺复数漏出）
     tw = iw.build("Twin Vipers Wraith")
     part_names = []

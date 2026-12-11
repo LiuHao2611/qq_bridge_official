@@ -23,7 +23,8 @@ MOD 走 :mod:`mod_wiki`（版式对齐用户截图）；这里负责其余三类
   掉落表没有时**不能只说「无记录」**——那会让玩家以为这物品拿不到（2026-12-11
   用户「电男没有掉落来源？？？别误导玩家」）。按官方字段给可核实的获取途径：
   ``marketCost``（白金）/ ``bpCost``（蓝图信用币）→ 商店购买；两者都没有则
-  中性写法「掉落表无记录（商店 / 道场研究 / 任务或活动获取）」，不编具体任务名。
+  直接写 wiki 原文；查不到就留「—」，**绝不写「掉落表无记录」这类废话**
+  （2026-12-11 用户：不要有掉落表无记录这种词汇，纯废话）。
 * 查不到返回 ``None``，调用方回文本，绝不拿别的物品卡冒充。
 """
 from __future__ import annotations
@@ -518,8 +519,10 @@ def _item_empty_note(entry: dict | None, name: str = "") -> str:
     """
     hw = str(_wiki_howto().get(str(name or "").strip(), "") or "").strip()
     if hw:
-        return "整件获取 · " + hw
-    return "无部件数据 · 整件获取方式详见官网"
+        if len(hw) > 58:
+            hw = hw[:58].rstrip("，。；、 ") + "…"
+        return hw
+    return "—"
 
 
 def _non_drop_source(entry: dict | None, name: str = "") -> str:
@@ -537,8 +540,10 @@ def _non_drop_source(entry: dict | None, name: str = "") -> str:
         # 表格列宽有限：超长原文截断（完整内容点官网按钮看，别把卡片撑爆）
         if len(hw) > 58:
             hw = hw[:58].rstrip("，。；、 ") + "…"
-        return "掉落表无记录 · " + hw
-    return "掉落表无记录 · 详见官网"
+        return hw
+    # 查不到就留短横线。绝不写「掉落表无记录 / 详见官网」这类废话
+    # （2026-12-11 用户：不要有掉落表无记录这种词汇，纯废话）。
+    return "—"
 
 
 def _component_rows(comps, weapon_zh: str = "", entry: dict | None = None,
@@ -919,7 +924,7 @@ def _arcane(word: str) -> dict | None:
         "cols": [("类型", 52), ("来源", 0), ("轮次", 52), ("几率", 78)],
         "rows": [[s["type"], s["label"], s["rot"] or "—", _pct(s["chance"] / 100.0)]
                  for s in srcs],
-        "empty": "掉落表无记录（活动 / 商店 / 交易获取）",
+        "empty": "—",
     })
     return {
         "card": CARD_TITLE, "kind": "赋能",
@@ -1191,7 +1196,7 @@ def _relic(word: str) -> dict | None:
          "cols": [("稀有度", 64), ("物品", 0), ("几率", 78)],
          "rows": rows, "wrap": 1, "empty": "官方数据里没有这件遗物的奖励记录"},
         _source_table("掉落地点（官方掉落表）", srcs,
-                      "官方掉落表里没有这件遗物的掉落地点（多为入库遗物，暂时掉不到）"),
+                      "已入库 · 暂不掉落"),
     ]
     return {
         "card": CARD_TITLE, "kind": "遗物",
@@ -1245,7 +1250,7 @@ def _special(word: str) -> dict | None:
         ("敌人掉落", str(len(enemies))),
     ]
     blocks = [
-        _source_table("来源（官方掉落表）", srcs, "官方掉落表里没有这件物品的来源记录"),
+        _source_table("来源", srcs, "—"),
     ]
     if enemies:
         blocks.append({

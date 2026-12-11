@@ -213,7 +213,8 @@ def check_data(iw, d: dict) -> list[str]:
     elif kind == "特殊物品":
         if not str(d.get("title") or "").strip():
             errs.append("特殊物品没有名字")
-        src = tables.get("来源（官方掉落表）")
+        # 2026-12-11 20:54 用户「不要掉落表无记录这种废话」→ 表标题简化为「来源」
+        src = tables.get("来源") or tables.get("来源（官方掉落表）")
         if not src:
             errs.append("特殊物品缺来源表")
         for r in (src or {}).get("rows") or []:

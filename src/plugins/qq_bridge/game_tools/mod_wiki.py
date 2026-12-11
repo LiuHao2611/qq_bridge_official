@@ -643,7 +643,7 @@ def build(word: str, prefix: bool = True) -> dict | None:
     en_name = str((main or {}).get("name") or key)
     missions = _mission_rows(en_name, main)
     enemies = _enemy_rows(en_name)
-    empty_note = "官方掉落表里没有这张卡的记录"
+    empty_note = "—"
     if not missions and not enemies and (main or {}).get("tradable"):
         empty_note += "，可通过玩家交易获得"
     data = {
