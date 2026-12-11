@@ -90,6 +90,9 @@ ALLOWED_BINARY_DIRS = (
     # 这些战甲不在 DE 导出快照里，立绘只能从 wiki 页面缓存；缺图时战甲卡没有
     # 右上角立绘，与电男卡不一致。只放行 wiki_icons 一个目录，不泛开 .png。
     "src/plugins/qq_bridge/game_tools/wiki_icons/",
+    # 2026-12-12 遗物卡兜底图：单张遗物图标下载超时会让卡面无图；古/前/中/后
+    # 四张纪元通用图随源码走，保证任何遗物至少有一张官方底图。只放行这一个目录。
+    "src/plugins/qq_bridge/game_tools/relic_icons/",
 )
 
 

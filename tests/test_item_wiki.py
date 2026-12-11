@@ -638,6 +638,11 @@ def test_18_item_jump_and_wiki_link():
             for _, c in ((iw.build(w) or {}).get("item_links") or [])
             if not iw.build(c[3:])]
     check("互跳目标全部可解析（无死按钮）", not dead, str(dead))
+    # 遗物卡兜底图：单张遗物图下载失败也必须能落到纪元通用图
+    relic = iw.build("中纪 B2") or {}
+    fb = str((relic.get("icon") or {}).get("fallback") or "")
+    check("遗物卡有纪元兜底图", bool(fb) and os.path.isfile(fb)
+          and fb.endswith("RelicNeoD.png"), fb)
     # 官网链接：每张卡都有，且是灰机 wiki 搜索页
     for w in ("Axi A1", "托里德", "赋能辐照", "膛线"):
         u = str((iw.build(w) or {}).get("wiki_url") or "")

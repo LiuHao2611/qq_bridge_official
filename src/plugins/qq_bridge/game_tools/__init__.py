@@ -1453,6 +1453,7 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     # wiki-only 战甲在同步阶段已下载 wiki 立绘并写进 data["icon_file"]；
     # 有就直接用，别再被下面 icon_ref 的空结果覆盖成 None。
     icon_path = str(payload.get("icon_file") or "") or None
+    ref: dict = {}
     try:
         # ⚠️ weapon_icons 在 pic 包里（``pic/weapon_icons.py``），不是 qq_bridge 顶层。
         # 2026-12-11 写成 ``from .. import weapon_icons`` → 每次 ImportError 被下面
@@ -1492,6 +1493,12 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
             icon_path = merged
     except Exception as e:  # noqa: BLE001 — 没图不算错，记一条就走
         logger.info(f"gt_wiki_icon_skip: {type(e).__name__}: {e}")
+    # 单张遗物图下载失败/超时/被禁用 → 纪元通用图；放在 except 之后，
+    # 保证异常路径也能兜住，卡面永远不会因为一次网络抖动变成无图。
+    if not icon_path:
+        fallback = str((ref or {}).get("fallback") or "")
+        if fallback and os.path.isfile(fallback):
+            icon_path = fallback
     payload["icon_file"] = icon_path
     # 来源跳转按钮（2026-12-11）：来源能触发别的卡片就挂跳转按钮，多来源多按钮。
     # 用内部哨兵写进 ctx["keyboard_cmd"]，official.py::send 合并成 keyboard；

@@ -37,6 +37,12 @@ from pathlib import Path
 from . import mod_wiki as mw
 
 _DATA_DIR = Path(__file__).resolve().parents[4] / "data" / "warframe_items"
+#: 遗物单图标下载失败时的纪元通用兜底图（随源码部署，不依赖 data 缓存）
+_RELIC_ICON_DIR = Path(__file__).resolve().parent / "relic_icons"
+_RELIC_GENERIC = {
+    "Lith": "RelicLithD.png", "Meso": "RelicMesoD.png",
+    "Neo": "RelicNeoD.png", "Axi": "RelicAxiD.png",
+}
 CARD_TITLE = "物品图鉴"
 
 KIND_ZH = {"mod": "MOD", "warframe": "战甲", "arcane": "赋能", "weapon": "武器"}
@@ -1234,7 +1240,12 @@ def _relic(word: str) -> dict | None:
         "sub": " · ".join([x for x in (name, "遗物") if x]),
         "badge": "入库" if vaulted else "",
         "stats": stats, "blocks": blocks,
-        "icon": {"image": None, "en": name, "un": str(entry.get("uniqueName") or "") or None},
+        "icon": {
+            "image": None, "en": name,
+            "un": str(entry.get("uniqueName") or "") or None,
+            # 单张遗物图下载失败/超时 → 纪元通用图，保证卡面永远有图
+            "fallback": str(_RELIC_ICON_DIR / _RELIC_GENERIC.get(era, "RelicNeoD.png")),
+        },
     }
 
 
