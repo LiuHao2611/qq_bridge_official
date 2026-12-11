@@ -253,6 +253,8 @@ NATURAL_CMDS = (
     "扎里曼赏金", "坚守者赏金", "圣所赏金", "圣所研究所赏金",
     "六人组赏金", "科维兽赏金",
     "mod", "卡", "卡片", "赋能", "arcane", "配卡", "build", "配置",
+    # ---- MOD 图鉴卡（2026-12-11 用户新口令）：wk 膛线 ----
+    "wk", "WK",
     "仓鼠运势", "黄历", "仓鼠黄历", "黄道吉日", "模拟开卡", "开卡", "金垃圾",
     "wm", "WM", "市场",
     "wf", "WF", "星际战甲", "战甲", "frame", "warframe",
@@ -291,7 +293,7 @@ ZERO_ARG_OK = {
     # 「终幕」连词表都没登记，两者都在 _handle_safe 里被静默 return。
     "信条", "终幕", "coda", "tenet",
     "仓鼠运势", "黄历", "仓鼠黄历", "黄道吉日", "模拟开卡", "开卡", "金垃圾",
-    "仲裁表",
+    "仲裁表", "wk", "WK",
     "任务订阅列表", "订阅列表", "我的订阅", "查看订阅", "订阅任务", "关注任务",
     "蹲任务",
     "执政官猎杀", "执刑官猎杀", "执行官猎杀", "执政官", "执刑官", "执行官",
@@ -1398,6 +1400,44 @@ async def _send_incarnon(bot: Bot, event: MessageEvent) -> None:
     except Exception:  # noqa: BLE001
         txt = "灵化轮换表还没加载，稍后再试～"
     await _send_guide(bot, event, title, txt)
+
+
+async def _send_mod_wiki(bot: Bot, event: MessageEvent, word: str) -> None:
+    """MOD 图鉴（``wk <MOD名>``）：属性表 + 掉落表全离线真数据；出图失败回文本。
+
+    数据全部来自本机快照（官方掉落表 + WFCD MOD 导出 + 仓库中文整理表），
+    查询零外呼，断网也能答；查不到就说查不到，绝不用别的卡冒充。
+    """
+    from . import mod_wiki as _mw  # noqa: PLC0415
+    from .. import pic as pic_mod  # noqa: PLC0415
+    from ..media import send_pic  # noqa: PLC0415
+
+    if not str(word or "").strip():
+        await bot.send(event, "格式：wk <MOD名>，例如 wk 膛线 / wk 聚精会神 / wk serration")
+        return
+    try:
+        data = _mw.build(word)
+    except Exception as e:  # noqa: BLE001 — 数据坏掉也要给话，不许静默
+        logger.warning(f"gt_mod_wiki_build_failed: {type(e).__name__}: {e}")
+        data = None
+    if not data:
+        await bot.send(event, f"没找到 MOD「{word}」；试试中文名（膛线 / 聚精会神）或英文名（serration）")
+        return
+    ctx = {
+        "user_id": getattr(event, "user_id", 0),
+        "group_id": getattr(event, "group_id", 0),
+        "channel": getattr(event, "channel", "napcat"),
+    }
+    try:
+        png = await asyncio.wait_for(
+            pic_mod.render("mod_wiki", theme_name=None, card=_mw.CARD_TITLE,
+                           data=data), timeout=20.0)
+        await asyncio.wait_for(send_pic(ctx, png), timeout=60.0)
+        _flog.info(_jlog("gt_mod_wiki_sent", mod=data["zh"], levels=len(data["levels"]),
+                         missions=len(data["missions"]), enemies=len(data["enemies"])))
+    except Exception as e:  # noqa: BLE001 — 出图失败必须显式文本兜底
+        logger.warning(f"gt_mod_wiki_render_failed: {type(e).__name__}: {e}")
+        await bot.send(event, _mw.text_dump(data))
 
 
 async def _send_void_predict(bot: Bot, event: MessageEvent, page: int = 1) -> None:
@@ -2596,6 +2636,11 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
             if _mode in ("doupo", "xiuxian"):
                 _flog.info(_jlog("gt_help_yield_to_game", mode=_mode))
                 return
+
+        # MOD 图鉴（2026-12-11）：wk <MOD名> 出属性 + 掉落数据卡；裸 wk 回格式提示。
+        if cmd in ("wk", "WK"):
+            await _send_mod_wiki(bot, event, arg)
+            return
 
         # 奸商（2026-12-11）：「奸商 预测 [-2]」出下期预测卡；裸口令仍是官方当前货单。
         if cmd in ("奸商", "虚空商人"):

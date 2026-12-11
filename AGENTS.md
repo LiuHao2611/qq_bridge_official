@@ -4239,3 +4239,41 @@ file_send / parallel_upload / reference_recall）**79 passed**。
 - **第 2 页高度实算**（分组数+类别数），去底部大片留白；第 2 页页脚改
   `使用「奸商 预测」返回第 1 页`，不再说「下一页」。
 - 测试 32/32；门禁 `--selftest` + `--check` 均过。
+
+## 2026-12-11 `wk <MOD名>` 口令（MOD 图鉴卡，截图版式）
+
+用户新口令 `wk 膛线`：发卡回答「几级几效果 / 各等级消耗 / 哪掉 / 哪个怪掉 / 掉多少」。
+
+### 真源（全部本机快照，查询零外呼）
+- `data/warframe_items/Mods.json`（WFCD 导出）：`levelStats` 每级效果、
+  `fusionLimit` 最高等级、`baseDrain` 基础消耗、`polarity`、`rarity`、
+  `tradable/transmutable`、`introduced`。
+- `data/warframe_items/mod_full.json`：仓库已有中文整理表（`zh/type/rarity/max`），
+  **中文名与满级效果只认它**，不自己造句。
+- `data/warframe_items/drop_data/missionRewards.json`：星球→节点→模式→轮次→奖励。
+- `data/warframe_items/drop_data/enemyModTables.json`：敌人掉落表几率 + 物品几率。
+- `data/warframe_items/dict.zh.json`：只用来取**星球**中文名。
+
+### 口径（与截图逐项对齐，实测同源）
+- 属性表：`消耗 = 基础消耗 + 等级`；普通 + 残缺版（`/Beginner/` 变体）两表并排。
+- 任务表：`平均每次 = 几率 ÷ 100`；按「模式+轮次+几率」聚合。截图按 1/2/3 级任务
+  拆分，官方数据没有「级」字段 → 同几率合并一行，数值仍与截图一致
+  （防御 B 1.47% / 生存 B 7.69% / 挖掘 B 6.67% / 间谍 C 8.6% / 拦截 B 7.14% / 回廊 0.67%）。
+- 敌人表：`合计 = 掉落表% × 物品% ÷ 100`、`期望击杀 = 100 ÷ 合计`、
+  `平均每次判定 = 合计 ÷ 100`；实测电击爬行者 3%×5.53%=0.1659%、期望 603，
+  与截图完全一致。
+- **节点名/敌人名保留英文**（DE 语言表里节点名没本地化；919 个敌人只有 18 个有中文键），
+  星球用中文。
+- 截图来自 wiki 正文的「备注 / 互斥MOD / 图库」**无可达真源**（灰机站对本机 403：
+  wiki 页面、api.php、index.php?action=raw 全部 Forbidden；r.jina.ai 超时；
+  api.warframe.market 403；api.warframestat 403）→ 不写、不编。
+- 卡面深色（采自截图配色），**先排完版再建画布**（H = 内容底 + 56），页脚不压字。
+
+### 门禁与测试
+- `tools/check_mod_wiki_layout.py --check`：boxes 零溢出/零重叠/最小间距 + 页脚不压字
+  + 数据算法闸（消耗线性、合计/期望/平均公式）；`--selftest` 注入重叠/溢出/
+  篡改消耗/篡改合计/页脚压字五类反例。
+- `tests/test_mod_wiki.py` 49/49（解析中英前缀、膛线 11 级/残缺版 4 级、掉落数值、
+  零网络依赖断言、文本兜底）。
+- 口令四处：`NATURAL_CMDS` + `ZERO_ARG_OK`（裸 wk 回格式提示）+ `_handle` 分流
+  `if cmd in ("wk","WK")` + 模板注册 `pic/__init__.py` / `templates/__init__.py`。

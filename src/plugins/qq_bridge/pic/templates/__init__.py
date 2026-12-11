@@ -4,8 +4,8 @@
 每个模板导出 `build(t: Theme, **params) -> Canvas`，由 `pic.render()` 统一调度。
 """
 from . import (menu, progress, quota, doupo, doupo_menu, doupo_list, doupo_skills,  # noqa: F401
-               doupo_faction, riven_analysis, void_trader, void_predict)
+               doupo_faction, riven_analysis, void_trader, void_predict, mod_wiki)
 
 __all__ = ["menu", "progress", "quota", "doupo", "doupo_menu", "doupo_list",
            "doupo_skills", "doupo_faction", "riven_analysis", "void_trader",
-           "void_predict"]
+           "void_predict", "mod_wiki"]
