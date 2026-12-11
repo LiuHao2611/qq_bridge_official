@@ -109,7 +109,12 @@ def test_03_warframe():
     comp = _table(d, "部件获取")
     check("有部件获取表", bool(comp))
     body = " ".join(r[1] for r in (comp or {}).get("rows") or [])
-    check("部件来源是官方掉落表原文", "Relic" in body or "官方掉落表无记录" in body, body[:80])
+    # 2026-12-11 起：有掉落就列掉落原文，没有掉落必须给可核实途径（商店白金 /
+    # 蓝图信用币 / 中性「商店·道场·入侵或活动」），**不许再出现裸的「无记录」**
+    # ——那会让玩家以为这物品拿不到（用户「电男没有掉落来源？？别误导玩家」）。
+    check("部件来源可核实（遗物/商店/掉落）",
+          any(k in body for k in ("遗物", "白金", "信用币", "掉落表无记录（")),
+          body[:80])
     check("建造材料没混进部件表", "Orokin Cell" not in
           " ".join(r[0] for r in (comp or {}).get("rows") or []))
 
@@ -628,6 +633,49 @@ def test_18_item_jump_and_wiki_link():
     # 伪造的 link（非 https）必须丢弃
     bad = kb.buttons_for("__src_links__|link:假的=http://evil.example.com")
     check("非 https 的 link 被丢弃", bad == (), str(bad))
+
+
+def test_19_no_misleading_no_source():
+    """「无来源」类误导表述的硬约束（2026-12-11 用户「电男没有掉落来源？别误导玩家」）。
+
+    掉落表查不到 ≠ 物品拿不到。商店货（Volt / Amprex 等）掉落表本来就没记录，
+    写「官方掉落表无记录」等于告诉玩家拿不到，属硬误导。现在必须给可核实途径。
+    """
+    # Volt（电男）是典型商店货：必须有白金/信用币价格，不能只说无记录
+    d = iw.build("电男")
+    body = ""
+    for b in (d or {}).get("blocks") or []:
+        if "部件获取" in str(b.get("title") or ""):
+            body = " ".join(" ".join(str(c) for c in r) for r in (b.get("rows") or []))
+            empty = str(b.get("empty") or "")
+    check("电男给出商店价格", "白金" in body, body[:70])
+    check("电男给出蓝图信用币", "信用币" in body, body[:70])
+    check("电男不再出现裸「官方掉落表无记录」",
+          "官方掉落表无记录" not in body, body[:70])
+    # 该批次的全库扫描：任何卡的获取表都不得出现裸「官方掉落表无记录」
+    real_bad = []
+    for w in ("电男", "Banshee", "Grendel", "Twin Vipers Wraith", "托里德", "Axi A1"):
+        dd = iw.build(w)
+        p = (dd or {}).get("mod") or dd or {}
+        for b in (p.get("blocks") or []):
+            txt = " ".join(" ".join(str(c) for c in r) for r in (b.get("rows") or []))
+            if "官方掉落表无记录" in txt:
+                real_bad.append(w)
+    check("样本卡无误导表述", not real_bad, str(real_bad))
+    # 空表文案也要中性（不能让人以为物品不存在）
+    a = iw.build("Ekwana Ii Ruhang")
+    empties = [str(b.get("empty") or "") for b in ((a or {}).get("mod") or a or {})
+               .get("blocks") or [] if "部件获取" in str(b.get("title") or "")]
+    check("空表文案是中性途径说明",
+          any("商店" in e or "道场" in e or "活动" in e for e in empties), str(empties))
+    # 部件名不许漏英文（Barrels 曾因词表缺复数漏出）
+    tw = iw.build("Twin Vipers Wraith")
+    part_names = []
+    for b in ((tw or {}).get("mod") or tw or {}).get("blocks") or []:
+        if "部件获取" in str(b.get("title") or ""):
+            part_names = [str(r[0]) for r in (b.get("rows") or [])]
+    check("部件名已中文化（无 Barrels）",
+          not any(n.isascii() and n[:1].isupper() for n in part_names), str(part_names))
 
 
 def _run_all() -> int:

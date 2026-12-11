@@ -19,8 +19,11 @@ MOD 走 :mod:`mod_wiki`（版式对齐用户截图）；这里负责其余三类
 
 * 名称：中文客户端对战甲 / 武器 / 节点保留英文原名，**不硬译**；赋能用官方中文名
   （``赋能·加速``）；只有确认过的词条（伤害类型、部件、模式、星球）才翻。
-* 来源：只列官方掉落表里真有记录的条目（``drops[]`` 的 location + chance）；
-  没有就写「官方掉落表无记录」，不用「商店 / 活动」之类的猜测补空。
+* 来源：只列官方掉落表里真有记录的条目（``drops[]`` 的 location + chance）。
+  掉落表没有时**不能只说「无记录」**——那会让玩家以为这物品拿不到（2026-12-11
+  用户「电男没有掉落来源？？？别误导玩家」）。按官方字段给可核实的获取途径：
+  ``marketCost``（白金）/ ``bpCost``（蓝图信用币）→ 商店购买；两者都没有则
+  中性写法「掉落表无记录（商店 / 道场研究 / 任务或活动获取）」，不编具体任务名。
 * 查不到返回 ``None``，调用方回文本，绝不拿别的物品卡冒充。
 """
 from __future__ import annotations
@@ -45,6 +48,14 @@ _COMPONENT_ZH = {
     "chain": "链节", "disc": "圆盘", "grip": "握柄", "ornament": "饰物",
     "head": "头部", "carapace": "甲壳", "cerebrum": "脑核", "harness": "骨架",
     "wings": "翼",
+    # 2026-12-11 补齐：实测 42 种部件名里有这些没收录，卡片上直接漏英文
+    # （Twin Vipers Wraith 的「Barrels」就是这么漏的）。
+    "link": "链节", "string": "弓弦", "guard": "护手", "pouch": "箭袋",
+    "stars": "星镖", "rivet": "铆钉", "war blade": "战刃", "war hilt": "战刃柄",
+    "lower limb": "下肢", "upper limb": "上肢", "blades": "刀刃",
+    "barrels": "枪管", "receivers": "机匣", "stocks": "枪托", "handles": "握柄",
+    "hilts": "柄部", "gauntlets": "护手", "limb": "弓臂", "boot": "靴",
+    "claw": "爪", "core": "核心", "shell": "外壳", "motor": "马达",
 }
 
 #: 伤害类型英文 → 中文（官方译名）
@@ -483,7 +494,35 @@ def _source_rows(drops, limit: int = 12, with_mode: bool = True) -> list[dict]:
     return rows[:limit]
 
 
-def _component_rows(comps, weapon_zh: str = "") -> list[list[str]]:
+def _non_drop_source(entry: dict | None) -> str:
+    """部件在官方掉落表里查不到时，给出**真实获取途径**，绝不说「没有来源」。
+
+    2026-12-11 用户「电男没有掉落来源？？？别误导玩家」：Volt/Amprex 这类是
+    商店货（marketCost=白金价、bpCost=蓝图信用币价），掉落表当然没有它们的
+    部件记录。原来统一写「官方掉落表无记录」，等于告诉玩家这物品拿不到，
+    是硬误导。这里按官方价格字段反推来源；两样都没有才如实说非掉落获取。
+    """
+    e = entry or {}
+    parts = []
+    try:
+        mc = e.get("marketCost")
+        if mc:
+            parts.append("商店 %s 白金" % int(mc))
+    except (TypeError, ValueError):
+        pass
+    try:
+        bp = e.get("bpCost")
+        if bp:
+            parts.append("蓝图 %s 信用币" % int(bp))
+    except (TypeError, ValueError):
+        pass
+    if parts:
+        return "掉落表无记录 · " + " / ".join(parts)
+    # 道场研究 / 任务奖励 / 集团兑换等，数据里没有可核实的字段 → 不编
+    return "掉落表无记录（商店 / 道场研究 / 入侵或活动获取）"
+
+
+def _component_rows(comps, weapon_zh: str = "", entry: dict | None = None) -> list[list[str]]:
     """部件 → 来源（取每个部件前 3 处，几率降序）。
 
     只取 ``/Recipes/`` 下的真部件；``components`` 里还混着建造材料
@@ -504,7 +543,11 @@ def _component_rows(comps, weapon_zh: str = "") -> list[list[str]]:
         tail = str(c.get("uniqueName") or "").rstrip("/").split("/")[-1]
         zh = mw.zh_text(tail)
         if zh == tail:
-            zh = _COMPONENT_ZH.get(cname.lower(), cname)
+            low = cname.lower().strip()
+            zh = (_COMPONENT_ZH.get(low)
+                  or _COMPONENT_ZH.get(low[:-2] if low.endswith("es") else "")
+                  or _COMPONENT_ZH.get(low[:-1] if low.endswith("s") else "")
+                  or cname)
         elif weapon_zh and zh.startswith(weapon_zh + " "):
             zh = zh[len(weapon_zh) + 1:]
         drops = c.get("drops") or []
@@ -514,7 +557,7 @@ def _component_rows(comps, weapon_zh: str = "") -> list[list[str]]:
             if len(drops) > len(srcs):
                 txt += " 等 %d 处" % len(drops)
         else:
-            txt = "官方掉落表无记录"
+            txt = _non_drop_source(entry)
         rows.append([zh, txt])
     return rows
 
@@ -563,7 +606,9 @@ def _warframe(word: str) -> dict | None:
         ("冲刺", _num(entry.get("sprintSpeed"), 2)),
         ("段位要求", _num(entry.get("masteryReq"))),
         ("极性", " ".join(mw.polarity(p)[0] for p in (entry.get("polarities") or [])) or "—"),
-        ("推出", re.sub(r"^Update\s*", "更新 ", str((entry.get("introduced") or {}).get("name") or "—"))),
+        ("推出", (lambda _n: "初始版本" if str(_n).strip().lower() == "vanilla"
+          else re.sub(r"^Update\s*", "更新 ", str(_n)))(
+              (entry.get("introduced") or {}).get("name") or "—")),
     ]
     blocks: list[dict] = []
     desc = str(full.get("desc") or _clean(entry.get("description")))
@@ -588,9 +633,9 @@ def _warframe(word: str) -> dict | None:
     if comps:
         blocks.append({
             "kind": "table", "title": "部件获取",
-            "cols": [("部件", 88), ("来源（官方掉落表）", 0)],
-            "rows": _component_rows(comps, str((full.get("zh") or ""))), "wrap": 1,
-            "empty": "官方掉落表里没有该战甲的部件记录",
+            "cols": [("部件", 88), ("获取来源", 0)],
+            "rows": _component_rows(comps, str((full.get("zh") or "")), entry), "wrap": 1,
+            "empty": "掉落表无记录（商店 / 道场研究 / 任务或活动获取）",
         })
     return {
         "card": CARD_TITLE, "kind": "战甲",
@@ -853,7 +898,7 @@ def _arcane(word: str) -> dict | None:
         "cols": [("类型", 52), ("来源", 0), ("轮次", 52), ("几率", 78)],
         "rows": [[s["type"], s["label"], s["rot"] or "—", _pct(s["chance"] / 100.0)]
                  for s in srcs],
-        "empty": "官方掉落表里没有该赋能的记录",
+        "empty": "掉落表无记录（活动 / 商店 / 交易获取）",
     })
     return {
         "card": CARD_TITLE, "kind": "赋能",
@@ -971,9 +1016,9 @@ def _weapon(word: str) -> dict | None:
     if comps:
         blocks.append({
             "kind": "table", "title": "部件获取",
-            "cols": [("部件", 88), ("来源（官方掉落表）", 0)],
-            "rows": _component_rows(comps, zh_name), "wrap": 1,
-            "empty": "官方掉落表里没有该武器的部件记录",
+            "cols": [("部件", 88), ("获取来源", 0)],
+            "rows": _component_rows(comps, zh_name, entry), "wrap": 1,
+            "empty": "掉落表无记录（商店 / 道场研究 / 任务或活动获取）",
         })
     _ty = str(entry.get("type") or "")
     sub_parts = (([name] if zh_name else [])
