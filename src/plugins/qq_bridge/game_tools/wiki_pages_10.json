@@ -3,19 +3,89 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/Inaros",
 "revid": 8509,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Inaros之沙",
+"Sands of Inaros"
+],
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Grendel": {
 "extract": "发布日期:2019年10月31日\n沉溺在战斗的恶臭中吧，暴食者Grendel会涓滴不剩地把敌人吞进自己地肚子里。他身形魁梧、无所畏惧，他吞吃猎物，消化他们来强化盟友；或者把沾满剧毒胆汁的猎物们喷射出来当作炮弹使用。蜷缩成球席卷战场，碾碎所有敌人的躯体。\n\n== 入手方法 ==\n通过完成欧罗巴上专属任务获得Grendel的部件蓝图，花费‍35,000在商店中购买Grendel蓝图。\n为了能够定位这些任务节点，需要在均衡仲裁者的仲裁阁下处以每个25生息精华的价格兑换定位信标，完成这些节点的任务后即可获得对应的组件蓝图。\nGrendel头部神经光元定位装置对应解锁时欧罗巴上时长为20分钟的生存任务上古货船。\nGrendel机体定位装置对应解锁欧罗巴上6波的防御任务Riddah 冰原。\nGrendel系统定位装置对应解锁欧罗巴上收集800永冻晶矿的挖掘任务Karishh 之矿。\n节点任务等级为25-30级。且集团刺杀小队不会出现在任务中。\n只有拥有信标的玩家才能够看到对应的任务节点并且开启对应任务，但是未携带信标的小队成员依然可以一同进入任务并且获取奖励。\n这些任务难度颇高，任务中所有武器与全部战甲MOD将全部失效，无法使用物品并且无法通过传识切换到指挥官…",
 "url": "https://warframe.huijiwiki.com/wiki/Grendel",
 "revid": 31820,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"欧罗巴",
+"欧罗巴"
+],
+[
+"均衡仲裁者",
+"均衡仲裁者"
+],
+[
+"仲裁",
+"仲裁"
+],
+[
+"生息精华",
+"生息精华"
+],
+[
+"生存",
+"生存"
+],
+[
+"防御",
+"防御"
+]
+]
 },
 "Dagath": {
 "extract": "发布日期：2023年10月23日\n在纳贝流斯之夜的黄昏时分，当被诅咒之人沉沦于失亲者祈求通灵的仪式中时，一股秋风吹动了这些可怜的骨头。打开Dagath阴森的墓穴，将你自己置诸危险之地，以免她的梦魇折磨生者。苏醒吧，强大的无面骑士啊，跨上你可怕的战马吧。他们永远也不敢忘记那破碎的脊柱被拗转的情境，她冥顽不化的魂灵的复仇，以及拉卡里的幽灵奔驰而过的蹄印。\nDagath和她忠诚的绝灵骥在更新 34.0中登场。",
 "url": "https://warframe.huijiwiki.com/wiki/Dagath",
 "revid": 59015,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"氏族道场",
+"Clan Dojo"
+],
+[
+"Dagath的空阁",
+"Research/Dagath's Hollow"
+],
+[
+"研究",
+"Research"
+],
+[
+"谷神星",
+"Ceres"
+],
+[
+"深渊区域",
+"Abyssal Zone"
+],
+[
+"歼灭",
+"Exterminate"
+]
+]
 },
 "Helminth利爪": {
 "extract": "Helminth利爪\n\n== 特性 ==\n\n== 小常识 ==\n\n== 更新历史 ==",
@@ -27,7 +97,25 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/Mag",
 "revid": 4680,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"海军陆战队中士",
+"The Sergeant"
+],
+[
+"火卫一",
+"Phobos"
+],
+[
+"武形秘仪",
+"Conclave"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Madurai转换核心": {
 "extract": "",
@@ -51,13 +139,41 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/Yareli",
 "revid": 41053,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"驭浪者",
+"The Waverider"
+],
+[
+"氏族道场",
+"Clan Dojo"
+],
+[
+"通风小子的拼装实验室",
+"Research/VentKids' Bash Lab"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+]
+]
 },
 "乌尔萨": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%B9%8C%E5%B0%94%E8%90%A8",
 "revid": 15602,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Ostron",
+"Ostron"
+],
+[
+"Hok",
+"Hok"
+]
+]
 },
 "主要准星": {
 "extract": "主要准星是一个适用于主要武器的赋能，命中敌人弱点后增加触发几率和弹药效率，持续10秒，最多可叠加10层。\n\n== 详细信息 ==\n\n== 获取方式 ==\n六人组（集团）声望等级达到“2-现烤披萨片”后，可从埃莉诺·南丁格尔处花费‍7,500购买。\n可从“1999日历”奖励中获取。\n由科腐者保险箱和歼灭任务中的炽蛇军补给储藏箱掉落。\n击败H-09艾弗旺坦克掉落。\n在舞台防御任务中击败炽蛇军尖啸者掉落。\n可从霍瓦尼亚的对战任务结算奖励中获取。\n可在解剖圣所的洛德（人类）处花费 200与‍50,000购买霍瓦尼亚赋能组合包概率获得。\n\n== 附注 ==\n加成持续时间结束时会损失所有层数。\n与 螺钉步枪及 德拉的灵化进化阶段II：猩红序曲、 逐枭的进化阶段5 的破裂满盈弹药效率呈加算，弹药效率超过100%的部分没有任何额外加成。\n\n== 更新历史 ==",
@@ -93,7 +209,17 @@
 "extract": "信条循环离子枪 是 循环离子枪的信条版本，拥有更高的触发几率和暴击几率，并可在击中一名敌人时链接相邻最多两名敌人。",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BF%A1%E6%9D%A1%E5%BE%AA%E7%8E%AF%E7%A6%BB%E5%AD%90%E6%9E%AA",
 "revid": 41278,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"帕尔沃斯的姐妹们",
+"帕尔沃斯的姐妹们"
+],
+[
+"铸造厂",
+"Foundry"
+]
+]
 },
 "入侵者": {
 "extract": "入侵者是一个灭骸之刃Mod，可降低骇入控制台难度。它会延长Corpus控制台、合一众控制台和双衍骇入谜题的骇入时限或降低Grineer控制台的指针旋转速度。",
@@ -135,7 +261,13 @@
 "extract": "冰凇是鹦鹉螺的默认射线武器。该武器使用步枪MOD。\n该武器能以‍1,250的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%86%B0%E5%87%87",
 "revid": 39860,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"鹦鹉螺",
+"Nautilus"
+]
+]
 },
 "冰暴赋能": {
 "extract": "冰暴赋能是一个适用于战甲的赋能。能在敌人被完全冻住时（10层 冰冻异常）提供技能强度和技能持续时间加成。",
@@ -195,13 +327,41 @@
 "extract": "双雄是一把灵化拐刃类近战武器。在达到一定连击倍率时使用重击可激活灵化形态，提升攻击速度与范围。\n\n== 特点 ==\n游戏内出售价格：\n可以在仓库中以 ‍5000 的价格出售。\n该武器有以下标签：\n扎里曼、灵化\n\n== 入手方法 ==\n在达到坚守者的炽天使声望等级后，可在卡瓦莱罗处以‍9000的价格购买武器蓝图。\n\n== 进化 ==\n作为灵化武器，双雄可通过完成相应挑战后，在卡瓦莱罗处进化武器，进一步提升武器性能。\n\n从进化阶段2开始，每个阶段有三个可选进化，可装备其中一个进化。进化信息可在军械库的武器属性上方查看和更改。\n\n== 附注 ==\n在连击倍率达到5x后进行重击或重击震地进入灵化形态，持续90秒。\n灵化形态持续时间无法被刷新。\n激活灵化形态后，增加约3m攻击范围和40%攻击速度。\n在装备其他武器外观时激活灵化仍旧会变成双雄灵化外观。\n当使用双雄时，其准星将会出现独特的灵化花纹。\n\n== 小常识 ==\n\n== 影音资料 ==\n\n== 更新历史 ==",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8F%8C%E9%9B%84",
 "revid": 54776,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"坚守者",
+"坚守者"
+],
+[
+"卡瓦莱罗",
+"卡瓦莱罗"
+]
+]
 },
 "史度巴": {
 "extract": "史度巴是一把Grineer微型冲锋枪，拥有较低的后座力和较大的弹匣容量。主要造成 切割伤害。\n此武器能够以‍5000的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8F%B2%E5%BA%A6%E5%B7%B4",
 "revid": 17102,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"赏金",
+"Bounties"
+],
+[
+"尸鬼",
+"Ghoul"
+],
+[
+"商店",
+"Market"
+],
+[
+"玛戈侵袭组合包",
+"Maggor Assault Pack"
+]
+]
 },
 "和平电充": {
 "extract": "",
@@ -315,7 +475,29 @@
 "extract": "布里斯提卡灵化之源是能灵化 布里斯提卡， 绯红布里斯提卡和 布里斯提卡Prime的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%B8%83%E9%87%8C%E6%96%AF%E6%8F%90%E5%8D%A1%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 67007,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "应急备案": {
 "extract": "应急备案是一个只能用于玩家间对抗任务的弓类MOD，此MOD在命中目标后会增加次要武器的射速。",
@@ -351,7 +533,17 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%BE%B7%E5%A1%94%E7%89%B9",
 "revid": 15325,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Ostron",
+"Ostron"
+],
+[
+"Hok",
+"Hok"
+]
+]
 },
 "御神签运势": {
 "extract": "御神签运势是一张适用于 Koumei  御神签的战甲强化MOD。使用武器击杀受Koumei被动技能影响的敌人时能够缩短御神签的冷却时间。\n\n== 详细信息 ==\n\n== 获取 ==\n在达到新世间的无暇 声望等级或均衡仲裁者的格言 声望等级后，可使用‍25,000兑换。\n\n== 更新历史 ==",
@@ -363,7 +555,21 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%81%90%E6%83%A7",
 "revid": 5096,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"追猎者",
+"Stalker"
+],
+[
+"Stalker是什么",
+"Stalker是什么？"
+],
+[
+"黑影追猎者",
+"Shadow Stalker"
+]
+]
 },
 "恶毒弹匣": {
 "extract": "",
@@ -405,7 +611,17 @@
 "extract": "拉斯波恩是一把Archwing战锤武器。基本近战连击招式与半人马相同。拥有高基础伤害。但攻击速度较低。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%8B%89%E6%96%AF%E6%B3%A2%E6%81%A9",
 "revid": 6071,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"新世间",
+"新世间"
+],
+[
+"血色面纱",
+"血色面纱"
+]
+]
 },
 "抵消正义": {
 "extract": "抵消正义是一张适用于米特尔的武器强化MOD，能让发射出的锯片有一定几率立刻摧毁虚能船员的护罩，同时附加正义效果。",
@@ -609,7 +825,29 @@
 "extract": "破碎的战争之剑是一把源自于 战争之剑的单手剑。拥有极高暴击几率与较高的暴击倍率，但基础伤害较低。\n\n== 入手方法 ==\n完成第二场梦时即可获得，已预装Orokin催化剂并自带武器槽位。\n部件由震荡使掉落，或在中枢Simaris处以50,000声望购买。蓝图由Shadow Stalker掉落。\n\n== 特性 ==\n普通攻击具有以下特点：\n*震地攻击能击飞敌人。\n游戏内出售价格：\n可以在仓库中以 ‍5000 的价格出售。\n该武器有以下标签：\nSentient\n\n== 附注 ==\n这把武器的攻击动作是复仇亡灵的孤独复仇招式，而不是普通单手剑的默认攻击动作。\n即便没有装备复仇亡灵架势，武器名称的右下角仍会标明复仇亡灵 。\n破碎的战争之剑可以用来铸造 战争之剑。\n通过第二场梦获得的破碎的战争之剑无视段位限制。\n\n== 小常识 ==\n破碎的战争之剑是 战争之剑的一部分，在第二场梦任务中，战争之剑被战甲一分为二，较小的那一部分作为破碎的战争之剑。\n\n== 引用 ==\n\n== 更新历史 ==\n\n== 另见 ==\n 战争之剑，该武器的完整版本。\n\nfr:Broken War\nru:Осколок Войны",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%A0%B4%E7%A2%8E%E7%9A%84%E6%88%98%E4%BA%89%E4%B9%8B%E5%89%91",
 "revid": 9289,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"第二场梦",
+"The Second Dream"
+],
+[
+"Orokin催化剂",
+"Orokin催化剂"
+],
+[
+"震荡使",
+"震荡使"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+],
+[
+"Shadow Sta",
+"Shadow Stalker"
+]
+]
 },
 "破裂填装": {
 "extract": "",
@@ -621,7 +859,13 @@
 "extract": "真月武扇是一把Tenno武扇武器。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%9C%9F%E6%9C%88%E6%AD%A6%E6%89%87",
 "revid": 55565,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+]
+]
 },
 "磁力打击": {
 "extract": "",
@@ -675,7 +919,25 @@
 "extract": "终极螺钉双枪是 螺钉双枪的集团定制版本。拥有更高的触发几率和基础伤害，但暴击几率与暴击倍率更低，并内置真相特效。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E6%9E%81%E8%9E%BA%E9%92%89%E5%8F%8C%E6%9E%AA",
 "revid": 5369,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"均衡仲裁者",
+"Arbiters of Hexis"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"交易",
+"交易"
+]
+]
 },
 "结霜侵蚀": {
 "extract": "",
@@ -717,7 +979,29 @@
 "extract": "翁灵化之源是能灵化 翁和 翁Prime的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BF%81%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 60890,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "腐败弹匣": {
 "extract": "腐败弹匣是一个适用于突击步枪的堕落MOD，牺牲装填速度提升弹匣容量。",
@@ -753,13 +1037,33 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%9E%BA%E9%92%89%E6%89%8B%E6%9E%AA",
 "revid": 5334,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"商店"
+],
+[
+"螺钉双枪",
+"Akbolto"
+],
+[
+"豪猪",
+"豪猪"
+]
+]
 },
 "蛇颚刀": {
 "extract": "蛇颚刀是一把单手剑。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%9B%87%E9%A2%9A%E5%88%80",
 "revid": 5528,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"午夜电波",
+"Nightwave"
+]
+]
 },
 "融合储能池": {
 "extract": "",
@@ -825,13 +1129,49 @@
 "extract": "送葬者是一把Orokin曲翼火焰喷射器，可通过主要模式发射 火焰光束为次要开火充能，发射三枚榴弹，并在短时间内留下一片燃烧区域。主要开火模式拥有极高触发几率，次要开火模式拥有极高基础伤害与较高的暴击几率和暴击倍率。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%80%81%E8%91%AC%E8%80%85",
 "revid": 36365,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"殁世械灵",
+"Necraloid"
+],
+[
+"重力磁抵器",
+"Gravimag"
+],
+[
+"钢化铁岩",
+"Fersteel Alloy"
+],
+[
+"Ostron",
+"Ostron"
+],
+[
+"隔离库",
+"Isolation Vault"
+],
+[
+"赏金",
+"Bounty"
+]
+]
 },
 "逐枭": {
 "extract": "逐枭是一把灵化全自动霰弹枪。主要模式造成弱点命中可获得灵化充能，在武器拥有充能时通过次要射击键（默认）激活灵化形态使武器变为一对双持半自动手枪。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%80%90%E6%9E%AD",
 "revid": 55359,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"坚守者",
+"坚守者"
+],
+[
+"卡瓦莱罗",
+"卡瓦莱罗"
+]
+]
 },
 "邪恶释放": {
 "extract": "",
@@ -843,7 +1183,17 @@
 "extract": "遂心是禁卫弓箭手使用的弓类武器。完美射击能发射大范围能量弹。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%81%82%E5%BF%83",
 "revid": 57570,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍王境",
+"双衍王境"
+],
+[
+"奥理谜题",
+"双衍王境"
+]
+]
 },
 "金工火舌": {
 "extract": "",
@@ -852,7 +1202,17 @@
 "kind": "wiki",
 "infobox": {
 "能量": "50,000"
-}
+},
+"howto_links": [
+[
+"索拉里斯联盟",
+"Solaris United"
+],
+[
+"Legs",
+"Legs"
+]
+]
 },
 "铁甲翱翔": {
 "extract": "",
@@ -900,7 +1260,29 @@
 "extract": "灵化 Tabber需要JavaScript才能使用。 陶瓷匕首灵化之源 英文名： Ceramic Dagger Incarnon Genesis 详细信息 发布时间 更新 33：《双衍悖论》 陶瓷匕首 Ceramic Dagger 基本信息 武器类型 匕首 武器槽位 近战 交易属性 不可交易 精通段位要求 3 灵化持续时间 180.0秒 攻击范围 1.8米 法向延展半径 0.25米 攻击速度 1倍基准攻速 格挡角度 45° 连击持续时间 5.0秒 伤害穿透系数 90% 极性 常规: 架式槽: 可用 架式 尖锐之风 螫刺狂棘 连牙追袭 狂怒穿刺 普通攻击 14 126 总伤害 140(90.0% 穿刺 ) 攻速 1倍 噪音等级 无声 触发几率 20.0% 暴击几率 10.0% 暴击伤害 1.5x 光谱匕首 35 116.7 198.3 总伤害 350.0(57.0% 切割 ) 攻速 1倍 伤害判定类型 投射物 噪音等级 无声 投射物速度 60米/秒 触发几率 20.0% 暴击几率 10.0% 暴击伤害 1.5x 光谱匕首爆炸 350 总伤害 350(100.0% 火焰 ) 攻速 1倍 伤害判定类型 范围伤害 噪音等级 无声 伤",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%99%B6%E7%93%B7%E5%8C%95%E9%A6%96%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57800,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "防护利爪": {
 "extract": "防护利爪",

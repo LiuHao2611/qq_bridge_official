@@ -3,37 +3,125 @@
 "extract": "吟诵昔日的史诗故事，记载我们的英雄事迹，编织成 Orokin历史的锦缎。历史守护者Dante所撰之 夜枭的光辉篇章中，预言被写下，他为蔑视他的敌人描绘了他们命中注定的灭亡。戴上他的神秘羽毛笔与书本，手持刀枪，跟随命运的脚步，为我们的遗产题字。撤除剥蚀莱弗展厅的 Corpus阴谋，在展厅之壁上绘出尚未书写的叙事。\n发布时间：2024年3月27日",
 "url": "https://warframe.huijiwiki.com/wiki/Dante",
 "revid": 59821,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"火卫二",
+"火卫二"
+],
+[
+"中断",
+"中断"
+],
+[
+"洛德（人类）",
+"洛德（人类）"
+],
+[
+"Vessel Cap",
+"Vessel Capillaries"
+]
+]
 },
 "Cyte-09": {
 "extract": "发布时间 2024年12月13日\n\n由 Orokin制造，为了执行机密任务，这个战甲从来没有被正式命名过，只由一个批次代号指代：Cyte-09。\n在Orokin灭亡后，Cyte-09在随后的混乱中消失了。",
 "url": "https://warframe.huijiwiki.com/wiki/Cyte-09",
 "revid": 61028,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"六人组",
+"The Hex (Quest)"
+],
+[
+"蓝图",
+"blueprints"
+],
+[
+"霍瓦尼亚",
+"霍瓦尼亚"
+],
+[
+"赏金",
+"Bounty"
+],
+[
+"阿米尔",
+"Amir"
+]
+]
 },
 "Nekros": {
 "extract": "Nekros能够从尸骸中汲取力量，让死去的敌人化身亡灵，操纵他们。Nekros会将恐惧植入每个敌人的头脑之中，使他们屈服于强大的黑暗力量之下。\n\n== 入手方法 ==\n部件蓝图由Lephantis掉落（Magnacidium，火卫二），战甲蓝图可在商店中直接购买。\nNekros的蓝图也可以从无尽回廊中获得。\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 小常识 ==\nNekros是游戏中仅有的两款没有自带光环槽极性的战甲之一（另一款是 Excalibur）。\nNekros是造价最高的战甲之一。购买战甲蓝图就需要‍100,000，同时他还是六款需要三个Orokin电池来制造的战甲之一。（一般战甲只需1个，其他需要3个的战甲为Mirage，Mag Prime，Sevagoth，Yareli和Rhino Prime）\n游戏中有两款战甲不用双手持弓，Nekros就是其中之一（另一款是 Hydroid）。他用左手同时握住弓和弓箭。当使用NEKROS迅捷站姿时…",
 "url": "https://warframe.huijiwiki.com/wiki/Nekros",
 "revid": 4171,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Lephantis",
+"Lephantis"
+],
+[
+"火卫二",
+"Deimos"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "MK1-斯特朗": {
 "extract": "MK1-斯特朗 是 斯特朗的MK1版本。青睐使用霰弹枪近距离杀敌的玩家可以选择斯特朗作为他们的武器。 \n该武器可以‍2,500的价格卖出。",
 "url": "https://warframe.huijiwiki.com/wiki/MK1-%E6%96%AF%E7%89%B9%E6%9C%97",
 "revid": 5112,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"Market"
+]
+]
 },
 "MK1-玻之武杖": {
 "extract": "MK1-玻之武杖是 玻之武杖的MK1版本，也是新手Tenno的可选近战武器之一。相比另一把初始武器 空刃，玻之武杖拥有更大的范围，更适合于群体攻击。\n该武器能以‍2,500的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/MK1-%E7%8E%BB%E4%B9%8B%E6%AD%A6%E6%9D%96",
 "revid": 5717,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"觉醒",
+"觉醒"
+],
+[
+"空刃",
+"Skana"
+],
+[
+"商店",
+"Market"
+]
+]
 },
 "Saryn": {
 "extract": "发布日期: 2013年3月18日\nSaryn是一款以毒素为主题的战甲。她能够释放出致命的孢子，在敌人间传播，亦或是使用剧毒的瘴气窒息敌人。Saryn会让她的武器染上毒素，并运用蜕皮迷惑敌人。",
 "url": "https://warframe.huijiwiki.com/wiki/Saryn",
 "revid": 5166,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Kela De Th",
+"Kela De Thaym"
+],
+[
+"赛德娜",
+"Sedna"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Zaw": {
 "extract": "Zaw是模块化近战 武器，可以在希图斯的Hok的铁砧 处制作与合成。不像传统的武器，Zaw武器使用模块化的可以在制造时相互替换部件的组装系统。不同的部件在用于制作zaw武器时会提供不同的数据和能力，玩家可以混合搭配不同的部件组合，从而制作出各种基础数据更加多样化的自定义武器。玩家也可以自由地给Zaw武器命名，以进一步提高个人定制的特性。\n模块化武器在升级至30级时获得全部属性提升（获得 +10% 暴击几率、+0.6x 暴击倍率、+10% 触发几率以及 +12 基础伤害在各个武器基础伤害的种类间按比例分配），镀金后可以让你通过模块化武器获得段位经验以及解锁自定义选项。\n\n== 机制 ==\n\n=== 部件 ===\n一个Zaw武器包含三个不同的部件：击打部、握柄部和环接部.。每个部件决定了一种武器的特征，这些部件中的每个都有很多不同的零件可供选择，而这些不同的零件也将改变所属部件的功能种类。\n\n=== 击打部 ===\n击打部 指武器的前部，确定了武器的基本伤害类型。模块化武器获得的段位经验由此部件决定。\n\n=== 握柄部 ===\n握柄部指武器的握柄，决定了最终组合成的武器是单手武器还是双手武器（具体武器种类需要和击打部组合后才能确定）。\n\n=== 环接部… ===",
@@ -153,7 +241,17 @@
 "extract": "卡帕压力枪是 Yareli的标志性武器，可随身携带的水泡枪，可以射出一股粘性的爆炸水泡，造成 病毒伤害。\n\n== 入手方法 ==\n在通风小子声望达到等级5-义亲后，可在 小洛 处以每个‍25,000的价格购买蓝图和部件，总共需要‍75,000声望。蓝图和部件无法交易。\n\n== 特点 ==\n普通攻击具有以下特点：\n爆炸不会造成自我失衡\n游戏内出售价格：\n可以在仓库中以 ‍5000 的价格出售。\n该武器有以下标签：\nTenno\n\n== 附注 ==\n卡帕压力枪的投射物在爆炸前可以吸收涌流之刃发射的投射物来产生一个大型水泡对约3.5米内半径的敌人造成持续 切割伤害与触发同时击退敌人。\n可以通过对水泡持续使用涌流之刃来提升其伤害。\n\n== 影音资料 ==\n\n== 卡帕压力枪外观 ==\n\n== 小常识 ==\nKompressa源于'Compressor'，压缩机，手枪发射的高压水弹碰撞时应减压而爆炸。\n\n== 更新历史 ==",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8D%A1%E5%B8%95%E5%8E%8B%E5%8A%9B%E6%9E%AA",
 "revid": 41309,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"通风小子",
+"Ventkids"
+],
+[
+"小洛",
+"Roky"
+]
+]
 },
 "双头蛇": {
 "extract": "双头蛇是一把Grineer长棍武器。拥有高攻击速度，但暴击几率和暴击倍率较低，基础伤害低。\n该武器能以‍5,000的价格出售。同时也是制造恶龙所需的部件。",
@@ -165,7 +263,17 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8F%8C%E5%AD%90%E6%81%B6%E8%A1%8C",
 "revid": 62181,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"六人组",
+"六人组"
+],
+[
+"米尼娃和维利米尔",
+"米尼娃和维利米尔"
+]
+]
 },
 "合成燃气炮": {
 "extract": "合成燃气炮是一把半自动多发点射曲翼武器。拥有高触发几率，高射速与较高的暴击倍率。",
@@ -183,7 +291,25 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%A1%9E%E5%A4%9A",
 "revid": 39078,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"“父亲”",
+"Father"
+],
+[
+"英择谛",
+"Entrati"
+],
+[
+"行动代号：奥影之毒",
+"Operation: Orphix Venom"
+],
+[
+"Phasic Cel",
+"Phasic Cells"
+]
+]
 },
 "天仓悲痛之刃": {
 "extract": "天仓悲痛之刃是悲痛之刃的特殊版本。牺牲了触发几率换取了暴击几率和攻击速度的提升。",
@@ -249,7 +375,21 @@
 "extract": "憎恨是一把镰刀武器。拥有高暴击几率与暴击倍率，较高的基础伤害，但攻击速度较低。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%86%8E%E6%81%A8",
 "revid": 5532,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"追猎者",
+"Stalker"
+],
+[
+"Stalker是什么",
+"Stalker是什么？"
+],
+[
+"黑影追猎者",
+"Shadow Stalker"
+]
+]
 },
 "战斗锻造": {
 "extract": "",
@@ -279,7 +419,29 @@
 "extract": "拉特昂亡魂是拉特昂的亡魂版本，提升了伤害、暴击几率和暴击倍率。\n这把武器能以‍7,500的价格卖出。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%8B%89%E7%89%B9%E6%98%82%E4%BA%A1%E9%AD%82",
 "revid": 5109,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"永冻晶矿前线",
+"Operation Cryotic Front"
+],
+[
+"永冻晶矿",
+"Cryotic"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"突击",
+"Sortie"
+],
+[
+"入侵",
+"入侵"
+]
+]
 },
 "招福": {
 "extract": "招福能让笑面型库娃为主人带来多种加成，加成出现时玩家生命和护盾值旁边会出现指示图标。\n\n== 详细信息 ==\n\n=== 可能出现的加成列表 ===\n下方列表中的数据均针对满级的招福。 当玩家获得一种加成时（稀有资源加成除外），玩家的Hud顶部会出现一个招福图标，同时会有一个简介来说明这是何种加成。你也可以通过加成的持续时间来判定这是何种加成。\n\n=== 加成出现所需平均时间 ===\n计算加成出现所需平均时间：\n\n$m$定义为触发加成\n$b$定义为触发指定加成\n$n$是Mod所有的加成种类\n$t$是Mod冷却时间\n用此公式计算出现两次相同加成之间的时间间隔：\n$$\nm_{b} = \\frac{n * t}{Proc ~ Chance}\n$$\n输入满级招福的数据，我们会得到：\n$$\nm_{b} = \\frac{6 * 27s}{0.28} \\approx 578.57s\n$$\n针对一个指定的加成，平均等待时间约为9分半。\n\n== 附注 ==\n招福的所有加成效果不会覆盖或者刷新，每一个加成效果都会独立存在和计算时间，但是在抬头显示界面上同种加成只会显示最后使用的加成的持续时间。\n技法强化可以增加加成的持续时间。\n橙色暴击加成会将任意武器的暴击几率锁定在200…",
@@ -327,7 +489,21 @@
 "extract": "暴乱-848是一把 Tenno手枪。装填时能使之前命中的子弹爆炸并重新飞回弹匣内。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%9A%B4%E4%B9%B1-848",
 "revid": 62186,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"六人组",
+"六人组"
+],
+[
+"舞台防御",
+"舞台防御"
+],
+[
+"弗莱尔",
+"弗莱尔"
+]
+]
 },
 "极地弹仓": {
 "extract": "极地弹仓是一张增加Archwing枪械 冰冻伤害的MOD。",
@@ -375,7 +551,25 @@
 "extract": "棱晶双子小精灵是 双子小精灵的棱晶版本，牺牲了基础伤害换取了其他属性的提升，同时拥有更高的 穿刺伤害占比。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%A3%B1%E6%99%B6%E5%8F%8C%E5%AD%90%E5%B0%8F%E7%B2%BE%E7%81%B5",
 "revid": 23518,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"交易",
+"交易"
+]
+]
 },
 "横痃重炮": {
 "extract": "",
@@ -609,7 +803,17 @@
 "extract": "终幕突触生化枪是 突触生化枪的终幕变体。拥有更高的暴击几率，基础伤害，触发几率，弹匣容量与射程，并新增了穿透。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E7%AA%81%E8%A7%A6%E7%94%9F%E5%8C%96%E6%9E%AA",
 "revid": 62155,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"科技细胞终幕者",
+"科技细胞终幕者"
+],
+[
+"埃莉诺",
+"埃莉诺"
+]
+]
 },
 "致命火力": {
 "extract": "",
@@ -627,7 +831,17 @@
 "extract": "艾弗旺-8火星是一把 炽蛇军手枪。次要开火模式能够在短暂蓄力后发射腐蚀性炸弹。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%89%BE%E5%BC%97%E6%97%BA-8%E7%81%AB%E6%98%9F",
 "revid": 62179,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"六人组",
+"六人组"
+],
+[
+"米尼娃和维利米尔",
+"米尼娃和维利米尔"
+]
+]
 },
 "螫刺狂棘": {
 "extract": "螫刺狂棘是和夜灵平野版本一同发布的匕首类武器架式。\n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器\n\n== 连招 ==\n\n== 附注 ==\n重击的第一击能够失衡敌人，使其能被处决。\n\n== 画廊 ==\n\n== 更新历史 ==",
@@ -651,7 +865,21 @@
 "extract": "西格玛&南极座是一把剑盾武器。在空中时能够将盾掷向敌人，蹒跚他们并让他们可被处决。拥有高攻击速度，较高的暴击几率与暴击倍率，但触发几率较低，基础伤害极低。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%A5%BF%E6%A0%BC%E7%8E%9B%26%E5%8D%97%E6%9E%81%E5%BA%A7",
 "revid": 15492,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"每日献礼",
+"Daily Tribute"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+]
+]
 },
 "补愈射击": {
 "extract": "补愈射击 是一张主武器（无范围效果）的武器特殊功能MOD，在射击生命球时会拾取它们，并获得额外加成。",
@@ -681,7 +909,21 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%87%91%E5%B7%A5%E7%81%AB%E7%A5%9E%E4%BA%A1%E9%AD%82",
 "revid": 9186,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"行动：影子之债",
+"Operation: Shadow Debt"
+],
+[
+"苦难",
+"Misery"
+],
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+]
+]
 },
 "铁嫁": {
 "extract": "铁嫁是骨骸寡妇殁世机甲独有的曲翼近战显赫武器。此武器只能在激活显赫铁嫁后使用。拥有极高暴击几率与暴击倍率，但攻击速度低。\n\n== 特点 ==\n该武器有以下标签：\n英择谛\n\n== 附注 ==\n连招为三连击，两次横砍加上一次纵砍震地。\n\n== 漏洞 ==\n目前铁嫁在地图中的数据和面板数据有差距:\n更新 29.6.1测试中，震地攻击伤害为6000，重击震地为1500，普通攻击为2350。\n\n== 小常识 ==\n在开发者版本中，该武器名为Kallim 。\n铁嫁是第一把能够在非曲翼环境下使用的曲翼近战武器。\n\n== 影音资料 ==\n\n== 更新历史 ==",
@@ -741,7 +983,33 @@
 "extract": "阿利乌双枪是  Gauss的标志性双持发射器。拥有高触发几率和基础伤害，但暴击几率和装填速度极低。 该武器具有独特的在冲刺时加速装填的效果，如果 Gauss装备这把武器，那么这个效果会进一步提升。\n尽管资料库描述带有相关内容，但其爆炸保险距离已在更新 29.5中移除。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%98%BF%E5%88%A9%E4%B9%8C%E5%8F%8C%E6%9E%AA",
 "revid": 31387,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"阿利乌双枪",
+"阿利乌双枪"
+],
+[
+"天王星",
+"Uranus"
+],
+[
+"黑暗地带",
+"Dark Sectors"
+],
+[
+"爆破型感染者",
+"Amalgam"
+],
+[
+"Nekros",
+"Nekros"
+],
+[
+"Hydroid",
+"Hydroid"
+]
+]
 },
 "雾化尾迹": {
 "extract": "雾化轨迹是一张允许消耗能量来给K式悬浮板加速的MOD。以每秒10点能量的消耗提升11速度。",
@@ -753,7 +1021,29 @@
 "extract": "雷克斯灵化之源是能灵化 雷克斯或 雷克斯Prime的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%9B%B7%E5%85%8B%E6%96%AF%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57751,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "霍卡": {
 "extract": "霍卡 Hok-Kaal 不可通过转换得到 可交易 基本信息 稀有度 常见 交易税 2,000 基础消耗量 0 最高等级 5 分类 Naramon 适用于 古董 发布时间 更新 41.0 内部名称 /Lotus/Upgrades/Mods/Antiques/DamageWhileInvisible 获取来源 敌人： 自由派 Grineer 捕猎者 0.1665% 自由派医疗兵 0.1665% 自由派暗杀兵 0.1665% 霍卡 是 Naramon 学派的 古董Mod ，破除虚空模式后能够增加增幅器下一次攻击伤害。",
@@ -765,13 +1055,37 @@
 "extract": "预言者是一把由Grineer设计，混合了Orokin科技创造出来的精准重口径手枪，也是一把独特的混合武器。它有着高变焦、高单发伤害但射速慢的特色。它是Vor上尉独有的武器。\n它能够以‍5,000的价格卖出.",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%A2%84%E8%A8%80%E8%80%85",
 "revid": 5360,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"水星",
+"水星"
+],
+[
+"Vor上尉",
+"Vor上尉"
+]
+]
 },
 "马谢特砍刀亡魂": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%A9%AC%E8%B0%A2%E7%89%B9%E7%A0%8D%E5%88%80%E4%BA%A1%E9%AD%82",
 "revid": 5715,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"行动代号：荧惑",
+"The Gradivus Dilemma"
+],
+[
+"Grineer",
+"Grineer"
+],
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+]
+]
 },
 "飞行员（MOD）": {
 "extract": "飞行员 Aviator 可装备在特殊功能槽 不可通过转换得到 可交易 基本信息 极性 稀有度 常见 交易税 2,000 基础消耗量 4 最高等级 3 适用于 战甲 冲突MOD 铁甲翱翔 发布时间 更新 11.9 内部名称 /Lotus/Upgrades/Mods/Warframe/AvatarDamageReductionInAir 获取来源 敌人： 安努劫持使 6.048% 安努共生使 6.048% 安努狂战使 6.048% 安努烈焰使 6.048% 赤毒锐兵 0.759% 毒化者 0.582% 购买： 行动代号：Ambulas重生 75 飞行员 是一张能降低滞空时所受伤害的 特殊功能MOD 。",
@@ -807,13 +1121,45 @@
 "extract": "骄傲是 Sirius的标志性重型镰刀，拥有高触发几率，但暴击几率较低。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%AA%84%E5%82%B2",
 "revid": 66854,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"渡界之塔",
+"渡界之塔"
+],
+[
+"Hunhow",
+"Hunhow"
+],
+[
+"天王星比邻星域",
+"Uranus Proxima"
+],
+[
+"铸造",
+"Foundry"
+],
+[
+"商店",
+"商店"
+],
+[
+"蓝图",
+"蓝图"
+]
+]
 },
 "鹰爪": {
 "extract": "鹰爪是一把Tenno投掷副武器，投掷物可以悄无声息的附着在障碍物或敌人身上。武器通过次要开火按键手动引爆。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%B9%B0%E7%88%AA",
 "revid": 9226,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"研究",
+"Research"
+]
+]
 },
 "齐塞": {
 "extract": "齐塞是适用于工匠使文物的赋能。能在Tauron打击后获得持续30秒的隐身，并提升Tauron打击充能速率。",

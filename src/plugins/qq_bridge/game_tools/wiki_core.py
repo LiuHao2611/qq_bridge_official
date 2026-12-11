@@ -194,6 +194,8 @@ class WikiIndex:
         for key in ("infobox", "wiki_warframe"):
             if rec.get(key):
                 data[key] = dict(rec[key])
+        if rec.get("howto_links"):
+            data["howto_links"] = list(rec["howto_links"])
         return PageContent(
             title=t,
             kind=str(rec.get("kind") or "wiki"),
@@ -211,6 +213,23 @@ def resolve(word: str, index: WikiIndex | None = None) -> NameMatch | None:
 def get_page(title: str, index: WikiIndex | None = None) -> PageContent | None:
     """只取内容；`wk` 的第三步。"""
     return (index or WikiIndex.load()).get_page(title)
+
+
+def page_howto_links(page: PageContent) -> list[tuple[str, str]]:
+    """wiki 页里存的 `[[目标|显示名]]` → `(显示名, 条目URL)`；缺目标就丢掉。"""
+    out: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for pair in page.data.get("howto_links") or []:
+        if not isinstance(pair, (list, tuple)) or len(pair) < 2:
+            continue
+        label = str(pair[0] or "").strip()
+        target = str(pair[1] or "").strip()
+        url = wiki_page_url(target)
+        if not label or not url or url in seen:
+            continue
+        seen.add(url)
+        out.append((label[:10], url))
+    return out
 
 
 def wiki_summary_card(page: PageContent, spell: str = "") -> dict:
@@ -244,7 +263,7 @@ def wiki_summary_card(page: PageContent, spell: str = "") -> dict:
     else:
         blocks.append({"kind": "text", "title": "wiki 摘要（原文）",
                        "body": "这条 wiki 条目目前没有可引用的正文摘要，点官网按钮查看原文。"})
-    return {
+    out = {
         "card": "item_wiki",
         "kind": "wiki",
         "title": title,
@@ -255,6 +274,10 @@ def wiki_summary_card(page: PageContent, spell: str = "") -> dict:
         "icon": {},
         "wiki_url": page.url or wiki_page_url(title),
     }
+    links = page_howto_links(page)
+    if links:
+        out["howto_links"] = links[:6]
+    return out
 
 
 def catalog_only_card(match: NameMatch, spell: str = "") -> dict:
@@ -352,7 +375,7 @@ def wiki_warframe_card(page: PageContent, spell: str = "") -> dict:
     if howto_cards:
         out["howto_cards"] = howto_cards[:4]
     if howto_links:
-        out["howto_links"] = howto_links[:5]
+        out["howto_links"] = howto_links[:6]
     if icon_file:
         p = BASE / "wiki_icons" / icon_file
         if p.exists():
@@ -372,6 +395,22 @@ def build(word: str, index: WikiIndex | None = None) -> dict | None:
     spell = str(word or "").strip()
     data = iw.build(spell)
     if data:
+        # 结构化卡如果没有任何跳转按钮，补上该 wiki 页的入手蓝链；
+        # 已有来源/互跳/正文链接的卡不动，避免重复。
+        if not any(data.get(k) for k in
+                   ("howto_links", "howto_cards", "links", "item_links")):
+            try:
+                idx0 = index or WikiIndex.load()
+                page = None
+                for key in (spell, data.get("title"), data.get("zh"), data.get("en")):
+                    page = idx0.get_page(str(key)) if key else None
+                    if page:
+                        break
+                links = page_howto_links(page) if page else []
+                if links:
+                    data["howto_links"] = links[:6]
+            except Exception:
+                pass
         return data
     idx = index or WikiIndex.load()
     match = idx.lookup_name(spell)

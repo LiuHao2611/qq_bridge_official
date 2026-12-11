@@ -3,7 +3,13 @@
 "extract": "Dex达克拉双剑是一把独特的双剑武器，在Warframe二周年庆典上发布。",
 "url": "https://warframe.huijiwiki.com/wiki/Dex%E8%BE%BE%E5%85%8B%E6%8B%89%E5%8F%8C%E5%89%91",
 "revid": 9297,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Orokin催化剂",
+"Orokin催化剂"
+]
+]
 },
 "Crowd Control": {
 "extract": "错误：找不到 MOD [Crowd Control]\nCrowd Control可以增加霰弹枪造成击晕的几率，每级提高5%，满5级时达到30%。",
@@ -15,25 +21,89 @@
 "extract": "发布日期：2018年12月18日",
 "url": "https://warframe.huijiwiki.com/wiki/Baruuk",
 "revid": 27138,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Little Duc",
+"Little Duck"
+],
+[
+"索拉里斯之声",
+"Vox Solaris (Syndicate)"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Gauss": {
 "extract": "发布日期: 2019年8月29日\n动能发生器就绪，冷却剂循环系统就绪。超驰控制器启用，疾跑者Gauss绝尘而去，对手根本无法望其项背。他的速度飞跃过大地海洋，把敌人的攻击转变为消灭他们的能量；他身后随行的狂风把敌人们急冻成冰，紧接着他还会把他们烧成灰烬，Gauss的迅捷就是这样为他铺就了胜利之路。\n\n== 入手方法 ==\nGauss的部件蓝图通过赛德娜Kappa节点的中断任务C轮奖励获取，所有部件蓝图都有7.84%的掉落几率。\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 背景知识 ==\n\n阿尔特拉是一座曾经存在于谷神星的Orokin高塔堡垒。那里发生了一次暴动，Orokin决定出兵镇压。但即便是禁卫部队也无法攻破高塔的防御系统。\n后来，Gauss受命前去镇压暴乱。利用自身无与伦比的速度，他突破了高塔的防御并将其占领。这次的胜利也让他获得了一个称号：阿尔特拉的圣者。\n德枢，也就是莱弗博物馆博物馆的主人，后来在挖掘区内找到了Gauss及其装备…",
 "url": "https://warframe.huijiwiki.com/wiki/Gauss",
 "revid": 31372,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"赛德娜",
+"赛德娜"
+],
+[
+"中断",
+"Disruption"
+]
+]
 },
 "Citrine": {
 "extract": "发布日期： 2023年2月15日\n闪耀着宝石的洁光，琥珀镶嵌缀点。在鲜亮的光泽之中，看那宝石壁垒之下新艳的美人，Citrine，从神秘的晶洞之中现身。在她钻石格纹的臂膀中，那对挚爱相拥。她将周遭的光亮打碎，化为七彩的飞扬。橘黄的碎片和水晶分形从地底生出，冲向混乱的地面，将被触及者的最后之举永远定格在那水晶之墓中。",
 "url": "https://warframe.huijiwiki.com/wiki/Citrine",
 "revid": 56517,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"镜像防御",
+"Mirror Defense"
+],
+[
+"Otak",
+"Otak"
+],
+[
+"水晶碎片",
+"水晶碎片"
+]
+]
 },
 "Koumei": {
 "extract": "发布日期: 2024年10月2日。\n编织你致命的命运\n解开这些纠缠的线\n现在敢掷我的骰子",
 "url": "https://warframe.huijiwiki.com/wiki/Koumei",
 "revid": 60698,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"地球",
+"Earth"
+],
+[
+"萨娅的异象",
+"Saya's Visions"
+],
+[
+"祈运坛防御",
+"Shrine Defense"
+],
+[
+"萨娅的守夜",
+"Saya's Vigil"
+],
+[
+"悲剧的开端",
+"Once Awake"
+],
+[
+"希图斯",
+"Cetus"
+]
+]
 },
 "三幂之力": {
 "extract": "三幂之力是一张通用于武形秘仪和普通模式的 Ivara 战术箭袋技能的战甲强化MOD，它能让 Ivara的 战术箭袋技能射出3支同类箭矢但同时也会消耗额外的能量。",
@@ -93,13 +163,37 @@
 "extract": "信条量子切割器是 量子切割器的信条变体，拥有更高的基础伤害、暴击几率、暴击倍率、触发概率和弹匣，但射速略有降低。\n\n== 入手方法 ==\n消灭装备有该武器的帕尔沃斯的姐妹们，即可在铸造厂领取武器。\n\n== 特性 ==\n其他特性：\n*这把武器可以通过使用不同的Warframe击杀帕尔沃斯的姐妹们来获得额外的伤害属性加成。该武器（包括其他的信条变体武器）满级后均可使用Forma进行极化，每极化一次提升2级等级上限，直至等级提升至40级为止。\n武器的伤害属性可能随着伤害加成的不同而产生变动。\n游戏内出售价格：\n可以在仓库中以 ‍7500 的价格出售。\n该武器有以下标签：\nCorpus、信条\n玄骸系统特性：\n这把武器可以通过使用不同的 Warframe 完成一次玄骸系统的流程来获取，武器获取后具有额外的伤害属性加成。该武器（包括其他的 玄骸系统 武器）满级后均可使用 Forma 进行极化，每极化一次提升二级等级上限，直至等级提升至40级为止。\n\n== 附注 ==\n武器最高等级为40级，需要5次极化（每次使用Forma极化增加2级等级上限）。\n附加的等级依然给予段位经验，最终总计4,000段位经验。\nMOD容量也随附加等级而增加，在40级时安装Orokin催化剂的情况下能达到80点MOD容量…",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BF%A1%E6%9D%A1%E9%87%8F%E5%AD%90%E5%88%87%E5%89%B2%E5%99%A8",
 "revid": 66134,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"帕尔沃斯的姐妹们",
+"帕尔沃斯的姐妹们"
+],
+[
+"铸造厂",
+"Foundry"
+]
+]
 },
 "克洛诺斯": {
 "extract": "克洛诺斯是一把单手剑武器，由Vor上尉使用。相较于作为初始武器的 空刃性能有所提升。\n该武器能以‍5,000的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%85%8B%E6%B4%9B%E8%AF%BA%E6%96%AF",
 "revid": 5420,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"水星",
+"水星"
+],
+[
+"头目",
+"头目"
+],
+[
+"Vor上尉",
+"Captain Vor"
+]
+]
 },
 "净化低语者Prime": {
 "extract": "好东西，不一定每次都能买到 该物品由 虚空商人 携带，不一定随时都有供货。 净化低语者Prime Primed Cleanse The Murmur 获得前资料库条目隐藏 不可通过转换得到 可交易 基本信息 极性 稀有度 传说 交易税 1,000,000 基础消耗量 4 最高等级 10 分类 PrimeMOD 适用于 霰弹枪 冲突MOD 净化低语者 发布时间 更新 39.0.7 内部名称 /Lotus/Upgrades/Mods/Shotgun/Expert/WeaponShotgunFactionDamageMurmursExpert 获取来源 净化低语者Prime 是一张能增加霰弹枪类武器对 低语者 敌人伤害的MOD。",
@@ -141,7 +235,13 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8D%A1%E5%BE%B7%E6%96%AF",
 "revid": 41271,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商城",
+"商城"
+]
+]
 },
 "双子克鲁古尔": {
 "extract": "双子克鲁古尔 是一把Grineer双剑武器。拥有高触发几率与极高的基础伤害，但暴击倍率与攻击速度较低。",
@@ -201,13 +301,37 @@
 "extract": "太始弓是一把由Hunhow打造的Sentient弓类武器。拥有极高暴击几率和触发几率和基础伤害，还拥有无限弹药，在2/3蓄力到完全蓄力之间射击会触发“完美射击”，造成更高伤害。\n\n== 特点 ==\n普通攻击具有以下特点：\n强制触发 冲击异常并使敌人蹒跚。\n次要攻击具有以下特点：\n对敌人具有无限穿透，但无法穿透地形。\n蓄力攻击具有以下特点：\n对敌人拥有无限穿透，但无法穿透地形。与 极速电磁步枪的蓄力射击并列拥有游戏中最高的暴击几率。\n游戏内出售价格：\n可以在仓库中以 ‍7500 的价格出售。\n该武器有以下标签：\nSentient\n\n== 入手方法 ==\n通过完成新纪之战系列任务获得。已预装Orokin催化剂并自带一个武器槽位。\n在完成系列任务后，可在中枢Simaris处以‍100,000购买。\n\n== 提示 ==\n装备诸如灵敏扳机之类提高射速的Mod可能会使得控制蓄力槽至完美射击的区间变得困难。\n完美射击与完全蓄力射击所发射的投射物体积较大，能够更加容易地命中敌人头部。使得通过命中敌人头部触发的增益效果更易于触发，例如氩晶瞄具，  愤怒赋能和 主要死首，以及战甲技能如 庇佑圣约。\n与具有同类投射物的( 信条) 弧电离子枪、捕月、 雷霆…",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%A4%AA%E5%A7%8B%E5%BC%93",
 "revid": 42197,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"新纪之战",
+"The New War"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"中枢Simaris",
+"Cephalon Simaris"
+]
+]
 },
 "奏凯": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%A5%8F%E5%87%AF",
 "revid": 54771,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"坚守者",
+"坚守者"
+],
+[
+"卡瓦莱罗",
+"卡瓦莱罗"
+]
+]
 },
 "大久和弓Prime": {
 "extract": "大久和弓Prime 是大久和弓的Prime版本，相比原版提高了伤害、暴击面板与触发几率，无需完全蓄力即可射击，在弱点部位时还具有额外的暴击几率。\n大久和弓Prime与Yareli Prime和 卡帕压力枪Prime于更新 38.6一同发布。",
@@ -219,7 +343,17 @@
 "extract": "奥努里克斯是一把Archwing战斧武器。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%A5%A5%E5%8A%AA%E9%87%8C%E5%85%8B%E6%96%AF",
 "revid": 6069,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"新世间",
+"新世间"
+],
+[
+"佩兰数列",
+"佩兰数列"
+]
+]
 },
 "宁静风暴（MOD）": {
 "extract": "宁静风暴是一个独特的架式，它只能通过激活 Baruuk的第四项技能—— 宁静风暴来使用。只要该技能处于生效状态，这个架式会覆盖当前任何装备在近战武器上的架式。",
@@ -249,7 +383,33 @@
 "extract": "尖幡 是一把航道星舰船员在远古之战时期使用的双手侍刃武器，拥有高暴击几率和暴击倍率，但触发几率低。使用重击击杀敌人后会获得攻击速度加成。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%B0%96%E5%B9%A1",
 "revid": 32247,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"九重天",
+"Empyrean"
+],
+[
+"Glacik指挥官",
+"Glacik Commander"
+],
+[
+"Lektro指挥官",
+"Lektro Commander"
+],
+[
+"Pyr舰长",
+"Pyr Captain"
+],
+[
+"Blite舰长",
+"Blite Captain"
+],
+[
+"面纱比邻星域",
+"面纱比邻星域"
+]
+]
 },
 "富足寻回者": {
 "extract": "富足寻回者是一张野兽MOD，使玩家在拾取资源时有概率翻倍。",
@@ -315,7 +475,17 @@
 "extract": "急冻喷枪 是一把守护武器，发射 冰冻射线。拥有高触发几率。使用步枪MOD。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%80%A5%E5%86%BB%E5%96%B7%E6%9E%AA",
 "revid": 27901,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"索拉里斯联盟",
+"Solaris United"
+],
+[
+"Legs",
+"Legs"
+]
+]
 },
 "怒斩": {
 "extract": "怒斩是 Dagath的标志性剑鞭武器，主要造成  切割伤害。拥有高暴击几率和基础伤害，但攻击速度低。 \n怒斩的蓝图和部件蓝图可从氏族道场的Dagath的空阁获取。与大多数氏族道场研究不同，怒斩不需要研究，在其房间建造完成后即可获取蓝图。\n\n怒斩刀刃\n\n怒斩弯钩\n\n怒斩握柄\n\n怒斩鞭绳",
@@ -345,7 +515,29 @@
 "extract": "技巧之剑灵化之源是能灵化 技巧之剑和 技巧之剑Prime的一种升级配备。 \n\n== 入手方法 ==\n在完成双衍悖论和扎里曼的天使，并解锁钢铁之路后，玩家能通过钢铁之路模式下的无尽回廊获取技巧之剑灵化之源。然后在卡瓦莱罗处进行安装与进化。\n可以直接在卡瓦莱罗的灵化之源商店花费120‍白金购买该灵化之源和安装所需的素材。仅限购买一次。\n\n== 灵化 ==\n安装 技巧之剑灵化之源需要20 苦栓，70 龙旋根，和60 密印髓质。\n进化阶段I：\n灵化形态：达到6x连击倍率并进行重击以激活灵化形态，持续180秒。\n重击发射幽影细剑。\n+100%近战伤害，+20%冲刺速度，+20%跑酷速度，每次重击击杀增加+10% 穿刺伤害，变形期间最高可达300%。\n进化阶段II：解锁装备该武器进行一场单人任务\n加权动量：基础伤害增加+50（原版）/ +40（Prime）  重击击杀时：+100%重击准备速度，持续8秒\n穿刺之姿：基础伤害增加+50（原版）/ +40（Prime）  触发 穿刺异常状态时：获得+20%触发几率，持续6秒。最多叠加到5层\n进化阶段III：解锁激活6次武器的灵化形态\n奥罗金致远：+1攻击范围\n过肩：基础重击效率固定为30%\n熟练反射…",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%8A%80%E5%B7%A7%E4%B9%8B%E5%89%91%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 67009,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "护盾通量": {
 "extract": "错误：找不到 MOD [护盾通量]\n护盾通量可以在耐力耗尽后，持续地将战甲的护盾转换为耐力。",
@@ -369,7 +561,17 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%98%9F%E8%88%9F%26%E5%B8%86",
 "revid": 58705,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Teshin的洞穴",
+"Teshin's Cave"
+],
+[
+"Pathos Cla",
+"Pathos Clamp"
+]
+]
 },
 "易伤诱饵": {
 "extract": "易伤诱饵是 Loki 诱饵的强化MOD，它能将一个敌人指定为可以反射敌人伤害的诱饵，并在反射伤害时额外触发5个随机异常状态。",
@@ -381,13 +583,45 @@
 "extract": "晚祷是 Jade的标志性弓，蓄力射击能造成范围伤害。命中能施加7层 穿刺异常并在击杀后给予小队多重射击加成。\n\n== 入手方法 ==\n晚祷蓝图可在天王星上的Brutus节点中，完成扬升获得。也可使用300 残存微粒在漂泊者营地的Ordis兑换。\n\n== 特点 ==\n其他特性：\n通过该武器击杀敌人将为经验范围内所有玩家施加晚祷灵修效果：增加 35% 多重射击，持续30秒，同时装备晚祷、歌颂、和谐时该效果量与持续时间加倍。实际效果为同时触发3个buff会合成一个buff，效果和持续时间翻倍\n游戏内出售价格：\n可以在仓库中以 ‍7500 的价格出售。\n该武器有以下标签：\nTenno\n\n== 附注 ==\n由于晚祷的攻击能直接施加7层 穿刺异常，超出了原本的5层层数上限，使得其能达到100%伤害输出降低和35%暴击几率加成。\n只会对头目敌人和爆破使类敌人造成5层 穿刺异常。\n\n== 影音资料 ==\n\n== 更新历史 ==",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%99%9A%E7%A5%B7",
 "revid": 60300,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"天王星",
+"Uranus"
+],
+[
+"Brutus",
+"Brutus"
+],
+[
+"扬升",
+"Ascension"
+],
+[
+"漂泊者营地",
+"漂泊者营地"
+],
+[
+"Ordis",
+"Ordis"
+],
+[
+"Vestigial ",
+"Vestigial Motes"
+]
+]
 },
 "暗黑长剑": {
 "extract": "暗黑长剑是一把能够造成 辐射伤害的单手剑。拥有极高的基础伤害和触发几率，但暴击几率与暴击倍率极低，攻速低。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%9A%97%E9%BB%91%E9%95%BF%E5%89%91",
 "revid": 5498,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"午夜电波",
+"Nightwave"
+]
+]
 },
 "暗影聚精会神": {
 "extract": "暗影聚精会神是聚精会神的Umbra版本，能够增加战甲的技能强度和Sentient伤害抗性。",
@@ -423,7 +657,21 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%9E%A2%E8%AE%AE%E8%B5%AB%E5%88%A9%E4%BF%84%E5%85%89%E9%94%A4",
 "revid": 11104,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"中枢苏达",
+"Cephalon Suda"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+]
+]
 },
 "机遇所至": {
 "extract": "机遇所至是一张近战武器特殊功能槽MOD，能够延长气解持续时间，并提升气解攻击范围。",
@@ -435,7 +683,21 @@
 "extract": "棱晶斩肉双刀是 斩肉双刀的棱晶版本，拥有更高的攻击速度与触发几率，但降低了基础伤害。 同时拥有着相比其他双剑武器低的多的范围。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%A3%B1%E6%99%B6%E6%96%A9%E8%82%89%E5%8F%8C%E5%88%80",
 "revid": 9309,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+]
+]
 },
 "棱镜护卫": {
 "extract": "",
@@ -447,7 +709,13 @@
 "extract": "棱晶奥比克斯是 奥比克斯的棱晶版本，拥有更高的基础伤害，触发几率与攻击速度。\n该武器能以‍5,000的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%A3%B1%E6%99%B6%E5%A5%A5%E6%AF%94%E5%85%8B%E6%96%AF",
 "revid": 12776,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+]
+]
 },
 "次要无情": {
 "extract": "",
@@ -459,7 +727,13 @@
 "extract": "棱晶欧玛是 欧玛的棱晶版本。拥有更高的基础伤害和攻击速度，并提升了暴击几率与暴击倍率，但降低了触发几率。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%A3%B1%E6%99%B6%E6%AC%A7%E7%8E%9B",
 "revid": 58790,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+]
+]
 },
 "梦者之怒": {
 "extract": "梦者之怒是一张近战武器特殊功能槽MOD，能够提升气解出现的几率，并提升重击暴击伤害。",
@@ -495,7 +769,13 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%AD%BB%E4%BA%A1%E6%9C%BA%E6%9E%AAPrime",
 "revid": 31580,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"死亡魔方Prime",
+"Dethcube Prime"
+]
+]
 },
 "欺谋狼主之苦": {
 "extract": "欺谋狼主之苦是一张特殊功能类组合MOD，能够增加跑酷速度和冲刺速度。",
@@ -699,7 +979,17 @@
 "extract": "终幕蚂蟥是 蚂蟥的终幕变体。拥有更高的暴击几率，暴击伤害，基础伤害与触发几率。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E8%9A%82%E8%9F%A5",
 "revid": 62165,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"科技细胞终幕者",
+"科技细胞终幕者"
+],
+[
+"埃莉诺",
+"埃莉诺"
+]
+]
 },
 "终劫怪奇": {
 "extract": "奇异终局是一个怪奇类特殊功能MOD，能在敌人被处决击杀后的尸体上播放特殊动画以及令人不寒而栗的音效。",
@@ -741,7 +1031,17 @@
 "extract": "苏普拉破坏者是苏普拉的破坏者版本。拥有更高的暴击几率，暴击倍率，弹匣容量和弹药上限。\n这把武器能以 ‍7,500的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%8B%8F%E6%99%AE%E6%8B%89%E7%A0%B4%E5%9D%8F%E8%80%85",
 "revid": 12334,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"行动代号：Ambul",
+"Operation: Ambulas Reborn"
+],
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+]
+]
 },
 "荣耀": {
 "extract": "荣耀是 Jade的显赫武器类型的法球，激活 至高荣耀自动产生。主要射击模式造成爆炸性的  火焰 伤害光束，次要开火模式可以引爆审判标记。\n\n== 特点 ==\n武器本身只能造成 火焰伤害。\n自带两个极性。\n主要开火模式发射造成范围爆炸的投射物。\n命中敌人或者地形时候，造成的爆炸半径为 2 米。\n受猛烈爆发 (猛烈爆发Prime)影响。\n需要有视线才能造成伤害。\n视线会受到穿透效果的影响；足够的穿透效果可以让爆炸对视线范围外的敌人造成伤害。\n有 10% 几率附着审判标记：使目标获得 50% 易伤，持续 10 秒。\n易伤效果的触发几率不受触发几率或任何技能属性的影响。\n次要开火模式可以引爆审判标记。\n爆炸半径为 4 米。\n不受猛烈爆发 (猛烈爆发Prime)影响。\n敌人处在 圣光审判范围内时，次要开火模式引爆范围提升 1.5倍。\n\n优点:\n\n无限弹药且无需装填。\n缺点:\n\n激活以及持续开启需要消耗能量，次要射击需要额外消耗能量。\n镀层准确射手的特效对范围伤害无效。\n无法装备暴击相关的追随者MOD (尖锐子弹和液压准心)。\n类似效果的都无法使用，比如镀层液压准心。\n\n== 附注 ==\n荣耀使用手枪MOD。\n只有解锁Jade的 至高荣耀技能后…",
@@ -753,7 +1053,33 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%95%88%E8%8F%87",
 "revid": 63043,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"深矿",
+"深矿"
+],
+[
+"赏金",
+"赏金"
+],
+[
+"新纪之战",
+"新纪之战"
+],
+[
+"福尔图娜",
+"福尔图娜"
+],
+[
+"夜帽",
+"夜帽"
+],
+[
+"Fergolyte",
+"Fergolyte"
+]
+]
 },
 "西诺斯Prime": {
 "extract": "",
@@ -795,7 +1121,21 @@
 "extract": "赤毒雌鹿是 雌鹿的赤毒变体，牺牲了装填速度换取了其他属性的提升。同时还增加了全自动射击模式，使用次要射击键可进行循环切换。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E9%9B%8C%E9%B9%BF",
 "revid": 33229,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"赤毒玄骸",
+"Kuva Lich"
+],
+[
+"铸造厂",
+"Foundry"
+],
+[
+"氏族道场",
+"Clan Dojo"
+]
+]
 },
 "辐照赋能": {
 "extract": "辐照赋能是一个适用于战甲的赋能。能使战甲技能触发 辐射异常影响的敌人在死亡时有几率掉落通用补给球。\n\n== 详细信息 ==\n\n== 获取方式 ==\n从霍瓦尼亚的时光科研的轮次奖励中获取，或是在卡娅处使用5x 贴纸芯片购买，每周限够一个。\n可在解剖圣所的洛德（人类）处花费 200与‍50,000购买霍瓦尼亚赋能组合包概率获得。\n\n== 提示 ==\n以下战甲拥有辐射异常类技能：\n Hildryn的 和平之地和 神盾风暴\n Lavos注入辐射元素的技能\n Oberon的 惩击（需要装备强化Mod惩击洗礼）， 神圣领域和 惩戒清算\n Qorvex的所有技能\n Wisp的 裂口涌流\n\n== 更新历史 ==",
@@ -849,7 +1189,33 @@
 "extract": "通卡拐刃是一把Grineer拐刃武器，连击倍率提升时将会增加 火焰伤害。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%80%9A%E5%8D%A1%E6%8B%90%E5%88%83",
 "revid": 62265,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"尸鬼的帆船战舰警报",
+"战术警报"
+],
+[
+"战术警报任务",
+"战术警报"
+],
+[
+"裂嘴尸鬼",
+"裂嘴尸鬼"
+],
+[
+"除役尸鬼",
+"除役尸鬼"
+],
+[
+"夜灵平野",
+"夜灵平野"
+],
+[
+"火星",
+"火星"
+]
+]
 },
 "长鞭利爪（武器）": {
 "extract": "长鞭利爪是 Khora的标志性显赫武器，只能在激活 长鞭利爪时使用。\n\n== 特点 ==\n该武器有以下标签：\nTenno\n\n== 附注 ==\n影响长鞭利爪的MOD：\n基础伤害（如钢铁充能）\n物理伤害（如重创）\n元素伤害（如熔岩冲击）\n派系伤害（如毁灭Grineer）\n暴击几率和暴击伤害（斩铁和肢解）\n触发几率（如非凡技巧和剧毒灾害）\n攻击速度 （如狂暴和嗜血狂暴）\n异况超量\n治愈归复\n漂移接触\n碎裂冲击\n角斗士Mods。\n剑风可以影响爆炸范围。\n\n== 小常识 ==\n在更新38.5：《科腐者安可》之前，长鞭利爪为常规技能，受部分近战Mod影响。\n\n== 更新历史 ==\n\n== 另见 ==\n 长鞭利爪\n Khora",

@@ -3,7 +3,17 @@
 "extract": "明亮的星火照亮了我们的世界。炽热如烈日，Ember用怒火吞噬她的敌人，并在太阳风中挥洒他们的灰烬。用她的野火烧灼大地。控制她的怒火，或是利用她的热力爆发毁灭性的焚烧，让烧焦的尸骨和尘埃沉浸在她绯红的火海中。Ember发布于公测版本，并在更新 26.0远古之血版本中被重新设计技能。",
 "url": "https://warframe.huijiwiki.com/wiki/Ember",
 "revid": 4078,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Sargas Ruk",
+"General Sargas Ruk"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Helminth凶恶终结": {
 "extract": "",
@@ -15,25 +25,89 @@
 "extract": "发布日期：2018年11月8日\n她的双爪被血染红，土壤也被浸成血色。 为了平息无尽的嗜血欲望，Garuda这位杀气腾腾的女王以冷酷的优雅杀死猎物，并轻盈地跨过他们可怖的残肢断臂。 用她的利爪切开敌人，从敌人的鲜血中汲取力量。\n\n== 入手方法 ==\nGaruda的蓝图可以通过完成系列任务索拉里斯之声获得。Garuda的部件蓝图则可以通过完成奥布山谷的赏金任务获得。\n\nGaruda的蓝图也可以从无尽回廊中获得。\n\n== 漏洞 ==\n在查看游戏中的个人资料时，Garuda的尊贵站姿会让她的左爪穿过指挥官的头部。\n在轨道飞行器中，Garuda的尊贵站姿也让她的利爪在她静止不动时在她身后远处的平台产生大的倒置反射。 对于其他站姿也可能是这种情况，这会导致反射可能出现在不可见的位置。\n在拿着量子切割器或异融量子枪的同时，Garuda的尊贵站姿让枪的下臂进入她的左大腿。\n在有装备近战武器的情况下，Garuda的其他可复制主体颜色的物品可能无法正确复制主体颜色（会复制成除能量光色为黑色外，其他皆为白色或灰色。）\nGaruda的被动技能累计计量槽并不需要亲自击杀敌人只需要对死亡的敌人造成过伤害即可。\n\n== 小常识 ==\nGaruda（即“迦楼罗…",
 "url": "https://warframe.huijiwiki.com/wiki/Garuda",
 "revid": 26116,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"索拉里斯之声",
+"Vox Solaris (Quest)"
+],
+[
+"奥布山谷",
+"Orb Vallis"
+],
+[
+"赏金",
+"Bounty"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Gyre": {
 "extract": "发布日期：2022年4月27日\n她的每一步都精准而优雅，如机器般旋转动作让观众惊叹不已。跃动的电光，Gyre，优雅地释放电能，击溃敌人。温柔的外表掩盖了她致命的一击，她以庄严的姿态在令人毛骨悚然的舞蹈尾章中送别敌人。\n\n== 入手方法 ==\nGyre蓝图与部件蓝图可以通过完成在羽化之穹的坚守者赏金获得\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 附注 ==\n当Gyre使用其标志性武器 电幻步枪时，该武器获得20%多重射击。\n\n== 小常识 ==\nGyre是第49款发布的战甲（不包括Prime和Umbra版）。\nGyre在Devstream 160中首次亮相，展示了她的游戏内模型和待机动画。她的最终能力、被动和替换头盔在Devstream 161中展示。\n她的技能占位符名称为脉冲、球体、通电和过度充电。\n根据[DE]Pablo的说法，Gyre有独特的能力将她与Volt区分开来。具体来说，与Volt的连锁闪电相比，Gyre的能力具有特斯拉线圈式的风格…",
 "url": "https://warframe.huijiwiki.com/wiki/Gyre",
 "revid": 54312,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"羽化之穹",
+"Chrysalith"
+],
+[
+"坚守者",
+"The Holdfasts"
+],
+[
+"赏金",
+"Bounty"
+]
+]
 },
 "AX-52": {
 "extract": "AX-52是亚瑟在1999中使用的突击步枪。腰射时，增加弹药效率。瞄准时对敌人造成的爆头伤害会提高暴击几率。",
 "url": "https://warframe.huijiwiki.com/wiki/AX-52",
 "revid": 60529,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"TennoCon 2",
+"TennoCon/2024"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"六人组",
+"六人组"
+],
+[
+"阿米尔",
+"阿米尔"
+]
+]
 },
 "Valkyr": {
 "extract": "发布日期: 2013年11月20日\n战甲可能总是精巧设计的杀手，但Valkyr用她的怒吼向世人展现了野性的一面。在无尽的怒火中，她将撕碎胆敢阻挡她的敌人。",
 "url": "https://warframe.huijiwiki.com/wiki/Valkyr",
 "revid": 5171,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Alad V",
+"Alad V"
+],
+[
+"木星",
+"Jupiter"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Xata神祈": {
 "extract": "Xata神祈是一张适用于 魔典的MOD。能在使用魔典次要开火模式命中敌人时提供每秒能量回复，持续20秒。\n\n== 详细信息 ==\n\n== 更新历史 ==",
@@ -75,13 +149,45 @@
 "extract": "保障 潘塔是潘塔的佩兰数列定制版本。相比起原版拥有更高的射速，弹匣容量爆炸伤害，并内置了数列效果。",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BF%9D%E9%9A%9C%E6%BD%98%E5%A1%94",
 "revid": 9180,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"佩兰数列",
+"The Perrin Sequence"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"交易",
+"Trading"
+],
+[
+"精通段位",
+"Mastery Rank"
+]
+]
 },
 "信条纵横双枪": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BF%A1%E6%9D%A1%E7%BA%B5%E6%A8%AA%E5%8F%8C%E6%9E%AA",
 "revid": 41269,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"帕尔沃斯的姐妹们",
+"帕尔沃斯的姐妹们"
+],
+[
+"铸造厂",
+"Foundry"
+]
+]
 },
 "克拉莫阿棱镜": {
 "extract": "克拉莫阿棱镜是一个增幅器棱镜组件，发射短程大范围虚空光束。",
@@ -90,7 +196,17 @@
 "kind": "wiki",
 "infobox": {
 "能量": "100.0"
-}
+},
+"howto_links": [
+[
+"索拉里斯之声",
+"Vox Solaris (Syndicate)"
+],
+[
+"Little Duc",
+"Little Duck"
+]
+]
 },
 "兰佐鱼叉": {
 "extract": "兰佐鱼叉 Lanzo Fishing Spear 基本信息 武器类型 鱼叉 武器槽位 携带道具 交易属性 不可交易 精通段位要求 无 扳机类型 半自动 普通攻击 10 多重射击 1(每个弹片10伤害) 总伤害 10(100.0% 冲击 ) 射速 1发/秒 穿透 0米 噪音等级 引起警戒 触发几率 0% 暴击几率 0% 暴击伤害 0x 其他信息 推出时间 更新 22.0 资料库 兰佐鱼叉 兰佐鱼叉 可花费 500 &#8205;500 向 海露 购买。 特点： 这支鱼叉只能造成 冲击 伤害。 优势: 冲击伤害对皮肤光滑的鱼造成的伤害最高。 查克鳗 克苏尔 古泊拉 阴暗鳐 鲨客 约格温 劣势: 伤害较小 卡其那 库特-库特 喉鱼 摩图斯肺鱼 无法一次叉起 盖拉佩德 诺格 塔洛 会损坏 奥布山谷 上的所有伺服鱼，只能获得最低等级。 物品 使用 抗血清注射器 • 解毒剂 • 药剂 • Archwing枪械设置器 • Archwing发射器 • 破解器 • 龙钥 • 生命补给 • 护盾补给 • K式悬浮板发射器 • 综合弹药箱 • 费洛蒙合成器 • 刺激剂 • Stalker信标 • Grustrag三霸信标 • Zanuka猎犬信标",
@@ -270,7 +386,21 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%A4%A9%E8%96%99%E5%88%80",
 "revid": 60705,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"祈运坛防御",
+"Shrine Defense"
+],
+[
+"Koumei祈运坛",
+"Koumei's Shrine"
+],
+[
+"Fate Pearl",
+"Fate Pearl"
+]
+]
 },
 "守望者Prime": {
 "extract": "",
@@ -306,7 +436,13 @@
 "extract": "战刃是一把Tenno投掷型武器。蓄力投掷拥有较高的暴击倍率。\n\n== 入手方法 ==\n战刃的蓝图可以从午夜电波商店中获取。\n\n== 特性 ==\n游戏内出售价格：\n可以在仓库中以 ‍5000 的价格出售。\n该武器有以下标签：\nTenno\n\n== 附注 ==\n战刃在重击引爆时会对爆炸范围内的敌人强制造成1层 冲击异常。\n投掷型近战具有其独特的操作模式，详见投掷型近战。\n\n== 小常识 ==\n战刃有着和其他投掷武器一样外观的鞘，在鞘中战刃收缩并附着在右臂上。\n战刃\"Glaive\"在历史上指代了很多不同的武器，但作为投掷武器的它只是虚构的。\n现实生活中，“Glaive”是一种起源于欧洲的长柄武器，外观和功能上和关刀或者是薙刀很像。\n在1983年的电影\"Krull（电光飞镖侠）\"中， \"The Glaive\" 是一种只能被“选中之人”使用的传说武器的名字。它是个五边形投掷武器，并且可以在掷出后由使用者控制方向。\n更新 11.0的片头展示了Ember Prime挥舞着一把战刃Prime，还佩戴有一把暗杀者Prime。\n战刃能够在半空中引爆的能力可能是借鉴于Dark Sector中的同名武器原理。\n战刃的处决攻击和黑暗地带中的一样：玩家踢击敌人，并从天而降将敌人刺死…",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%88%98%E5%88%83",
 "revid": 3995,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"午夜电波",
+"Nightwave"
+]
+]
 },
 "感染者阻抗": {
 "extract": "感染者阻抗是一个能降低玩家周围Infested敌人移动速度的光环MOD。",
@@ -360,13 +496,25 @@
 "extract": "拉托是觉醒教程序幕中可以获得的副武器之一。相比于 MK1-苦无，拉托拥有更低的伤害，但射速更高，不喜欢隐匿行动的玩家可以选择该武器。\n该武器能以‍2,500的价格出售，它也是制作 螺钉手枪的所需的部件。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%8B%89%E6%89%98",
 "revid": 5165,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"觉醒",
+"觉醒"
+]
+]
 },
 "拉托双枪": {
 "extract": "拉托双枪 是 拉托的双持版本， 拥有更高的射速，翻倍的弹匣容量，但大幅降低了装填速度。同时拥有更高的 切割伤害占比。\n该武器能以‍5,000的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%8B%89%E6%89%98%E5%8F%8C%E6%9E%AA",
 "revid": 5311,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"商店"
+]
+]
 },
 "探推－挽拉": {
 "extract": "探推-挽拉是一个 Equinox的战甲强化MOD，它能让 Equinox的 昼夜交替技能在PvP中切换至白昼形态时让6米范围内的敌人硬直，切换至黑夜形态时则击倒敌人。\n\n== 详细信息 ==\n\n== 获取 ==\n在玩家取得了武形秘仪的暴风称号后，即可花费‍25,000来购买该MOD。\n\n== 更新历史 ==",
@@ -462,7 +610,33 @@
 "extract": "歌颂是 Jade的标志性投掷匕首，丢出的匕首会停留在命中处并在装填时返回弹匣，匕首在返回时会对穿过的敌人造成伤害。返回时击中敌人能为小队增加装填速度。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%AD%8C%E9%A2%82",
 "revid": 60301,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"天王星",
+"Uranus"
+],
+[
+"Brutus",
+"Brutus"
+],
+[
+"扬升",
+"Ascension"
+],
+[
+"漂泊者营地",
+"漂泊者营地"
+],
+[
+"Ordis",
+"Ordis"
+],
+[
+"Vestigial ",
+"Vestigial Motes"
+]
+]
 },
 "残余": {
 "extract": "",
@@ -510,7 +684,17 @@
 "extract": "溶灵尊是禁卫剑士使用的双手侍刃。能够通过将武器插入地面释放震波伤害周围敌人，并获得连击数。在双衍王境中作为漂泊者的军械库备选武器。\n\n== 入手方法 ==\n在Teshin的洞穴中可通过50 苦栓兑换武器蓝图，并解锁漂泊者的武器使用权。也可使用‍250直接购买，玩家将获得可供战甲使用的成品武器。\n\n== 特点 ==\n游戏内出售价格：\n可以在仓库中以 ‍5000 的价格出售。\n该武器有以下标签：\n双衍王境\n\n== 附注 ==\n使用格挡+近战攻击按键可将武器插入地面，并在短暂延迟后拔出，造成85范围 火焰伤害，并强制触发 冲击异常。\n范围伤害半径为10米，且不会衰减。\n范围伤害每命中一名敌人会获得4连击数。\n\n== 漂泊者架势 ==\n\n== 影音资料 ==\n\n== 溶灵尊外观 ==\n\n== 漏洞 ==\n装备慧黠斩剃时第二段重击只会造成一次伤害。\n\n== 更新历史 ==\n\n== 另见 ==\n 赤阳&幽月\n 业珀\n 雷石祭\n 三宝聚\n 遂心\n 星舟&帆",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%BA%B6%E7%81%B5%E5%B0%8A",
 "revid": 57575,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Teshin的洞穴",
+"Teshin's Cave"
+],
+[
+"Pathos Cla",
+"Pathos Clamp"
+]
+]
 },
 "灭亡低语者Prime": {
 "extract": "好东西，不一定每次都能买到 该物品由 虚空商人 携带，不一定随时都有供货。 灭亡低语者Prime Primed Bane of The Murmur 获得前资料库条目隐藏 不可通过转换得到 可交易 基本信息 极性 稀有度 传说 交易税 1,000,000 基础消耗量 4 最高等级 10 分类 PrimeMOD 适用于 步枪 冲突MOD 灭亡低语者 发布时间 更新 39.1.3 内部名称 /Lotus/Upgrades/Mods/Rifle/Expert/PrimedWeaponFactionDamageMurmurs 获取来源 灭亡低语者Prime 是一张能增加步枪类武器对 低语者 敌人伤害的MOD。",
@@ -678,13 +862,33 @@
 "extract": "终幕血肢是 血肢的终幕变体。拥有更高的暴击几率，暴击伤害，基础伤害，射速，触发几率与弹匣容量。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E8%A1%80%E8%82%A2",
 "revid": 62126,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"科技细胞终幕者",
+"科技细胞终幕者"
+],
+[
+"埃莉诺",
+"埃莉诺"
+]
+]
 },
 "终幕异化者": {
 "extract": "终幕异化者是 异化者的终幕变体。拥有更高的触发几率，基础伤害与弹匣容量，并能在装填时投掷3个弹匣炸弹，但每个弹匣爆炸的伤害降低。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E5%BC%82%E5%8C%96%E8%80%85",
 "revid": 62163,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"科技细胞终幕者",
+"科技细胞终幕者"
+],
+[
+"埃莉诺",
+"埃莉诺"
+]
+]
 },
 "绘墨": {
 "extract": "绘墨是 Follie的标志性光束武器。次要开火模式可使一定范围内的敌人被墨水浸染，攻击被浸染的敌人会回复武器弹药，并立即杀死生命值低于35%的敌人。\n\n== 特性 ==\n游戏内出售价格：\n可以在仓库中以 ‍5000 的价格出售。\n该武器有以下标签：\nTenno\n\n== 附注 ==\n对受次要开火模式影响、生命值低于35%的敌人造成的伤害实际上是一次拥有300%-600%暴击几率、必定触发 腐蚀异常、伤害值等于敌人剩余生命值的伤害。\n这一伤害能够被群体诅咒以及厄运传播。\n\n== 小常识 ==\n\n== 影音资料 ==\n\n== 更新历史 ==",
@@ -738,7 +942,17 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E5%B8%83%E6%8B%89%E5%85%8B",
 "revid": 31891,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"赤毒玄骸",
+"Kuva Lich"
+],
+[
+"铸造厂",
+"Foundry"
+]
+]
 },
 "赤毒夸塔克": {
 "extract": "",
@@ -756,7 +970,17 @@
 "extract": "赤毒海克是 海克的赤毒变体，拥有比原版及 勇气海克更高的伤害和暴击几率，触发几率，以及射程。次要开火模式能够进行四管齐射。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E6%B5%B7%E5%85%8B",
 "revid": 41300,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"赤毒玄骸",
+"Kuva Lich"
+],
+[
+"铸造厂",
+"Foundry"
+]
+]
 },
 "过激真相": {
 "extract": "过激真相是一个适用于 蝰蛇的武器强化Mod，能够增加弹匣容量并附加真相特效。每级提升10弹匣容量和0.2真相，满级时提升40弹匣容量和1真相。",
@@ -792,7 +1016,25 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%87%8F%E5%AD%90%E5%88%87%E5%89%B2%E5%99%A8%E7%A0%B4%E5%9D%8F%E8%80%85",
 "revid": 9173,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"变造利益",
+"Operation False Profit"
+],
+[
+"Orokin催化剂",
+"Orokin催化剂"
+],
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+],
+[
+"Forma",
+"Forma"
+]
+]
 },
 "防护射击": {
 "extract": "防护射击是一种综合型航电设备，当护盾高于75%时，增加炮台伤害。",
@@ -816,7 +1058,25 @@
 "extract": "雷霆暴君是诡文枭主的标志性长柄武器，通过特殊连招可以触发一次强力震地攻击。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%9B%B7%E9%9C%86%E6%9A%B4%E5%90%9B",
 "revid": 42188,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"新纪之战",
+"The New War"
+],
+[
+"夜灵平野",
+"Plains of Eidolon"
+],
+[
+"奥布山谷",
+"Orb Vallis"
+],
+[
+"合一众赏金",
+"Bounty"
+]
+]
 },
 "驱逐Infested": {
 "extract": "",

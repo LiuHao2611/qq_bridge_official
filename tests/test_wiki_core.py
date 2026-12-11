@@ -157,6 +157,40 @@ def test_07_infobox_parser():
     check("缺字段不编", "不存在字段" not in got, str(got))
 
 
+def test_08_all_wiki_warframes():
+    """全量门禁：所有 wiki 战甲页必须是战甲卡、4 技能、有立绘、有跳转按钮。"""
+    idx = wc.WikiIndex.load()
+    cat = {}
+    for k, v in idx.catalog.items():
+        if isinstance(v, dict) and str(v.get("kind") or "") == "战甲":
+            cat[str(v.get("title") or "")] = v
+    bad_kind, bad_skill, bad_link, bad_icon = [], [], [], []
+    count = 0
+    for title in idx.pages:
+        if str((idx.catalog.get(wc.norm(title)) or {}).get("kind") or "") != "战甲":
+            continue
+        count += 1
+        card = wc.build(title, idx) or {}
+        if card.get("kind") != "战甲":
+            bad_kind.append(title)
+        skills = sum(len(b.get("items") or []) for b in card.get("blocks") or []
+                     if b.get("title") == "技能")
+        if skills < 4:
+            bad_skill.append((title, skills))
+        links = card.get("howto_links") or card.get("howto_cards")
+        if not links:
+            bad_link.append(title)
+        icon = bool(card.get("icon_file")) or bool(
+            (card.get("icon") or {}).get("image") or (card.get("icon") or {}).get("en"))
+        if not icon:
+            bad_icon.append(title)
+    check("wiki 战甲全量覆盖", count >= 60, str(count))
+    check("全部战甲类型正确", not bad_kind, str(bad_kind[:10]))
+    check("全部战甲 4 技能", not bad_skill, str(bad_skill[:10]))
+    check("全部战甲有跳转按钮", not bad_link, str(bad_link[:10]))
+    check("全部战甲有立绘", not bad_icon, str(bad_icon[:10]))
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)

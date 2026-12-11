@@ -3,25 +3,73 @@
 "extract": "首发日期: 2014年4月10日\nHydroid拥有操纵与变化成水的力量。他能够召唤海涛席卷敌人，淹没敌人，也能用触手将不幸的敌人吞没。\n\n== 入手方法 ==\n部件蓝图由Vay Hek议员掉落（Oro，地球）。\nHydroid的蓝图也可以从无尽回廊中获得。\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 小常识 ==\nHydroid一词来源于希腊语\"Hydro\"，其意为水。后缀\"-oid\"意为“相似的形态”。因为Hydroid有把自身变成水的能力。另外，一种名叫Hydrozoa的水母的一个生长阶段也叫做“Hydroid”。\n开发团队宣称Hydroid的设计灵感来自于加勒比海盗电影系列中的戴维·琼斯这一角色。\nHydroid是第一款在铸造厂制造其部件时需要使用会衰变的氩结晶的战甲。\nHydroid是比较少有的，在头盔上有“眼窝”的战甲。\nHydroid是游戏中仅有的两款有无视敌人护甲技能的战甲之一。另一款是 Ash，他的 剑刃风暴可以无视敌人护甲造成伤害…",
 "url": "https://warframe.huijiwiki.com/wiki/Hydroid",
 "revid": 4613,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Vay Hek议员",
+"Councilor Vay Hek"
+],
+[
+"地球",
+"Earth"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Nezha": {
 "extract": "发布日期： 2015年12月16日\nNezha能操纵圣火，并以其为武器打击敌人、协助盟友和保护自身。\n\n== 入手方法 ==\n起初部件蓝图为第二季突击任务奖励，并且可在玩家间交易；在内战版本之后，Nezha加入氏族研究，可通过Tenno实验室获取其战甲及部件蓝图。\n\n== 小常识 ==\nNezha是以中国民间神话中名为哪吒的一位保护神为原型塑造出来的。在道教中，他的头衔为中坛元帅，俗称莲花三太子。哪吒还在 西游记 的故事中出现过，他先是与主角孙悟空交战，随后二人化敌为友。\n这款战甲身上所佩戴各个物件与哪吒所使用的神器也是存在关联的：他背上的大圆环是以 乾坤圈 为原型设计的，手臂和脚上的小圆环则是 风火轮，身上的缎带则是源自 混天绫。\nNezha是星际战甲中出现的第三款限时专享战甲，之前的两款则是 Excalibur的Umbra版和 Wukong。\n在Devstream 63中，开发人员表示Nezha为男性。\nNezha在更新18首次中登场。\nNezha是首款，也是目前仅有的，部件蓝图曾经可以在玩家间交易的非Prime版战甲，这是因为当时他是突击任务的奖励，不过随着他加入氏族研究以后，已经不能交易了。\n\n== 引用 ==\n\nde:Nezha…",
 "url": "https://warframe.huijiwiki.com/wiki/Nezha",
 "revid": 7841,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"突击任务",
+"Sortie"
+]
+]
 },
 "Titania": {
 "extract": "发布日期：2016年8月19日\n娇小又迷人的Titania和她那配备利刃的蝶群能洒下粉尘迷惑敌人，并将其逐步引向毁灭。",
 "url": "https://warframe.huijiwiki.com/wiki/Titania",
 "revid": 9605,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"落银树庭",
+"The Silver Grove"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Protea": {
 "extract": "发布日期： 2020年6月11日\n战斗工程师Protea应呼重生，重新绽放，穿梭于时间之中设计她的计谋。在周围部署破片手雷以摧毁敌人，或是恢复护盾以抵御攻击。在激光聚焦下，部署发射等离子子弹的炮台来发动一场袭击，将敌人烧成灰烬。运用补给机来保护自己不受到重创，从过去汲取力量，保障未来的反击。",
 "url": "https://warframe.huijiwiki.com/wiki/Protea",
 "revid": 34212,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"僵局协议",
+"僵局协议"
+],
+[
+"格拉努虚空",
+"Granum Void"
+],
+[
+"Corpus飞船",
+"Corpus飞船"
+]
+]
 },
 "上升打击": {
 "extract": "上升打击是一个只能用于玩家间对抗任务的弓类MOD，此MOD在玩家滞空时增加射速。",
@@ -57,7 +105,17 @@
 "extract": "信条斯派克斯 是一把独特的信条系列手枪,具有极高的投射物速度，在射击造成爆头的时候还会短暂提升装填速度。",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BF%A1%E6%9D%A1%E6%96%AF%E6%B4%BE%E5%85%8B%E6%96%AF",
 "revid": 41275,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"帕尔沃斯的姐妹们",
+"帕尔沃斯的姐妹们"
+],
+[
+"铸造厂",
+"Foundry"
+]
+]
 },
 "催眠护盾": {
 "extract": "催眠护盾是 Revenant 催眠外表的战甲强化MOD，能够提升该技能的技能强度，并给予经验共享范围内的友军一定层数的技能效果。\n\n== 详细信息 ==\n\n== 获取 ==\n在达到中枢苏达的天才声望等级，或达到佩兰数列的伙伴声望等级后，可花费‍25,000 购买。\n\n== 附注 ==\n加成效果不受Mod影响。\n\n== 更新历史 ==",
@@ -75,7 +133,13 @@
 "extract": "光谱切割器破坏者是  光谱切割器的破坏者版本，相比原版得到了全方位提升。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%85%89%E8%B0%B1%E5%88%87%E5%89%B2%E5%99%A8%E7%A0%B4%E5%9D%8F%E8%80%85",
 "revid": 30476,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"面纱比邻星",
+"Veil Proxima"
+]
+]
 },
 "光子过载": {
 "extract": "光子过载是一张适用于 冷冻光束步枪， 冷冻光束步枪破坏者和 信条冷冻光束步枪的武器强化MOD，可直接增加武器的暴击倍率。当击杀敌人或助攻时，死亡的目标身上每一层 冰冻异常状态都有 2% 的几率掉落能量球。",
@@ -105,13 +169,33 @@
 "extract": "冰凇Prime是 冰凇的Prime版本。拥有更高的基础伤害、暴击几率、暴击倍率、触发几率与装填速度。\n该武器能以‍1,250的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%86%B0%E5%87%87Prime",
 "revid": 60630,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"鹦鹉螺Prime",
+"Nautilus Prime"
+]
+]
 },
 "凯旋将军破坏者": {
 "extract": "凯旋将军破坏者是 凯旋将军的破坏者版本。拥有更高的暴击几率，暴击倍率，射速和弹匣容量，但降低了装填速度。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%87%AF%E6%97%8B%E5%B0%86%E5%86%9B%E7%A0%B4%E5%9D%8F%E8%80%85",
 "revid": 6053,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"毁灭之眼行动",
+"Operation Eyes of Blight"
+],
+[
+"破坏巨人战舰",
+"破坏巨人战舰"
+],
+[
+"巨人战舰破坏",
+"Balor Fomorian"
+]
+]
 },
 "刀锋弹舞": {
 "extract": "",
@@ -201,7 +285,21 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%A4%A9%E7%A9%B9%E4%B9%8B%E9%A1%B6",
 "revid": 12272,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"每日献礼",
+"Daily Tribute"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+]
+]
 },
 "多元否认": {
 "extract": "多元否认是猎犬（同伴）的独有指令MOD，能够转变为3个较小的猎犬，但每个小猎犬造成的伤害减少。",
@@ -237,13 +335,45 @@
 "extract": "寒怨刺是  Narin的标志性双持手枪。拥有高触发几率和暴击几率，但弹匣容量与装填速度极低。武器在装填时会产生一团冰雾，受到影响的敌人会强制触发 冰冻。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%AF%92%E6%80%A8%E5%88%BA",
 "revid": 67468,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"中枢梅利卡",
+"Cephalon Melica"
+],
+[
+"地球",
+"Earth"
+],
+[
+"青春峰顶",
+"Yuvan Peak"
+],
+[
+"羽化之穹",
+"Chrysalith"
+],
+[
+"熵卓越者",
+"Entropic Eximus"
+],
+[
+"Entropic K",
+"Entropic Kuva"
+]
+]
 },
 "布莱顿破坏者": {
 "extract": "布莱顿破坏者是布莱顿的破坏者版本，它于2013年2月15日至2013年2月19日 之间作为庆祝内测周末的特别商品在游戏商店中出售。布莱顿破坏者与普通版相比拥有更高的基础伤害、精准度和触发几率，不过它的射速较低，并且以牺牲 穿刺伤害为代价提升了 切割伤害。布莱顿破坏者与原版的差别不是很大，它们都是泛用型的突击步枪。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%B8%83%E8%8E%B1%E9%A1%BF%E7%A0%B4%E5%9D%8F%E8%80%85",
 "revid": 4068,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"圣殿突袭",
+"圣殿突袭"
+]
+]
 },
 "幻离子": {
 "extract": "",
@@ -273,7 +403,13 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%BE%B7%E7%89%B9%E6%98%82",
 "revid": 5339,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Zanuka猎犬",
+"Zanuka Hunter"
+]
+]
 },
 "强化刀片": {
 "extract": "强化刀片是一张能增加Archwing近战武器暴击几率的MOD。每级增加25%，满级5级时增加150%。",
@@ -313,7 +449,17 @@
 "extract": "心智之殁是一把由Ballas提供给Tenno的巨刃武器。每次极化武器将会永久增加2等级上限，最多增加10（5极化）。提升至30级之后的额外等级也会增加对Sentient的伤害和MOD容量。拥有高暴击几率与暴击倍率，但基础伤害较低。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%BF%83%E6%99%BA%E4%B9%8B%E6%AE%81",
 "revid": 25049,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"战争前奏",
+"战争前奏"
+],
+[
+"虚妄嵌合序言",
+"Chimera Prologue"
+]
+]
 },
 "战术上膛": {
 "extract": "",
@@ -370,19 +516,57 @@
 "kind": "wiki",
 "infobox": {
 "能量": "32.0"
-}
+},
+"howto_links": [
+[
+"夜羽",
+"The Quills"
+],
+[
+"Onkko",
+"Onkko"
+]
+]
 },
 "斯特朗亡魂": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%96%AF%E7%89%B9%E6%9C%97%E4%BA%A1%E9%AD%82",
 "revid": 3903,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"周末生存活动（限时）",
+"Survival Weekend Event"
+],
+[
+"行动代号：库狛的巢穴",
+"Tactical Alert"
+],
+[
+"入侵",
+"Invasion"
+]
+]
 },
 "方位角": {
 "extract": "方位角是一把微型冲锋枪。通过每日献礼系统获得，可在签到100，300，500，700天时选择它作为奖励。它的次要开火模式能将其弹匣作为炮台射出，并对周围敌人展开扫射。\n\n== 入手方法 ==\n方位角仅可通过每日献礼系统获得的，它是累积登录100，300，500，700天时可被选择的奖励之一。这把武器自带武器槽位并且预装了Orokin催化剂。\n在签到获得该武器之后，可在中枢Simaris处花费‍100,000购买蓝图。\n\n== 特性 ==\n次要攻击具有以下特点：\n将弹匣作为炮台射出，在持续时间内射击敌人。\n其他特性：\n良好的瞄准变焦倍率。\n后座力很低。\n射速较快。\n高弹药上限和弹匣容量。\n其他缺点：\n*基础伤害较低。\n发射炮塔模式中射出的弹匣会以抛物线飞行，从而限制了其飞行距离。\n该武器有以下标签：\nTenno\n\n== 附注 ==\n方位角的次要开火模式会将整个弹匣射出。射出的弹匣会在弹跳一段时间后静止下来，随后从地面上升起并将余下的子弹向四周射出。射击只有在弹匣中的子弹耗尽时才会停止。\n弹匣升起的高度是固定距离，哪怕空间受到限制，方位角也会穿模升到固定高度。\n场上可以同时存在多个被射出的弹匣。\n增加射速的MOD，如神枪手，会提高圆盘的射速…",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%96%B9%E4%BD%8D%E8%A7%92",
 "revid": 8537,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"每日献礼",
+"Daily Tribute"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+]
+]
 },
 "撕裂鹤击": {
 "extract": "撕裂鹤击是巨刃类近战武器所使用的架式Mod之一，它的特点是越过头顶的下砍攻击以及强大的终结式击倒动作。\n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器",
@@ -442,7 +626,33 @@
 "extract": "暗杀者灵化之源是能灵化 暗杀者和 暗杀者Prime的升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%9A%97%E6%9D%80%E8%80%85%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 60880,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"羽化之穹",
+"Chrysalith"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "木马追缉": {
 "extract": "",
@@ -466,7 +676,33 @@
 "extract": "杀格Prime是古Orokin时代 Grineer士兵使用的独立Prime手枪。暴击时有几率施加5个异常状态。\n\n杀格Prime的部件铸造材料来源于佩里塔叛乱。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%9D%80%E6%A0%BCPrime",
 "revid": 63785,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"佩里塔叛乱",
+"佩里塔叛乱"
+],
+[
+"旧日和平",
+"旧日和平"
+],
+[
+"解剖圣所",
+"Sanctum Anatomica"
+],
+[
+"大教堂",
+"大教堂"
+],
+[
+"罗瑟",
+"罗瑟"
+],
+[
+"沉沦之地",
+"沉沦之地"
+]
+]
 },
 "步枪弹药转换": {
 "extract": "",
@@ -520,13 +756,41 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%81%AD%E6%9D%80%E8%80%85",
 "revid": 36318,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"英择谛",
+"Entrati"
+],
+[
+"“父亲”",
+"Father"
+]
+]
 },
 "灼蚀之弓外观": {
 "extract": "武器外观 灼蚀之弓外观 （英文名：Causta Bow Skin） 相关信息 适用于 弓 首发时间 更新 27.5 2020年5月12日 入手方式 Ash裹尸布组合包 价格 ‍225 火热诞生却又带着死亡的寒意，这是 Ash 裹尸布的标志性弓箭外观。 &#8211;游戏内描述 Staring into the lifeless eyes of the guardsman at his feet, bile rose in Pilio's throat. The boy berated himself this weakness, this disgust. Touching the symbol of his order, the smoke-gem between his eyes, he muttered a prayer for strength. Stepping over the carpet of bodies, Ash crept into the courtyard, knowing full well the fifty-strong house guard would show itself in for",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%81%BC%E8%9A%80%E4%B9%8B%E5%BC%93%E5%A4%96%E8%A7%82",
 "revid": 39311,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"Market"
+],
+[
+"Ash裹尸布组合包",
+"Ash Shroud Collection"
+],
+[
+"Ash裹尸布外观",
+"Ash Shroud Skin"
+],
+[
+"焚烬披饰",
+"Syandana"
+]
+]
 },
 "灼热之爪": {
 "extract": "灼热之爪是一张利爪类MOD，能提供额外的 火焰伤害和触发几率，同时将所有元素伤害转化为 火焰伤害。\n\n== 详细信息 ==\n\n== 获取 ==\n本MOD可以在金星福尔图娜的Business处提供以下标签获得：\n\n3 × 发烟禁卫炽托法 标签\n3 × 火纹炽托法 标签\n\n== 附注 ==\n无法与寒冰之爪、脓毒之爪或电击之爪同时装备。\n无法转换磁化利爪、辐能利爪以及 Helminth利爪 特性提供的元素伤害\n\n== 更新历史 ==",
@@ -550,7 +814,21 @@
 "extract": "烈焰长剑是一把能在震地攻击时造成 火焰伤害的单手剑。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%83%88%E7%84%B0%E9%95%BF%E5%89%91",
 "revid": 9338,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"觉醒",
+"觉醒"
+],
+[
+"烈焰长剑",
+"烈焰长剑"
+],
+[
+"午夜电波",
+"Nightwave"
+]
+]
 },
 "炼狱": {
 "extract": "炼狱 为  Uriel的战甲强化MOD。使得 炼狱火飞行期间可以释放火球，在收集  魔群 符文后的短时间内，火球数量会增加。",
@@ -568,7 +846,13 @@
 "extract": "猎豹 是一把 Tenno圆形锯片发射器。次要开火模式能够发射出一个高速旋转的锯片，悬浮于枪口，对范围内的敌人造成持续的伤害。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%8C%8E%E8%B1%B9",
 "revid": 4741,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商城",
+"商城"
+]
+]
 },
 "狼鱼咬咬": {
 "extract": "狼鱼咬咬 是双匕首的一个 架式 Mod 能够使用回旋击，刺击，和劈砍进行攻击。\n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器",
@@ -592,13 +876,49 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%94%B5%E5%8C%95%E6%80%AA%E6%9D%B0",
 "revid": 42201,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"新纪之战",
+"The New War"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"中枢Simaris",
+"Cephalon Simaris"
+]
+]
 },
 "瓦斯托灵化之源": {
 "extract": "瓦斯托灵化之源是能灵化 瓦斯托/ Prime的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%93%A6%E6%96%AF%E6%89%98%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57993,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "琉璃碎击（MOD）": {
 "extract": "琉璃碎击 Shattered Lash 不可通过转换得到 不可交易 基本信息 极性 稀有度 常见 基础消耗量 0 最高等级 3 适用于 琉璃碎击 发布时间 更新 38.5 获取来源 架式MOD 双匕首 旋压刺针 • 沉没之爪 • 狼鱼咬咬 • 食人鱼噬咬 战刃 天界黄昏 • 微光利爪 • 星界微光 搏击 冷面狂怒 • 凶途恶径 • 残暴浪潮 细剑 狡狐诈面 • 狡诈面貌 双剑 分裂之刃 • 双蛇牙突 • 旋风虎击 • 雕斩螳螂 砍刀 分裂编织 • 撕裂之风 • 飓风海怪 枪刃 刀锋弹舞 • 正午 匕首 尖锐之风 • 狂怒穿刺 • 螫刺狂棘 • 连牙追袭 双爪 天启异象 • 恶毒猛禽 • 朱红暴风 • 深红飓风 侍刃 宿命真理 • 无明制裁 • 果断裁决 • 秋风落叶 长棍 原木冲击 • 多流抽击 • 巨林冲击 武扇 割裂羽翼 • 埋首猛击 锤 云暴山碎 • 崩毁浩劫 • 月落乌啼 重型镰刀 狂风压境 巨刃 弧刃回天 • 撕裂鹤击 • 皇家节奏 • 高贵踏频 双侍刃 山之锋芒 刺刀 胆寒尖刺 拐刃 星辰分裂 • 纵横双子 • 至尊浪人 双手侍刃 慧黠斩剃 长柄武器 回转尖峰 • 血色万柳 • 银白天灾 • 飞光荒疫 拳套 母神",
@@ -622,7 +942,17 @@
 "extract": "病囊飞刃是一把Infested投掷型武器，由狂热主教使用。投掷攻击拥有极高基础伤害与触发几率，高暴击倍率。在掷出飞盘时会在地面产生会生成蛆虫的荚囊。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%97%85%E5%9B%8A%E9%A3%9E%E5%88%83",
 "revid": 31531,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"火卫二",
+"Deimos"
+],
+[
+"狂热主教",
+"Zealoid Prelate"
+]
+]
 },
 "破片射击": {
 "extract": "",
@@ -670,7 +1000,13 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%AD%89%E7%A6%BB%E5%AD%90%E9%95%BF%E5%89%91",
 "revid": 5727,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"午夜电波",
+"Nightwave"
+]
+]
 },
 "稳定": {
 "extract": "稳定是一张能够降低后坐力的特殊功能类步枪类武器MOD。每级降低15%，最高3级时能降低60%。",
@@ -700,13 +1036,33 @@
 "extract": "终幕孢丝感染枪是 孢丝感染枪的终幕变体。拥有更高的暴击几率，暴击伤害，基础伤害，装填速度与触发几率。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E5%AD%A2%E4%B8%9D%E6%84%9F%E6%9F%93%E6%9E%AA",
 "revid": 62157,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"科技细胞终幕者",
+"科技细胞终幕者"
+],
+[
+"埃莉诺",
+"埃莉诺"
+]
+]
 },
 "终幕横痃重炮": {
 "extract": "终幕横痃重炮是 横痃重炮的终幕变体。提升了弹匣容量、暴击几率与触发几率，但需要预热才能达到最大射速。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E6%A8%AA%E7%97%83%E9%87%8D%E7%82%AE",
 "revid": 66135,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"科技细胞终幕者",
+"科技细胞终幕者"
+],
+[
+"埃莉诺",
+"埃莉诺"
+]
+]
 },
 "能量产生器": {
 "extract": "",
@@ -745,7 +1101,17 @@
 "kind": "wiki",
 "infobox": {
 "能量": "10.0"
-}
+},
+"howto_links": [
+[
+"索拉里斯之声",
+"Vox Solaris (Syndicate)"
+],
+[
+"Little Duc",
+"Little Duck"
+]
+]
 },
 "薇娜丽利爪": {
 "extract": "Tabber需要JavaScript才能使用。 薇娜丽利爪 Venari Claws 基本信息 武器类型 野兽利爪 武器槽位 野兽 交易属性 不可交易 精通段位要求 无 攻击速度 1倍基准攻速 格挡角度 90° 普通攻击 40 多重射击 1(每个弹片40伤害) 总伤害 40(100.0% 切割 ) 攻速 1倍 穿透 0米 噪音等级 引起警戒 触发几率 20.0% 暴击几率 20.0% 暴击伤害 2x 其他信息 推出时间 更新 37.0 同系列武器 薇娜丽Prime利爪 薇娜丽Prime利爪 Venari Prime Claws 基本信息 武器类型 野兽利爪 武器槽位 野兽 交易属性 不可交易 精通段位要求 无 攻击速度 1倍基准攻速 格挡角度 90° 普通攻击 55 多重射击 1(每个弹片55伤害) 总伤害 55(100.0% 切割 ) 攻速 1倍 穿透 0米 噪音等级 引起警戒 触发几率 20.0% 暴击几率 20.0% 暴击伤害 2x 其他信息 推出时间 更新 37.0 同系列武器 薇娜丽利爪 资料库 薇娜丽Prime利爪 薇娜丽利爪",
@@ -799,13 +1165,53 @@
 "extract": "本页为 已过时页面 本页面中的内容来源于 旧版本 的Warframe，可能已经不存在于现版本或者该物品已经无法获取。 请不要使用本页内容作为游戏的关键信息。 如若想寻找普通版本的, 请前往 融合核心 ; 如若想寻找传说版本的, 请前往 传说核心 远古融合核心 是一种独占且为特殊版本的 融合核心 ，这道具是在 Mods 1.0 至 MOD2.0 的过渡期间分发的绝版道具。 跟 传说核心 一样，远古融合核心并不因 内融核心 的引进而受到影响，两者是分开计算的。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%BF%9C%E5%8F%A4%E8%9E%8D%E5%90%88%E6%A0%B8%E5%BF%83",
 "revid": 13127,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Mods 2.0",
+"Mods 2.0"
+],
+[
+"Mod",
+"Mod"
+],
+[
+"融合核心",
+"融合核心"
+]
+]
 },
 "迅发电浆炮": {
 "extract": "迅发电浆炮是 Gauss的标志性速射微型榴弹发射器，拥有有高暴击与高暴击倍率，爆炸范围较小，拥有保险引信。这把武器拥有独特的在冲刺时加速装填的效果，如果 Gauss使用这把武器，那么这个效果会进一步提升。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%BF%85%E5%8F%91%E7%94%B5%E6%B5%86%E7%82%AE",
 "revid": 31385,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"迅发电浆炮",
+"迅发电浆炮"
+],
+[
+"天王星",
+"Uranus"
+],
+[
+"黑暗地带",
+"Dark Sectors"
+],
+[
+"爆破型感染者",
+"Amalgam"
+],
+[
+"期望",
+"wikipedia:Expected_value"
+],
+[
+"详细解释",
+"博客:各Warframe的期望和基本确保数据：一个解释"
+]
+]
 },
 "连击杀手": {
 "extract": "",
@@ -859,7 +1265,17 @@
 "extract": "错误：找不到 MOD [闪耀助燃]\n闪耀助燃是 Ember的战甲强化MOD，它能让助燃的效果影响范围内的队友，提升他们的技能施放速度并增加额外的 火焰伤害。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%97%AA%E8%80%80%E5%8A%A9%E7%87%83",
 "revid": 10927,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"钢铁防线",
+"Steel Meridian"
+],
+[
+"血色面纱",
+"Red Veil"
+]
+]
 },
 "隼目": {
 "extract": "",
@@ -871,7 +1287,13 @@
 "extract": "阿卡腾是猎犬专用的武器。可以造成 穿刺与 切割伤害。\n该武器能以‍5,000的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%98%BF%E5%8D%A1%E8%85%BE",
 "revid": 41532,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"骸克",
+"型号"
+]
+]
 },
 "霰弹扩充": {
 "extract": "",
@@ -883,13 +1305,33 @@
 "extract": "雷克斯双枪Prime是雷克斯双枪的Prime版本，拥有更高的基础伤害，暴击几率，触发几率，射速与弹匣容量。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%9B%B7%E5%85%8B%E6%96%AF%E5%8F%8C%E6%9E%AAPrime",
 "revid": 12504,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+],
+[
+"虚空遗物",
+"Void Relic"
+]
+]
 },
 "马谢特砍刀": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%A9%AC%E8%B0%A2%E7%89%B9%E7%A0%8D%E5%88%80",
 "revid": 5714,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"每日献礼",
+"每日献礼"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+]
+]
 },
 "顶天立地": {
 "extract": "顶天立地是一张能增加战甲抵抗击倒几率的特殊功能MOD。",

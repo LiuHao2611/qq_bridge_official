@@ -3,25 +3,81 @@
 "extract": "Frost是一个能够操控冰雪的战甲，既能够创造出防御性的冰雪护罩，又可使用冰凌与暴风雪施展毁灭性的攻击。\n\n== 入手方法 ==\n部件蓝图通过谷神星刺杀任务（Exta）获得。\nFrost的蓝图也可以从无尽回廊中获得。\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 小常识 ==\nFrost的设计来源于DE之前开发的一款游戏Dark Sector中的未被采用的头目造型。\nFrost和Frost Prime手臂上的大块黑色装置被看作肩甲装饰，可使用其他肩甲替换。\nFrost是第五高战甲，前四名依次是 Atlas， Chroma， Oberon， Rhino。\nFrost的两款秘奥头盔对他的冰雪护罩能力都有加成。",
 "url": "https://warframe.huijiwiki.com/wiki/Frost",
 "revid": 4585,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"谷神星",
+"Ceres"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Atlas": {
 "extract": "发布日期：2015年10月1日",
 "url": "https://warframe.huijiwiki.com/wiki/Atlas",
 "revid": 7184,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Jordas枢律",
+"The Jordas Precept"
+],
+[
+"Jordas魔像",
+"Jordas Golem"
+],
+[
+"中枢Simaris",
+"Cephalon Simaris"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Nyx": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/Nyx",
 "revid": 5172,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Phorid",
+"Phorid"
+],
+[
+"Infested",
+"Infested"
+],
+[
+"入侵",
+"Invasion"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Lavos": {
 "extract": "发布时间：2020年12月19日\n炮制易挥发的重组元素来溶解、蒸发和转化敌对势力。通过炼金术战争来平衡秩序，就像古怪的科学家——Lavos，他用毒蛇给敌人注射毒素，并通过他的非正统实验品改变战状。",
 "url": "https://warframe.huijiwiki.com/wiki/Lavos",
 "revid": 37926,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"“父亲”",
+"Father"
+],
+[
+"英择谛",
+"Entrati"
+]
+]
 },
 "Netra": {
 "extract": "Netra是一种安魂MOD，用于消灭赤毒玄骸和帕尔沃斯的姐妹们。\n\n== 详细信息 ==\n该MOD不可升级。\n\n== 获取 ==\nNetra可以通过装备安魂永恒遗物、安魂遗物IV进行赤毒要塞上的安魂裂缝任务来获得。\n使用任意四张安魂MOD进行转换有概率获得。\n\n== 更新历史 ==",
@@ -54,7 +110,7 @@
 },
 {
 "name": "网缚之拥",
-"desc": "Oraxia 投掷一张蔓延的蛛网，将猎物困住。在不断扩大的蛛网中被捕住的敌人会被困在茧中，并使其受到的 易伤 效果增加。."
+"desc": "Oraxia 投掷一张蔓延的蛛网，将猎物困住。在不断扩大的蛛网中被捕住的敌人会被困在茧中，并使其受到的 易伤 效果增加。. Helminth注入 金属垩"
 },
 {
 "name": "蛛心毒裔",
@@ -81,22 +137,84 @@
 [
 "士魂大帝",
 "Dominus Thrax"
+],
+[
+"言录使",
+"Acrithis"
+],
+[
+"急行蛛外壳",
+"Scuttler Husk"
 ]
 ],
 "icon_file": "Oraxia.png"
-}
+},
+"howto_links": [
+[
+"双衍王境",
+"Duviri"
+],
+[
+"织屿人",
+"Isleweaver"
+],
+[
+"行动代号：八爪",
+"Operation: Eight Claw"
+],
+[
+"士魂大帝",
+"Dominus Thrax"
+],
+[
+"言录使",
+"Acrithis"
+],
+[
+"Scuttler H",
+"Scuttler Husk"
+]
+]
 },
 "Trinity": {
 "extract": "Trinity是一位守护者，她虽不像其他战甲一样能够迅猛杀敌，但她能为队友提供强大的支援。无论是给予源源不断的能量，还是用保护队友免受致命伤害，Trinity总会成为友军的坚实后盾。",
 "url": "https://warframe.huijiwiki.com/wiki/Trinity",
 "revid": 5170,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Ambulas",
+"Ambulas"
+],
+[
+"冥王星",
+"Pluto"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Voruna": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/Voruna",
 "revid": 56299,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"联结生存",
+"联结生存"
+],
+[
+"哲士扬塔",
+"哲士扬塔"
+],
+[
+"月球凶魂浆质",
+"月球凶魂浆质"
+]
+]
 },
 "不朽意志": {
 "extract": "不朽意志是一张能增加战甲的濒死倒计时限的MOD。",
@@ -126,7 +244,21 @@
 "extract": "传说核心 (Legendary Fusion Core)是一项特殊的资源，其外观为一个金色球体。它可以让任何MOD在不花费 内融核心 和 现金 的情况下升至顶级。目前传说核心在游戏中出现的几率非常低，这使得它具有了相当可观的价值。",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BC%A0%E8%AF%B4%E6%A0%B8%E5%BF%83",
 "revid": 12371,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"突击",
+"突击"
+],
+[
+"Digital Ex",
+"Digital Extremes"
+],
+[
+"光环",
+"Aura"
+]
+]
 },
 "保温服": {
 "extract": "保温服是一张战甲MOD，能降低冷却液泄漏对战甲护盾的影响。",
@@ -144,7 +276,25 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BF%A1%E6%9D%A1%E8%8E%89%E8%96%87%E5%A8%85",
 "revid": 41290,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"中继站",
+"Relay"
+],
+[
+"佩兰数列",
+"The Perrin Sequence"
+],
+[
+"Ergo Glast",
+"Ergo Glast"
+],
+[
+"堕落全息密钥",
+"Corrupted Holokey"
+]
+]
 },
 "催化护盾": {
 "extract": "",
@@ -216,7 +366,17 @@
 "extract": "凤殁是一把灵化半自动步枪。主要模式命中弱点可获得灵化充能，在武器拥有充能时通过次要射击键（默认）激活灵化形态使武器变为全自动，并增加穿透。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%87%A4%E6%AE%81",
 "revid": 54778,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"坚守者",
+"坚守者"
+],
+[
+"卡瓦莱罗",
+"卡瓦莱罗"
+]
+]
 },
 "加速（MOD）": {
 "extract": "加速 Quickening 可通过转换得到 可交易 基本信息 极性 稀有度 稀有 交易税 8,000 基础消耗量 6 最高等级 3 适用于 近战 发布时间 更新 13.0 内部名称 /Lotus/Upgrades/Mods/Melee/Channel/ChannelFireRateMod 获取来源 任务： 1阶 黑区 生存 任务 C轮 11.28% 2阶 黑区 生存 任务 C轮 11.28% 黑区 防御 任务 B轮 0.67% 黑区 防御 任务 C轮 0.4% 周 无尽回廊 4级奖励 1.49% 周 无尽回廊 6级奖励 1.03% 1阶 叛逃 任务 C轮 15% 加速 是一张能增加近战武器的 攻击速度 和额外连击数几率的MOD。",
@@ -246,7 +406,21 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8F%8C%E5%AD%90%E8%9D%B0%E8%9B%87%E4%BA%A1%E9%AD%82",
 "revid": 5376,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"西塞罗危机",
+"The Cicero Crisis"
+],
+[
+"突击",
+"突击"
+],
+[
+"入侵",
+"入侵"
+]
+]
 },
 "史提托双枪": {
 "extract": "史提托双枪 是一把Tenno双持手枪。拥有高射速和较高的基础伤害，但暴击倍率较低。\n轻灵月神双枪和蛇刃需要这把武器来制作；它能以‍2,500的价格出售。",
@@ -342,7 +516,29 @@
 "extract": "席尔火枪灵化之源是能灵化 席尔火枪和 席尔火枪Prime的升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%B8%AD%E5%B0%94%E7%81%AB%E6%9E%AA%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 58054,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "延伸": {
 "extract": "延伸是一张能提升战甲的技能范围的MOD。",
@@ -360,7 +556,17 @@
 "extract": "库鲁多是一把Grineer搏击武器。拥有高暴击几率与极高暴击倍率，高基础伤害，但攻击速度和触发几率极低。\n该武器能以‍5,000的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%BA%93%E9%B2%81%E5%A4%9A",
 "revid": 29861,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"夜灵平野",
+"Plains of Eidolon"
+],
+[
+"巨牙重击者",
+"Tusk Thumper"
+]
+]
 },
 "弹道靶心": {
 "extract": "弹道靶心是 Mesa 弹道蓄能的战甲强化MOD。能够根据蓄能程度增加下一次攻击的暴击几率。",
@@ -486,7 +692,21 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%A3%B1%E6%99%B6%E8%9B%87%E5%8F%91%E5%A5%B3%E5%A6%96",
 "revid": 6012,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+]
+]
 },
 "格拉姆Prime": {
 "extract": "格拉姆Prime是 格拉姆的Prime版本，牺牲了攻击速度换取了其他属性的提升。",
@@ -756,7 +976,21 @@
 "extract": "终极 螺钉拐刃是一是 螺钉拐刃的均衡仲裁者定制版本。在滑行攻击时，该武器会将附近的敌人牵引向玩家，并在下一次滑行攻击时用剑气将他们推开。除此之外，手持终极螺钉拐刃时会提升跑酷速度。相比原版全方位提升了属性，还内置真相特效。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E6%9E%81%E8%9E%BA%E9%92%89%E6%8B%90%E5%88%83",
 "revid": 10322,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"均衡仲裁者",
+"Arbiters of Hexis"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin 催化剂",
+"Orokin Catalyst"
+]
+]
 },
 "终末使者": {
 "extract": "终末使者是一个玩家间对抗模式中独有的剑盾类武器的架式MOD。\n能够装备在：\n\n认知&冲击*\n席瓦&神盾*\n*意味着与武器拥有相同的极性。",
@@ -768,13 +1002,33 @@
 "extract": "终幕低音爆囊是一把科技细胞终幕者霰弹枪。主要开火模式发射感染投射物，次要开火模式发射孢子附着在敌人身上持续造成伤害，对可处决的敌人使用将会立即传送至该敌人附近并进行处决。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E4%BD%8E%E9%9F%B3%E7%88%86%E5%9B%8A",
 "revid": 62175,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"科技细胞终幕者",
+"科技细胞终幕者"
+],
+[
+"埃莉诺",
+"埃莉诺"
+]
+]
 },
 "终幕灼蚀变体镰": {
 "extract": "终幕灼蚀变体镰是 灼蚀变体镰的终幕变体。拥有更高的暴击几率，暴击伤害，基础伤害与触发几率。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%88%E5%B9%95%E7%81%BC%E8%9A%80%E5%8F%98%E4%BD%93%E9%95%B0",
 "revid": 62195,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"科技细胞终幕者",
+"科技细胞终幕者"
+],
+[
+"埃莉诺",
+"埃莉诺"
+]
+]
 },
 "翻筋斗": {
 "extract": "翻筋斗是一张特殊功能MOD，能提升倒地起身速度。",
@@ -840,7 +1094,13 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%9D%B0%E8%9B%87%E4%BA%A1%E9%AD%82",
 "revid": 17332,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+]
+]
 },
 "蜕化重塑": {
 "extract": "",
@@ -864,7 +1124,33 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%B5%98%E9%AA%A8",
 "revid": 59951,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"火卫二",
+"火卫二"
+],
+[
+"中断",
+"中断"
+],
+[
+"僵局协议",
+"The Deadlock Protocol"
+],
+[
+"墙中低语",
+"Whispers in the Walls"
+],
+[
+"系列任务",
+"系列任务"
+],
+[
+"洛德",
+"Loid (Original)"
+]
+]
 },
 "践踏加固": {
 "extract": "",
@@ -924,7 +1210,17 @@
 "extract": "钢刃步枪是一把发射硬化钢棒的Corpus突击步枪。次要开火模式在蓄力后发射造成大范围 辐射伤害的投射物。\n这件武器可以‍7,500卖出。\n\n== 特点 ==\n范围攻击具有以下特点：\n蓄力射击是自动发射的，不需要长按。\n在命中敌人或物体表面后有0.4秒的爆炸延迟。\n游戏内出售价格：\n可以在仓库中以 ‍7500 的价格出售。\n该武器有以下标签：\nCorpus\n\n== 入手方法 ==\n钢刃步枪蓝图由豺狼掉落，部件由各级格拉努虚空掉落。 枪机由格拉努虚空C轮掉落，枪托由扩展格拉努虚空C轮掉落，枪管由噩梦格拉努虚空C轮掉落。蓝图无法交易，其他部件可以。\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 提示 ==\n钢刃步枪的主要开火模式拥有在自动步枪中较高的基础伤害（52），高于 螺钉步枪Prime（46），低于 赤毒夸塔克（54）。\n主开火模式精准度高，几乎无后坐力\n钢刃步枪的次要开火模式拥有在充能射击步枪中最高的暴击率（40%），等同于 压制者。\n钢刃步枪的次要开火模式拥有在所有充能射击模式的步枪中最高的暴击倍率…",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%92%A2%E5%88%83%E6%AD%A5%E6%9E%AA",
 "revid": 35634,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"豺狼",
+"Jackal"
+],
+[
+"格拉努虚空",
+"Granum Void"
+]
+]
 },
 "链接纤维": {
 "extract": "链接纤维是一个同伴MOD，它能让库狛和库娃按照主人的护甲量获得一定额外护甲。",
@@ -948,7 +1244,13 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%99%B6%E7%93%B7%E5%8C%95%E9%A6%96",
 "revid": 5419,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"午夜电波",
+"Nightwave"
+]
+]
 },
 "降灵追猎者": {
 "extract": "",
@@ -972,7 +1274,21 @@
 "extract": "闪劫是 Citrine的标志性重型镰刀。站立重击时能转变为枪刃形态并进行射击。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%97%AA%E5%8A%AB",
 "revid": 56612,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"镜像防御",
+"镜像防御"
+],
+[
+"Otak",
+"Otak"
+],
+[
+"水晶碎片",
+"水晶碎片"
+]
+]
 },
 "防毒先锋": {
 "extract": "防毒先锋",
@@ -1002,7 +1318,33 @@
 "extract": "霜冥差 Nunchasa 基本信息 武器类型 弓 武器槽位 主要 交易属性 不可交易 精通段位要求 14 扳机类型 蓄力 弹药类型 主要武器 弹药拾取量 15 精准度 100.0 弹匣容量 1 弹药上限 50 装填速度 装填用时:0.6秒 极性 常规: 特殊功能槽: 蓄力射击 200 200 多重射击 1(每个弹片400伤害) 总伤害 400(50.0% 穿刺 ) 蓄力时间 0.6秒 扳机类型 蓄力 伤害判定类型 投射物 穿透 1.4米 散布 0~12 噪音等级 无声 投射物速度 70米/秒 弹药消耗 单次射击消耗1发弹药 触发几率 32.0% 暴击几率 32.0% 暴击伤害 2.4x 次要射击 500 250 250 多重射击 1(每个弹片1000伤害) 总伤害 1000(50.0% 冰冻 ) 蓄力时间 1.5秒 扳机类型 蓄力 伤害判定类型 投射物 穿透 2米 噪音等级 无声 投射物速度 85米/秒 弹药消耗 单次射击消耗1发弹药 触发几率 36.0% 暴击几率 36.0% 暴击伤害 3x 其他信息 推出时间 更新 44.0 资料库 （英文：NUNCHASA）Narin 的标志性弓箭是北风的冰霜使者。次要开火模式会释放一",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%9C%9C%E5%86%A5%E5%B7%AE",
 "revid": 67470,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"中枢梅利卡",
+"Cephalon Melica"
+],
+[
+"地球",
+"Earth"
+],
+[
+"青春峰顶",
+"Yuvan Peak"
+],
+[
+"羽化之穹",
+"Chrysalith"
+],
+[
+"熵卓越者",
+"Entropic Eximus"
+],
+[
+"Entropic K",
+"Entropic Kuva"
+]
+]
 },
 "飞逝熵数": {
 "extract": "",

@@ -9,7 +9,29 @@
 "extract": "发布日期：2019年3月7日\n应用了矩阵科技的Hildryn凭借其强壮的身躯，能够为友军提供强大的防御能力，并使阻碍她的敌人都在她压倒性的力量下瓦解。藉由喷射背包在大气中飞行，发射以护盾为动力的子弹，用重型火炮夷平战场。\n\n== 入手方法 ==\n在索拉里斯之声中达到特务等级后，可在Little Duck处以‍5,000购买战甲蓝图，部件蓝图由剥削者圆蛛掉落（位于奥布山谷润盈寺）。\nHildryn的蓝图也可以从无尽回廊中获得。\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 提示 ==\nHildryn会将拾取到的能量球转化为护盾。\n团队能量补给产生的能量无法为Hildryn回复护盾。\n虽然Hildryn不使用能量，但是护盾仍然会被远古干扰者以及能量吸取/寄生卓越者影响。\n作为一个有着庞大护盾容量的战甲，回复护盾的赋能对于Hildryn有极大的帮助，即 神盾赋能和 壁垒赋能。\n和其他有着庞大护盾容量的战甲一样，Hildryn非常适合装备一张适应…",
 "url": "https://warframe.huijiwiki.com/wiki/Hildryn",
 "revid": 29227,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"索拉里斯之声",
+"索拉里斯之声"
+],
+[
+"Little Duc",
+"Little Duck"
+],
+[
+"剥削者圆蛛",
+"剥削者圆蛛"
+],
+[
+"奥布山谷",
+"奥布山谷"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Fass": {
 "extract": "Fass是一种安魂MOD，用于消灭赤毒玄骸和帕尔沃斯的姐妹们。\n\n== 详细信息 ==\n该MOD不可升级。\n\n== 获取 ==\nFass可以通过装备安魂永恒遗物、安魂遗物III进行赤毒要塞上的安魂裂缝任务来获得。\n使用任意四张安魂MOD进行转换有概率获得。\n\n== 更新历史 ==",
@@ -33,19 +55,57 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/Oberon",
 "revid": 4316,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "MK1-盗贼": {
 "extract": "MK1-盗贼是 盗贼的MK1版本，作为全自动手枪的盗贼拥有强大的火力，适合对付大量敌人。\n该武器能以‍2,500的价格卖出。",
 "url": "https://warframe.huijiwiki.com/wiki/MK1-%E7%9B%97%E8%B4%BC",
 "revid": 5356,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"商店"
+]
+]
 },
 "Octavia": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/Octavia",
 "revid": 12053,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Octavia的赞歌",
+"Octavia's Anthem"
+],
+[
+"中枢Simaris",
+"Cephalon Simaris"
+],
+[
+"月球音乐谜题",
+"Orokin Moon"
+],
+[
+"月球",
+"Lua"
+],
+[
+"歼灭",
+"Exterminate"
+],
+[
+"火卫二",
+"Deimos"
+]
+]
 },
 "Jahu": {
 "extract": "Jahu是一种安魂MOD，用于消灭赤毒玄骸和帕尔沃斯的姐妹们。",
@@ -57,7 +117,21 @@
 "extract": "发布日期：2023年6月21日\n他奋起反抗暴君的统治，被判以无期刑罚。他被囚禁于险恶的九天之上，被流放于无尽的监牢之中。打破他的牢笼，让正义的复仇化身为猩红之逆。他的身躯承载着自己与他人的回忆。战斗的伤痕满布，但那灾难之匕依然寸步不离。他是愚者的惩与戒，他将痛苦如雨倾注，在这场苦乐参半的背叛之中，在敌人的尸骸之上投来灾刃的轻蔑之笑。他是，Kullervo。",
 "url": "https://warframe.huijiwiki.com/wiki/Kullervo",
 "revid": 58259,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"言录使",
+"Acrithis"
+],
+[
+"Kullervo's",
+"Kullervo's Bane"
+]
+]
 },
 "Narin": {
 "extract": "",
@@ -80,7 +154,7 @@
 "abilities": [
 {
 "name": "寒霜疾剑",
-"desc": "挥舞Narin的细剑寒霜疾剑进行突刺，对正前方敌人造成 冰冻 伤害以及 冰冻 和 穿刺 异常状态。"
+"desc": "挥舞Narin的细剑寒霜疾剑进行突刺，对正前方敌人造成 冰冻 伤害以及 冰冻 和 穿刺 异常状态。 Helminth注入 微生泥"
 },
 {
 "name": "冰翎御盾",
@@ -95,15 +169,80 @@
 "desc": "需要满冰能量才能施放。先祖之灵降临在Narin身上，她随即开始剑舞，对周围敌人造成持续伤害。按下攻击键，即可发射粉碎性的冰刃斩击，命中被标记的敌人，不消耗冰能量，且造成更高的伤害，命中未被标记的敌人，消耗额外的冰能量。命中敌人时削弱其护甲和护盾。击中被冻结的敌人会使其爆炸，造成大范围 冰冻 伤害"
 }
 ],
-"howto_links": [],
+"howto_links": [
+[
+"扎里曼 10-0 号",
+"Zariman Ten Zero"
+],
+[
+"地球",
+"Earth"
+],
+[
+"青春峰顶",
+"Yuvan Peak"
+],
+[
+"扎里曼号",
+"Zariman (Tileset)"
+],
+[
+"中枢梅利卡",
+"Cephalon Melica"
+],
+[
+"熵之赤毒",
+"Entropic Kuva"
+]
+],
 "icon_file": "Narin.png"
-}
+},
+"howto_links": [
+[
+"扎里曼 10-0 号",
+"Zariman Ten Zero"
+],
+[
+"地球",
+"Earth"
+],
+[
+"青春峰顶",
+"Yuvan Peak"
+],
+[
+"扎里曼号",
+"Zariman (Tileset)"
+],
+[
+"中枢梅利卡",
+"Cephalon Melica"
+],
+[
+"Entropic K",
+"Entropic Kuva"
+]
+]
 },
 "Volt": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/Volt",
 "revid": 4089,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"道场",
+"道场"
+],
+[
+"Tenno实验室",
+"Tenno实验室"
+],
+[
+"武形秘仪",
+"Conclave"
+]
+]
 },
 "Ris": {
 "extract": "Ris是一种安魂MOD，用于消灭赤毒玄骸和帕尔沃斯的姐妹们。",
@@ -115,7 +254,21 @@
 "extract": "发布时间：2023年12月14日\n反应堆超载，核泄露在即。架设放射性的工业塔，巩固 Tenno在核战区的统治力，然后铲除所有被混凝土隔墙包围的敌对势力。使用Qorvex，这具野蛮的造物迸发出的集中光束解构被辐照的生命体。完善这台经由阿尔布雷希特•英择谛之手的不稳定机器，来抵御他位于地底的迷宫一般的实验室中滋生的骇人之物。",
 "url": "https://warframe.huijiwiki.com/wiki/Qorvex",
 "revid": 59329,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"墙中低语",
+"Whispers in the Walls"
+],
+[
+"科维兽赏金",
+"Bounty"
+],
+[
+"科维兽",
+"Cavia"
+]
+]
 },
 "中子星爆": {
 "extract": "中子星爆是 Nova的 湮灭流星群技能强化MOD。\n\n粒子命中敌人时除了原本能造成 爆炸伤害和异常效果外，还能对小范围的敌人造成 火焰伤害和异常效果。\n再次施放技能以发射剩余粒子时，具有双倍的寻敌范围。",
@@ -199,7 +352,25 @@
 "extract": "冷冻光束步枪破坏者是  冷冻光束步枪的破坏者版本，拥有更高的基础伤害、 暴击几率、 触发几率、弹匣容量、弹药上限和装填速度。于更新 25.0在行动代号：恶意合并中发布。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%86%B7%E5%86%BB%E5%85%89%E6%9D%9F%E6%AD%A5%E6%9E%AA%E7%A0%B4%E5%9D%8F%E8%80%85",
 "revid": 30478,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"行动代号：恶意合并",
+"Operation: Hostile Mergers"
+],
+[
+"中断",
+"中断"
+],
+[
+"Orokin催化剂",
+"Orokin催化剂"
+],
+[
+"虚空商人",
+"虚空商人"
+]
+]
 },
 "凯洛斯特Prime": {
 "extract": "凯洛斯特Prime 是 凯洛斯特的Prime版本。牺牲了攻速换取了其他属性的提升。与 猎豹Prime和 Inaros Prime于更新 28.2发布。",
@@ -235,7 +406,21 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8D%A1%E6%8B%89%E5%85%8B%E4%BA%A1%E9%AD%82",
 "revid": 8651,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"行动：Regor的实",
+"Operation: Tubemen of Regor"
+],
+[
+"Alad V",
+"Alad V"
+],
+[
+"入侵",
+"Invasion"
+]
+]
 },
 "动力转移": {
 "extract": "动力转移是一张曲翼MOD，它能将生命受到伤害的+40%转化为能量.",
@@ -265,7 +450,33 @@
 "extract": "古声是一把 英择谛灵化拳套。在达到一定连击倍率时使用重击可激活灵化形态，提升攻击范围但降低攻击速度，并且可在重击震地时刺穿并束缚周围敌人。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8F%A4%E5%A3%B0",
 "revid": 59953,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"火卫二",
+"火卫二"
+],
+[
+"中断",
+"中断"
+],
+[
+"洛德",
+"Loid (Original)"
+],
+[
+"铸造",
+"Foundry"
+],
+[
+"商店",
+"商店"
+],
+[
+"Vessel Cap",
+"Vessel Capillaries"
+]
+]
 },
 "召唤师之怒": {
 "extract": "召唤师之怒是一个为小队的同伴与召唤物增加伤害的光环MOD。",
@@ -343,7 +554,33 @@
 "extract": "孢丝感染枪 是一把  Infested 狙击枪。发射出延时爆炸的倒钩，造成范围 病毒伤害。拥有极高的触发几率，暴击倍率。但是暴击几率极低，使得几乎无法从高暴击倍率上获得收益。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%AD%A2%E4%B8%9D%E6%84%9F%E6%9F%93%E6%9E%AA",
 "revid": 38662,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"奥秘隔离库",
+"Isolation Vault"
+],
+[
+"隔离库",
+"隔离库"
+],
+[
+"交易",
+"交易系统"
+],
+[
+"洛德",
+"Loid"
+],
+[
+"期望",
+"wikipedia:Expected_value"
+],
+[
+"详细解释",
+"博客:各Warframe的期望和基本确保数据：一个解释"
+]
+]
 },
 "定理触染": {
 "extract": "",
@@ -355,7 +592,25 @@
 "extract": "嫣红潘塔 是 潘塔的特殊变体版本。拥有更高的射速以及弹匣容量，还拥有独特的外观。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%AB%A3%E7%BA%A2%E6%BD%98%E5%A1%94",
 "revid": 39780,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"冥王星比邻星域",
+"Pluto Proxima"
+],
+[
+"面纱比邻星域",
+"Veil Proxima"
+],
+[
+"Corpus",
+"Corpus"
+],
+[
+"遗迹",
+"遗迹（九重天）"
+]
+]
 },
 "始现消散": {
 "extract": "始现消散是一个适用于指挥官的赋能。在虚空弹射瞄准时可按下左键取消弹射并在指定区域释放冲击波。被击中的敌人有几率生成一个虚空微尘，拾取时可恢复能量。",
@@ -367,7 +622,29 @@
 "extract": "安格斯壮灵化之源是能灵化 安格斯壮和 棱晶安格斯壮的一种升级配备。\n\n== 入手方法 ==\n在完成双衍悖论和扎里曼的天使，并解锁钢铁之路后，玩家能通过钢铁之路模式下的无尽回廊获取安格斯壮灵化之源。然后在卡瓦莱罗处进行安装与进化。\n花费白金可以直接在卡瓦莱罗的灵化之源商店购买该灵化之源和安装所需的素材。\n\n== 灵化 ==\n安装 安格斯壮灵化之源需要20 苦栓，70 肉麦和80 哀灵精华。\n进化阶段I：\n灵化形态：\n直接命中为灵化转变充能，次要开火进行转变。切换回原有模式将消耗剩余的充能。\n灵化形态转变为全自动，发射能在命中敌人后继续向附近敌人弹射的 火焰球。\n需要3次命中才能完成充能。多重射击造成的命中也会被计入充能中。\n每个投射物造成的命中能为灵化形态提供40发弹药，最高至120。充能耗尽后武器会自动转变为普通模式。\n进化阶段II：解锁装备该武器完成一次单人任务。\n安逸冒险：基础伤害增加+50 拥有过载护盾时：基础伤害增加+50\n骑士圣德：基础伤害增加+75 最大能量值大于700时：基础暴击倍率增加+0.5x\n进化阶段III：解锁使用该武器的灵化形态击杀100个敌人\n迅速判决：+30%投射物速度\n急速强化：+50%装填速度\n杀意贮藏…",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%AE%89%E6%A0%BC%E6%96%AF%E5%A3%AE%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 58769,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "尖锐之风": {
 "extract": "",
@@ -415,7 +692,29 @@
 "extract": "布莱顿灵化之源是能灵化 布莱顿， 布莱顿破坏者， 布莱顿Prime以及 MK1-布莱顿的升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%B8%83%E8%8E%B1%E9%A1%BF%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57949,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "师传秘技": {
 "extract": "师传秘技是一张近战武器特殊功能槽MOD，能够启用气解技艺。",
@@ -529,7 +828,13 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%96%AF%E7%89%B9%E6%9C%97",
 "revid": 3901,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"Market"
+]
+]
 },
 "斩肉双刀": {
 "extract": "",
@@ -547,7 +852,29 @@
 "extract": "灵化 Tabber需要JavaScript才能使用。 斯特朗灵化之源 英文名： Strun Incarnon Genesis 详细信息 发布时间 更新 33：《双衍悖论》 MK1-斯特朗 MK1-Strun 基本信息 武器类型 霰弹枪 武器槽位 主要 交易属性 不可交易 精通段位要求 无 扳机类型 半自动 弹药类型 主要武器 弹药拾取量 15 灵化充能获取 1.0 精准度 4.0 弹匣容量 6 弹药上限 120 装填速度 逐发装填总用时:3.75秒 极性 常规: 特殊功能槽: 普通攻击 9.9 2.7 5.4 多重射击 10(每个弹片18.0伤害) 总伤害 180.0(55.0% 冲击 ) 射速 2.08发/秒 伤害判定类型 即时命中 穿透 0米 散布 15~35 噪音等级 引起警戒 射程 300米 伤害衰减 15米内100%伤害 25米外50.0%伤害 弹药消耗 单次射击消耗1发弹药 触发几率 6.0% 暴击几率 7.5% 暴击伤害 2x 灵化形态 100 多重射击 1(每个弹片100伤害) 总伤害 100(100.0% 冲击 ) 射速 1.5发/秒 灵化充能 40 伤害判定类型 投射物 精准度 100 穿透 0米 噪音等",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%96%AF%E7%89%B9%E6%9C%97%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57974,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "星体切砍": {
 "extract": "星体切砍是一张能增加Archwing近战武器 切割伤害的MOD。每级增加15%，最高5级时能增加90%。",
@@ -571,7 +898,13 @@
 "extract": "暗杀者是一把Tenno三连发手枪。拥有较高的暴击几率，主要造成 冲击伤害。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%9A%97%E6%9D%80%E8%80%85",
 "revid": 5364,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商城",
+"商城"
+]
+]
 },
 "月刃回溯": {
 "extract": "",
@@ -676,7 +1009,17 @@
 "kind": "wiki",
 "infobox": {
 "能量": "9.1"
-}
+},
+"howto_links": [
+[
+"夜羽",
+"夜羽"
+],
+[
+"Onkko",
+"Onkko"
+]
+]
 },
 "波段干扰": {
 "extract": "波段干扰是一种综合型航电设备。炮塔暴击时，有几率无视敌方护盾造成伤害。",
@@ -754,7 +1097,21 @@
 "extract": "狙击特昂是一把由Corpus制造的狙击枪。主要造成 穿刺伤害。\n此武器可以变卖得到‍7,500。\n\n== 入手方法 ==\n它的蓝图仅能在行动代号：瘟疫之星活动期间作为行动补给集团的商品，需要以‍3,000和‍5,000的价格购买。\n在2021年2月11日至2月24日的星日爱意活动中可在Ticker处使用债券兑换。\n在2022年2月10日至2月24日的星日爱意活动中可在Ticker处使用债券兑换。\n\n== 特性 ==\n游戏内出售价格：\n可以在仓库中以 ‍7500 的价格出售。\n该武器有以下标签：\nCorpus\n\n== 附注 ==\n狙击特昂在更新8中突然从游戏商店中移除，不再能从商店获取。根据开发者所说，狙击特昂发射常规子弹而不是能量类子弹，这违反了Corpus的设定，因此被移除。\n玩家在Grineer通报者活动中摧毁20个通报者就能获得狙击特昂破坏者以及一份普通狙击特昂的蓝图。开发者承认这是为他们突然将狙击特昂从市场中移除的行为表示歉意。从此次活动之后，商店中的任何物品在被移除之前都会提前通知玩家。\n狙击特昂的蓝图作为暗蚀计划战术警报的奖励复出。此战术警报于2015年10月2日开始，到2015年10月5日结束。\n狙击特昂的蓝图作为行动补给集团的所提供的集团奖励再度复出…",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%8B%99%E5%87%BB%E7%89%B9%E6%98%82",
 "revid": 5121,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"行动代号：瘟疫之星",
+"Operation: Plague Star"
+],
+[
+"行动补给",
+"Operational Supply"
+],
+[
+"Ticker",
+"Ticker"
+]
+]
 },
 "猎人复元": {
 "extract": "猎人复元是一张组合MOD，可从行动代号：瘟疫之星中的免疫血胞体掉落或者尸鬼净化赏金获得，它使同伴能以攻击敌人伤害的一定比例来治疗玩家。",
@@ -814,13 +1171,37 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%9B%97%E8%B4%BC",
 "revid": 5343,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"商店"
+],
+[
+"登入奖励",
+"登入奖励"
+]
+]
 },
 "石晶之花": {
 "extract": "石晶之花是 Citrine的标志性霰弹枪，能够发射带有 火焰伤害的大型投射物。基础射程极短，但会在击中并穿过敌人后会提升射程和投射物半径。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%9F%B3%E6%99%B6%E4%B9%8B%E8%8A%B1",
 "revid": 56610,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"镜像防御",
+"镜像防御"
+],
+[
+"Otak",
+"Otak"
+],
+[
+"水晶碎片",
+"水晶碎片"
+]
+]
 },
 "磨锋之爪": {
 "extract": "磨锋之爪是一个库娃专用的MOD，可以让库娃在攻击中基于MOD数值直接削除敌人一部分护甲。",
@@ -937,7 +1318,29 @@
 "extract": "蛇发女妖灵化之源是能灵化 蛇发女妖、 棱晶蛇发女妖和 蛇发女妖亡魂的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%9B%87%E5%8F%91%E5%A5%B3%E5%A6%96%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 58775,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "裂隙洪流": {
 "extract": "裂隙洪流是一张 裂隙涌流的战甲强化MOD，能让 Limbo在裂隙位面中按被该技能影响的敌人数量提升伤害。",
@@ -961,7 +1364,17 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E5%8D%A1%E6%8B%89%E5%85%8B",
 "revid": 31896,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"赤毒玄骸",
+"Kuva Lich"
+],
+[
+"铸造厂",
+"Foundry"
+]
+]
 },
 "赤毒征服榴炮": {
 "extract": "赤毒征服榴炮 是 征服榴炮的赤毒版本，拥有比原版更高的暴击几率，触发几率，装填速度和弹药上限，但是牺牲了一些基础伤害。\n\n== 获得方式 ==\n赤毒征服榴炮 是通过击败装备有该武器的 赤毒玄骸 获得。玩家在消灭该赤毒玄骸后，即可直接在 铸造厂 中领取该武器的成品。\n\n== 特性 ==\n其他特性：\n这把武器可以通过使用不同的 Warframe 击杀 赤毒玄骸 幼体来获得额外的伤害属性加成。该武器（包括其他的 赤毒 武器）满级后均可使用 Forma 进行极化，每极化一次提升二级等级上限，直至等级提升至40级为止。\n武器的数据可能随着伤害加成的不同而不同。\n榴弹在至少飞行7米后，撞到地形或敌人时爆炸。\n榴弹直接命中必定会击倒敌人，无论是否爆炸。\n其他缺点：\n投射物速度较慢且弹道下坠严重。\n游戏内出售价格：\n可以在仓库中以 ‍8500 的价格出售。\n该武器有以下标签：\nGrineer、赤毒玄骸\n玄骸系统特性：\n这把武器可以通过使用不同的 Warframe 完成一次玄骸系统的流程来获取，武器获取后具有额外的伤害属性加成。该武器（包括其他的 玄骸系统 武器）满级后均可使用 Forma 进行极化，每极化一次提升二级等级上限，直至等级提升至40级为止…",
@@ -1027,7 +1440,17 @@
 "extract": "锡斯特是一把由Corpus制造的手枪。拥有高射速和较高的触发几率，不过暴击几率与暴击倍率很低，需要预热达到最高射速。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%94%A1%E6%96%AF%E7%89%B9",
 "revid": 5337,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"商店"
+],
+[
+"锡斯特双枪",
+"Dual Cestra"
+]
+]
 },
 "长时瘫痪": {
 "extract": "",

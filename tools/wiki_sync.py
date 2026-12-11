@@ -390,26 +390,52 @@ def parse_codex(wikitext: str) -> str:
     return clean_wiki_text(m.group(1)) if m else ""
 
 
-def parse_howto_links(wikitext: str) -> list[list[str]]:
-    """`==入手方法==` 里 `[[目标|显示名]]` → 跳转按钮数据。
+def parse_howto_links(wikitext: str, labels: dict[str, str] | None = None) -> list[list[str]]:
+    """入手正文里的链接 → 跳转按钮（wikitext 主体 + 模板资源）。
 
-    Nokko 这类新战甲不在旧的 1970 条蓝链快照里；从页面原文抽，才能跟电男一样
-    有「深矿赏金 / 新纪之战 / 福尔图娜 / 夜帽 / 铁离石」这些蓝色跳转。
+    覆盖三种页面写法：
+      1. Nokko：`==入手方法==` 段落里的 `[[目标|显示名]]`；
+      2. Narin/Uriel/Sirius：`{{Acquisition|...}}` / `{{Acquisition2|...}}` 模板；
+      3. Follie：没有标题也没有模板，只有「发布时间」后的一段说明。
+
+    `{{Resource|Fergolyte|text}}` 的显示名从渲染 HTML 的锚点/alt 映射取（铁离石），
+    不把模板英文名直接当按钮。
     """
-    sec = re.search(r"==\s*入手方法[^=]*==(.*?)(?=\n==|\Z)", str(wikitext or ""), re.S)
+    wx = str(wikitext or "")
+    sec = re.search(r"==\s*入手方法[^=]*==(.*?)(?=\n==|\Z)", wx, re.S)
+    if not sec:
+        sec = re.search(r"\{\{Acquisition2?\b(.*?)(?=\n==|\Z)", wx, re.S)
+        # Follie 的 `{{Acquisition2|}}` 是空模板：正则捕到的是 `|}}`，不是空串，
+        # 必须按「只有空参数」识别，否则它会占住分支，漏掉后面的正文段。
+        if sec and (not sec.group(1).strip()
+                    or re.match(r"^\|?\s*\}\}", sec.group(1))):
+            sec = None
+    if not sec:
+        sec = re.search(r"'''?\s*发布时间.*?\n(.*?)(?=\{\{BuildAutomatic|\n==|\Z)", wx, re.S)
     body = sec.group(1) if sec else ""
+    labels = labels or {}
     out, seen = [], set()
     for m in re.finditer(r"\[\[([^\]|]+?)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]", body):
         target = m.group(1).strip()
         label = (m.group(2) or target).strip()
         if not target or not label or target.startswith(("File:", "文件:", "Category:", "分类:")):
             continue
-        key = (label, target)
-        if key in seen:
+        if label in seen:       # 同名不同目标的重复按钮只留一个（Uriel 的「罗瑟」）
             continue
-        seen.add(key)
+        seen.add(label)
         out.append([label[:10], target])
+    for m in re.finditer(r"\{\{\s*Resource\s*\|([^|}]+)(?:\|[^}]*)?\}\}", body, re.I):
+        target = m.group(1).strip()
+        label = labels.get(target) or labels.get(target.replace("_", " ")) or target
+        if target and label not in seen:
+            seen.add(label)
+            out.append([label[:10], target])
     return out[:6]
+
+
+#: 非跳转噪声：页面正文里这些泛化词不该占入手按钮位
+_NOISE_LABELS = {"战甲", "蓝图", "部件", "头部神经光元", "机体", "系统",
+                 "武器", "MOD", "现金", "Credits", "Warframe"}
 
 
 def parse_howto_links_html(html: str) -> list[list[str]]:
@@ -417,11 +443,23 @@ def parse_howto_links_html(html: str) -> list[list[str]]:
 
     例：Nokko 的铁离石是 `{{Resource|Fergolyte|text}}`，wikitext 里没有 `[[ ]]`；
     渲染后是 `<img alt="铁离石">` 的锚点，只有 HTML 能拿到中文显示名。
+
+    2026-12-12 修：不能把「战甲/蓝图/部件」这类泛化词当入口（会挤掉真正来源）；
+    红链 `/index.php?title=青春峰顶` 也要认，否则 Narin 少一个来源。
     """
     txt = html_to_text(html)
-    m = re.search(r"入手方法(.*?)(?=背景知识|附注|小常识|$)", txt, re.S)
-    body = m.group(1) if m else txt
-    from urllib.parse import unquote
+    i = txt.rfind("入手方法")
+    if i < 0:
+        # Follie / Sirius & Orion 没有单独「入手方法」标题，来源写在正文段落里；
+        # 不能退回整页，否则导航里的 Ash/Atlas… 会被当成来源按钮。
+        for marker in ("战甲蓝图", "部件蓝图", "首先需完成"):
+            j = txt.find(marker)
+            if j >= 0:
+                i = max(0, j - 200)
+                break
+    body = txt[i:] if i >= 0 else txt
+    body = re.split(r"背景知识|附注|小常识|铸造\s*需求", body, maxsplit=1)[0]
+    from urllib.parse import unquote, urlparse, parse_qs
     out, seen = [], set()
     for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html or "", re.S | re.I):
         href, inner = m.group(1), m.group(2)
@@ -430,13 +468,17 @@ def parse_howto_links_html(html: str) -> list[list[str]]:
             alt = re.search(r'\balt="([^"]+)"', inner, re.I)
             label = alt.group(1) if alt else ""
         label = label.strip()
-        if not href.startswith("/wiki/") or len(label) < 2 or label not in body:
+        if len(label) < 2 or label not in body or label in _NOISE_LABELS:
             continue
-        target = unquote(href.split("/wiki/", 1)[1]).replace("_", " ").split("#")[0].strip()
+        if href.startswith("/wiki/"):
+            target = unquote(href.split("/wiki/", 1)[1]).replace("_", " ").split("#")[0].strip()
+        else:
+            q = parse_qs(urlparse(href).query)
+            target = str((q.get("title") or [""])[0]).replace("_", " ").split("#")[0].strip()
         if not target or target.startswith(("File:", "Category:", "文件:", "分类:")):
             continue
         # 价格面板的「现金/Credits」不是入手途径，别占按钮位
-        if target in ("Credits", "Cash") or label in ("现金", "Credits"):
+        if target in ("Credits", "Cash"):
             continue
         key = (label, target)
         if key in seen:
@@ -488,9 +530,12 @@ def parse_abilities_text(text: str) -> dict:
 async def save_wiki_icon(api: "WikiApi", html: str, title: str) -> str:
     """从 infobox HTML 取立绘；走浏览器上下文（防盗链 567），缓存到包内。"""
     best = ""
+    # 「Sirius & Orion」这种双人战甲，图名只有 SiriusIcon272.png；
+    # 先按全名找，找不到再按 & 前半段找。
+    keys = [title.lower(), title.split("&")[0].strip().lower()]
     for m in re.finditer(r'<img[^>]+src="([^"]+)"[^>]*>', html or ""):
         u = m.group(1)
-        if title.lower() in u.lower():
+        if any(k and k in u.lower() for k in keys):
             best = u
             if "/260px-" in u:
                 break
@@ -538,7 +583,17 @@ async def fill_warframe_details(api: "WikiApi", pages: dict, titles: list[str]) 
                                 "disableeditsection": "1", "redirects": "1"})
             page_html = str(((dp or {}).get("parse") or {}).get("text") or "")
             icon = await save_wiki_icon(api, page_html, t)
-            howto = parse_howto_links_html(page_html) or parse_howto_links(wx)
+            # HTML 锚点只用来把英文模板参数映射成中文显示名（Fergolyte→铁离石）
+            from urllib.parse import unquote as _uq
+            labels: dict[str, str] = {}
+            for am in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>',
+                                  page_html, re.S | re.I):
+                label = html_to_text(am.group(2)).strip()
+                href = am.group(1)
+                if label and href.startswith("/wiki/"):
+                    target = _uq(href.split("/wiki/", 1)[1]).replace("_", " ")
+                    labels[target] = label
+            howto = parse_howto_links(wx, labels) or parse_howto_links_html(page_html)
             rec["wiki_warframe"] = {
                 "codex": codex,
                 "passive": ab.get("passive") or "",

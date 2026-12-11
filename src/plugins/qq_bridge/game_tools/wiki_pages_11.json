@@ -9,7 +9,29 @@
 "extract": "发布日期: 2017年10月12日\n身披富有光泽的玻璃，Gara用坚硬的玻璃隔开她的敌人们，通过魔法般的镜片反射敌人的攻击，运用熔融结晶改变地形。她能创造坚不可摧的屏障，也能用玻片施展强力攻击。\n\n== 入手方法 ==\n完成系列任务Saya的守夜即可获得战甲蓝图，可通过夜灵平野赏金任务获得部件蓝图。系列任务完成后，可从中枢Simaris处花费‍50,000购买。\nGara的蓝图也可以从无尽回廊中获得。\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 附注 ==\n当Gara手持其标志性武器时：\n 齐射玻刃: 增加投射物飞行速度。\n 创伤: 额外的震地冲击波伤害。\n 碎裂者: 额外增加80备弹。\n\n== 小常识 ==\nGara的名字来源于日语中的玻璃Garasu 。\nGara同时也是约鲁巴语中的词语，意为水晶。\n在Warframe资料视频中Gara的发音是Ge-rah 而不是 Ga-rah。\nGara的玻璃的颜色会随Warframe的能量颜色而改变…",
 "url": "https://warframe.huijiwiki.com/wiki/Gara",
 "revid": 14475,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Saya的守夜",
+"Saya's Vigil"
+],
+[
+"夜灵平野",
+"夜灵平野"
+],
+[
+"赏金任务",
+"Bounties"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Mesa的华尔兹": {
 "extract": "",
@@ -73,26 +95,76 @@
 [
 "铁离石",
 "Fergolyte"
-],
-[
-"铸造",
-"Foundry"
 ]
 ],
 "icon_file": "Nokko.png"
-}
+},
+"howto_links": [
+[
+"深矿赏金",
+"赏金"
+],
+[
+"新纪之战",
+"The New War"
+],
+[
+"福尔图娜",
+"Fortuna"
+],
+[
+"夜帽",
+"Nightcap"
+],
+[
+"Fergolyte",
+"Fergolyte"
+]
+]
 },
 "Vauban": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/Vauban",
 "revid": 5173,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"午夜电波",
+"Nightwave"
+],
+[
+"无尽回廊",
+"The Circuit"
+]
+]
 },
 "Styanax": {
 "extract": "发布日期：2022年9月7日\n继承古代冠军之傲勇，挥舞着在永恒的斗争中不断磨砺的盾与矛。重温传说中不屈不挠的Styanax神话。用奥林匹亚式的力量，用他那不可阻挡的标枪崇敬刺穿敌人，瓦解敌人的攻势，粉碎敌人的防御。挥舞他牢不可破的盾牌豪勇，大声喊出真正的战斗号令，让饱受战争摧残的灵魂重新团结，恢复众人的精神和力量。勇往直前，坚毅不屈，将邪恶之徒送入冥河。Styanax和他的军队在《破障者》：更新 32中进军起源星系。",
 "url": "https://warframe.huijiwiki.com/wiki/Styanax",
 "revid": 55868,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"切片哥",
+"Chipper"
+],
+[
+"卡尔驻军",
+"卡尔驻军"
+],
+[
+"Corpus",
+"Corpus"
+],
+[
+"Infested",
+"Infested"
+],
+[
+"Stock (Kah",
+"Stock (Kahl)"
+]
+]
 },
 "不屈矩阵": {
 "extract": "不屈矩阵是一种综合型光环航道星舰MOD，减少舰体缺口发生几率，增加舰体产生缺口时的护盾再生速度。当舰体生命值低于一定百分比时，增加30%护甲。",
@@ -188,7 +260,13 @@
 "extract": "刺吸西诺斯 是 异融西诺斯的强化版本，发射出能拉拢敌人的附肢触手，紧接着在拉拢的区域内引发一次造成大量 病毒 伤害的爆炸。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%88%BA%E5%90%B8%E8%A5%BF%E8%AF%BA%E6%96%AF",
 "revid": 38666,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"Market"
+]
+]
 },
 "力升赋能": {
 "extract": "力升赋能 Arcane Power Ramp 可交易 持续时间内可刷新 基本信息 适用于 战甲 稀有度 稀有 交易税 8,000 分解 24 最高等级 5 发布时间 更新 33.5：《Kullervo 之七宗罪》 内部名称 /Lotus/Upgrades/CosmeticEnhancers/Offensive/AbilityStrengthOnCast 获取来源 任务： 周 无尽回廊 无尽奖励 9.09% 周 无尽回廊 1级奖励 4.43% 周 无尽回廊 4级奖励 4.43% 钢铁之路难度周 无尽回廊 7级奖励 6% 周 无尽回廊 3级奖励 4.43% 周 无尽回廊 6级奖励 6% 购买： 言录使 10 其它来源： 钢铁之路 沃尔上尉 刺杀 12.5% 双衍王境赋能组合包 力升赋能 是一个适用于 战甲 的 赋能 。能够在施放不同技能时提升技能强度，至多叠加至4层。",
@@ -209,7 +287,17 @@
 "kind": "wiki",
 "infobox": {
 "能量": "100.0"
-}
+},
+"howto_links": [
+[
+"索拉里斯之声",
+"Vox Solaris (Syndicate)"
+],
+[
+"Little Duc",
+"Little Duck"
+]
+]
 },
 "卡帕压力枪Prime": {
 "extract": "Tenno 武器 Prime 卡帕压力枪Prime Kompressa Prime 基本信息 武器类型 手枪 武器槽位 次要 交易属性 部件及蓝图可交易 精通段位要求 13 扳机类型 全自动 弹药类型 次要武器 弹药拾取量 20 精准度 3.8 弹匣容量 12 弹药上限 144 装填速度 装填用时:1.8秒 极性 常规: 特殊功能槽: 普通攻击 2 多重射击 4(每个弹片2伤害) 总伤害 8(100.0% 病毒 ) 射速 3.33发/秒 伤害判定类型 投射物 穿透 0米 散布 23~30 噪音等级 引起警戒 投射物速度 40米/秒 弹药消耗 单次射击消耗1发弹药 触发几率 36.0% 暴击几率 16.0% 暴击伤害 1.8x 爆炸 46 多重射击 4(每个弹片46伤害) 总伤害 184(100.0% 病毒 ) 射速 3.33发/秒 伤害判定类型 范围伤害 穿透 0米 噪音等级 引起警戒 射程 2.8米 伤害衰减 0米内100%伤害 2.8米外80.0%伤害 触发几率 36.0% 暴击几率 16.0% 暴击伤害 1.8x 爆炸延迟 0.6秒 其他信息 推出时间 更新 38.6 同系列武器 卡帕压力枪 资料库 （英文：KOMPR",
@@ -263,7 +351,33 @@
 "extract": "夜语者77是一把消音手枪。瞄准时可高亮标记敌人弱点并增加40%暴击伤害。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%A4%9C%E8%AF%AD%E8%80%8577",
 "revid": 61271,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"霍瓦尼亚",
+"霍瓦尼亚"
+],
+[
+"赏金",
+"Bounty"
+],
+[
+"传承种收割",
+"Legacyte Harvest"
+],
+[
+"地狱净化",
+"Hell-Scrub"
+],
+[
+"六人组",
+"The Hex"
+],
+[
+"阿米尔",
+"Amir"
+]
+]
 },
 "定向汇聚": {
 "extract": "",
@@ -287,7 +401,33 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%B0%B8%E9%AC%BC%E7%94%B5%E9%94%AF",
 "revid": 41704,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"交易",
+"交易"
+],
+[
+"氏族道场",
+"氏族道场"
+],
+[
+"研究",
+"研究"
+],
+[
+"行动代号：瘟疫之星",
+"Operation: Plague Star"
+],
+[
+"行动补给",
+"Operational Supply"
+],
+[
+"铸造",
+"Foundry"
+]
+]
 },
 "寄生生命力": {
 "extract": "寄生生命力是 Nidus 寄生链接技能的强化MOD，使Nidus和受技能影响的友军获得额外生命值。",
@@ -329,7 +469,33 @@
 "extract": "灵化 Tabber需要JavaScript才能使用。 德拉灵化之源 英文名： Dera Incarnon Genesis 详细信息 发布时间 更新 33：《双衍悖论》 德拉 Dera 基本信息 武器类型 步枪 武器槽位 主要 交易属性 不可交易 精通段位要求 4 扳机类型 全自动 弹药类型 主要武器 弹药拾取量 80 灵化充能获取 2.0 精准度 100.0 弹匣容量 45 弹药上限 540 装填速度 装填用时:1.8秒 极性 特殊功能槽: 普通攻击 6 22.5 1.5 多重射击 1(每个弹片30.0伤害) 总伤害 30.0(75.0% 穿刺 ) 射速 11.2发/秒 伤害判定类型 投射物 穿透 0米 噪音等级 引起警戒 投射物速度 100米/秒 弹药消耗 单次射击消耗1发弹药 触发几率 22.0% 暴击几率 8.0% 暴击伤害 1.6x 灵化形态 40 80 130 80 多重射击 1(每个弹片330伤害) 总伤害 330(39.0% 穿刺 ) 射速 2发/秒 灵化充能 50 伤害判定类型 即时命中 穿透 3米 散布 1.0~1 噪音等级 引起警戒 射程 300米 弹药消耗 单次射击消耗1发弹药 触发几率 18.0% 暴",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%BE%B7%E6%8B%89%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 60878,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"羽化之穹",
+"Chrysalith"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "恒稳枪杆": {
 "extract": "",
@@ -341,7 +507,17 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%88%98%E4%BA%89%E4%B9%8B%E5%89%91",
 "revid": 7997,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"黑影追猎者",
+"Shadow Stalker"
+],
+[
+"Hunhow的礼物",
+"Hunhow's Gift"
+]
+]
 },
 "恶龙": {
 "extract": "恶龙是一把Grineer长柄武器。拥有较高的触发几率和基础伤害。",
@@ -353,7 +529,21 @@
 "extract": "惩戒者 是一把Orokin曲翼武器。拥有高暴击几率与较高的暴击倍率和触发几率。主要开火模式能够造成小范围溅射 火焰，击杀能为次要开火模式充能，发射一道光束造成大范围伤害。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%83%A9%E6%88%92%E8%80%85",
 "revid": 36375,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"虚空锐将",
+"Voidrig"
+],
+[
+"骨骸寡妇",
+"Bonewidow"
+],
+[
+"重力磁抵器",
+"Gravimag"
+]
+]
 },
 "感染咬噬": {
 "extract": "感染噬咬能让守卫扑猎达赛对敌人进行处决 攻击并让它们染上传染性病毒。\n此MOD为守卫扑猎达赛的专属MOD，在玩家获得一只守卫扑猎达赛之后即可获得该MOD。",
@@ -365,13 +555,41 @@
 "extract": "憎恨灵化之源是能灵化 憎恨的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%86%8E%E6%81%A8%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 58060,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "扫除者Prime": {
 "extract": "扫除者 Prime 是 扫除者的Prime版本。提升了除暴击几率与射速外的其他属性。使用霰弹枪Mod。\n该武器能以‍1,250的价格出售。\n\n== 入手方法 ==\n该武器在获得搬运者Prime后自动获得。同时将占用一个同伴槽位。\n\n== 特性 ==\n游戏内出售价格：\n可以在仓库中以 ‍1250 的价格出售。\n该武器有以下标签：\nPrime、已入库\n\n== 更新历史 ==\n\n== 另见 ==\n扫除者，该武器的普通版。\n\nfr:Sweeper Prime",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%89%AB%E9%99%A4%E8%80%85Prime",
 "revid": 9405,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"搬运者Prime",
+"Carrier Prime"
+]
+]
 },
 "护盾充能": {
 "extract": "",
@@ -395,7 +613,13 @@
 "extract": "拉托Prime是 拉托的Prime版本，拥有更高的基础伤害，触发几率和暴击几率。 拉托Prime是创始人独有的武器。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%8B%89%E6%89%98Prime",
 "revid": 9251,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"创始人",
+"Founders"
+]
+]
 },
 "指挥家": {
 "extract": "",
@@ -428,19 +652,49 @@
 "kind": "wiki",
 "infobox": {
 "能量": "9.1"
-}
+},
+"howto_links": [
+[
+"索拉里斯之声",
+"Vox Solaris (Syndicate)"
+],
+[
+"Little Duc",
+"Little Duck"
+]
+]
 },
 "晴日伞": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%99%B4%E6%97%A5%E4%BC%9E",
 "revid": 60703,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"祈运坛防御",
+"Shrine Defense"
+],
+[
+"Koumei祈运坛",
+"Koumei's Shrine"
+],
+[
+"Fate Pearl",
+"Fate Pearl"
+]
+]
 },
 "暗黑匕首": {
 "extract": "暗黑匕首是一把匕首，能够造成 辐射伤害。拥有较高的攻击速度，但基础伤害，暴击几率与暴击倍率低。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%9A%97%E9%BB%91%E5%8C%95%E9%A6%96",
 "revid": 5499,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"午夜电波",
+"Nightwave"
+]
+]
 },
 "朱红暴风": {
 "extract": "",
@@ -452,7 +706,21 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%9C%88%E9%9D%A2%E7%8B%82%E9%A3%8E",
 "revid": 56313,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"联结生存",
+"联结生存"
+],
+[
+"哲士扬塔",
+"哲士扬塔"
+],
+[
+"月球凶魂浆质",
+"月球凶魂浆质"
+]
+]
 },
 "暗影迷雾": {
 "extract": "暗影迷雾是 Sevagoth 收割技能的战甲强化MOD，可增加对受到收割技能影响的敌人的暴击几率，并使受到影响的敌人在死亡时生成一个幽影。",
@@ -464,13 +732,37 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%A3%B1%E6%99%B6%E8%91%9B%E6%8B%89%E5%8D%A1%E8%BE%BE",
 "revid": 8838,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+],
+[
+"集团武器",
+"Weapon Augments"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+]
+]
 },
 "棱晶激光点发": {
 "extract": "棱晶激光点发是 激光点发的棱晶版本。拥有更高的基础伤害，暴击几率，暴击倍率与触发几率。使用手枪MOD。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%A3%B1%E6%99%B6%E6%BF%80%E5%85%89%E7%82%B9%E5%8F%91",
 "revid": 10132,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"棱晶阴影",
+"Prisma Shade"
+]
+]
 },
 "梅伦": {
 "extract": "梅伦是 Naramon学派的古董Mod，能够增加指挥官冲刺速度，加成随装备的不同学派MOD数量提升。",
@@ -512,7 +804,17 @@
 "extract": "清刚是一把灵化匕首类近战武器。在达到一定连击倍率时使用重击可激活灵化形态，提升攻击速度与范围，并且可在滞空格挡攻击时放出投射物。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%B8%85%E5%88%9A",
 "revid": 55363,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"坚守者",
+"坚守者"
+],
+[
+"卡瓦莱罗",
+"卡瓦莱罗"
+]
+]
 },
 "灼痕焦点": {
 "extract": "",
@@ -734,13 +1036,45 @@
 "extract": "蛇发女妖亡魂是蛇发女妖的亡魂版本，拥有更高的伤害、精准度、射速，但牺牲了一些 穿刺和 切割伤害。\n该武器曾被作为泰斯拉末日活动任务的奖励，并且自带了武器槽位和Orokin催化剂。\n这把武器还曾作为Infested噩梦奖励周末的“生存或牺牲”警报奖励，不过这次它并没有预装Orokin催化剂（一开始它也没有自带武器槽位，不过马上就被修正了）。\n这把武器能以‍7,500的价格卖出。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%9B%87%E5%8F%91%E5%A5%B3%E5%A6%96%E4%BA%A1%E9%AD%82",
 "revid": 5103,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"泰斯拉末日",
+"Tethra's Doom"
+],
+[
+"利刃豺狼舰队",
+"利刃豺狼"
+]
+]
 },
 "螺钉步枪灵化之源": {
 "extract": "螺钉步枪灵化之源是能灵化 螺钉步枪， 终极螺钉步枪或 螺钉步枪Prime的升级配备。\n\n== 入手方法 ==\n在完成双衍悖论和扎里曼的天使，并解锁钢铁之路后，玩家能通过钢铁之路模式下的无尽回廊获取螺钉步枪灵化之源。然后在卡瓦莱罗处进行安装与进化。\n\n== 灵化 ==\n安装 螺钉步枪灵化之源需要20 苦栓，60 密印髓质和60 日精灵瘦果。\n进化阶段I：\n灵化形态：\n爆头为灵化转变充能，次要开火进行转变。切换回原有模式将消耗剩余的充能。\n灵化形态下武器相较普通模式具有3基础多重射击，提升了射速以及暴击几率和倍率，伤害组成为10% 冲击30% 穿刺60% 切割，但降低了精准度以及单个投射物的基础伤害。\n需要20次爆头才能完成充能。多重射击造成的爆头也会被计入充能中。\n每个投射物造成的爆头能为灵化形态提供8发弹药，最高至160。充能耗尽后武器会自动转变为普通模式。\n进化阶段II：解锁装备该武器完成一次单人任务。\n猎者密咒：基础伤害增加+18 （原版） / +4 （终极） / +4 （Prime）。 持续消耗能量类技能激活时：+4穿透 +40% 精准度。\n猩红序曲：击杀时：基础伤害增加+12 （原版） / +2 （终极） / +2（Prime…",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%9E%BA%E9%92%89%E6%AD%A5%E6%9E%AA%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57753,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "血色万柳": {
 "extract": "血色万柳是长柄武器所使用的架式Mod之一，它的特点为突进扫荡，能在大范围内收割敌人。\n可以在下列武器上装备：\n\n✓ 代表默认架式槽位极性相符的武器",
@@ -764,7 +1098,17 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E6%B2%99%E7%9A%87",
 "revid": 41296,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"赤毒玄骸",
+"Kuva Lich"
+],
+[
+"铸造厂",
+"Foundry"
+]
+]
 },
 "诡文枭主之恨": {
 "extract": "诡文枭主之恨是一张能够增加护盾容量和技能效率的组合Mod。",
@@ -776,7 +1120,29 @@
 "extract": "认知&冲击灵化之源是能灵化认知&冲击的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%AE%A4%E7%9F%A5%26%E5%86%B2%E5%87%BB%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57989,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "跃浪好手": {
 "extract": "",
@@ -800,7 +1166,21 @@
 "extract": "赤毒鳄神是 鳄神霰弹枪的赤毒版本。拥有更高的暴击几率，触发几率和装填速度。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E9%B3%84%E7%A5%9E",
 "revid": 60198,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"赤毒玄骸",
+"Kuva Lich"
+],
+[
+"铸造厂",
+"Foundry"
+],
+[
+"氏族道场",
+"Clan Dojo"
+]
+]
 },
 "迅逃夭": {
 "extract": "迅逃夭 是 K式悬浮板 的 MOD，它让玩家能够在跳上 K式悬浮板 时获得 最多5秒 的无敌时间。",
@@ -866,7 +1246,33 @@
 "extract": "锡斯特灵化之源是能灵化 锡斯特的升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%94%A1%E6%96%AF%E7%89%B9%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 60882,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"羽化之穹",
+"Chrysalith"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "防御火力": {
 "extract": "防御火力是一种综合型航道星舰MOD。每击落一个敌方单位便能提升最大护盾值，持续10秒，最多叠加10次。",
@@ -908,7 +1314,21 @@
 "extract": "魔典是 Orokin著名科学家——阿尔布雷希特•英择谛的珍贵日记。主要开火模式能够发射 电击投射物，并能为次要开火模式充能，使其发射一枚缓慢移动的电击球，电击范围内的敌人。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%AD%94%E5%85%B8",
 "revid": 59389,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"墙中低语",
+"Whispers in the Walls"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+],
+[
+"鸟三",
+"鸟三"
+]
+]
 },
 "黄蜂螫刺": {
 "extract": "黄蜂螫刺是一张能增加次要武器基础伤害的MOD。每级增加20%。满级10级时增加220%。",

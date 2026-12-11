@@ -3,7 +3,29 @@
 "extract": "唤起唱诗班庄严而又旋律优美的赞美诗，Jade唱着毁灭之歌，预示着始源星系众多战场上的生与死。用一套强大的技能来祝福盟友并诅咒敌人，技能包括翠玉之光本身的惩罚之怒。\n发布时间： 2024年6月18日\n\n发布时间： 2024年6月18日\n\n== 入手方法 ==\n完成Jade之影系列任务后会获得战甲蓝图。部件蓝图则可在位于天王星的布鲁图斯节点的扬升任务中获得。也可在Ordis处使用 残存微粒兑换获得。\n\n期望是玩家基于各个部件的对应概率计算得期望能获得所有部件至少一次的次数。\n基本确保是基于概率论玩家达到有99%、99.9%以及99.99%的可能性已经获得所有部件至少一次所需要的次数。\n对于这些数据的来由和计算方式请查看详细解释\n\n== 背景故事 ==\n\n=== 禁忌之爱 ===\n主条目Jade的承诺\n\n在Orokin时代，当Jade还是人类时曾与低阶护卫索伦秘密相恋。索伦渴望拥有孩子，但这是违反Orokin律法的行为，这令他深感忧虑。但是Jade却毫不担心，因为她坚信索伦会永远保护他们。\nJade与索伦的恋情最终被Orokin执行官Ballas发现，他认为这段关系是对Orokin的违逆。作为惩罚，怀孕中的Jade被强行改造成Warframe…",
 "url": "https://warframe.huijiwiki.com/wiki/Jade",
 "revid": 60293,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Jade之影",
+"Jade之影"
+],
+[
+"天王星",
+"天王星"
+],
+[
+"扬升",
+"扬升"
+],
+[
+"Ordis",
+"Ordis"
+],
+[
+"Vestigial ",
+"Vestigial Motes"
+]
+]
 },
 "三叶坚韧": {
 "extract": "",
@@ -45,7 +67,17 @@
 "extract": "业珀是禁卫剑士使用的侍刃武器。重击能够发射出远程冲击波。在双衍王境中作为漂泊者的军械库备选武器。",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%B8%9A%E7%8F%80",
 "revid": 57578,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Teshin的洞穴",
+"Teshin's Cave"
+],
+[
+"Pathos Cla",
+"Pathos Clamp"
+]
+]
 },
 "主要毒侵": {
 "extract": "",
@@ -81,7 +113,21 @@
 "extract": "保障锡斯特双枪 是 锡斯特双枪的佩兰数列定制版本，拥有更高的基础伤害，暴击几率与触发几率，但降低了射速。内置数列效果。\n该武器能以‍5000的价格出售。",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BF%9D%E9%9A%9C%E9%94%A1%E6%96%AF%E7%89%B9%E5%8F%8C%E6%9E%AA",
 "revid": 5853,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"佩兰数列",
+"The Perrin Sequence"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+]
+]
 },
 "偏折赋能": {
 "extract": "偏折赋能 Arcane Deflection 可交易 持续时间内可刷新 基本信息 适用于 战甲 稀有度 罕见 交易税 4,000 分解 21 最高等级 5 发布时间 Warframe：圣殿来临！ 内部名称 /Lotus/Upgrades/CosmeticEnhancers/Defensive/SlashProcResist 获取来源 任务： 周 无尽回廊 9级奖励 4% 周 无尽回廊 1级奖励 0.67% 面纱比邻星域 奥影（任务） C轮 5.63% 周 无尽回廊 3级奖励 0.67% 冥王星比邻星域 奥影（任务） C轮 6.67% 敌人： 夜灵兆力使（捕获） 6% 购买： 行动代号：猩红之矛 1,500 行动代号：奥影之毒 300 行动代号：兽之腹 2 其它来源： 夜灵赋能组合包 偏折赋能 是一个适用于 战甲 的 赋能 。使战甲有几率免疫 切割 异常状态 。",
@@ -93,13 +139,49 @@
 "extract": "信条枢密是一把信条系列巨刃武器，在震地攻击时可以释放多道冲击波。拥有极高暴击几率，较高暴击倍率和攻击速度，但基础伤害较低。",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BF%A1%E6%9D%A1%E6%9E%A2%E5%AF%86",
 "revid": 41285,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"中继站",
+"Relay"
+],
+[
+"佩兰数列",
+"The Perrin Sequence"
+],
+[
+"Ergo Glast",
+"Ergo Glast"
+],
+[
+"堕落全息密钥",
+"Corrupted Holokey"
+]
+]
 },
 "信条铁晶磁轨炮": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E4%BF%A1%E6%9D%A1%E9%93%81%E6%99%B6%E7%A3%81%E8%BD%A8%E7%82%AE",
 "revid": 56314,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"中继站",
+"Relay"
+],
+[
+"佩兰数列",
+"The Perrin Sequence"
+],
+[
+"Ergo Glast",
+"Ergo Glast"
+],
+[
+"堕落全息密钥",
+"Corrupted Holokey"
+]
+]
 },
 "减震器": {
 "extract": "减震器是一张能增加战甲的物理伤害抗性的MOD。\n\n== 详细信息 ==\n\n== 轶事 ==\n该MOD最初使用的是钢铁纤维的贴图。更新 9.7后才有了专属的贴图。\n\n== 画廊 ==\n\n== 更新历史 ==",
@@ -165,7 +247,29 @@
 "extract": "原子矿融炮灵化之源是 原子矿融炮的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8E%9F%E5%AD%90%E7%9F%BF%E8%9E%8D%E7%82%AE%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57944,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "原子烟尘": {
 "extract": "原子烟尘是一张能够提升霰弹枪类武器弹匣容量并增加 辐射伤害的MOD。",
@@ -183,13 +287,49 @@
 "extract": "史特克灵化之源是能灵化 史特克的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%8F%B2%E7%89%B9%E5%85%8B%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 67013,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "圣洁雷爆信镖": {
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%9C%A3%E6%B4%81%E9%9B%B7%E7%88%86%E4%BF%A1%E9%95%96",
 "revid": 5361,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"新世间",
+"New Loka"
+],
+[
+"Forma",
+"Forma"
+],
+[
+"Orokin催化剂",
+"Orokin Catalyst"
+]
+]
 },
 "固盾火力": {
 "extract": "",
@@ -219,7 +359,29 @@
 "extract": "奥比克斯灵化之源是能灵化 奥比克斯和 棱晶奥比克斯的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%A5%A5%E6%AF%94%E5%85%8B%E6%96%AF%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 66949,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "导热聚焦枪": {
 "extract": "导热聚焦枪是一把Corpus霰弹枪，能够发射两道可调节位置的光束。可通过道场中的能源实验室研究获得蓝图。",
@@ -243,7 +405,13 @@
 "extract": "布莱顿是由Tenno制造的突击步枪。其伤害、射速和精准度都较为平均，这使得这把步枪具有较高的泛用性。\n这个武器能够以‍25,000的价格在商店中买到，能以‍7,500的价格卖出。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%B8%83%E8%8E%B1%E9%A1%BF",
 "revid": 3886,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"商店",
+"Market"
+]
+]
 },
 "平衡配重": {
 "extract": "",
@@ -255,7 +423,33 @@
 "extract": "席尔火枪是一把截短版本的席芭莉丝。拥有低暴击几率和射速，主要造成 切割伤害，高触发几率。",
 "url": "https://warframe.huijiwiki.com/wiki/%E5%B8%AD%E5%B0%94%E7%81%AB%E6%9E%AA",
 "revid": 23708,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"烈焰计划",
+"The Pyrus Project"
+],
+[
+"中继站",
+"中继站"
+],
+[
+"烈焰精华",
+"Pyrus Essence"
+],
+[
+"中继站结构组件",
+"Relay Strut Component"
+],
+[
+"中枢Simaris",
+"Simaris"
+],
+[
+"Grustrag三霸",
+"the Grustrag Three"
+]
+]
 },
 "庇护": {
 "extract": "庇护可以让库狛和库娃在主人救援濒死友军时制造一个护罩。",
@@ -321,13 +515,45 @@
 "extract": "恶脓双斧灵化之源是用于灵化 恶脓双斧的一种升级配备。\n\n== 入手方法 ==\n在完成双衍悖论和扎里曼的天使，并解锁钢铁之路后，玩家能通过钢铁之路模式下的无尽回廊获取恶脓双斧灵化之源。然后在卡瓦莱罗处进行安装与进化。\n\n== 灵化 ==\n安装 恶脓双斧灵化之源需要20 苦栓，60 密印髓质和80  福烁草。\n进化阶段I：\n灵化形态：达到6x连击倍率并进行重击以激活灵化形态，击杀后产生 毒素伤害力场，持续7秒。\n毒素力场直径约4m，持续7秒，每秒造成440 毒素伤害，可与装备的MOD复合。\n毒素力场伤害受基础伤害和元素伤害类MOD影响，无法暴击，触发几率固定为50%。\n死于力场伤害或后续异常状态伤害的敌人会再次产生毒素力场。\n+100%近战伤害，+20%冲刺速度，+20%旋身飞跃速度。\n进化阶段II：解锁装备该武器进行一场单人任务\n炼金术士之怒：基础伤害增加+90 攻击受毒素异常影响的敌人+5连击\n浪人突刺：基础伤害增加+90 使用中立连击最后一击命中敌人时：+30%攻击速度，持续33s\n进化阶段III：解锁激活6次武器的灵化形态\nOrokin致远：+0.6范围\n坚决突进：+7s连击持续时间\n迅疾突围：+100%重击准备速度\n进化阶段IV…",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%81%B6%E8%84%93%E5%8F%8C%E6%96%A7%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57942,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "惊惧热浪": {
 "extract": "错误：找不到 MOD [惊惧热浪]\n惊惧热浪是 Ember的 火焰冲击技能的战甲强化MOD，它能为技能增加 火焰异常状态的几率。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%83%8A%E6%83%A7%E7%83%AD%E6%B5%AA",
 "revid": 7197,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"钢铁防线",
+"Steel Meridian"
+],
+[
+"血色面纱",
+"Red Veil"
+]
+]
 },
 "戏法增幅": {
 "extract": "戏法增幅是一张能够提升弹药上限的特殊功能类次要武器MOD。每级增加15%，满级5级增加90%。",
@@ -363,13 +589,41 @@
 "extract": "执法者灵化之源是能灵化 执法者或 圣洁执法者的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%89%A7%E6%B3%95%E8%80%85%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57798,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "拉托破坏者": {
 "extract": "拉托破坏者是拉托的破坏者版本，提升了基础伤害，暴击几率与暴击倍率，触发几率，但降低了射速。",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%8B%89%E6%89%98%E7%A0%B4%E5%9D%8F%E8%80%85",
 "revid": 5348,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"圣殿突袭",
+"圣殿突袭"
+]
+]
 },
 "搜集": {
 "extract": "搜集可以让库狛和库娃有一定几率打开锁住的柜子。",
@@ -423,7 +677,29 @@
 "extract": "暮斩是一把凶魂百夫长所使用的重型镰刀类近战武器。\n\n暮斩刀刃\n\n暮斩握柄",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%9A%AE%E6%96%A9",
 "revid": 54785,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"羽化之穹",
+"羽化之穹"
+],
+[
+"赏金",
+"赏金"
+],
+[
+"虚空覆涌",
+"虚空覆涌"
+],
+[
+"虚空决战",
+"虚空决战"
+],
+[
+"轮次",
+"rotation"
+]
+]
 },
 "松弛枪盖": {
 "extract": "松弛枪盖是一个玩家间对抗专用的突击步枪MOD，它能以牺牲后坐力为代价，提升装填速度。",
@@ -453,7 +729,13 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%A3%B1%E6%99%B6%E9%A9%AC%E8%B0%A2%E7%89%B9%E7%A0%8D%E5%88%80",
 "revid": 24990,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+]
+]
 },
 "植物学家": {
 "extract": "",
@@ -513,7 +795,13 @@
 "extract": "阿塔克斯 激光点发 急冻喷枪 分离 死亡机枪 赫尔斯壮 激光步枪 多连穿甲枪 毒刺 扫除者 泰瑟步枪 冰凇 金工火舌 金工火枪 尘封的宝库在短暂的开启后，再度进入沉寂。 这项物品相关的 虚空遗物 已进入 Prime宝库 ，目前不在游戏的掉落表中。 Orokin 武器 Prime 激光步枪Prime Prime Laser Rifle 基本信息 武器类型 步枪 武器槽位 机器 交易属性 不可交易 精通段位要求 无 扳机类型 全自动 精准度 100.0 弹匣容量 20 装填速度 装填用时:1.2秒 普通攻击 5.5 38.5 11 多重射击 1(每个弹片55.0伤害) 总伤害 55.0(70.0% 穿刺 ) 射速 5发/秒 伤害判定类型 投射物 穿透 0米 噪音等级 引起警戒 投射物速度 40米/秒 弹药消耗 单次射击消耗1发弹药 触发几率 10.0% 暴击几率 20.0% 暴击伤害 2x 其他信息 推出时间 更新 13.7 同系列武器 激光步枪 资料库 （英文：PRIME LASER RIFLE）一把激光步枪 Prime。 激光步枪Prime 是 激光步枪 的 Prime 版本。全方位提升了属性。使用 步枪MOD 。 该武器能",
 "url": "https://warframe.huijiwiki.com/wiki/%E6%BF%80%E5%85%89%E6%AD%A5%E6%9E%AAPrime",
 "revid": 9396,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"蛟龙Prime",
+"Wyrm Prime"
+]
+]
 },
 "滑行扫射": {
 "extract": "",
@@ -555,7 +843,17 @@
 "extract": "错误：找不到 MOD [烈焰爆震]\n烈焰爆震是 Ember的火海技能的战甲强化MOD，它能让技能攻击时以一定几率击倒敌人。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%83%88%E7%84%B0%E7%88%86%E9%9C%87",
 "revid": 7202,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"钢铁防线",
+"Steel Meridian"
+],
+[
+"血色面纱",
+"Red Veil"
+]
+]
 },
 "炼狱轰击": {
 "extract": "炼狱轰击是一张能增加霰弹枪 火焰和触发几率的MOD。每级增加15%，满级3级时增加60%两种属性。",
@@ -627,7 +925,17 @@
 "extract": "瑟普梵是一个着重于 切割伤害的Zaw击打部。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%91%9F%E6%99%AE%E6%A2%B5",
 "revid": 18903,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Ostron",
+"Ostron"
+],
+[
+"Hok",
+"Hok"
+]
+]
 },
 "目标感应": {
 "extract": "",
@@ -651,7 +959,29 @@
 "extract": "灵化 Tabber需要JavaScript才能使用。 盗贼灵化之源 英文名： Furis Incarnon Genesis 详细信息 发布时间 更新 33：《双衍悖论》 MK1-盗贼 MK1-Furis 基本信息 武器类型 手枪 武器槽位 次要 交易属性 不可交易 精通段位要求 无 扳机类型 全自动 弹药类型 次要武器 弹药拾取量 40 灵化充能获取 14.0 精准度 22.2 弹匣容量 35 弹药上限 210 装填速度 装填用时:1.4秒 极性 常规: 特殊功能槽: 普通攻击 1.9 9.1 1.9 多重射击 1(每个弹片13.0伤害) 总伤害 13.0(70.0% 穿刺 ) 射速 8.33发/秒 伤害判定类型 即时命中 穿透 0米 散布 1~8 噪音等级 引起警戒 射程 300米 弹药消耗 单次射击消耗1发弹药 触发几率 1.0% 暴击几率 5.0% 暴击伤害 2x 灵化形态 60 多重射击 1(每个弹片60伤害) 总伤害 60(100.0% 火焰 ) 射速 12发/秒 扳机类型 持续射击 灵化充能 280 伤害判定类型 即时命中 精准度 10 穿透 0米 散布 5~15 噪音等级 引起警戒 射程 16米 伤害衰减 10",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%9B%97%E8%B4%BC%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57978,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "真相之焰": {
 "extract": "真相之焰是一张近战武器特殊功能槽MOD，可以在气解击杀后获得额外气解机遇窗口和气解近战伤害加成。然而，一旦气解未能击杀敌人，将重置近战连击数并受到每秒100点 火焰伤害。",
@@ -681,13 +1011,49 @@
 "extract": "空刃灵化之源是能灵化 空刃， 棱晶空刃以及 空刃Prime的一种升级配备。",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%A9%BA%E5%88%83%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 57951,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "绝望": {
 "extract": "绝望 是一把纳米技术制作的武器,曾经被 Stalker使用。\n\n== 特性 ==\n游戏内出售价格：\n可以在仓库中以 ‍5000 的价格出售。\n该武器有以下标签：\n追猎者\n\n== 灵化 ==\n安装 绝望灵化之源需要20 苦栓，60 日精灵瘦果和70  瑶丛。\n进化阶段I：\n灵化形态：爆头为灵化转变充能，次要开火进行转变。切换回原有模式将消耗剩余的充能。\n灵化形态下发射的飞镖会在0.5秒延迟后在半径4.9米范围内爆炸，造成 火焰伤害。拥有更高的暴击几率，暴击倍率和触发几率，但射速略微降低。\n需要4次爆头才能完成充能。多重射击造成的爆头也会被计入充能中。\n每个投射物造成的爆头能为灵化形态提供5发弹药，最高至20。充能耗尽后武器会自动转变为普通模式。\n进化阶段II：解锁装备该武器完成一次单人任务。\n致命苦痛：基础伤害增加+50 目标身上的每种异常状态增加+40%直接伤害\nStalker 仇杀：基础伤害增加+60 装备 恐惧和 憎恨时：多重射击将直接消耗弹药并使伤害增加+100%，+30%多重射击（非灵化姿态下消耗备弹增加伤害）\n进化阶段III：解锁使用该武器的灵化形态击杀100个敌人\n善射之焦：-30%变焦\n迅速判决：+50%投射物速度…",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%9D%E6%9C%9B",
 "revid": 5338,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"追猎者",
+"Stalker"
+],
+[
+"Stalker是什么",
+"Stalker是什么？"
+],
+[
+"黑影追猎者",
+"Shadow Stalker"
+]
+]
 },
 "续燃": {
 "extract": "",
@@ -699,7 +1065,29 @@
 "extract": "灵化 Tabber需要JavaScript才能使用。 绝望灵化之源 英文名： Despair Incarnon Genesis 详细信息 发布时间 更新 33：《双衍悖论》 绝望 Despair 基本信息 武器类型 投掷类武器 武器槽位 次要 交易属性 不可交易 精通段位要求 4 扳机类型 全自动 弹药类型 次要武器 弹药拾取量 40 灵化充能获取 5.0 精准度 100.0 弹匣容量 10 弹药上限 210 装填速度 装填用时:0.75秒 极性 常规: 特殊功能槽: 普通攻击 2.9 46.4 8.7 多重射击 1(每个弹片58.0伤害) 总伤害 58.0(80.0% 穿刺 ) 射速 3.33发/秒 伤害判定类型 投射物 穿透 0米 噪音等级 无声 投射物速度 70米/秒 弹药消耗 单次射击消耗1发弹药 触发几率 16.0% 暴击几率 16.0% 暴击伤害 1.6x 灵化形态 3 48 9 多重射击 1(每个弹片60伤害) 总伤害 60(80.0% 穿刺 ) 射速 3发/秒 扳机类型 自动 灵化充能 20 伤害判定类型 投射物 精准度 10 穿透 0米 散布 5~15 噪音等级 引起警戒 投射物速度 50米/秒 弹药消耗 ",
 "url": "https://warframe.huijiwiki.com/wiki/%E7%BB%9D%E6%9C%9B%E7%81%B5%E5%8C%96%E4%B9%8B%E6%BA%90",
 "revid": 58064,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"双衍悖论",
+"The Duviri Paradox"
+],
+[
+"扎里曼的天使",
+"Angels of the Zariman"
+],
+[
+"钢铁之路",
+"The Steel Path"
+],
+[
+"无尽回廊",
+"The Circuit"
+],
+[
+"卡瓦莱罗",
+"Cavalero"
+]
+]
 },
 "能量扩散": {
 "extract": "",
@@ -753,7 +1141,17 @@
 "extract": "西亚什是一种 Zaw 击打部部件，主要造成  切割 伤害。",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%A5%BF%E4%BA%9A%E4%BB%80",
 "revid": 15189,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"Ostron",
+"Ostron"
+],
+[
+"Hok",
+"Hok"
+]
+]
 },
 "血易生命": {
 "extract": "血易生命 是一个 灭骸之刃Mod 。它能使每个被怜悯之击杀死的敌人掉落一个生命球。",
@@ -765,7 +1163,21 @@
 "extract": "赤毒尸鬼电锯 Kuva Ghoulsaw 基本信息 武器类型 突击锯 武器槽位 近战 交易属性 持有该武器的对手可交易 武器不可交易 精通段位要求 13 超限升级 40 攻击范围 2.15米 法向延展半径 0.25米 攻击速度 1.2倍基准攻速 格挡角度 90° 连击持续时间 5.0秒 伤害穿透系数 100% 极性 常规: 架式槽: 可用 架式 屠戮盛宴 普通攻击 40.1 48.5 122.4 总伤害 211.0(58.0% 切割 ) 攻速 1.2倍 噪音等级 无声 触发几率 32.0% 暴击几率 25.0% 暴击伤害 2.1x 震地攻击 422 总伤害 422(100.0% 冲击 ) 攻速 1.2倍 伤害判定类型 范围伤害 噪音等级 无声 伤害范围 7米 伤害衰减 0米内100%伤害 7米外50.0%伤害 触发几率 10.0% 强制触发 冲击 暴击几率 25.0% 暴击伤害 2.1x 重型震地攻击 633 总伤害 633(100.0% 爆炸 ) 攻速 1.2倍 伤害判定类型 范围伤害 噪音等级 无声 伤害范围 9米 伤害衰减 0米内100%伤害 9米外70.0%伤害 触发几率 10.0% 强制触发 浮空 暴击几率 25.",
 "url": "https://warframe.huijiwiki.com/wiki/%E8%B5%A4%E6%AF%92%E5%B0%B8%E9%AC%BC%E7%94%B5%E9%94%AF",
 "revid": 66136,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"赤毒玄骸",
+"Kuva Lich"
+],
+[
+"铸造厂",
+"Foundry"
+],
+[
+"氏族道场",
+"Clan Dojo"
+]
+]
 },
 "跃动设局": {
 "extract": "",
@@ -789,7 +1201,25 @@
 "extract": "",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%87%91%E7%92%83%E5%89%91",
 "revid": 38135,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"午夜电波",
+"Nightwave"
+],
+[
+"玻璃匠",
+"Nihil"
+],
+[
+"系列 3",
+"Nightwave/Series 3"
+],
+[
+"中枢Simaris",
+"中枢Simaris"
+]
+]
 },
 "锋月双斧": {
 "extract": "锋月双斧是一把Tenno双剑武器。拥有极高暴击倍率与较高的暴击几率，但触发几率与基础伤害较低。\n该武器能以‍5,000的价格出售.",
@@ -861,7 +1291,21 @@
 "extract": "骨葬Prime是一把来自Orokin时代的全自动步枪，由远古之战时期Orokin指挥的Grineer部队所使用。在触发异常状态时下一发射击有几率造成超级暴击。",
 "url": "https://warframe.huijiwiki.com/wiki/%E9%AA%A8%E8%91%ACPrime",
 "revid": 58801,
-"kind": "wiki"
+"kind": "wiki",
+"howto_links": [
+[
+"TennoCon 2",
+"TennoCon/2023"
+],
+[
+"Orokin催化剂",
+"Orokin催化剂"
+],
+[
+"Baro Ki'Te",
+"Baro Ki'Teer"
+]
+]
 },
 "鹤鸵长戟": {
 "extract": "鹤鸵长戟是一把Tenno长柄武器，拥有较高的触发几率和攻击速度，但暴击几率与暴击倍率极低，基础伤害低。",
