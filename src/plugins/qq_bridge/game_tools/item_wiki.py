@@ -494,35 +494,52 @@ def _source_rows(drops, limit: int = 12, with_mode: bool = True) -> list[dict]:
     return rows[:limit]
 
 
-def _non_drop_source(entry: dict | None) -> str:
-    """部件在官方掉落表里查不到时，给出**真实获取途径**，绝不说「没有来源」。
+def _wiki_howto() -> dict[str, str]:
+    """``wiki_howto.json``：逐条从灰机 wiki 抓来、**逐字核对过的入手方法**。
 
-    2026-12-11 用户「电男没有掉落来源？？？别误导玩家」：Volt/Amprex 这类是
-    商店货（marketCost=白金价、bpCost=蓝图信用币价），掉落表当然没有它们的
-    部件记录。原来统一写「官方掉落表无记录」，等于告诉玩家这物品拿不到，
-    是硬误导。这里按官方价格字段反推来源；两样都没有才如实说非掉落获取。
+    为什么必须有这个文件：官方掉落表只记录"掉落"，而大量武器/战甲是商店、道场
+    研究、任务、活动获得的，掉落表里本来就没有记录。2026-12-11 我用
+    ``marketCost`` 猜"商店 75 白金"，被用户抓出 Volt 实际是「道场 Tenno 实验室 +
+    武形秘仪台风 6 万信用币」——**字段推不出入手方式，只能照 wiki 原文**。
     """
-    e = entry or {}
-    parts = []
+    # 放包内（与 arcane_plates/ 同样处理）：deploy 闸门禁止推 data/，
+    # 数据文件跟着 src 走才能一起上线、也才能被 drift 校验。
+    p = Path(__file__).resolve().parent / "wiki_howto.json"
     try:
-        mc = e.get("marketCost")
-        if mc:
-            parts.append("商店 %s 白金" % int(mc))
-    except (TypeError, ValueError):
-        pass
-    try:
-        bp = e.get("bpCost")
-        if bp:
-            parts.append("蓝图 %s 信用币" % int(bp))
-    except (TypeError, ValueError):
-        pass
-    if parts:
-        return "掉落表无记录 · " + " / ".join(parts)
-    # 道场研究 / 任务奖励 / 集团兑换等，数据里没有可核实的字段 → 不编
-    return "掉落表无记录（商店 / 道场研究 / 入侵或活动获取）"
+        return json.loads(p.read_text(encoding="utf-8")) or {}
+    except Exception:  # noqa: BLE001 — 缺文件只影响提示文案，绝不能挂掉整张卡
+        return {}
 
 
-def _component_rows(comps, weapon_zh: str = "", entry: dict | None = None) -> list[list[str]]:
+def _item_empty_note(entry: dict | None, name: str = "") -> str:
+    """部件表整张为空时（整件蓝图类武器，如安培克斯）该写什么。
+
+    这类武器本来就没有"部件"，把整件获取方式写清楚才有用；查不到就说查不到。
+    """
+    hw = str(_wiki_howto().get(str(name or "").strip(), "") or "").strip()
+    if hw:
+        return "整件获取 · " + hw
+    return "无部件数据 · 整件获取方式详见官网"
+
+
+def _non_drop_source(entry: dict | None, name: str = "") -> str:
+    """掉落表查不到时的来源文案。
+
+    🚨 绝不用 ``marketCost``/``bpCost`` 之类字段**推断**入手方式——那是编造，
+    而且实测会错（Volt 的 marketCost=75 与 wiki 的"道场研究 + 6 万信用币"不符）。
+    只做两种输出：
+      * 有 wiki 逐字核实的入手方法 → 直接引用原文
+      * 没有 → 如实写「掉落表无记录 · 详见官网」，把判断交给玩家（卡片本来
+        就带官网跳转按钮），不猜、不编。
+    """
+    hw = str(_wiki_howto().get(str(name or "").strip(), "") or "").strip()
+    if hw:
+        return "掉落表无记录 · " + hw
+    return "掉落表无记录 · 详见官网"
+
+
+def _component_rows(comps, weapon_zh: str = "", entry: dict | None = None,
+                    name: str = "") -> list[list[str]]:
     """部件 → 来源（取每个部件前 3 处，几率降序）。
 
     只取 ``/Recipes/`` 下的真部件；``components`` 里还混着建造材料
@@ -557,7 +574,7 @@ def _component_rows(comps, weapon_zh: str = "", entry: dict | None = None) -> li
             if len(drops) > len(srcs):
                 txt += " 等 %d 处" % len(drops)
         else:
-            txt = _non_drop_source(entry)
+            txt = _non_drop_source(entry, name)
         rows.append([zh, txt])
     return rows
 
@@ -634,8 +651,9 @@ def _warframe(word: str) -> dict | None:
         blocks.append({
             "kind": "table", "title": "部件获取",
             "cols": [("部件", 88), ("获取来源", 0)],
-            "rows": _component_rows(comps, str((full.get("zh") or "")), entry), "wrap": 1,
-            "empty": "掉落表无记录（商店 / 道场研究 / 任务或活动获取）",
+            "rows": _component_rows(comps, str((full.get("zh") or "")), entry,
+                                     str(entry.get("name") or "")), "wrap": 1,
+            "empty": _item_empty_note(entry, str(entry.get("name") or "")),
         })
     return {
         "card": CARD_TITLE, "kind": "战甲",
@@ -1017,8 +1035,8 @@ def _weapon(word: str) -> dict | None:
         blocks.append({
             "kind": "table", "title": "部件获取",
             "cols": [("部件", 88), ("获取来源", 0)],
-            "rows": _component_rows(comps, zh_name, entry), "wrap": 1,
-            "empty": "掉落表无记录（商店 / 道场研究 / 任务或活动获取）",
+            "rows": _component_rows(comps, zh_name, entry, name), "wrap": 1,
+            "empty": _item_empty_note(entry, str(entry.get("name") or "")),
         })
     _ty = str(entry.get("type") or "")
     sub_parts = (([name] if zh_name else [])

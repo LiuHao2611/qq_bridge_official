@@ -112,8 +112,8 @@ def test_03_warframe():
     # 2026-12-11 起：有掉落就列掉落原文，没有掉落必须给可核实途径（商店白金 /
     # 蓝图信用币 / 中性「商店·道场·入侵或活动」），**不许再出现裸的「无记录」**
     # ——那会让玩家以为这物品拿不到（用户「电男没有掉落来源？？别误导玩家」）。
-    check("部件来源可核实（遗物/商店/掉落）",
-          any(k in body for k in ("遗物", "白金", "信用币", "掉落表无记录（")),
+    check("部件来源可核实（遗物/掉落/wiki/官网）",
+          any(k in body for k in ("遗物", "掉落", "实验室", "详见官网")),
           body[:80])
     check("建造材料没混进部件表", "Orokin Cell" not in
           " ".join(r[0] for r in (comp or {}).get("rows") or []))
@@ -648,8 +648,12 @@ def test_19_no_misleading_no_source():
         if "部件获取" in str(b.get("title") or ""):
             body = " ".join(" ".join(str(c) for c in r) for r in (b.get("rows") or []))
             empty = str(b.get("empty") or "")
-    check("电男给出商店价格", "白金" in body, body[:70])
-    check("电男给出蓝图信用币", "信用币" in body, body[:70])
+    # 🚨 电男=道场 Tenno 实验室（wiki 原文），**不是**商店 75 白金——
+    # 那是 2026-12-11 我用 marketCost 瞎推的错误答案，被用户当场抓出。
+    check("电男给出 wiki 真实入手方法（道场 Tenno 实验室）",
+          "Tenno 实验室" in body or "道场" in body, body[:80])
+    check("电男不再出现编造的商店白金价",
+          "75 白金" not in body, body[:80])
     check("电男不再出现裸「官方掉落表无记录」",
           "官方掉落表无记录" not in body, body[:70])
     # 该批次的全库扫描：任何卡的获取表都不得出现裸「官方掉落表无记录」
@@ -666,8 +670,8 @@ def test_19_no_misleading_no_source():
     a = iw.build("Ekwana Ii Ruhang")
     empties = [str(b.get("empty") or "") for b in ((a or {}).get("mod") or a or {})
                .get("blocks") or [] if "部件获取" in str(b.get("title") or "")]
-    check("空表文案是中性途径说明",
-          any("商店" in e or "道场" in e or "活动" in e for e in empties), str(empties))
+    check("空表文案指向官网或说明整件获取",
+          any(("官网" in e) or ("整件获取" in e) for e in empties), str(empties))
     # 部件名不许漏英文（Barrels 曾因词表缺复数漏出）
     tw = iw.build("Twin Vipers Wraith")
     part_names = []
