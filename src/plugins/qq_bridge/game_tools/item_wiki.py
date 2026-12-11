@@ -361,6 +361,11 @@ def _loc_label(kind: str, where: str, node: str, with_mode: bool = True) -> tupl
         return "遗物", relic
     act = mw.objective_zh(where)
     if act == where:
+        # 任务/活动来源（如 Cephalon Simaris, Complete The Jordas Precept、
+        # Jordas Golem Assassinate）：整短语替换官方中文任务名/NPC 名，
+        # 翻不到的部分保留英文（2026-12-11 Atlas 牢大卡来源全英文的根因）。
+        act = mw.act_zh(where)
+    if act == where:
         parts = re.split(r"\s+", where)
         act = " ".join(mw.zh_text(p) for p in parts)
     return "活动", act

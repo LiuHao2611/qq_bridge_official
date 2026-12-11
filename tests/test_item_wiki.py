@@ -368,6 +368,28 @@ def test_11_zh_inverted_name():
           "亡魂" in iw._CN_SUFFIX_WORDS and "双枪" not in iw._CN_SUFFIX_WORDS)
 
 
+def test_12_act_source_zh():
+    """任务/活动类来源英译中（2026-12-11 Atlas 牢大卡来源全英文）。"""
+    # 官方确认的任务名/NPC（dict.zh.json: GolemQuestTitle=Jordas 枢律、
+    # CephalonSimarisGlyphName=中枢 Simaris、GolemAssassinateKey=Jordas 魔像 刺杀）
+    check("act_zh NPC+任务",
+          mw.act_zh("Cephalon Simaris, Complete The Jordas Precept")
+          == "中枢 Simaris, 完成《Jordas 枢律》")
+    check("act_zh Boss+模式",
+          mw.act_zh("Jordas Golem Assassinate") == "Jordas 魔像 刺杀")
+    check("act_zh 查不到的保留英文（不硬译）",
+          "Hidden Messages" in mw.act_zh("Cephalon Simaris, Complete Hidden Messages"))
+    # Atlas 卡部件来源必须为中文（用户实际看到的卡）
+    d = iw.build("牢大")
+    tab = _table(d, "部件获取")
+    rows = tab["rows"] if tab else []
+    check("Atlas 来源是中枢 Simaris+Jordas 枢律",
+          any("中枢 Simaris" in r[1] and "Jordas 枢律" in r[1] for r in rows),
+          str(rows[:2]))
+    check("Atlas 机体来源是 Jordas 魔像 刺杀",
+          any("Jordas 魔像 刺杀" in r[1] for r in rows), str(rows[:4]))
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)

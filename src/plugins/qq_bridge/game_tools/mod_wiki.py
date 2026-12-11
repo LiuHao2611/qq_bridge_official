@@ -107,7 +107,46 @@ _EXTRA_ZH = {
     "Fossa": "福萨", "Seimeni": "塞梅尼", "Cetus": "希图斯",
     # 遗物精炼等级（游戏内通用译名）
     "Intact": "完好", "Exceptional": "优良", "Flawless": "无瑕", "Radiant": "璀璨",
+    # 任务/活动来源里的 NPC、任务名（官方 dict.zh.json 确认：
+    # /Glyphs/CephalonSimarisGlyphName=中枢 Simaris、/G1Quests/GolemQuestTitle=Jordas 枢律、
+    # /Items/GolemAssassinateKey=Jordas 魔像 刺杀）。按整短语替换，见 act_zh()。
+    "Cephalon Simaris": "中枢 Simaris",
+    "Complete The Jordas Precept": "完成《Jordas 枢律》",
+    "Jordas Golem": "Jordas 魔像",
+    "The Jordas Precept": "《Jordas 枢律》",
 }
+
+#: 任务/活动来源短语（长串先替换，短串后替换）。ACT_ZH 用整词，避免把
+#: 任务名里的普通英文单词（如 Complete）误翻到别处。
+_ACT_ZH = (
+    ("Complete The Jordas Precept", "完成《Jordas 枢律》"),
+    ("Cephalon Simaris", "中枢 Simaris"),
+    ("Jordas Golem Assassinate", "Jordas 魔像 刺杀"),
+    ("Jordas Golem", "Jordas 魔像"),
+    ("Assassinate", "刺杀"),
+    ("Sorties", "仲裁"),
+    ("Operational Supply", "行动补给"),
+    ("Corrupted Vor", "腐化沃夫"),
+)
+
+
+@lru_cache(maxsize=1024)
+def act_zh(name: str) -> str:
+    """把官方掉落表里的「任务/活动/NPC」来源串翻成官方中文。
+
+    这类来源形如 ``Cephalon Simaris, Complete The Jordas Precept``、
+    ``Jordas Golem Assassinate``，不是节点也不是敌人名，zh_text() 的 key 构造
+    翻不动。这里按 :data:`_ACT_ZH` 的长短语优先替换；未登记的部分保持英文
+    （如「Hidden Messages」官方表无中文，不硬译）。
+    """
+    s = str(name or "").strip()
+    if not s:
+        return s
+    for en, zh in _ACT_ZH:
+        if en in s:
+            s = s.replace(en, zh)
+    # 逗号后空格、残留英文单词不强行翻；只在整串已是纯中文时清理多余空格
+    return s
 
 #: 官方 dict.zh.json 的 key 前缀——zh_text() 按这些拼 key 逐个查，只认含中文的值。
 _ZH_KEY_PREFIXES = (
