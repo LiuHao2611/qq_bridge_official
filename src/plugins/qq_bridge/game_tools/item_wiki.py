@@ -1,0 +1,537 @@
+# -*- coding: utf-8 -*-
+"""item_wiki —— ``wk`` 的**通用物品**数据出口（战甲 / 赋能 / 武器 / MOD）。
+
+MOD 走 :mod:`mod_wiki`（版式对齐用户截图）；这里负责其余三类，产出统一的
+``{"card","kind","title","sub","stats","blocks"}`` 结构，交给
+``pic/templates/item_wiki.py`` 渲染。
+
+数据真源（全部本机快照，零外呼）：
+
+* 战甲 ``Warframes.json`` + ``warframe_full.json``
+  （生命/护盾/护甲/能量/冲刺/段位/极性/推出 + 中文简介、被动、四技能）
+* 赋能 ``Arcanes.json`` + ``arcane_full.json`` + ``arcane_zh.json``
+  （每级 ``levelStats``、稀有度、可交易、``drops[]``；中文名「赋能·加速」）
+* 武器 ``Primary.json`` / ``Secondary.json`` / ``Melee.json``
+  （``damage`` 分项、暴击、触发、射速、弹匣、装填、段位、紫卡倾向、``components[].drops``）
+* 掉落 / 地名中文复用 :mod:`mod_wiki`（``_parse_location`` / ``planet_zh`` / ``mode_zh``）
+
+口径：
+
+* 名称：中文客户端对战甲 / 武器 / 节点保留英文原名，**不硬译**；赋能用官方中文名
+  （``赋能·加速``）；只有确认过的词条（伤害类型、部件、模式、星球）才翻。
+* 来源：只列官方掉落表里真有记录的条目（``drops[]`` 的 location + chance）；
+  没有就写「官方掉落表无记录」，不用「商店 / 活动」之类的猜测补空。
+* 查不到返回 ``None``，调用方回文本，绝不拿别的物品卡冒充。
+"""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+from . import mod_wiki as mw
+
+_DATA_DIR = Path(__file__).resolve().parents[4] / "data" / "warframe_items"
+CARD_TITLE = "物品图鉴"
+
+KIND_ZH = {"mod": "MOD", "warframe": "战甲", "arcane": "赋能", "weapon": "武器"}
+
+#: 部件英文 → 中文（官方客户端用词）
+_COMPONENT_ZH = {
+    "blueprint": "蓝图", "chassis": "机体", "neuroptics": "神经光元",
+    "systems": "系统", "barrel": "枪管", "receiver": "机匣", "stock": "枪托",
+    "handle": "握柄", "blade": "刀刃", "hilt": "柄部", "gauntlet": "护手",
+    "chain": "链节", "disc": "圆盘", "grip": "握柄", "ornament": "饰物",
+    "head": "头部", "carapace": "甲壳", "cerebrum": "脑核", "harness": "骨架",
+    "wings": "翼",
+}
+
+#: 伤害类型英文 → 中文（官方译名）
+_DMG_ZH = {
+    "impact": "冲击", "puncture": "穿刺", "slash": "切割", "heat": "火焰",
+    "cold": "冰冻", "electricity": "电击", "toxin": "毒素", "blast": "爆炸",
+    "radiation": "辐射", "gas": "毒气", "magnetic": "磁力", "viral": "病毒",
+    "corrosive": "腐蚀", "void": "虚空", "tau": "τ", "true": "真实",
+}
+
+#: 赋能类型英文 → 中文
+_ARCANE_TYPE_ZH = {
+    "warframe arcane": "战甲赋能", "primary arcane": "主武器赋能",
+    "secondary arcane": "副武器赋能", "melee arcane": "近战赋能",
+    "operator arcane": "增幅器赋能", "amp arcane": "增幅器赋能",
+    "arcane": "赋能",
+}
+
+_TAG_RE = re.compile(r"<[^>]+>")
+_PH_RE = re.compile(r"\|[A-Z_0-9]+\|")
+
+
+def _read_json(name: str):
+    with (_DATA_DIR / name).open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@lru_cache(maxsize=1)
+def _warframes() -> list[dict]:
+    return _read_json("Warframes.json")
+
+
+@lru_cache(maxsize=1)
+def _wf_full() -> dict:
+    return _read_json("warframe_full.json").get("map") or {}
+
+
+@lru_cache(maxsize=1)
+def _arcanes() -> list[dict]:
+    return _read_json("Arcanes.json")
+
+
+@lru_cache(maxsize=1)
+def _arcane_full() -> dict:
+    return _read_json("arcane_full.json").get("map") or {}
+
+
+@lru_cache(maxsize=1)
+def _arcane_zh() -> dict:
+    return _read_json("arcane_zh.json")
+
+
+@lru_cache(maxsize=1)
+def _dict_zh() -> dict:
+    return mw._dict_zh()
+
+
+#: DE 语言表里武器名/描述的目录（不同批次武器落在不同目录，按优先级试）
+_LANG_DIRS = ("Weapons", "Items", "Menu", "Primes", "Suits")
+
+
+@lru_cache(maxsize=1)
+def _weapon_lang() -> dict[str, tuple[str, str]]:
+    """``uniqueName`` → (中文名, 中文描述)。查不到就不出现在表里。
+
+    键名从 uniqueName 末段推：``SapientPrimaryWeapon`` → ``SapientPrimary``
+    （DE 语言表里就是 ``/Lotus/Language/Weapons/SapientPrimaryName`` = 迅发电浆炮）。
+    """
+    d = _dict_zh()
+    out: dict[str, tuple[str, str]] = {}
+    for _f, _k in (("Primary.json", "主武器"), ("Secondary.json", "副武器"),
+                   ("Melee.json", "近战武器")):
+        try:
+            rows = _read_json(_f)
+        except (OSError, ValueError):
+            continue
+        for w in rows:
+            u = str(w.get("uniqueName") or "")
+            base = u.rsplit("/", 1)[-1]
+            if not base:
+                continue
+            stems = [base]
+            for suf in ("Weapon", "Blueprint", "Gun"):
+                if base.endswith(suf) and len(base) > len(suf):
+                    stems.append(base[: -len(suf)])
+            for st in stems:
+                hit = None
+                for dr in _LANG_DIRS:
+                    k = "/Lotus/Language/%s/%sName" % (dr, st)
+                    if k in d:
+                        hit = (str(d[k]), str(d.get("/Lotus/Language/%s/%sDesc" % (dr, st)) or ""))
+                        break
+                if hit:
+                    out[u] = hit
+                    break
+    return out
+
+
+@lru_cache(maxsize=1)
+def _weapons() -> dict[str, tuple[str, dict]]:
+    """名称归一化 → (类别, 条目)。三类武器合并一张索引。
+
+    中文名（客户端官方译名）与英文原名**都**能查到，玩家打哪种都认。
+    """
+    idx: dict[str, tuple[str, dict]] = {}
+    lang = _weapon_lang()
+    for fname, kind in (("Primary.json", "主武器"), ("Secondary.json", "副武器"),
+                        ("Melee.json", "近战武器")):
+        try:
+            rows = _read_json(fname)
+        except (OSError, ValueError):
+            continue
+        for w in rows:
+            n = mw._norm(str(w.get("name") or ""))
+            if n:
+                idx.setdefault(n, (kind, w))
+            zh = (lang.get(str(w.get("uniqueName") or "")) or ("", ""))[0]
+            if zh:
+                idx.setdefault(mw._norm(zh), (kind, w))
+    return idx
+
+
+def _clean(text: str) -> str:
+    """去掉 DE 富文本标签与占位符（``<DT_SLASH_COLOR>`` / ``|DAMAGE|%`` / ``\\n``）。
+
+    占位符是游戏运行时才代入的数值，快照里没有真值 —— 一律换成 ``X``，
+    **不猜具体数字**；``\\n`` 是官方换行，卡片里收成空格。
+    """
+    s = str(text or "").replace("\\n", " ").replace("\n", " ")
+    s = _TAG_RE.sub("", s)
+    s = _PH_RE.sub("X", s)
+    # DE 中文文案自带「（英文：ACCELTRA）」前缀，卡面副标已有原名，这里去掉避免重复
+    s = re.sub(r"^（英文：[^）]*）\s*", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _uniq(lines) -> list[str]:
+    """去重 + 去掉被更长行包含的碎片（``赋能复活次数 +1`` 常被单独再列一遍）。"""
+    out: list[str] = []
+    for x in lines:
+        k = _clean(x)
+        if k and k not in out:
+            out.append(k)
+    return [x for x in out if not any(x != y and x in y for y in out)]
+
+
+def _num(v, digits: int = 0) -> str:
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return "—"
+    if digits == 0:
+        return str(int(round(f)))
+    return ("%." + str(digits) + "f") % f
+
+
+def _pct(v, digits: int = 2) -> str:
+    try:
+        return ("%." + str(digits) + "f%%") % (float(v) * 100.0)
+    except (TypeError, ValueError):
+        return "—"
+
+
+def _loc_label(kind: str, where: str, node: str, with_mode: bool = True) -> tuple[str, str]:
+    """location → (类型, 来源显示名)。"""
+    if kind == "node":
+        node_name, mode = mw._split_node(node)
+        label = "%s，%s" % (node_name, mw.planet_zh(where))
+        if mode and with_mode:
+            label += "（%s）" % mw.mode_zh(mode)
+        return "节点", label
+    base = re.sub(r"\s*\([^)]+\)\s*$", "", where).strip()
+    if where in mw._enemy_names() or base in mw._enemy_names():
+        label = base or where
+        m = re.search(r"\(([^)]+)\)\s*$", where)
+        if m and m.group(1).strip() in mw._MODE_ZH:
+            label += "（%s）" % mw.mode_zh(m.group(1).strip())
+        return "敌人", label
+    return "活动", mw.objective_zh(where)
+
+
+def _source_rows(drops, limit: int = 12, with_mode: bool = True) -> list[dict]:
+    """``drops[]`` → 获取表（类型 / 来源 / 轮次 / 几率），按几率降序去重。"""
+    seen: dict[tuple, dict] = {}
+    for d in drops or []:
+        if not isinstance(d, dict):
+            continue
+        kind, where, node, rot = mw._parse_location(str(d.get("location") or ""))
+        if not where:
+            continue
+        try:
+            chance = round(float(d.get("chance") or 0) * 100.0, 2)
+        except (TypeError, ValueError):
+            continue
+        typ, label = _loc_label(kind, where, node, with_mode)
+        key = (typ, label, rot, chance)
+        if key in seen:
+            seen[key]["count"] += 1
+        else:
+            seen[key] = {"type": typ, "label": label, "rot": rot,
+                         "chance": chance, "count": 1}
+    rows = sorted(seen.values(), key=lambda r: (-r["chance"], r["type"], r["label"]))
+    return rows[:limit]
+
+
+def _component_rows(comps) -> list[list[str]]:
+    """部件 → 来源（取每个部件前 3 处，几率降序）。
+
+    只取 ``/Recipes/`` 下的真部件；``components`` 里还混着建造材料
+    （``/MiscItems/OrokinCell`` 这类），它们没有掉落表、也不是「部件」。
+    """
+    rows = []
+    for c in comps or []:
+        if "/Recipes/" not in str(c.get("uniqueName") or ""):
+            continue
+        cname = str(c.get("name") or "")
+        zh = _COMPONENT_ZH.get(cname.lower(), cname)
+        drops = c.get("drops") or []
+        srcs = _source_rows(drops, limit=3, with_mode=False)
+        if srcs:
+            txt = " · ".join("%s %s" % (s["label"], _pct(s["chance"] / 100.0)) for s in srcs)
+            if len(drops) > len(srcs):
+                txt += " 等 %d 处" % len(drops)
+        else:
+            txt = "官方掉落表无记录"
+        rows.append([zh, txt])
+    return rows
+
+
+# ---------------------------------------------------------------- 战甲
+def _warframe(word: str) -> dict | None:
+    key = mw._norm(word)
+    if not key:
+        return None
+    entry = next((w for w in _warframes() if mw._norm(str(w.get("name") or "")) == key), None)
+    if not entry:
+        return None
+    name = str(entry.get("name") or key)
+    full = _wf_full().get(name.lower()) or {}
+    prime = bool(entry.get("isPrime"))
+    stats = [
+        ("生命", _num(entry.get("health"))),
+        ("护盾", _num(entry.get("shield"))),
+        ("护甲", _num(entry.get("armor"))),
+        ("能量", _num(entry.get("power"))),
+        ("冲刺", _num(entry.get("sprintSpeed"), 2)),
+        ("段位要求", _num(entry.get("masteryReq"))),
+        ("极性", " ".join(mw.polarity(p)[0] for p in (entry.get("polarities") or [])) or "—"),
+        ("推出", str((entry.get("introduced") or {}).get("name") or "—")),
+    ]
+    blocks: list[dict] = []
+    desc = str(full.get("desc") or _clean(entry.get("description")))
+    if desc:
+        blocks.append({"kind": "text", "title": "简介", "body": desc})
+    passive = _clean(str(full.get("passive") or entry.get("passiveDescription") or ""))
+    if passive:
+        blocks.append({"kind": "text", "title": "被动", "body": passive})
+    abilities = full.get("abilities") or [
+        {"en": a.get("name"), "zh": "", "desc": _clean(a.get("description"))}
+        for a in (entry.get("abilities") or [])
+    ]
+    if abilities:
+        blocks.append({
+            "kind": "list", "title": "技能",
+            "items": [{"name": str(a.get("zh") or a.get("en") or ""),
+                       "sub": str(a.get("en") or ""),
+                       "desc": _clean(a.get("desc") or a.get("description"))}
+                      for a in abilities],
+        })
+    comps = entry.get("components") or []
+    if comps:
+        blocks.append({
+            "kind": "table", "title": "部件获取",
+            "cols": [("部件", 88), ("来源（官方掉落表）", 0)],
+            "rows": _component_rows(comps), "wrap": 1,
+            "empty": "官方掉落表里没有该战甲的部件记录",
+        })
+    return {
+        "card": CARD_TITLE, "kind": "战甲",
+        "title": name,
+        "sub": " · ".join([x for x in (name, "战甲", "Prime" if prime else "普通") if x]),
+        "badge": "PRIME" if prime else "",
+        "stats": stats, "blocks": blocks,
+    }
+
+
+# ---------------------------------------------------------------- 赋能
+def _arcane(word: str) -> dict | None:
+    w = str(word or "").strip()
+    raw = mw._norm(w).replace("·", "")
+    if not raw:
+        return None
+    zh_map = _arcane_zh().get("map") or {}
+    zh2en = _arcane_zh().get("zh2en") or {}
+    en = ""
+    # 英文原名 / 中文全名（赋能·加速）都认；不给裸「加速」这种歧义写法兜底
+    if raw.startswith("赋能"):
+        for k, v in zh_map.items():
+            if mw._norm(v).replace("·", "") == raw:
+                en = str(k)
+                break
+        if not en:
+            hit = zh2en.get(w) or zh2en.get(str(word or "").strip())
+            if isinstance(hit, list) and hit:
+                en = str(hit[0])
+    if not en:
+        hit = next((a for a in _arcanes()
+                    if mw._norm(str(a.get("name") or "")) == raw), None)
+        if hit:
+            en = str(hit.get("name") or "")
+    if not en:
+        return None
+    entry = next((a for a in _arcanes()
+                  if str(a.get("name") or "").lower() == en.lower()), None)
+    if not entry:
+        return None
+    full = _arcane_full().get(en.lower()) or {}
+    name = str(entry.get("name") or en)
+    levels = entry.get("levelStats") or []
+    max_rank = max(len(levels) - 1, 0)
+    atype = str(entry.get("type") or "")
+    stats = [
+        ("类型", _ARCANE_TYPE_ZH.get(atype.lower(), atype or "—")),
+        ("稀有度", str(full.get("rarity") or entry.get("rarity") or "—")),
+        ("最高等级", str(max_rank)),
+        ("可交易", "是" if entry.get("tradable") else "否"),
+    ]
+    blocks = []
+    max_lines = list(full.get("max") or [])
+    if not max_lines and levels:
+        max_lines = list(levels[-1].get("stats") or [])
+    max_lines = _uniq(max_lines)
+    if max_lines:
+        blocks.append({"kind": "text", "title": "满级效果",
+                       "body": "；".join(max_lines)})
+    if max_rank:
+        rows = []
+        for r, ls in enumerate(levels):
+            eff = "；".join(_clean(s) for s in (ls.get("stats") or []))
+            rows.append([str(r), eff])
+        blocks.append({
+            "kind": "table", "title": "等级效果（官方原文）",
+            "cols": [("等级", 52), ("效果", 0)],
+            "rows": rows, "wrap": 1, "empty": "",
+        })
+    srcs = _source_rows(entry.get("drops"))
+    blocks.append({
+        "kind": "table", "title": "获取（官方掉落表）",
+        "cols": [("类型", 52), ("来源", 0), ("轮次", 52), ("几率", 78)],
+        "rows": [[s["type"], s["label"], s["rot"] or "—", _pct(s["chance"] / 100.0)]
+                 for s in srcs],
+        "empty": "官方掉落表里没有该赋能的记录",
+    })
+    return {
+        "card": CARD_TITLE, "kind": "赋能",
+        "title": str(full.get("zh") or name),
+        "sub": " · ".join([x for x in (name, "赋能") if x]),
+        "badge": "",
+        "stats": stats, "blocks": blocks,
+    }
+
+
+# ---------------------------------------------------------------- 武器
+def _weapon(word: str) -> dict | None:
+    key = mw._norm(word)
+    if not key:
+        return None
+    hit = _weapons().get(key)
+    if not hit:
+        return None
+    cat, entry = hit
+    name = str(entry.get("name") or key)
+    zh_name, zh_desc = _weapon_lang().get(str(entry.get("uniqueName") or ""), ("", ""))
+    stats = [
+        ("伤害", _num(entry.get("totalDamage"))),
+        ("暴击几率", _pct(entry.get("criticalChance"))),
+        ("暴击倍率", _num(entry.get("criticalMultiplier"), 1) if entry.get("criticalMultiplier") else "—"),
+        ("触发几率", _pct(entry.get("procChance"))),
+        ("射速", _num(entry.get("fireRate"), 2)),
+        ("弹匣", _num(entry.get("magazineSize"))),
+        ("装填", (_num(entry.get("reloadTime"), 2) + "s") if entry.get("reloadTime") else "—"),
+        ("段位要求", _num(entry.get("masteryReq"))),
+        ("紫卡倾向", _num(entry.get("disposition")) if entry.get("disposition") is not None else "—"),
+        ("类型", str(entry.get("type") or cat)),
+        ("扳机", str(entry.get("trigger") or "—")),
+        ("可交易", "是" if entry.get("tradable") else "否"),
+    ]
+    blocks: list[dict] = []
+    desc = _clean(zh_desc or entry.get("description"))
+    if desc:
+        blocks.append({"kind": "text", "title": "简介", "body": desc})
+    dmg = entry.get("damage") or {}
+    rows = []
+    for k, v in dmg.items():
+        if k in ("total", "cinematic") or not isinstance(v, (int, float)):
+            continue
+        if float(v) > 0 and k in _DMG_ZH:
+            rows.append([_DMG_ZH[k], _num(v, 1)])
+    if rows:
+        rows.sort(key=lambda r: -float(r[1]))
+        blocks.append({
+            "kind": "table", "title": "伤害构成",
+            "cols": [("类型", 96), ("数值", 0)],
+            "rows": rows, "empty": "",
+        })
+    comps = entry.get("components") or []
+    if comps:
+        blocks.append({
+            "kind": "table", "title": "部件获取",
+            "cols": [("部件", 88), ("来源（官方掉落表）", 0)],
+            "rows": _component_rows(comps), "wrap": 1,
+            "empty": "官方掉落表里没有该武器的部件记录",
+        })
+    sub_parts = ([name] if zh_name else []) + [cat, str(entry.get("type") or "")]
+    return {
+        "card": CARD_TITLE, "kind": "武器",
+        "title": zh_name or name,
+        "sub": " · ".join([x for x in sub_parts if x]),
+        "badge": "PRIME" if entry.get("isPrime") else "",
+        "stats": stats, "blocks": blocks,
+    }
+
+
+# ---------------------------------------------------------------- 入口
+def _looks_arcane(word: str) -> bool:
+    w = str(word or "").strip()
+    if not w:
+        return False
+    if mw._norm(w).startswith("赋能"):
+        return True
+    zh_map = _arcane_zh().get("map") or {}
+    return any(mw._norm(v).replace("·", "") == mw._norm(w).replace("·", "")
+               for v in zh_map.values())
+
+
+def build_mod(word: str, prefix: bool = True) -> dict | None:
+    """MOD 走截图版式那条链路，这里只做「能不能查到」的预检。"""
+    data = mw.build(word, prefix=prefix)
+    if not data:
+        return None
+    return {"card": mw.CARD_TITLE, "kind": "MOD",
+            "title": str(data.get("zh") or ""), "mod": data}
+
+
+def build(word: str) -> dict | None:
+    """通用物品解析：返回带 ``kind`` 的卡数据；查不到返回 ``None``。
+
+    两轮匹配（顺序很重要）：
+
+    1. **精确轮**：赋能全名 → MOD 精确 → 战甲 → 武器 → 赋能英文名。
+       精确轮里 MOD 排在战甲前，因为 ``wk 膛线`` 是最常用问法；
+       但只认精确，否则「Ash」会被 MOD 前缀兜底拽到占位条目 ``ashensetmod``。
+    2. **前缀轮**：只剩 MOD（玩家常打半截中文名，如 ``wk 聚精``）。
+    """
+    w = str(word or "").strip()
+    if not w:
+        return None
+    if _looks_arcane(w):
+        got = _arcane(w)
+        if got:
+            return got
+    for fn in (lambda s: build_mod(s, prefix=False), _warframe, _weapon, _arcane):
+        got = fn(w)
+        if got:
+            return got
+    return build_mod(w, prefix=True)
+
+
+def text_dump(data: dict | None) -> str:
+    """出图失败时的纯文本兜底：只放已核过的字段。"""
+    if not data:
+        return "没找到这个物品。"
+    if data.get("mod"):
+        return mw.text_dump(data["mod"])
+    lines = ["【%s】%s" % (data.get("kind") or "", data.get("title") or "")]
+    stats = data.get("stats") or []
+    if stats:
+        lines.append("｜".join("%s %s" % (k, v) for k, v in stats))
+    for b in data.get("blocks") or []:
+        if b.get("kind") == "text":
+            lines.append("%s：%s" % (b.get("title"), b.get("body")))
+        elif b.get("kind") == "list":
+            lines.append("%s：" % b.get("title"))
+            for it in b.get("items") or []:
+                lines.append("  · %s：%s" % (it.get("name"), it.get("desc")))
+        elif b.get("kind") == "table" and b.get("rows"):
+            lines.append("%s：" % b.get("title"))
+            for r in (b.get("rows") or [])[:6]:
+                lines.append("  · " + "  ".join(str(x) for x in r))
+    return "\n".join(lines)

@@ -12,8 +12,15 @@
     ``max`` 满级效果（中文）。中文名与满级效果以它为准，不自己造句。
 * ``data/warframe_items/drop_data/missionRewards.json``
     官方掉落表：星球 → 节点 → 游戏模式 → 轮次 → 奖励（含几率）。
+* ``data/warframe_items/drop_data/transientRewards.json``
+    官方掉落表的**活动维度**：objectiveName（噩梦模式 / 仲裁 / 虚空风暴 / 双衍回廊 …）
+    → 轮次 → 奖励。星图节点表达不了的活动掉落全在这里（``重锤射击`` 的
+    噩梦模式 A 轮 1.01% 就只在这个文件里）。
 * ``data/warframe_items/drop_data/enemyModTables.json``
     官方掉落表：敌人 → 掉落表几率 + 该 MOD 物品几率。
+* ``Mods.json`` 每条自带的 ``drops[]``
+    上面几张表的扁平汇总，``location`` 形如 ``Ceres/Seimeni (Defense), Rotation B``
+    或 ``Arbitrations``；前两张表都没命中时用它兜底（派系 / 特殊活动）。
 * ``data/warframe_items/dict.zh.json``
     DE 语言表，取星球中文名（节点名官方没本地化，保留英文原样）。
 
@@ -46,7 +53,10 @@ _PLANET_ZH = {
     "Sedna": "赛德娜", "Eris": "阋神星", "Void": "虚空", "Lua": "月球",
     "Deimos": "火卫二", "Kuva Fortress": "赤毒要塞", "Duviri": "双衍王境",
     "Zariman": "扎里曼", "Höllvania": "霍勒瓦尼亚", "Sanctuary": "圣所",
-    "Veil Proxima": "幕障星区", "Dark Refractory, Deimos": "火卫二·暗礁",
+    "Veil Proxima": "幕障星区", "Veil": "幕障星区", "Dark Refractory, Deimos": "火卫二·暗礁",
+    "Earth Proxima": "地球比邻星", "Venus Proxima": "金星比邻星",
+    "Saturn Proxima": "土星比邻星", "Neptune Proxima": "海王星比邻星",
+    "Pluto Proxima": "冥王星比邻星",
 }
 
 #: 任务模式中文（游戏内通用译名；表里没有的原样显示英文，不瞎译）
@@ -63,6 +73,29 @@ _MODE_ZH = {
     "Legacyte Harvest": "遗产收割", "Follie's Hunt": "福利的狩猎",
     "The Perita Rebellion": "佩里塔叛乱",
 }
+
+#: 活动名中文（transientRewards 的 objectiveName / drops 里的活动 location）。
+#: 只写游戏内确认过的译名；拿不准的原样保留英文，不硬译。
+_OBJECTIVE_ZH = {
+    "Arbitrations": "仲裁",
+    "Nightmare Mode Rewards": "噩梦模式",
+    "Derelict Vault": "遗迹宝库",
+    "Kuva Siphon": "赤毒虹吸器",
+    "Kuva Flood": "赤毒洪流",
+    "Fomorian Sabotage": "巨人战舰破坏",
+    "Razorback": "利刃豺狼",
+    "Granum Void": "格拉努虚空",
+    "Extended Granum Void": "扩展格拉努虚空",
+    "Nightmare Granum Void": "噩梦格拉努虚空",
+    "Duviri Circuit": "无尽回廊",
+    "Duviri Full Experience": "双衍王境",
+    "Eidolon Teralyst": "夜灵兆力使",
+    "Eidolon Gantulyst": "夜灵巨力使",
+    "Eidolon Hydrolyst": "夜灵水力使",
+}
+#: 「Xxx (Steel Path)」统一收成「Xxx（钢铁）」
+_SP_SUFFIX = " (Steel Path)"
+_SP_ZH = "（钢铁）"
 
 _POLARITY_NAME = {
     "madurai": "Madurai", "naramon": "Naramon", "vazarin": "Vazarin",
@@ -114,6 +147,44 @@ def _enemy_mods() -> list[dict]:
 
 
 @lru_cache(maxsize=1)
+def _transient() -> list[dict]:
+    return _read_json("drop_data/transientRewards.json").get("transientRewards") or []
+
+
+@lru_cache(maxsize=1)
+def _enemy_names() -> frozenset:
+    """敌人名集合：用来把 ``drops[].location`` 分流到「敌人表」还是「地点表」。"""
+    names = set()
+    for e in _enemy_mods():
+        n = str(e.get("enemyName") or "").strip()
+        if n:
+            names.add(n)
+    try:
+        for m in _read_json("drop_data/modLocations.json").get("modLocations") or []:
+            for e in m.get("enemies") or []:
+                n = str(e.get("enemyName") or "").strip()
+                if n:
+                    names.add(n)
+    except (OSError, ValueError):
+        pass
+    return frozenset(names)
+
+
+def _norm(s: str) -> str:
+    """比对用归一化：小写 + 去所有空白。玩家常写「顶天立地prime」「聚精会神 」。"""
+    return re.sub(r"\s+", "", str(s or "")).lower()
+
+
+def _norm_set(s: str) -> set[str]:
+    """归一化 + 玩家简写变体（结尾 ``P`` = ``Prime``，如「顶天立地P」）。"""
+    n = _norm(s)
+    out = {n}
+    if len(n) > 1 and n.endswith("p"):
+        out.add(n[:-1] + "prime")
+    return out
+
+
+@lru_cache(maxsize=1)
 def _dict_zh() -> dict:
     return _read_json("dict.zh.json")
 
@@ -131,7 +202,25 @@ def planet_zh(name: str) -> str:
 
 def mode_zh(name: str) -> str:
     n = str(name or "").strip()
-    return _MODE_ZH.get(n, n)
+    if n in _MODE_ZH:
+        return _MODE_ZH[n]
+    if n.endswith(_SP_SUFFIX):
+        return mode_zh(n[: -len(_SP_SUFFIX)]) + _SP_ZH
+    if n in _OBJECTIVE_ZH:
+        return _OBJECTIVE_ZH[n]
+    return n
+
+
+def objective_zh(name: str) -> str:
+    """活动名（客观名）中文；没有确认过译名的原样返回英文。"""
+    n = str(name or "").strip()
+    if n.endswith(_SP_SUFFIX):
+        return objective_zh(n[: -len(_SP_SUFFIX)]) + _SP_ZH
+    if n in _OBJECTIVE_ZH:
+        return _OBJECTIVE_ZH[n]
+    if n in _MODE_ZH:
+        return _MODE_ZH[n]
+    return n
 
 
 def slot_zh(name: str) -> str:
@@ -164,12 +253,24 @@ def _same_name(name: str) -> list[dict]:
     return [m for m in _mods() if str(m.get("name") or "") == name]
 
 
-def resolve(word: str) -> tuple[str, dict] | None:
-    """把玩家输入解析成 (英文键, mod_full 条目)。中文/英文/前缀都认。"""
+def _meta_ok(v: dict) -> bool:
+    """过滤整理表里的占位条目（``ashensetmod`` 这类：稀有度 ``?``、无效果、无消耗）。"""
+    return str(v.get("rarity") or "") != "?" and bool(v.get("max") or v.get("drain") is not None)
+
+
+def resolve(word: str, prefix: bool = True) -> tuple[str, dict] | None:
+    """把玩家输入解析成 (英文键, mod_full 条目)。中文/英文/前缀都认。
+
+    归一化比对是必须的：库里中文名写作 ``顶天立地 Prime``（空格 + 大写 P），
+    玩家只会打 ``顶天立地prime`` / ``顶天立地P``；只做精确比较会假报「没找到」。
+
+    ``prefix=False`` 只做精确匹配（通用物品卡先用它，避免「Ash」被前缀拽去
+    MOD 的 ``ashensetmod`` 占位条目，而不是战甲 Ash）。
+    """
     w = str(word or "").strip()
     if not w:
         return None
-    meta = _mod_meta()
+    meta = {k: v for k, v in _mod_meta().items() if _meta_ok(v)}
     low = w.lower()
     if low in meta:
         return low, meta[low]
@@ -177,11 +278,14 @@ def resolve(word: str) -> tuple[str, dict] | None:
     for key, v in meta.items():
         if str(v.get("zh") or "") == w:
             return key, v
-    # 去空格/大小写再试一次（玩家常写「聚精会神 」「Intensify」）
-    w2 = re.sub(r"\s+", "", w).lower()
-    for key, v in meta.items():
-        if re.sub(r"\s+", "", str(v.get("zh") or "")) == w2 or key.replace(" ", "") == w2:
-            return key, v
+    # 归一化（去空白 + 小写）后比中文名、比英文键；结尾 P 视同 Prime（顶天立地P）
+    nw = _norm_set(w)
+    if nw and nw != {""}:
+        for key, v in meta.items():
+            if nw & _norm_set(v.get("zh")) or nw & _norm_set(key):
+                return key, v
+    if not prefix:
+        return None
     # 前缀兜底：至少 2 字，命中最短的那个（避免「膛线」命中「并合膛线」）
     cands = []
     for key, v in meta.items():
@@ -194,7 +298,35 @@ def resolve(word: str) -> tuple[str, dict] | None:
     return None
 
 
-def _mission_rows(en_name: str, limit: int = 14) -> list[dict]:
+def _parse_location(loc: str) -> tuple[str, str, str, str]:
+    """拆一条掉落 location → (kind, 星球/活动, 节点, 轮次)。
+
+    * ``Ceres/Seimeni (Defense), Rotation B`` → ``("node", "Ceres", "Seimeni (Defense)", "B")``
+    * ``Arbitrations``                        → ``("act", "Arbitrations", "", "")``
+    """
+    s = str(loc or "").strip()
+    rot = ""
+    m = re.search(r",\s*Rotation\s*([A-C])\s*$", s)
+    if m:
+        rot = m.group(1)
+        s = s[: m.start()].strip()
+    planet, sep, node = s.partition("/")
+    if sep and planet and node:
+        return "node", planet, node, rot
+    return "act", s, "", rot
+
+
+def _split_node(node: str) -> tuple[str, str]:
+    """``Seimeni (Defense)`` → (``Seimeni``, ``Defense``)；没写模式的就只给节点。"""
+    n = str(node or "").strip()
+    m = re.match(r"^(.*?)\s*\(([^)]+)\)\s*$", n)
+    if m and m.group(1).strip():
+        return m.group(1).strip(), m.group(2).strip()
+    return n, ""
+
+
+def _star_rows(en_name: str) -> list[dict]:
+    """星图节点掉落（missionRewards：星球 → 节点 → 模式 → 轮次）。"""
     groups: dict[tuple, list[tuple[str, str]]] = {}
     for planet, nodes in _mission_rewards().items():
         if not isinstance(nodes, dict):
@@ -218,11 +350,96 @@ def _mission_rows(en_name: str, limit: int = 14) -> list[dict]:
     rows = []
     for (mode, rot, chance), nodes in groups.items():
         rows.append({
-            "mode": mode_zh(mode), "rot": rot, "chance": chance,
+            "mode": mode_zh(mode), "rot": rot, "chance": chance, "src": "star",
             "count": 1, "avg": chance / 100.0,
             "nodes": [{"node": n, "planet": planet_zh(p)} for n, p in nodes],
         })
-    rows.sort(key=lambda r: -r["chance"])
+    return rows
+
+
+def _activity_rows(en_name: str) -> list[dict]:
+    """活动掉落（transientRewards：噩梦 / 仲裁 / 虚空风暴 / 双衍回廊 …）。
+
+    星图节点表里根本没有这些条目 —— 只扫 missionRewards 会把
+    ``重锤射击``（唯一来源是噩梦模式 A 轮 1.01%）误判成「无掉落」。
+    """
+    groups: dict[tuple, int] = {}
+    for obj in _transient():
+        name = str(obj.get("objectiveName") or "")
+        for r in obj.get("rewards") or []:
+            if not isinstance(r, dict) or r.get("itemName") != en_name:
+                continue
+            key = (name, str(r.get("rotation") or ""), float(r.get("chance") or 0))
+            groups[key] = groups.get(key, 0) + 1
+    rows = []
+    for (name, rot, chance), count in groups.items():
+        rows.append({
+            "mode": objective_zh(name), "rot": rot, "chance": chance, "src": "activity",
+            "count": count, "avg": chance / 100.0, "nodes": [],
+        })
+    return rows
+
+
+def _drop_rows(entry: dict) -> list[dict]:
+    """``Mods.json`` 自带 ``drops[]`` 的兜底：只剩活动 / 派系 / 特殊地点。
+
+    敌人条目走敌人表（不在这里重复），星图节点优先用 missionRewards（节点更全、
+    与官方 wiki 同源），所以这里只负责「前两张表全空」时的兜底。
+    """
+    enemies = _enemy_names()
+    groups: dict[tuple, list[dict]] = {}
+    for d in entry.get("drops") or []:
+        if not isinstance(d, dict):
+            continue
+        kind, where, node, rot = _parse_location(str(d.get("location") or ""))
+        if kind == "act" and where in enemies:
+            continue
+        try:
+            chance = round(float(d.get("chance") or 0) * 100.0, 2)
+        except (TypeError, ValueError):
+            continue
+        if kind == "node":
+            node_name, mode = _split_node(node)
+            nodes = [{"node": node_name, "planet": planet_zh(where)}]
+            key = (mode, rot, chance)
+        else:
+            nodes = []
+            key = (objective_zh(where), rot, chance)
+        groups.setdefault(key, []).append(nodes)
+    rows = []
+    for (mode, rot, chance), node_lists in groups.items():
+        nodes = [n for lst in node_lists for n in lst]
+        rows.append({
+            "mode": mode_zh(mode), "rot": rot, "chance": chance, "src": "drops",
+            "count": 1, "avg": chance / 100.0, "nodes": nodes,
+        })
+    return rows
+
+
+def _merge_rows(rows: list[dict]) -> list[dict]:
+    """同「模式 + 轮次 + 几率」合并节点，避免同一行拆成好几条。"""
+    merged: dict[tuple, dict] = {}
+    for r in rows:
+        key = (r["mode"], r["rot"], r["chance"])
+        cur = merged.get(key)
+        if not cur:
+            cur = dict(r)
+            cur["nodes"] = list(r.get("nodes") or [])
+            merged[key] = cur
+        else:
+            seen = {(n["node"], n["planet"]) for n in cur["nodes"]}
+            for n in r.get("nodes") or []:
+                if (n["node"], n["planet"]) not in seen:
+                    cur["nodes"].append(n)
+                    seen.add((n["node"], n["planet"]))
+    return list(merged.values())
+
+
+def _mission_rows(en_name: str, entry: dict | None = None, limit: int = 14) -> list[dict]:
+    rows = _merge_rows(_star_rows(en_name) + _activity_rows(en_name))
+    if not rows and entry:
+        rows = _merge_rows(_drop_rows(entry))
+    rows.sort(key=lambda r: (-r["chance"], r["mode"], r["rot"]))
     return rows[:limit]
 
 
@@ -250,6 +467,11 @@ def _enemy_rows(en_name: str, limit: int = 10) -> list[dict]:
 def _polarity(raw: str) -> tuple[str, str]:
     k = str(raw or "").strip().lower()
     return _POLARITY_NAME.get(k, str(raw or "—")), _POLARITY_SYM.get(k, "")
+
+
+def polarity(raw: str) -> tuple[str, str]:
+    """极性名 + 符号（给通用物品卡复用）。"""
+    return _polarity(raw)
 
 
 def text_dump(data: dict) -> str:
@@ -286,9 +508,9 @@ def _fmt_pct(v, digits: int = 2) -> str:
     return ("%." + str(digits) + "f%%") % float(v or 0)
 
 
-def build(word: str) -> dict | None:
+def build(word: str, prefix: bool = True) -> dict | None:
     """给模板用的完整数据；查不到返回 None（调用方回文本，绝不假装有）。"""
-    hit = resolve(word)
+    hit = resolve(word, prefix=prefix)
     if not hit:
         return None
     key, meta = hit
@@ -301,6 +523,12 @@ def build(word: str) -> dict | None:
 
     pol_name, pol_sym = _polarity((main or {}).get("polarity") or meta.get("polarity") or "")
     intro = (main or {}).get("introduced") or {}
+    en_name = str((main or {}).get("name") or key)
+    missions = _mission_rows(en_name, main)
+    enemies = _enemy_rows(en_name)
+    empty_note = "官方掉落表里没有这张卡的记录"
+    if not missions and not enemies and (main or {}).get("tradable"):
+        empty_note += "，可通过玩家交易获得"
     data = {
         "card": CARD_TITLE,
         "zh": str(meta.get("zh") or key),
@@ -318,7 +546,8 @@ def build(word: str) -> dict | None:
         "max_effects": list(meta.get("max") or []),
         "levels": _levels(main) if main else [],
         "flawed_levels": _levels(flawed) if flawed else [],
-        "missions": _mission_rows(str((main or {}).get("name") or key)),
-        "enemies": _enemy_rows(str((main or {}).get("name") or key)),
+        "missions": missions,
+        "mission_empty": empty_note,
+        "enemies": enemies,
     }
     return data

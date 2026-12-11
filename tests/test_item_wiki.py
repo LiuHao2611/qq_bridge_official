@@ -1,0 +1,200 @@
+# -*- coding: utf-8 -*-
+"""`wk` 通用物品卡守门：解析优先级 / 战甲 / 赋能 / 武器 / 掉落来源 / 渲染 / 零外呼。
+
+直接跑（本机没装 pytest）：``python tests/test_item_wiki.py``
+"""
+from __future__ import annotations
+
+import importlib.util
+import os
+import sys
+import types
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+CHECKS: list[tuple[str, bool, str]] = []
+
+
+def check(name, cond, detail=""):
+    CHECKS.append((name, bool(cond), detail))
+
+
+def _mkpkg(name, path):
+    m = types.ModuleType(name)
+    m.__path__ = [path]
+    sys.modules[name] = m
+    return m
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+BASE = os.path.join(ROOT, "src", "plugins", "qq_bridge")
+
+_mkpkg("iwtest", BASE)
+_mkpkg("iwtest.game_tools", os.path.join(BASE, "game_tools"))
+_mkpkg("iwtest.pic", os.path.join(BASE, "pic"))
+_mkpkg("iwtest.pic.templates", os.path.join(BASE, "pic", "templates"))
+_load("iwtest.pic.fonts", os.path.join(BASE, "pic", "fonts.py"))
+_load("iwtest.pic.canvas", os.path.join(BASE, "pic", "canvas.py"))
+_load("iwtest.pic.theme", os.path.join(BASE, "pic", "theme.py"))
+mw = _load("iwtest.game_tools.mod_wiki", os.path.join(BASE, "game_tools", "mod_wiki.py"))
+iw = _load("iwtest.game_tools.item_wiki", os.path.join(BASE, "game_tools", "item_wiki.py"))
+tpl = _load("iwtest.pic.templates.item_wiki",
+            os.path.join(BASE, "pic", "templates", "item_wiki.py"))
+
+
+def _kind(word):
+    d = iw.build(word)
+    return d.get("kind") if d else None
+
+
+def _table(d, title):
+    return next((b for b in d.get("blocks") or [] if b.get("title") == title), None)
+
+
+def test_01_dispatch():
+    """wk 自动识别类型：MOD / 战甲 / 赋能 / 武器，不误吞。"""
+    check("膛线 → MOD", _kind("膛线") == "MOD")
+    check("Serration → MOD", _kind("Serration") == "MOD")
+    check("Ash → 战甲（不是 MOD 占位条目）", _kind("Ash") == "战甲",
+          str(iw.build("Ash", ) and iw.build("Ash").get("title")))
+    check("Rhino Prime → 战甲", _kind("Rhino Prime") == "战甲")
+    check("赋能·加速 → 赋能", _kind("赋能·加速") == "赋能")
+    check("Arcane Acceleration → 赋能", _kind("Arcane Acceleration") == "赋能")
+    check("Acceltra → 武器", _kind("Acceltra") == "武器")
+    check("迅发电浆炮（中文武器名）→ 武器", _kind("迅发电浆炮") == "武器")
+    check("空刃（中文武器名）→ 武器", _kind("空刃") == "武器")
+    check("不存在 → None", iw.build("这个物品不存在zzz") is None)
+    check("空串 → None", iw.build("") is None)
+
+
+def test_02_mod_regressions():
+    """玩家实测报过的两次错，通用入口也不许退回去。"""
+    d = iw.build("顶天立地prime")
+    check("顶天立地prime 查得到", bool(d))
+    check("顶天立地prime 是 Prime 那张", bool(d) and "Prime" in d["mod"]["zh"])
+    d2 = iw.build("顶天立地P")
+    check("顶天立地P 也认", bool(d2) and "Prime" in d2["mod"]["zh"])
+    d3 = iw.build("重锤射击")
+    check("重锤射击 查得到", bool(d3))
+    if d3:
+        ms = d3["mod"]["missions"]
+        check("重锤射击 有掉落行", bool(ms), str(ms))
+        check("重锤射击 噩梦模式 A 1.01%",
+              any(m["mode"] == "噩梦模式" and m["rot"] == "A"
+                  and abs(m["chance"] - 1.01) < 1e-9 for m in ms), str(ms[:2]))
+
+
+def test_03_warframe():
+    d = iw.build("Rhino")
+    check("Rhino 标题", d and d["title"] == "Rhino")
+    stats = dict(d["stats"])
+    check("生命 570?（官方值）", stats.get("生命") in ("570", "455", "270"), str(stats))
+    for k in ("生命", "护盾", "护甲", "能量", "冲刺", "段位要求", "极性"):
+        check("战甲有 %s" % k, k in stats)
+    skills = _table(d, "技能") or next(
+        (b for b in d["blocks"] if b.get("title") == "技能"), None)
+    check("有技能块", bool(skills))
+    names = [it["name"] for it in (skills or {}).get("items") or []]
+    check("技能是中文名（犀牛冲锋/钢化皮肤…）", names[:2] == ["犀牛冲锋", "钢化皮肤"], str(names))
+    comp = _table(d, "部件获取")
+    check("有部件获取表", bool(comp))
+    body = " ".join(r[1] for r in (comp or {}).get("rows") or [])
+    check("部件来源是官方掉落表原文", "Relic" in body or "官方掉落表无记录" in body, body[:80])
+    check("建造材料没混进部件表", "Orokin Cell" not in
+          " ".join(r[0] for r in (comp or {}).get("rows") or []))
+
+
+def test_04_arcane():
+    d = iw.build("赋能·加速")
+    stats = dict(d["stats"])
+    check("赋能有类型", stats.get("类型") == "战甲赋能", str(stats))
+    check("赋能最高等级 5", stats.get("最高等级") == "5", str(stats))
+    tab = _table(d, "等级效果（官方原文）")
+    check("等级表 6 行", len((tab or {}).get("rows") or []) == 6)
+    eff = _table(d, "获取（官方掉落表）")
+    check("赋能获取表非空", bool((eff or {}).get("rows")), str((eff or {}).get("rows"))[:80])
+    check("获取行有类型/来源/几率",
+          all(len(r) == 4 and r[0] in ("敌人", "节点", "活动") for r in eff["rows"]))
+    full = next((b for b in d["blocks"] if b.get("title") == "满级效果"), None)
+    check("满级效果是中文", bool(full) and "射速" in str(full.get("body")), str(full))
+
+
+def test_05_weapon():
+    d = iw.build("Acceltra")
+    check("Acceltra 中文名 迅发电浆炮", d["title"] == "迅发电浆炮", d["title"])
+    stats = dict(d["stats"])
+    check("总伤害 70", stats.get("伤害") == "70", str(stats))
+    check("段位要求 8", stats.get("段位要求") == "8")
+    tab = _table(d, "伤害构成")
+    rows = (tab or {}).get("rows") or []
+    total = sum(float(r[1]) for r in rows)
+    check("伤害分项和 ≈ 70", abs(total - 70) < 0.6, str(rows))
+    check("伤害类型是中文", {r[0] for r in rows} <= {"冲击", "穿刺", "切割", "火焰", "冰冻",
+                                                     "电击", "毒素", "爆炸", "辐射", "毒气",
+                                                     "磁力", "病毒", "腐蚀", "虚空", "τ"},
+          str(rows))
+    desc = next((b for b in d["blocks"] if b.get("title") == "简介"), None)
+    check("简介是中文", bool(desc) and "电浆" in str(desc.get("body")), str(desc)[:80])
+
+
+def test_06_sources_are_real():
+    """来源只能是官方掉落表里真有记录的条目，不许编。"""
+    d = iw.build("赋能·加速")
+    eff = _table(d, "获取（官方掉落表）")
+    entry = next(a for a in iw._arcanes() if a.get("name") == "Arcane Acceleration")
+    want = {round(float(x["chance"]) * 100, 2) for x in entry.get("drops") or []}
+    got = {round(float(r[3].rstrip("%")), 2) for r in eff["rows"]}
+    check("获取几率来自 drops[]", got <= want, "%s ⊄ %s" % (sorted(got), sorted(want)))
+
+
+def test_07_render():
+    """渲染不炸，且高度 = 内容底 + 页脚区（页脚不压字）。"""
+    for w in ("Rhino", "赋能·加速", "Acceltra"):
+        d = iw.build(w)
+        boxes: list = []
+        c = tpl.build(None, data=d, boxes=boxes)
+        check("渲染 %s" % w, c.img.size[0] == 760 and c.img.size[1] > 400, str(c.img.size))
+        foot = [b for b in boxes if b[0] == "footer"]
+        body = [b for b in boxes if b[0] != "footer"]
+        check("%s 页脚不压字" % w, bool(foot) and max(b[4] for b in body) <= foot[0][2] - 6)
+
+
+def test_08_text_fallback():
+    d = iw.build("Rhino")
+    t = iw.text_dump(d)
+    check("兜底有标题", "Rhino" in t)
+    check("兜底有技能", "技能" in t)
+    t2 = iw.text_dump(None)
+    check("查不到也说话", "没找到" in t2)
+
+
+def test_09_offline_only():
+    src = open(os.path.join(BASE, "game_tools", "item_wiki.py"), encoding="utf-8").read()
+    for bad in ("import httpx", "import requests", "urllib.request", "aiohttp"):
+        check("无网络依赖:%s" % bad, bad not in src)
+    check("有本地数据根", "warframe_items" in src)
+
+
+def _run_all() -> int:
+    fns = sorted((v for k, v in globals().items()
+                  if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)
+    for fn in fns:
+        fn()
+    ok = sum(1 for _, c, _ in CHECKS if c)
+    print("[item_wiki] %d/%d pass" % (ok, len(CHECKS)))
+    for name, c, detail in CHECKS:
+        if not c:
+            print("  FAIL:", name, detail)
+    return 0 if ok == len(CHECKS) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(_run_all())

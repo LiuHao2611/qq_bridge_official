@@ -107,8 +107,15 @@ def check_data(d: dict) -> list[str]:
     for m in d.get("missions") or []:
         if abs(float(m.get("avg") or 0) - float(m.get("chance") or 0) / 100.0) > 1e-6:
             errs.append("平均每次算错: %s %s" % (m.get("mode"), m.get("rot")))
-        if not m.get("nodes"):
-            errs.append("任务行没有节点: %s %s" % (m.get("mode"), m.get("rot")))
+        if not str(m.get("mode") or "").strip():
+            errs.append("掉落行没有模式: %s" % m)
+        # 星图节点的行必须给节点；活动行（噩梦 / 仲裁 …）本来就没有星图节点，
+        # 只要模式在就算合格 —— 这里不能一刀切要求 nodes。
+        if m.get("src") == "star" and not m.get("nodes"):
+            errs.append("星图行没有节点: %s %s" % (m.get("mode"), m.get("rot")))
+        ch = float(m.get("chance") or 0)
+        if not 0 < ch <= 100:
+            errs.append("几率越界: %s %s = %s" % (m.get("mode"), m.get("rot"), ch))
     return errs
 
 
@@ -117,10 +124,10 @@ def check_footer(boxes) -> list[str]:
     foot = [b for b in boxes if b[0] == "footer"]
     if not foot:
         return ["没有页脚 box"]
-    fy0 = foot[0][2]
+    fy0 = foot[0][2]                    # box = (label, x0, y0, x1, y1)
     others = [b for b in boxes if b[0] != "footer"]
     if others:
-        bottom = max(b[3] for b in others)
+        bottom = max(b[4] for b in others)   # 内容底边是 y1（第 5 位），不是 x1
         if bottom > fy0 - 6:
             errs.append("页脚压字: 内容底 %d 与页脚顶 %d 距离 < 6" % (bottom, fy0))
     return errs
@@ -142,6 +149,19 @@ def run_check(mw, tpl, words, out=None) -> list[str]:
             name = os.path.join(out, "mod_wiki_%s.png" % w)
             c.img.save(name)
             print("saved", name, c.img.size)
+    # 回归闸：玩家实测报过的两次错，必须固定住
+    d = mw.build("顶天立地prime")
+    if not d:
+        errs.append("[回归] 顶天立地prime 又查不到了")
+    elif "Prime" not in str(d.get("zh") or ""):
+        errs.append("[回归] 顶天立地prime 解析成了 %r" % d.get("zh"))
+    d = mw.build("重锤射击")
+    if not d:
+        errs.append("[回归] 重锤射击 又查不到了")
+    elif not d.get("missions"):
+        errs.append("[回归] 重锤射击 的噩梦模式掉落又丢了")
+    elif not any(abs(float(m.get("chance") or 0) - 1.01) < 1e-9 for m in d["missions"]):
+        errs.append("[回归] 重锤射击 没有 1.01% 那行: %r" % d["missions"][:3])
     return errs
 
 
@@ -153,7 +173,7 @@ def main() -> int:
     args = ap.parse_args()
 
     mw, tpl = _load_standalone()
-    words = ["膛线", "聚精会神", "并合膛线"]
+    words = ["膛线", "聚精会神", "并合膛线", "重锤射击"]
 
     if args.check:
         out = args.out

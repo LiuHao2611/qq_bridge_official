@@ -40,7 +40,7 @@ ATTR_ROW = 22
 ROW_H = 24
 
 MISSION_COLS = (("模式", 88), ("轮次", 52), ("几率", 78), ("数量", 52),
-                ("平均每次", 92), ("星图节点", INNER - 88 - 52 - 78 - 52 - 92))
+                ("平均每次", 92), ("地点", INNER - 88 - 52 - 78 - 52 - 92))
 ENEMY_COLS = (("敌人", 156), ("掉落表", 74), ("物品几率", 78), ("合计几率", 82),
               ("期望击杀", 74), ("数量", 44), ("平均每次判定", INNER - 508))
 
@@ -150,7 +150,7 @@ def _layout(data: dict, boxes=None):
     y = section(y + 16, "任务掉落表")
     missions = data.get("missions") or []
     if not missions:
-        emit("mission.empty", M, y, "官方掉落表里没有这张卡的记录（商店 / 活动 / 转换获得）", 11, SUB)
+        emit("mission.empty", M, y, str(data.get("mission_empty") or "官方掉落表里没有记录"), 11, SUB)
         y += 22
     else:
         rect((M, y, M + INNER, y + 20), HEAD)
@@ -166,6 +166,8 @@ def _layout(data: dict, boxes=None):
             head = " · ".join("%s，%s" % (n["node"], n["planet"]) for n in nodes[:3])
             if len(nodes) > 3:
                 head += " 等 %d 处" % len(nodes)
+            if not head:
+                head = "—"
             cx = M
             cells = (m.get("mode"), m.get("rot") or "—", _pct(m.get("chance")),
                      str(m.get("count") or 1), "%.4f" % float(m.get("avg") or 0))

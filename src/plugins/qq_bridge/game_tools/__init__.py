@@ -1402,42 +1402,51 @@ async def _send_incarnon(bot: Bot, event: MessageEvent) -> None:
     await _send_guide(bot, event, title, txt)
 
 
-async def _send_mod_wiki(bot: Bot, event: MessageEvent, word: str) -> None:
-    """MOD 图鉴（``wk <MOD名>``）：属性表 + 掉落表全离线真数据；出图失败回文本。
+async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
+    """通用物品图鉴（``wk <名称>``）：MOD / 战甲 / 赋能 / 武器，全离线真数据。
 
-    数据全部来自本机快照（官方掉落表 + WFCD MOD 导出 + 仓库中文整理表），
-    查询零外呼，断网也能答；查不到就说查不到，绝不用别的卡冒充。
+    数据全部来自本机快照（官方掉落表 + WFCD 导出 + 仓库中文整理表），查询零外呼，
+    断网也能答；查不到就说查不到，绝不拿别的卡冒充。MOD 走截图版式模板，
+    其余三类走通用物品卡模板（同视觉语言）。
     """
-    from . import mod_wiki as _mw  # noqa: PLC0415
+    from . import item_wiki as _iw  # noqa: PLC0415
     from .. import pic as pic_mod  # noqa: PLC0415
     from ..media import send_pic  # noqa: PLC0415
 
     if not str(word or "").strip():
-        await bot.send(event, "格式：wk <MOD名>，例如 wk 膛线 / wk 聚精会神 / wk serration")
+        await bot.send(event, "格式：wk <名称>，例如 wk 膛线 / wk 顶天立地prime / "
+                              "wk Rhino / wk 赋能·加速 / wk Acceltra")
         return
     try:
-        data = _mw.build(word)
+        data = _iw.build(word)
     except Exception as e:  # noqa: BLE001 — 数据坏掉也要给话，不许静默
-        logger.warning(f"gt_mod_wiki_build_failed: {type(e).__name__}: {e}")
+        logger.warning(f"gt_wiki_build_failed: {type(e).__name__}: {e}")
         data = None
     if not data:
-        await bot.send(event, f"没找到 MOD「{word}」；试试中文名（膛线 / 聚精会神）或英文名（serration）")
+        await bot.send(event, f"没找到「{word}」；MOD 可试中文名（膛线 / 重锤射击 / "
+                              f"顶天立地prime）或英文名（serration）；"
+                              f"战甲 / 赋能 / 武器用原名，如 Rhino / 赋能·加速 / Acceltra")
         return
     ctx = {
         "user_id": getattr(event, "user_id", 0),
         "group_id": getattr(event, "group_id", 0),
         "channel": getattr(event, "channel", "napcat"),
     }
+    kind = str(data.get("kind") or "")
+    tpl = "mod_wiki" if data.get("mod") else "item_wiki"
+    payload = data["mod"] if data.get("mod") else data
     try:
         png = await asyncio.wait_for(
-            pic_mod.render("mod_wiki", theme_name=None, card=_mw.CARD_TITLE,
-                           data=data), timeout=20.0)
+            pic_mod.render(tpl, theme_name=None, card=str(data.get("card") or ""),
+                           data=payload), timeout=20.0)
         await asyncio.wait_for(send_pic(ctx, png), timeout=60.0)
-        _flog.info(_jlog("gt_mod_wiki_sent", mod=data["zh"], levels=len(data["levels"]),
-                         missions=len(data["missions"]), enemies=len(data["enemies"])))
+        _flog.info(_jlog("gt_wiki_item_sent", kind=kind, name=str(data.get("title") or ""),
+                         missions=len(payload.get("missions") or []),
+                         enemies=len(payload.get("enemies") or []),
+                         blocks=len(payload.get("blocks") or [])))
     except Exception as e:  # noqa: BLE001 — 出图失败必须显式文本兜底
-        logger.warning(f"gt_mod_wiki_render_failed: {type(e).__name__}: {e}")
-        await bot.send(event, _mw.text_dump(data))
+        logger.warning(f"gt_wiki_render_failed: {type(e).__name__}: {e}")
+        await bot.send(event, _iw.text_dump(data))
 
 
 async def _send_void_predict(bot: Bot, event: MessageEvent, page: int = 1) -> None:
@@ -2637,9 +2646,9 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
                 _flog.info(_jlog("gt_help_yield_to_game", mode=_mode))
                 return
 
-        # MOD 图鉴（2026-12-11）：wk <MOD名> 出属性 + 掉落数据卡；裸 wk 回格式提示。
+        # 物品图鉴（2026-12-11）：wk <名称> 出属性 + 掉落数据卡（MOD / 战甲 / 赋能 / 武器）。
         if cmd in ("wk", "WK"):
-            await _send_mod_wiki(bot, event, arg)
+            await _send_wiki_item(bot, event, arg)
             return
 
         # 奸商（2026-12-11）：「奸商 预测 [-2]」出下期预测卡；裸口令仍是官方当前货单。

@@ -4277,3 +4277,65 @@ file_send / parallel_upload / reference_recall）**79 passed**。
   零网络依赖断言、文本兜底）。
 - 口令四处：`NATURAL_CMDS` + `ZERO_ARG_OK`（裸 wk 回格式提示）+ `_handle` 分流
   `if cmd in ("wk","WK")` + 模板注册 `pic/__init__.py` / `templates/__init__.py`。
+
+## 2026-12-11 `wk` 通用化 + 两处实测错修（顶天立地prime / 重锤射击）
+
+玩家实测反馈三件事，逐条落成规则：
+
+### 1. `wk 顶天立地prime` 回「没找到」——解析器归一化不够
+- 真因：`mod_full.json` 的中文名是 `顶天立地 Prime`（空格 + 大写 P），
+  玩家只会打 `顶天立地prime` / `顶天立地P`；旧 `resolve()` 只做精确比较。
+- 规则：比对一律走 `_norm()`（小写 + 去空白），并加 `_norm_set()`：结尾 `P`
+  视同 `Prime`。**中文名、英文键两侧都归一化**再比。
+- 同一处还发现整理表里的占位条目 `ashensetmod`（稀有度 `?`、无效果、无消耗），
+  前缀兜底会把 `Ash` 拽到它身上 → `_meta_ok()` 过滤掉这类条目，
+  且通用入口「精确轮」不吃前缀兜底（见下）。
+
+### 2. `wk 重锤射击` 显示无掉落——少了「活动维度」掉落表
+- 真因：只扫 `drop_data/missionRewards.json`（星球→节点），而 `Hammer Shot`
+  唯一来源在 `drop_data/transientRewards.json` 的
+  `Nightmare Mode Rewards, Rotation A` 1.01%。
+- 规则：任务掉落 = **星图节点表（missionRewards）+ 活动表（transientRewards）**，
+  两表都空才用 `Mods.json` 的 `drops[]` 兜底（派系 / 特殊活动）。
+  掉落行加 `src` 标记（`star`/`activity`/`drops`），门禁据此判断「该不该有节点」。
+- 活动名只写确认过的译名（噩梦模式 / 仲裁 / 虚空风暴 / 赤毒虹吸器 …），
+  拿不准的原样英文，不硬译。
+- **真·无掉落的情形要允许为空**：`Primed Sure Footed` 在 `all.slim.json` 交叉验证
+  0 行（商店/登录奖励获取），卡面写「官方掉落表里没有这张卡的记录」，
+  可交易的补一句「可通过玩家交易获得」——不猜来源。
+
+### 3. `wk` 不再只认 MOD —— 战甲 / 赋能 / 武器
+- 新数据层 `src/plugins/qq_bridge/game_tools/item_wiki.py`：
+  * 战甲：`Warframes.json` + `warframe_full.json`（生命/护盾/护甲/能量/冲刺/段位/
+    极性/推出 + 中文简介、被动、四技能）+ `components[].drops` 部件来源；
+  * 赋能：`Arcanes.json` + `arcane_full.json` + `arcane_zh.json`（中文名「赋能·加速」、
+    每级 `levelStats`、`drops[]`）；
+  * 武器：`Primary/Secondary/Melee.json`（伤害分项/暴击/触发/射速/弹匣/装填/段位/
+    紫卡倾向）+ `components[].drops`；中文名与中文简介取 DE 语言表
+    （`uniqueName` 末段推键：`SapientPrimaryWeapon` → `/Lotus/Language/Weapons/SapientPrimaryName`）。
+- 解析两轮：**精确轮**（赋能全名 → MOD → 战甲 → 武器 → 赋能英文名）→ **前缀轮**（只剩 MOD）。
+  精确轮里 MOD 在前（`wk 膛线` 最常用），但只认精确，避免 `Ash` 被前缀拽走。
+- 部件表只收 `uniqueName` 含 `/Recipes/` 的真部件；`/MiscItems/` 那些是建造材料，
+  混进来会变成「Orokin Cell 部件」这种错卡片。
+- 通用卡模板 `pic/templates/item_wiki.py`：与 MOD 图鉴卡同配色；中英混排换行
+  （中文逐字、英文按词，否则官方英文长句会断成 `Arc a ne Revive`）；
+  表格支持弹性列 + 指定列换行；仍遵守「先排完版再建画布」。
+
+### 4. 门禁自身修了一处错
+`tools/check_mod_wiki_layout.py::check_footer` 取内容底边用了 `b[3]`（那是 `x1`），
+应为 `b[4]`（`y1`）。此前只是碰巧过闸，实际没在测页脚压字。
+
+### 测试与门禁
+- `tests/test_mod_wiki.py` 49/49、`tests/test_item_wiki.py` 58/58。
+- `tools/check_mod_wiki_layout.py --check/--selftest`（词表加了 `重锤射击`，
+  并固定两条回归：`顶天立地prime` 必须解析成 Prime、`重锤射击` 必须有 1.01% 那行）。
+- `tools/check_item_wiki_layout.py --check/--selftest`（boxes/页脚/数据三闸；
+  数据闸含战甲八项数值、技能条数=官方、部件只含真部件、赋能等级行数=官方
+  `levelStats`、武器伤害分项和≈`totalDamage`）。
+- 手机实测（venv python）：`顶天立地prime→顶天立地 Prime`、`重锤射击→1 行掉落`、
+  `Ash→战甲`、`赋能·加速→赋能`、`Acceltra→迅发电浆炮`、`膛线→12/8`；
+  渲染 760×738；`drift 383/383`。
+
+### 口令形态
+仍是 `wk <名称>` 一条口令自动识别类型（不新增未实测的子命令）；
+裸 `wk` 回格式提示，示例覆盖四类：`wk 膛线 / wk 顶天立地prime / wk Rhino / wk 赋能·加速 / wk Acceltra`。
