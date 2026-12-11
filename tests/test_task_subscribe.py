@@ -41,6 +41,9 @@ def _f(tier="Axi", mission="Survival", hard=True, loc="Void/Oxomoco",
     ("订阅 钢铁裂隙 后纪 生存 无论什么地图",
      {"mode": "steel", "tier": "Axi", "mission": "Survival"}),
     ("订阅 普通裂隙 中断 虚空", {"mode": "normal", "mission": "Disruption", "planet": "Void"}),
+    # 2026-12-12 实测：中文条件粘连（无空格）也必须识别
+    ("订阅 古纪歼灭", {"tier": "Lith", "mission": "Exterminate"}),
+    ("订阅 普通裂隙古纪歼灭", {"mode": "normal", "tier": "Lith", "mission": "Exterminate"}),
 ])
 def test_parse_condition(text, expect):
     cond = parse_condition(text)

@@ -2116,12 +2116,33 @@ async def _handle_task_sub(bot: Bot, event: MessageEvent,
     uid = int(getattr(event, "user_id", 0) or 0)
     gid = int(getattr(event, "group_id", 0) or 0)
     channel = str(getattr(event, "channel", "napcat") or "napcat")
+    # 官方通道只有 openid，主动推送时没有 ContextVar 可补 ctx；
+    # 订阅必须把群/用户 openid 一起落盘，否则 monitor 到点只会发到空 openid。
+    user_key = group_key = ""
+    if channel == "official":
+        try:
+            from ..channel.official import GROUP_PREFIX, USER_PREFIX  # noqa: PLC0415
+            raw = getattr(event, "raw", event)
+            author = getattr(raw, "author", None)
+            go = str(getattr(raw, "group_openid", "") or "")
+            uo = str(
+                getattr(author, "member_openid", "") if author is not None else ""
+            ) or str(getattr(raw, "group_member_openid", "") or "") or str(
+                getattr(author, "user_openid", "") if author is not None else ""
+            ) or str(getattr(raw, "user_openid", "") or "")
+            if go:
+                group_key = GROUP_PREFIX + go
+            if uo:
+                user_key = USER_PREFIX + uo
+        except Exception:  # noqa: BLE001 — 取不到就保留空，推送层会显式失败，不伪造
+            pass
     try:
         if action == "add":
             cond = parse_condition(payload)
             sub = task_subscription_store.add(cond, scope, text=payload,
                                               user_id=uid, group_id=gid,
-                                              channel=channel)
+                                              channel=channel,
+                                              user_key=user_key, group_key=group_key)
             # 预热：把当下已存在的匹配任务记入 seen，只推「之后新刷出来」的
             try:
                 n = await asyncio.wait_for(
@@ -2175,6 +2196,8 @@ async def _task_sub_notify(sub: dict, f: dict) -> None:
     ctx = {
         "user_id": int(sub.get("user_id") or 0),
         "group_id": int(sub.get("group_id") or 0),
+        "user_key": str(sub.get("user_key") or ""),
+        "group_key": str(sub.get("group_key") or ""),
         "channel": sub.get("channel") or "napcat",
     }
     task = describe_task(f)
@@ -2183,9 +2206,32 @@ async def _task_sub_notify(sub: dict, f: dict) -> None:
                        task=task, sub_id=str(sub.get("id") or ""),
                        cond_label=str(sub.get("label") or "")),
         timeout=20.0)
-    await asyncio.wait_for(send_pic(ctx, png), timeout=20.0)
+    # 官方群主动消息常被 40034105「群主未开机器人主动发言」拒绝。
+    # 原群发送失败 → 自动回落 C2C 私聊（用户已授权订阅，不能静默丢卡）。
+    sent_via = "napcat"
+    if str(ctx.get("channel") or "") == "official":
+        from ..channel import OFFICIAL, get_channel  # noqa: PLC0415
+        from ..channel.base import Outgoing  # noqa: PLC0415
+
+        ch = get_channel(OFFICIAL)
+        ret = await asyncio.wait_for(
+            ch.send(ctx, Outgoing(images=[png])), timeout=20.0)
+        sent_via = "group"
+        if not ret.get("ok") and ctx.get("user_key"):
+            c2c = dict(ctx)
+            c2c["group_key"] = ""
+            c2c["group_id"] = 0
+            c2c["is_group"] = False
+            ret = await asyncio.wait_for(
+                ch.send(c2c, Outgoing(images=[png])), timeout=20.0)
+            sent_via = "c2c"
+        if not ret.get("ok"):
+            raise RuntimeError("task_sub_push_rejected: %s"
+                               % str(ret.get("reason", ""))[:160])
+    else:
+        await asyncio.wait_for(send_pic(ctx, png), timeout=20.0)
     _flog.info(_jlog("gt_task_sub_pushed", sid=sub.get("id", ""),
-                     node=task.get("node", "")[:40]))
+                     node=task.get("node", "")[:40], via=sent_via))
 
 
 async def _send_bounty(bot: Bot, event: MessageEvent, steel: bool = False) -> None:

@@ -124,6 +124,31 @@ def _strip_verb(text: str) -> str:
     return s
 
 
+def _split_glued_tokens(tokens: list[str]) -> list[str]:
+    """把「古纪歼灭」「普通裂隙古纪歼灭」拆成已知条件词。
+
+    用户 2026-12-12 实测：`订阅 古纪歼灭` 没加空格，被判成一个未知词；
+    这不是用户写错，是中文口令常见粘连。按最长已知别名贪心拆分，拆不动
+    的残片原样保留，交给下面统一的「没认出」报错（不静默丢词）。
+    """
+    aliases = set()
+    for table in (_MODE_ALIASES, _TIER_ALIASES, _MISSION_ALIASES,
+                  _FACTION_ALIASES, _PLANET_ALIASES):
+        aliases.update(str(k) for k in table)
+    order = sorted(aliases, key=len, reverse=True)
+    out: list[str] = []
+    for tok in tokens:
+        s = tok
+        while s:
+            hit = next((a for a in order if s.startswith(a)), None)
+            if not hit:
+                out.append(s)
+                break
+            out.append(hit)
+            s = s[len(hit):]
+    return out
+
+
 def parse_condition(text: str) -> dict:
     """把「钢铁裂隙 后纪 生存」解析成条件 dict。
 
@@ -139,6 +164,7 @@ def parse_condition(text: str) -> dict:
     raw = raw.replace("任务", "")          # 「生存任务」→「生存」
     raw = re.sub(r"[（）()【】\[\]]", " ", raw)
     tokens = [t for t in re.split(r"[\s,，、/|+·]+", raw) if t]
+    tokens = _split_glued_tokens(tokens)
     if not tokens:
         raise TaskSubscribeError("没识别出任何条件，例如：订阅 钢铁裂隙 后纪 生存")
 
@@ -337,6 +363,8 @@ class TaskSubscriptionStore:
         s.setdefault("scope", "")
         s.setdefault("user_id", 0)
         s.setdefault("group_id", 0)
+        s.setdefault("user_key", "")
+        s.setdefault("group_key", "")
         s.setdefault("channel", "napcat")
         s.setdefault("cond", {})
         s.setdefault("label", "")
@@ -362,7 +390,8 @@ class TaskSubscriptionStore:
         return next((s for s in self._subs if s.get("id") == sid), None)
 
     def add(self, cond: dict, scope: str, text: str = "", user_id: int = 0,
-            group_id: int = 0, channel: str = "napcat") -> dict:
+            group_id: int = 0, channel: str = "napcat",
+            user_key: str = "", group_key: str = "") -> dict:
         label = str(cond.get("label") or "")
         if any(s.get("scope") == scope and s.get("label") == label for s in self._subs):
             raise TaskSubscribeError("这个会话已经订阅过「%s」了" % label)
@@ -372,6 +401,7 @@ class TaskSubscriptionStore:
             "id": uuid.uuid4().hex[:8], "scope": str(scope), "cond": dict(cond),
             "label": label, "text": str(text or "")[:80],
             "user_id": int(user_id or 0), "group_id": int(group_id or 0),
+            "user_key": str(user_key or ""), "group_key": str(group_key or ""),
             "channel": str(channel or "napcat"), "created_at": time.time(),
         })
         self._subs.append(sub)
