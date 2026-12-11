@@ -123,6 +123,34 @@ def is_interaction_event(event: QQEvent) -> bool:
     return isinstance(event, _InteractionEvent)
 
 
+_ack_http: Any = None
+
+
+def _ack_http_client():
+    """直连 ACK 的持久 httpx 客户端（短超时；连接池复用，避免冷连接）。"""
+    global _ack_http
+    import httpx  # noqa: PLC0415
+
+    if _ack_http is None or _ack_http.is_closed:
+        _ack_http = httpx.AsyncClient(
+            timeout=httpx.Timeout(2.5, connect=2.0),
+            limits=httpx.Limits(max_connections=4, keepalive_expiry=300.0),
+        )
+    return _ack_http
+
+
+async def _direct_ack(bot: Any, interaction_id: str) -> None:
+    """绕过适配器慢路径，直接 PUT /interactions/{id}（2.5s 超时）。"""
+    base = str(bot.adapter.get_api_base()).rstrip("/")
+    headers = await bot.get_authorization_header()
+    r = await _ack_http_client().put(
+        "%s/interactions/%s" % (base, interaction_id),
+        headers=headers, json={"code": 0},
+    )
+    if not (200 <= r.status_code < 300):
+        raise RuntimeError("http_%d" % r.status_code)
+
+
 async def _ack_interaction(bot: Any, event: Any) -> None:
     """在 3 秒内 ack 平台交互（PUT /interactions/{id}）；失败记日志不静默吞。
 
@@ -143,13 +171,43 @@ async def _ack_interaction(bot: Any, event: Any) -> None:
                          note="adapter has no put_interaction; send still proceeds"))
         return
     t0 = time.time()
+    tasks: list[asyncio.Task] = []
+    errs: list[str] = []
+    # 适配器路径 + 直连快路径并行：线上 01:06 适配器 put_interaction 卡 5s 才
+    # NetworkError，客户端 3s 窗口已过；直连用独立短超时连接池抢在窗口内回执。
     try:
-        await fn(interaction_id=iid, code=0)
-        log.info(jlog("official_interaction_ack_ok", interaction_id=iid[:16],
-                      duration_ms=int((time.time() - t0) * 1000)))
-    except Exception as e:  # noqa: BLE001 — ACK 失败不阻断业务回复
+        tasks.append(asyncio.create_task(fn(interaction_id=iid, code=0),
+                                         name="ack-adapter"))
+    except Exception as e:  # noqa: BLE001
+        errs.append("adapter:%s" % type(e).__name__)
+    try:
+        tasks.append(asyncio.create_task(_direct_ack(bot, iid), name="ack-direct"))
+    except Exception as e:  # noqa: BLE001
+        errs.append("direct:%s" % type(e).__name__)
+    if not tasks:
         log.warning(jlog("official_interaction_ack_failed", api="put_interaction",
-                         error=type(e).__name__, detail=str(e)[:160],
+                         error="NoTask", detail=";".join(errs)[:160],
+                         duration_ms=int((time.time() - t0) * 1000)))
+        return
+    done, pending = await asyncio.wait(tasks, timeout=2.8,
+                                       return_when=asyncio.FIRST_COMPLETED)
+    ok = False
+    for t in done:
+        try:
+            await t
+            ok = True
+        except Exception as e:  # noqa: BLE001
+            errs.append("%s:%s" % (t.get_name(), type(e).__name__))
+    for t in pending:
+        t.cancel()
+    if ok:
+        log.info(jlog("official_interaction_ack_ok", interaction_id=iid[:16],
+                      duration_ms=int((time.time() - t0) * 1000),
+                      via=",".join(t.get_name() for t in done if not t.cancelled())))
+    else:
+        log.warning(jlog("official_interaction_ack_failed", api="put_interaction",
+                         error="NetworkError" if errs else "Timeout",
+                         detail=";".join(errs)[:160],
                          duration_ms=int((time.time() - t0) * 1000)))
 
 
