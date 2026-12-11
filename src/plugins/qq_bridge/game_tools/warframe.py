@@ -394,10 +394,11 @@ def reset_warframe_caches() -> None:
     覆盖：武器表(_weapons)、倾向倍率(_RIVEN_MULT)、紫卡武器词典(_RIVEN_WEAPONS)、
     增幅 mod(_AUG_MAP)、战甲图(_IMG_MAP)。
     """
-    global _weapons, _RIVEN_MULT, _RIVEN_WEAPONS, _AUG_MAP, _IMG_MAP
+    global _weapons, _RIVEN_MULT, _RIVEN_WEAPONS, _AUG_MAP, _IMG_MAP, _WF_DICT
     _weapons = None
     _RIVEN_MULT = None
     _RIVEN_WEAPONS = None
+    _WF_DICT = None
     _AUG_MAP = None
     _IMG_MAP = None
     # 配卡抓取模块另有一份 Mods.json 索引（懒加载），同步新数据后一并失效
@@ -3797,9 +3798,13 @@ def _wf_dict() -> dict:
     if _WF_DICT is not None:
         return _WF_DICT
     _WF_DICT = {"by_slug": {}, "by_zh": {}, "by_en": {}}
-    try:
-        fp = Path(__file__).resolve().parents[4] / "data" / "wf_items_v2.json"
-        if fp.exists():
+    base = Path(__file__).resolve().parents[4] / "data"
+    # wf_items_v2 是历史全量快照；wf_items_extra 是 wf_sync 从 DE 官方导出
+    # 自动追加的新物品旁路（解决 npm/WFM 列表滞后）。后加载者覆盖同 slug。
+    for fp in (base / "wf_items_v2.json", base / "wf_items_extra.json"):
+        try:
+            if not fp.exists():
+                continue
             items = json.loads(fp.read_text(encoding="utf-8"))
             for it in items:
                 slug = it.get("slug") or ""
@@ -3813,8 +3818,8 @@ def _wf_dict() -> dict:
                     _WF_DICT["by_zh"].setdefault(zh.lower().strip(), rec)
                 if en:
                     _WF_DICT["by_en"].setdefault(en.lower().strip(), rec)
-    except Exception:
-        pass
+        except Exception:
+            pass
     return _WF_DICT
 
 

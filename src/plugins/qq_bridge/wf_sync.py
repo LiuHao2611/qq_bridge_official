@@ -47,6 +47,7 @@ import io
 import json
 import lzma
 import os
+import re
 import tarfile
 import threading
 import time
@@ -113,6 +114,9 @@ _SYNC_INTERVAL = 24 * 3600  # 每日一次
 _TARGBALL_TIMEOUT_FACTOR = 4  # tarball 比单文件大，给更长时间
 
 _STATE_LOCK = threading.Lock()
+
+#: 最近一次成功解出的 DE 官方导出（供同一轮同步生成 WM 新物品词典，避免重复下载）
+_LAST_EXPORT_DOCS: dict[str, dict] = {}
 
 
 # ---------------------------------------------------------------------------
@@ -443,6 +447,191 @@ def _regen_riven_tables(export_path: Path) -> dict:
 # ---------------------------------------------------------------------------
 # 各数据源同步
 # ---------------------------------------------------------------------------
+def _sync_wf_items_catalog(timeout: float = 30.0) -> int:
+    """拉 WFM 当前全量物品目录，用 DE 中文导出补缺失中文名，合并写回本地词典。
+
+    WFM ``/v2/items`` 是当前 slug 的权威源（旧 npm 包/本地快照会滞后）；
+    ``?language=zh-hans`` 可达，但新物品的 zh-hans.name 可能为空，故用 DE
+    ExportUpgrades_zh / ExportWeapons_zh 按 gameRef 回填（如 caustic_trigger
+    → 腐蚀扳机）。
+    """
+    import urllib.request
+    url = "https://api.warframe.market/v2/items?language=zh-hans"
+    try:
+        req = urllib.request.Request(url, headers={
+            "User-Agent": _UA, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310
+            payload = json.loads(r.read().decode("utf-8"))
+    except Exception:  # noqa: BLE001 — 保留旧词典，不破坏本地
+        return 0
+    items = payload.get("data") if isinstance(payload, dict) else payload
+    if not isinstance(items, list) or not items:
+        return 0
+
+    def _rows(doc):
+        return _doc_rows(doc)
+
+    zh_by_un: dict[str, str] = {}
+    for kind in ("ExportUpgrades", "ExportWeapons"):
+        for x in _rows((_LAST_EXPORT_DOCS or {}).get(kind + "_zh")):
+            un = str(x.get("uniqueName") or "")
+            zh = str(x.get("name") or "").strip()
+            if un and zh:
+                zh_by_un[un] = zh
+
+    base_path = _DATA_DIR / "wf_items_v2.json"
+    try:
+        local = json.loads(base_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        local = []
+    # 旧版 .bak 保存着被 WFM 目录覆盖前的中文名；当前文件若丢了中文名，用它回填。
+    backup_zh: dict[str, str] = {}
+    backup_en: dict[str, str] = {}
+    try:
+        old_rows = json.loads((base_path.with_suffix(".json.bak")).read_text(encoding="utf-8"))
+        for y in old_rows if isinstance(old_rows, list) else []:
+            ref = str(y.get("gameRef") or y.get("slug") or "")
+            i18n = y.get("i18n") or {}
+            z = str((i18n.get("zh-hans") or {}).get("name") or "").strip()
+            e = str((i18n.get("en") or {}).get("name") or "").strip()
+            if ref and z:
+                backup_zh[ref] = z
+            if ref and e:
+                backup_en[ref] = e
+    except Exception:  # noqa: BLE001
+        pass
+    by_ref: dict[str, dict] = {}
+    for x in local:
+        if isinstance(x, dict):
+            key = str(x.get("gameRef") or x.get("slug") or "")
+            if key:
+                by_ref[key] = x
+    added = 0
+    for x in items:
+        if not isinstance(x, dict):
+            continue
+        ref = str(x.get("gameRef") or x.get("slug") or "")
+        if not ref:
+            continue
+        old = by_ref.get(ref)
+        rec = dict(x)
+        # 老物品以本地中文名为准：WFM 的 zh-hans 对新/旧条目可能直接回英文，
+        # 不能把「Saryn Prime 一套」覆盖成「Saryn Prime Set」。
+        if old:
+            old_i18n = old.get("i18n") or {}
+            old_zh = (old_i18n.get("zh-hans") or {}).get("name") or ""
+            old_en = (old_i18n.get("en") or {}).get("name") or ""
+            old_zh = old_zh or backup_zh.get(ref, "")
+            old_en = old_en or backup_en.get(ref, "")
+            rec["i18n"] = dict(x.get("i18n") or {})
+            i18n = dict(rec["i18n"])
+            new_zh = dict(i18n.get("zh-hans") or {})
+            new_en = dict(i18n.get("en") or {})
+            if old_zh:
+                new_zh["name"] = old_zh
+            if old_en:
+                new_en["name"] = old_en
+            i18n["zh-hans"] = new_zh
+            i18n["en"] = new_en
+            rec["i18n"] = i18n
+        else:
+            added += 1
+        i18n = dict(rec.get("i18n") or {})
+        zh = dict(i18n.get("zh-hans") or {})
+        if not str(zh.get("name") or "").strip() and ref in zh_by_un:
+            zh["name"] = zh_by_un[ref]
+        i18n["zh-hans"] = zh
+        rec["i18n"] = i18n
+        by_ref[ref] = rec
+    out = list(by_ref.values())
+    _replace_json(base_path, json.dumps(out, ensure_ascii=False).encode("utf-8"))
+    return added
+
+
+def _doc_rows(doc: object) -> list[dict]:
+    """DE 导出 JSON → 物品行列表（``{"ExportUpgrades":[...]}`` 或裸 list）。"""
+    if isinstance(doc, list):
+        return [x for x in doc if isinstance(x, dict)]
+    if isinstance(doc, dict):
+        for value in doc.values():
+            if isinstance(value, list):
+                return [x for x in value if isinstance(x, dict)]
+    return []
+
+
+def _slugify_item(name: str) -> str:
+    """官方英文名 → WFM 通用 slug（Caustic Trigger → caustic_trigger）。"""
+    s = str(name or "").strip().lower().replace("&", " and ")
+    s = s.replace("'", "").replace("’", "")
+    s = re.sub(r"[^a-z0-9]+", "_", s)
+    return s.strip("_")
+
+
+def _sync_item_catalog_from_docs(docs: dict[str, dict] | None = None) -> int:
+    """把 DE 官方导出中的**新物品**合并进 WM 词典旁路文件。
+
+    为什么需要：WFM 的 item 列表被 Cloudflare 403，npm ``warframe-items`` 也
+    不保证当天发布；但 DE 官方导出已经包含新 MOD/武器。这里用 gameRef 去重，
+    只追加本地 ``wf_items_v2.json`` 尚未收录的条目，英文名生成 WFM slug，
+    中文名来自 Export*_zh，供 `wm 腐蚀扳机` 这类新词解析。
+    """
+    docs = docs or _LAST_EXPORT_DOCS
+    if not docs:
+        return 0
+    base_path = _DATA_DIR / "wf_items_v2.json"
+    extra_path = _DATA_DIR / "wf_items_extra.json"
+    try:
+        base = json.loads(base_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        base = []
+    try:
+        extra = json.loads(extra_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        extra = []
+    base = [x for x in base if isinstance(x, dict)]
+    extra = [x for x in extra if isinstance(x, dict)]
+    extra_before = list(extra)
+    # WFM 目录已经覆盖的条目从旁路文件移除，避免旧英文名 slug 覆盖新 slug
+    base_refs = {str(x.get("gameRef") or "") for x in base if x.get("gameRef")}
+    extra = [x for x in extra if str(x.get("gameRef") or "") not in base_refs]
+    known_refs = {str(x.get("gameRef") or "") for x in base + extra if x.get("gameRef")}
+    known_slugs = {str(x.get("slug") or "") for x in base + extra if x.get("slug")}
+    added: list[dict] = []
+
+    for kind, tag in (("ExportUpgrades", "mod"), ("ExportWeapons", "weapon")):
+        en_rows = _doc_rows((docs or {}).get(kind + "_en"))
+        zh_rows = _doc_rows((docs or {}).get(kind + "_zh"))
+        if not en_rows:
+            continue
+        zh_by_un = {
+            str(x.get("uniqueName") or ""): str(x.get("name") or "")
+            for x in zh_rows if x.get("uniqueName")
+        }
+        for x in en_rows:
+            un = str(x.get("uniqueName") or "")
+            en = str(x.get("name") or "").strip()
+            zh = zh_by_un.get(un, "").strip()
+            if not un or not en or not zh or un in known_refs:
+                continue
+            slug = _slugify_item(en)
+            if not slug or slug in known_slugs:
+                continue
+            typ = str(x.get("type") or x.get("productCategory") or "").lower()
+            tags = [tag] + ([typ] if typ and typ != tag else [])
+            rec = {
+                "id": "", "slug": slug, "gameRef": un, "tags": tags,
+                "i18n": {"en": {"name": en}, "zh-hans": {"name": zh}},
+            }
+            extra.append(rec)
+            added.append(rec)
+            known_refs.add(un)
+            known_slugs.add(slug)
+    if not added and len(extra) == len(extra_before):
+        return 0
+    _replace_json(extra_path, json.dumps(extra, ensure_ascii=False).encode("utf-8"))
+    return len(added)
+
+
 async def _sync_item_files(timeout: float) -> tuple[int, str | None]:
     """从 npm 包拉 tarball 并解包覆盖本地 WFCD 物品 JSON。返回 (更新数, 版本号)。"""
     # 1) 解析 tarball 地址（依次试镜像）
@@ -516,6 +705,9 @@ async def _sync_riven_export(timeout: float) -> tuple[bool, str]:
             sources[f"{kind}_{lang}"] = {"url": man_url,
                                          "sha256": hashlib.sha256(raw).hexdigest(),
                                          "bytes": len(raw)}
+    # 供同一轮同步生成本地 WM 新物品旁路词典（不重复下载官方导出）
+    global _LAST_EXPORT_DOCS
+    _LAST_EXPORT_DOCS = dict(docs)
     # compatibleItems（武器↔紫卡类别）只在 warframe-public-export-plus 里，属可选增强：
     # 取不到就沿用旧快照里的类别表（绝不清空），仍可退回 npm type + productCategory。
     local = _ITEMS_DIR / _RIVEN_EXPORT
@@ -611,6 +803,16 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
         return {"ok": False, "skipped": "recent", "last": last}
 
     riven, riven_note = await _sync_riven_export(timeout)
+    # WFM 当前目录是 slug 权威源；DE 导出补中文名，随后生成旁路词典
+    try:
+        catalog = await asyncio.to_thread(_sync_wf_items_catalog, timeout)
+    except Exception:  # noqa: BLE001 — 目录失败保留旧词典
+        catalog = 0
+    try:
+        items_extra = await asyncio.to_thread(_sync_item_catalog_from_docs,
+                                              _LAST_EXPORT_DOCS)
+    except Exception:  # noqa: BLE001 — 旁路词典失败不影响主同步
+        items_extra = 0
     items, version = await _sync_item_files(timeout)
     frames = 0
     wiki_note = ""
@@ -627,7 +829,7 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
                     _s2["last_wiki_modcards"] = time.time()
                     _s2["last_wiki_modcards_note"] = wiki_note
                     _write_state_unlocked(_s2)
-    changed = items > 0 or riven
+    changed = items > 0 or riven or items_extra > 0 or catalog > 0
 
     icons = (0, 0)
     if changed:
@@ -646,7 +848,9 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
         ns["last_icons"] = {"ok": icons[0], "fail": icons[1]}
         _write_state_unlocked(ns)  # 已持锁，必须用无锁版，否则自锁死（见其 docstring）
 
-    return {"ok": changed, "items_updated": items, "riven_updated": bool(riven),
+    return {"ok": changed, "items_updated": items, "items_extra": items_extra,
+            "items_catalog": catalog,
+            "riven_updated": bool(riven),
             "riven_note": riven_note, "version": version, "mod_frames": frames,
             "wiki_modcards": wiki_note,
             "icons": {"ok": icons[0], "fail": icons[1]}}
@@ -666,11 +870,12 @@ async def _daily_loop() -> None:
     """
     while True:
         try:
-            await asyncio.wait_for(sync_warframe_data(force=False), timeout=600.0)
+            res = await asyncio.wait_for(sync_warframe_data(force=False), timeout=600.0)
+            logger.info("wf_sync_tick %s", json.dumps(res, ensure_ascii=False)[:500])
         except asyncio.TimeoutError:
-            pass
-        except Exception:  # noqa: BLE001
-            pass
+            logger.warning("wf_sync_tick_timeout after 600s")
+        except Exception as e:  # noqa: BLE001 — 单次失败不杀循环，但必须留日志
+            logger.warning("wf_sync_tick_failed %s: %s", type(e).__name__, e)
         await asyncio.sleep(_SYNC_INTERVAL)
 
 

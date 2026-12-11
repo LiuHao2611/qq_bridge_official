@@ -1306,3 +1306,10 @@ def test_handle_wf_alias_sends_card():
     finally:
         media.send_pic = orig
     assert sent and sent[0] > 1000, "应发出卡片，实际 sent=%s" % sent
+
+
+def test_new_item_slug_from_de_export():
+    """Tau 新物品：官方英文名 → WFM slug（Caustic Trigger → caustic_trigger）。"""
+    from src.plugins.qq_bridge import wf_sync
+    assert wf_sync._slugify_item("Caustic Trigger") == "caustic_trigger"
+    assert wf_sync._slugify_item("Caustic Induction") == "caustic_induction"
