@@ -99,6 +99,9 @@ async def status() -> dict:
                 f"还没来，距离抵达约 {_wf._fmt_dur(start - now)}")
     else:
         text = f"奸商：{name}\n地点：{loc}\n这轮已离开，等下一轮～"
+    if not active:
+        # 未营业只回文本，顺手给出下期预测入口（不刷屏、不额外发卡）
+        text += "\n想看下期大概带什么：发「奸商 预测」"
     return {"active": active, "text": text, "name": name, "location": loc, "end": end}
 
 
