@@ -85,6 +85,12 @@ def test_03_resolve():
         skills = next((b for b in card.get("blocks") or [] if b.get("title") == "技能"), {})
         names = [str(it.get("name") or "") for it in skills.get("items") or []]
         check("Nokko 有 4 个技能", names == ["臭脑菇", "亮帽菇", "根系再生", "孢子泉"], str(names))
+        links = [str(u) for _, u in (card.get("howto_links") or [])]
+        labels = [str(lb) for lb, _ in (card.get("howto_links") or [])]
+        check("Nokko 有正文蓝链按钮", len(links) >= 5, str(labels))
+        check("Nokko 铁离石跳转在", any("Fergolyte" in u for u in links), str(links))
+        check("Nokko 深矿/新纪/福尔图娜/夜帽在",
+              all(x in labels for x in ("深矿赏金", "新纪之战", "福尔图娜", "夜帽")), str(labels))
     # 目录只有名字、正文确实拿不到时才允许诚实兜底卡
     synthetic = wc.catalog_only_card(wc.NameMatch(title="不存在甲", kind="战甲"))
     body = " ".join(str(b.get("body") or "") for b in synthetic.get("blocks") or [])

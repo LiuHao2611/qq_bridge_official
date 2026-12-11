@@ -317,6 +317,30 @@ def wiki_warframe_card(page: PageContent, spell: str = "") -> dict:
     if not blocks:
         blocks.append({"kind": "text", "title": "收录状态",
                        "body": "wiki 页面没有可引用的正文摘要，点官网按钮查看原文。"})
+    # 蓝链按钮：这是电男卡上那排蓝字的同款能力，不是只有「官网」一个链接。
+    #   目标是真物品 → wk 回调（点了直接出卡）；
+    #   不是物品（赏金/任务/地点/NPC）→ wiki 条目页 link（蓝色跳转）。
+    from . import item_wiki as iw  # noqa: PLC0415
+    howto_cards: list[tuple[str, str]] = []
+    howto_links: list[tuple[str, str]] = []
+    seen_url: set[str] = set()
+    for pair in wf.get("howto_links") or []:
+        if not isinstance(pair, (list, tuple)) or len(pair) < 2:
+            continue
+        label = str(pair[0] or "").strip()
+        target = str(pair[1] or "").strip()
+        if not label or not target:
+            continue
+        hit = iw._exact_card_name(target) or iw._exact_card_name(label)
+        if hit:
+            if not any(c[1] == "wk " + hit for c in howto_cards):
+                howto_cards.append((label[:10], "wk " + hit))
+            continue
+        url = wiki_page_url(target)
+        if url and url not in seen_url:
+            seen_url.add(url)
+            howto_links.append((label[:10], url))
+
     icon_file = str(wf.get("icon_file") or "")
     out = {
         "card": "item_wiki", "kind": "战甲", "title": page.title,
@@ -325,6 +349,10 @@ def wiki_warframe_card(page: PageContent, spell: str = "") -> dict:
         "stats": stats, "blocks": blocks, "icon": {},
         "wiki_url": page.url or wiki_page_url(page.title),
     }
+    if howto_cards:
+        out["howto_cards"] = howto_cards[:4]
+    if howto_links:
+        out["howto_links"] = howto_links[:5]
     if icon_file:
         p = BASE / "wiki_icons" / icon_file
         if p.exists():

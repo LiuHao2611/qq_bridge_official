@@ -346,6 +346,9 @@ def html_to_text(html: str) -> str:
     """渲染 HTML → 可读正文（只用于 wiki 页面本身，逐字保留可见文案）。"""
     txt = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html or "",
                  flags=re.S | re.I)
+    # 模板资源（如 {{Resource|Fergolyte|text}}）常只渲染成带 alt 的小图标，
+    # alt 就是中文名「铁离石」；不保留 alt 会把这类蓝链整个漏掉。
+    txt = re.sub(r'<img[^>]*\balt="([^"]*)"[^>]*>', r" \1 ", txt, flags=re.I)
     txt = re.sub(r"<[^>]+>", " ", txt)
     txt = re.sub(r"&#(?:160|32|8201|8239);", " ", txt)
     txt = re.sub(r"\s+", " ", txt).strip()
@@ -385,6 +388,62 @@ def clean_wiki_text(text: str) -> str:
 def parse_codex(wikitext: str) -> str:
     m = re.search(r"\{\{\s*Codex\s*\|([^}]*)\}\}", str(wikitext or ""), re.S | re.I)
     return clean_wiki_text(m.group(1)) if m else ""
+
+
+def parse_howto_links(wikitext: str) -> list[list[str]]:
+    """`==入手方法==` 里 `[[目标|显示名]]` → 跳转按钮数据。
+
+    Nokko 这类新战甲不在旧的 1970 条蓝链快照里；从页面原文抽，才能跟电男一样
+    有「深矿赏金 / 新纪之战 / 福尔图娜 / 夜帽 / 铁离石」这些蓝色跳转。
+    """
+    sec = re.search(r"==\s*入手方法[^=]*==(.*?)(?=\n==|\Z)", str(wikitext or ""), re.S)
+    body = sec.group(1) if sec else ""
+    out, seen = [], set()
+    for m in re.finditer(r"\[\[([^\]|]+?)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]", body):
+        target = m.group(1).strip()
+        label = (m.group(2) or target).strip()
+        if not target or not label or target.startswith(("File:", "文件:", "Category:", "分类:")):
+            continue
+        key = (label, target)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append([label[:10], target])
+    return out[:6]
+
+
+def parse_howto_links_html(html: str) -> list[list[str]]:
+    """从渲染后的「入手方法」区抓锚点，覆盖 `{{Resource|...}}` 这类模板蓝链。
+
+    例：Nokko 的铁离石是 `{{Resource|Fergolyte|text}}`，wikitext 里没有 `[[ ]]`；
+    渲染后是 `<img alt="铁离石">` 的锚点，只有 HTML 能拿到中文显示名。
+    """
+    txt = html_to_text(html)
+    m = re.search(r"入手方法(.*?)(?=背景知识|附注|小常识|$)", txt, re.S)
+    body = m.group(1) if m else txt
+    from urllib.parse import unquote
+    out, seen = [], set()
+    for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html or "", re.S | re.I):
+        href, inner = m.group(1), m.group(2)
+        label = html_to_text(inner)
+        if not label:
+            alt = re.search(r'\balt="([^"]+)"', inner, re.I)
+            label = alt.group(1) if alt else ""
+        label = label.strip()
+        if not href.startswith("/wiki/") or len(label) < 2 or label not in body:
+            continue
+        target = unquote(href.split("/wiki/", 1)[1]).replace("_", " ").split("#")[0].strip()
+        if not target or target.startswith(("File:", "Category:", "文件:", "分类:")):
+            continue
+        # 价格面板的「现金/Credits」不是入手途径，别占按钮位
+        if target in ("Credits", "Cash") or label in ("现金", "Credits"):
+            continue
+        key = (label, target)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append([label[:10], target])
+    return out[:6]
 
 
 def parse_abilities_text(text: str) -> dict:
@@ -476,14 +535,15 @@ async def fill_warframe_details(api: "WikiApi", pages: dict, titles: list[str]) 
             ab = parse_abilities_text(html_to_text(str(da["parse"]["text"])))
         if codex or ab.get("abilities"):
             dp = await api.api({"action": "parse", "page": t, "prop": "text",
-                                "section": "0", "disableeditsection": "1",
-                                "redirects": "1"})
-            icon = await save_wiki_icon(
-                api, str(((dp or {}).get("parse") or {}).get("text") or ""), t)
+                                "disableeditsection": "1", "redirects": "1"})
+            page_html = str(((dp or {}).get("parse") or {}).get("text") or "")
+            icon = await save_wiki_icon(api, page_html, t)
+            howto = parse_howto_links_html(page_html) or parse_howto_links(wx)
             rec["wiki_warframe"] = {
                 "codex": codex,
                 "passive": ab.get("passive") or "",
                 "abilities": ab.get("abilities") or [],
+                "howto_links": howto,
                 "icon_file": icon,
             }
             got += 1

@@ -65,6 +65,24 @@
 "desc": "展开 Oraxia 的蜘蛛腿，开始狩猎。 Oraxia 免疫 异常状态 并提升最大 生命值 。 她的远程武器充满 毒素 伤害。 击杀敌人会使其爆发 毒素 。 蛛丝游走：轻按 冲刺 即可跳跃至目标表面"
 }
 ],
+"howto_links": [
+[
+"双衍王境",
+"Duviri"
+],
+[
+"织屿人",
+"Isleweaver"
+],
+[
+"行动代号：八爪",
+"Operation: Eight Claw"
+],
+[
+"士魂大帝",
+"Dominus Thrax"
+]
+],
 "icon_file": "Oraxia.png"
 }
 },
