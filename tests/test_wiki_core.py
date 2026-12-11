@@ -73,7 +73,16 @@ def test_03_resolve():
     check("外号出卡不出没找到", bool(card) and card.get("kind") == "wiki", str(card and card.get("title")))
     if card:
         body = " ".join(str(b.get("body") or "") for b in card.get("blocks") or [])
-        check("兜底卡不编造属性", "没有可引用" in body and "|攻击|" not in body, body[:80])
+        # Nokko 的 wiki 页面真实存在：必须出正文 + 属性面板，不许再走"正文未收录"兜底
+        check("Nokko 出 wiki 正文", "深矿赏金" in body or "铁离石" in body, body[:120])
+        stats = dict(card.get("stats") or [])
+        check("Nokko 属性面板来自 wiki 原文",
+              stats.get("生命值") == "150 (30级时250)" and stats.get("护甲") == "135",
+              str(stats))
+    # 目录只有名字、正文确实拿不到时才允许诚实兜底卡
+    synthetic = wc.catalog_only_card(wc.NameMatch(title="不存在甲", kind="战甲"))
+    body = " ".join(str(b.get("body") or "") for b in synthetic.get("blocks") or [])
+    check("真缺资料才用兜底卡", "没有可引用" in body, body[:80])
 
 
 def test_04_wiki_summary():
@@ -117,6 +126,22 @@ def test_06_wiring_and_render():
             check("兜底卡可渲染:%s" % word, bool(png), "")
         except Exception as e:  # noqa: BLE001
             check("兜底卡可渲染:%s" % word, False, "%s: %s" % (type(e).__name__, e))
+
+
+def test_07_infobox_parser():
+    sys.path.insert(0, str(ROOT))
+    from tools.wiki_sync import parse_infobox
+    html = ("<table><tr><td>生命值</td><td>150 (30级时250)</td></tr>"
+            "<tr><td>护盾</td><td>300 (30级时400)</td></tr>"
+            "<tr><td>护甲</td><td>135</td></tr>"
+            "<tr><td>能量</td><td>130 (30级时180)</td></tr>"
+            "<tr><td>最高等级</td><td>30</td></tr></table>")
+    got = parse_infobox(html)
+    check("属性解析生命值", got.get("生命值") == "150 (30级时250)", str(got))
+    check("属性解析护盾/护甲", got.get("护盾") == "300 (30级时400)"
+          and got.get("护甲") == "135", str(got))
+    check("属性解析最高等级", got.get("最高等级") == "30", str(got))
+    check("缺字段不编", "不存在字段" not in got, str(got))
 
 
 def _run_all() -> int:

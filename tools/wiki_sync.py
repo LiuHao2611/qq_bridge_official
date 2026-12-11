@@ -263,14 +263,19 @@ class WikiApi:
 
 
 async def fill_empty_extracts(api: "WikiApi", pages: dict, titles: list[str]) -> None:
-    """`exintro` 对模板开头页返回空串；二遍拉非 intro 正文（逐字原文）。"""
+    """`exintro` 对模板开头页返回空串；二遍拉非 intro 正文（逐字原文）。
+
+    ⚠️ 2026-12-11 22:xx 事故：第一版 40 条一批，`extracts` 对 Nokko 仍返回空，
+    我据此写了「正文未收录」——实际单条/小批能拿到完整 823 字。批量越小越稳，
+    所以这里按 5 条一批；拿不到才承认没有正文。
+    """
     empty = [t for t in titles
              if not str((pages.get(t) or {}).get("extract") or "").strip()]
     if not empty:
         return
     print("[extracts2] %d 条空 intro 拉正文" % len(empty), flush=True)
-    for i in range(0, len(empty), 40):
-        chunk = empty[i:i + 40]
+    for i in range(0, len(empty), 5):
+        chunk = empty[i:i + 5]
         d = await api.api({
             "action": "query", "prop": "extracts", "explaintext": "1",
             "exchars": str(PAGE_EXCHARS), "redirects": "1",
@@ -281,6 +286,98 @@ async def fill_empty_extracts(api: "WikiApi", pages: dict, titles: list[str]) ->
             txt = re.sub(r"\n{3,}", "\n\n", str(page.get("extract") or "").strip())
             if t in pages and txt and not str(pages[t].get("extract") or ""):
                 pages[t]["extract"] = txt
+
+
+def item_titles_without_card(cat: dict, titles: list[str]) -> list[str]:
+    """只对「没有结构化卡」的物品页抓属性面板，避免对 830 个已有卡再打一遍。"""
+    from src.plugins.qq_bridge.game_tools import item_wiki as iw
+
+    kinds = ("战甲", "武器", "主武器", "副武器", "近战武器", "曲翼枪械", "守护武器")
+    out = []
+    for t in titles:
+        if str((cat.get(norm(t)) or {}).get("kind") or "") not in kinds:
+            continue
+        try:
+            if not iw.build(t):
+                out.append(t)
+        except Exception:
+            out.append(t)
+    return out
+
+
+#: 属性面板标签（只收游戏内确认过的稳定字段；查不到就不放，绝不猜）
+_INFO_LABELS = ("生命值", "护盾", "护甲", "能量", "初始能量", "最高等级",
+                "冲刺速度", "出售价格")
+_INFO_VALUE = re.compile(r"([0-9][0-9,\.]*(?:\s*\([^)]{0,24}\))?)")
+
+
+def parse_infobox(html: str) -> dict[str, str]:
+    """从 `action=parse&prop=text&section=0` 的 HTML 里取属性面板的原始值。
+
+    只取标签后面的数字/括号内满级值；取不到就跳过，不推断、不补默认值。
+    """
+    txt = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html or "",
+                 flags=re.S | re.I)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    txt = re.sub(r"&#(?:160|32);", " ", txt)
+    txt = re.sub(r"\s+", " ", txt)
+    out: dict[str, str] = {}
+    for label in _INFO_LABELS:
+        i = txt.find(label)
+        if i < 0:
+            continue
+        tail = txt[i + len(label):i + len(label) + 60]
+        m = _INFO_VALUE.search(tail)
+        if m:
+            out[label] = m.group(1).strip()
+    return out
+
+
+def html_to_text(html: str) -> str:
+    """渲染 HTML → 可读正文（只用于 wiki 页面本身，逐字保留可见文案）。"""
+    txt = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html or "",
+                 flags=re.S | re.I)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    txt = re.sub(r"&#(?:160|32|8201|8239);", " ", txt)
+    txt = re.sub(r"\s+", " ", txt).strip()
+    return txt
+
+
+async def fill_rendered_text(api: "WikiApi", pages: dict, titles: list[str]) -> int:
+    """extracts 仍为空的真物品页：抓 section=0 渲染正文，逐页兜底。
+
+    MOD/赋能/灵化之源这类页面正文全在模板/表格里，`prop=extracts` 常返回空；
+    这里取的是**页面实际渲染出来的可见文字**（含属性面板与来源表），不是推断。
+    """
+    got = 0
+    for n, t in enumerate(titles, 1):
+        d = await api.api({"action": "parse", "page": t, "prop": "text", "section": "0",
+                           "disableeditsection": "1", "redirects": "1"})
+        html = str(((d or {}).get("parse") or {}).get("text") or "")
+        txt = html_to_text(html)
+        if txt:
+            rec = pages.setdefault(t, {})
+            rec["extract"] = txt[:PAGE_EXCHARS]
+            got += 1
+        if n % 20 == 0 or n == len(titles):
+            print("[render] %d/%d 命中 %d" % (n, len(titles), got), flush=True)
+    return got
+
+
+async def fill_infoboxes(api: "WikiApi", pages: dict, titles: list[str]) -> int:
+    """对没有结构化卡的物品页抓 section=0 属性面板；逐页抓，失败即跳过。"""
+    got = 0
+    for n, t in enumerate(titles, 1):
+        d = await api.api({"action": "parse", "page": t, "prop": "text", "section": "0",
+                           "disableeditsection": "1", "redirects": "1"})
+        html = str(((d or {}).get("parse") or {}).get("text") or "")
+        info = parse_infobox(html) if html else {}
+        if info:
+            pages.setdefault(t, {})["infobox"] = info
+            got += 1
+        if n % 20 == 0 or n == len(titles):
+            print("[infobox] %d/%d 命中 %d" % (n, len(titles), got), flush=True)
+    return got
 
 
 def wiki_url(t: str) -> str:
@@ -313,8 +410,16 @@ async def full_sync(gap: float) -> None:
         pages = await api.extracts(wiki_titles)
         if len(pages) < max(100, len(wiki_titles) // 3):
             raise RuntimeError("摘要抓取数暴跌：%d/%d，停止发布" % (len(pages), len(wiki_titles)))
-        # `exintro` 空串的模板页（Follie 等）拉非 intro 正文
+        # `exintro` 空串的模板页（Follie/Nokko 等）拉非 intro 正文
         await fill_empty_extracts(api, pages, wiki_titles)
+        # 没有结构化卡的物品页再抓属性面板（生命/护盾/护甲…），只取页面原始值
+        no_card = item_titles_without_card(cat, wiki_titles)
+        await fill_infoboxes(api, pages, no_card)
+        # 仍无正文/属性面板的真物品页：抓渲染正文（MOD/赋能模板页）
+        await fill_rendered_text(api, pages, [
+            t for t in no_card
+            if not str((pages.get(t) or {}).get("extract") or "").strip()
+            and not (pages.get(t) or {}).get("infobox")])
         # 重定向写进目录别名，供 lookup_name 命中
         for k, v in pages.items():
             if v.get("redirect"):
@@ -351,6 +456,12 @@ async def incremental_sync(gap: float) -> None:
         if touched:
             fresh = await api.extracts(touched)
             await fill_empty_extracts(api, fresh, touched)
+            no_card = item_titles_without_card(cat, touched)
+            await fill_infoboxes(api, fresh, no_card)
+            await fill_rendered_text(api, fresh, [
+                t for t in no_card
+                if not str((fresh.get(t) or {}).get("extract") or "").strip()
+                and not (fresh.get(t) or {}).get("infobox")])
             for t, v in fresh.items():
                 if v.get("redirect"):
                     dst = str(v["redirect"])

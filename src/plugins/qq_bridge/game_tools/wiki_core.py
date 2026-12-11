@@ -124,9 +124,12 @@ class WikiIndex:
         if not hit:
             # 外号存在别名列（不是主键）：别名表里的「蘑菇甲→Nokko」走这里
             for _k, _v in self.catalog.items():
-                aliases = (_v or {}).get("aliases") or ()
+                rec = _v or {}
+                aliases = list(rec.get("aliases") or ())
                 if isinstance(aliases, str):
-                    aliases = (aliases,)
+                    aliases = [aliases]
+                if rec.get("zh"):
+                    aliases.append(str(rec["zh"]))
                 if key in {norm(a) for a in aliases}:
                     hit = _v
                     break
@@ -163,7 +166,10 @@ class WikiIndex:
             title = str(hit.get("title") or "")
             if not title or norm(title) in seen:
                 continue
-            exact = k == key or key in {norm(a) for a in (hit.get("aliases") or ())}
+            alias_set = {norm(a) for a in (hit.get("aliases") or ())}
+            if hit.get("zh"):
+                alias_set.add(norm(hit["zh"]))
+            exact = k == key or key in alias_set
             partial = (not exact) and (k.startswith(key) or key in k)
             if exact or partial:
                 out.append(SearchHit(title, str(hit.get("kind") or "wiki"),
@@ -184,12 +190,15 @@ class WikiIndex:
                     break
         if rec is None:
             return None
+        data = dict(rec.get("data") or {})
+        if rec.get("infobox"):
+            data["infobox"] = dict(rec["infobox"])
         return PageContent(
             title=t,
             kind=str(rec.get("kind") or "wiki"),
             url=str(rec.get("url") or wiki_page_url(t)),
             extract=str(rec.get("extract") or ""),
-            data=dict(rec.get("data") or {}),
+            data=data,
         )
 
 
@@ -211,14 +220,26 @@ def wiki_summary_card(page: PageContent, spell: str = "") -> dict:
     """
     title = page.title
     extract = str(page.extract or "").strip()
+    # wiki 的 `== 入手方法 ==` → 卡面【入手方法】，与既有卡片视觉语言一致
+    extract = re.sub(r"^=+\s*(.*?)\s*=+\s*$", r"【\1】", extract, flags=re.M)
+    extract = re.sub(r"\n{3,}", "\n\n", extract).strip()
     if len(extract) > 420:
         extract = extract[:417].rstrip("，。；、 ") + "…"
-    stats = [("条目", "灰机 Wiki"), ("类型", "wiki 摘要")]
+    # 属性面板按页面原文取（生命/护盾/护甲/能量/最高等级/冲刺速度…），
+    # 取不到才退回通用元信息；绝不补默认值。
+    stats = [(k, v) for k, v in (page.data.get("infobox") or {}).items()
+             if k and v]
+    if not stats:
+        stats = [("条目", "灰机 Wiki"), ("类型", "wiki 摘要")]
     if spell:
         stats.append(("查询", str(spell)[:18]))
     blocks: list[dict] = []
     if extract:
         blocks.append({"kind": "text", "title": "wiki 摘要（原文）", "body": extract})
+    elif page.data.get("infobox"):
+        blocks.append({"kind": "text", "title": "收录状态",
+                       "body": "该条目正文摘要为空，属性面板已按 wiki 页面原文取回；"
+                               "技能/背景等详细文案请点官网按钮。"})
     else:
         blocks.append({"kind": "text", "title": "wiki 摘要（原文）",
                        "body": "这条 wiki 条目目前没有可引用的正文摘要，点官网按钮查看原文。"})
@@ -282,7 +303,7 @@ def build(word: str, index: WikiIndex | None = None) -> dict | None:
     if canonical:
         return canonical
     page = idx.get_page(match.title)
-    if page and page.extract:
+    if page and (page.extract or page.data.get("infobox")):
         return wiki_summary_card(page, spell)
     return catalog_only_card(match, spell)
 
