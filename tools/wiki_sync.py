@@ -364,6 +364,93 @@ async def fill_rendered_text(api: "WikiApi", pages: dict, titles: list[str]) -> 
     return got
 
 
+def clean_wiki_text(text: str) -> str:
+    """去掉 wiki 双链/粗体/HTML 标签，保留正文（用于 Codex / 技能描述）。"""
+    s = re.sub(r"\[\[[^\]|]+\|([^\]]+)\]\]", r"\1", str(text or ""))
+    s = re.sub(r"\[\[([^\]]+)\]\]", r"\1", s)
+    s = re.sub(r"</?[A-Za-z][^>]*>", "", s)
+    s = re.sub(r"'''?", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def parse_codex(wikitext: str) -> str:
+    m = re.search(r"\{\{\s*Codex\s*\|([^}]*)\}\}", str(wikitext or ""), re.S | re.I)
+    return clean_wiki_text(m.group(1)) if m else ""
+
+
+def parse_abilities_text(text: str) -> dict:
+    """`/Abilities` 渲染正文 → {passive, abilities:[{name, desc}]}。
+
+    Nokko 这类页面用 `快捷键 1..4` 分段；名字后第一段是技能描述，
+    到「强度 / 持续时间 / 范围 / 其他」截止。逐字取，不补数值。
+    """
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    out: dict = {"passive": "", "abilities": []}
+    m = re.search(r"被动技能(.*?)(?=技能\s*能量|能量\s+\d+\s+快捷键)", t, re.S)
+    if m:
+        out["passive"] = clean_wiki_text(m.group(1))[:360]
+    parts = re.split(r"快捷键\s*([1-4])\s*", t)
+    for i in range(1, len(parts) - 1, 2):
+        seg = parts[i + 1].strip()
+        if not seg:
+            continue
+        nm = re.match(r"([^\s，。]{1,20})", seg)
+        if not nm:
+            continue
+        name = nm.group(1)
+        rest = seg[len(name):].strip()
+        # 🚨 不能把「能量」当分隔符：亮帽菇描述正文就是「给予友军 能量，并…」
+        desc = re.split(r"\s+(?:强度|持续时间|范围|其他|查看技能)\s*[:：]?",
+                        rest, maxsplit=1)[0].strip(" ：:，。")
+        # 页面把「已变更/百分比数值」混在描述后面；只留正文句子，不把数值表塞进技能条
+        desc = re.split(r"\s*已变更", desc)[0]
+        desc = re.sub(r"\s+\d+(?:\.\d+)?%.*$", "", desc).strip()
+        if name and desc:
+            out["abilities"].append({"name": name, "desc": clean_wiki_text(desc)[:300]})
+    # 去掉重复名字（页面顶部导航可能重复出现）
+    seen, uniq = set(), []
+    for a in out["abilities"]:
+        if a["name"] not in seen:
+            seen.add(a["name"])
+            uniq.append(a)
+    out["abilities"] = uniq[:4]
+    return out
+
+
+async def fill_warframe_details(api: "WikiApi", pages: dict, titles: list[str]) -> int:
+    """wiki-only 战甲：抓 Codex + `/Abilities` 子页，拼成与电男同构的战甲卡数据。"""
+    got = 0
+    for n, t in enumerate(titles, 1):
+        rec = pages.setdefault(t, {})
+        # Codex 在页面 wikitext 的 {{Codex|...}} 里，只有 1.5KB，取原文
+        d = await api.api({"action": "query", "prop": "revisions", "rvslots": "main",
+                           "rvprop": "content", "titles": t, "redirects": "1"})
+        wx = ""
+        for p in (((d or {}).get("query") or {}).get("pages") or []):
+            try:
+                slot = p["revisions"][0]["slots"]["main"]
+                # formatversion=2 是 content；旧写法才是 "*"
+                wx = str(slot.get("content") or slot.get("*") or "")
+            except Exception:
+                pass
+        codex = parse_codex(wx)
+        ab = {"passive": "", "abilities": []}
+        da = await api.api({"action": "parse", "page": t + "/Abilities",
+                            "prop": "text", "disableeditsection": "1", "redirects": "1"})
+        if da and (da.get("parse") or {}).get("text"):
+            ab = parse_abilities_text(html_to_text(str(da["parse"]["text"])))
+        if codex or ab.get("abilities"):
+            rec["wiki_warframe"] = {
+                "codex": codex,
+                "passive": ab.get("passive") or "",
+                "abilities": ab.get("abilities") or [],
+            }
+            got += 1
+        if n % 5 == 0 or n == len(titles):
+            print("[warframe] %d/%d 命中 %d" % (n, len(titles), got), flush=True)
+    return got
+
+
 async def fill_infoboxes(api: "WikiApi", pages: dict, titles: list[str]) -> int:
     """对没有结构化卡的物品页抓 section=0 属性面板；逐页抓，失败即跳过。"""
     got = 0
@@ -415,6 +502,9 @@ async def full_sync(gap: float) -> None:
         # 没有结构化卡的物品页再抓属性面板（生命/护盾/护甲…），只取页面原始值
         no_card = item_titles_without_card(cat, wiki_titles)
         await fill_infoboxes(api, pages, no_card)
+        # 没有结构化卡的 wiki-only 战甲：Codex + /Abilities，做成与电男同构的战甲卡
+        await fill_warframe_details(api, pages, [
+            t for t in no_card if str((cat.get(norm(t)) or {}).get("kind") or "") == "战甲"])
         # 仍无正文/属性面板的真物品页：抓渲染正文（MOD/赋能模板页）
         await fill_rendered_text(api, pages, [
             t for t in no_card
@@ -458,6 +548,8 @@ async def incremental_sync(gap: float) -> None:
             await fill_empty_extracts(api, fresh, touched)
             no_card = item_titles_without_card(cat, touched)
             await fill_infoboxes(api, fresh, no_card)
+            await fill_warframe_details(api, fresh, [
+                t for t in no_card if str((cat.get(norm(t)) or {}).get("kind") or "") == "战甲"])
             await fill_rendered_text(api, fresh, [
                 t for t in no_card
                 if not str((fresh.get(t) or {}).get("extract") or "").strip()

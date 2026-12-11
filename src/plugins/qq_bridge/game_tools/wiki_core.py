@@ -191,8 +191,9 @@ class WikiIndex:
         if rec is None:
             return None
         data = dict(rec.get("data") or {})
-        if rec.get("infobox"):
-            data["infobox"] = dict(rec["infobox"])
+        for key in ("infobox", "wiki_warframe"):
+            if rec.get(key):
+                data[key] = dict(rec[key])
         return PageContent(
             title=t,
             kind=str(rec.get("kind") or "wiki"),
@@ -281,6 +282,50 @@ def catalog_only_card(match: NameMatch, spell: str = "") -> dict:
     }
 
 
+def wiki_warframe_card(page: PageContent, spell: str = "") -> dict:
+    """wiki-only 战甲 → 与电男（Volt）同构的战甲卡。
+
+    字段来自 wiki 页面原文：属性面板（生命/护盾/护甲/能量/冲刺）+ Codex 简介 +
+    `/Abilities` 子页的被动与 4 个技能 + 入手方法。**绝不拿通用摘要卡冒充战甲卡。**
+    """
+    wf = page.data.get("wiki_warframe") or {}
+    info = page.data.get("infobox") or {}
+    order = (("生命值", "生命"), ("护盾", "护盾"), ("护甲", "护甲"),
+             ("能量", "能量"), ("冲刺速度", "冲刺"), ("最高等级", "最高等级"))
+    stats = [(label, str(info[src])) for src, label in order if info.get(src)]
+    if not stats:
+        stats = [("条目", "灰机 Wiki")]
+    blocks: list[dict] = []
+    if wf.get("codex"):
+        blocks.append({"kind": "text", "title": "简介", "body": str(wf["codex"])[:360]})
+    if wf.get("passive"):
+        blocks.append({"kind": "text", "title": "被动", "body": str(wf["passive"])[:360]})
+    if wf.get("abilities"):
+        blocks.append({
+            "kind": "list", "title": "技能",
+            "items": [{"name": str(a.get("name") or ""), "sub": "",
+                       "desc": str(a.get("desc") or "")}
+                      for a in wf["abilities"]],
+        })
+    # 入手方法单独从 extracts 里切出来，不把发布日期/背景故事混进去
+    acq = ""
+    m = re.search(r"==\s*入手方法\s*==(.*?)(?=\n==|\Z)", str(page.extract or ""), re.S)
+    if m:
+        acq = re.sub(r"\s+", " ", m.group(1)).strip()
+    if acq:
+        blocks.append({"kind": "text", "title": "入手方法", "body": acq[:360]})
+    if not blocks:
+        blocks.append({"kind": "text", "title": "收录状态",
+                       "body": "wiki 页面没有可引用的正文摘要，点官网按钮查看原文。"})
+    return {
+        "card": "item_wiki", "kind": "战甲", "title": page.title,
+        "sub": " · ".join([x for x in (page.title, "战甲", "普通") if x]),
+        "badge": "WIKI",
+        "stats": stats, "blocks": blocks, "icon": {},
+        "wiki_url": page.url or wiki_page_url(page.title),
+    }
+
+
 def build(word: str, index: WikiIndex | None = None) -> dict | None:
     """`wk` 总入口：精确卡 → 别名对齐 → wiki 摘要卡，三段式。
 
@@ -303,6 +348,8 @@ def build(word: str, index: WikiIndex | None = None) -> dict | None:
     if canonical:
         return canonical
     page = idx.get_page(match.title)
+    if page and page.data.get("wiki_warframe"):
+        return wiki_warframe_card(page, spell)
     if page and (page.extract or page.data.get("infobox")):
         return wiki_summary_card(page, spell)
     return catalog_only_card(match, spell)

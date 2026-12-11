@@ -70,15 +70,21 @@ def test_03_resolve():
     m = wc.resolve("蘑菇甲", idx)
     check("外号解析到正式名", bool(m) and m.title.lower() == "nokko", str(m))
     card = wc.build("蘑菇甲", idx)
-    check("外号出卡不出没找到", bool(card) and card.get("kind") == "wiki", str(card and card.get("title")))
+    check("外号出卡不出没找到", bool(card) and card.get("title") == "Nokko",
+          str(card and card.get("title")))
     if card:
         body = " ".join(str(b.get("body") or "") for b in card.get("blocks") or [])
-        # Nokko 的 wiki 页面真实存在：必须出正文 + 属性面板，不许再走"正文未收录"兜底
-        check("Nokko 出 wiki 正文", "深矿赏金" in body or "铁离石" in body, body[:120])
+        # Nokko 是战甲，必须与电男同构，不能拿通用 wiki 摘要卡冒充
+        check("Nokko 卡片类型=战甲", card.get("kind") == "战甲" and "战甲" in str(card.get("sub")),
+              str((card.get("kind"), card.get("sub"))))
         stats = dict(card.get("stats") or [])
-        check("Nokko 属性面板来自 wiki 原文",
-              stats.get("生命值") == "150 (30级时250)" and stats.get("护甲") == "135",
-              str(stats))
+        check("Nokko 属性面板与电男同口径",
+              stats.get("生命") == "150 (30级时250)" and stats.get("护甲") == "135"
+              and stats.get("冲刺") == "1.25", str(stats))
+        check("Nokko 出 wiki 正文/入手方法", "深矿赏金" in body or "铁离石" in body, body[:120])
+        skills = next((b for b in card.get("blocks") or [] if b.get("title") == "技能"), {})
+        names = [str(it.get("name") or "") for it in skills.get("items") or []]
+        check("Nokko 有 4 个技能", names == ["臭脑菇", "亮帽菇", "根系再生", "孢子泉"], str(names))
     # 目录只有名字、正文确实拿不到时才允许诚实兜底卡
     synthetic = wc.catalog_only_card(wc.NameMatch(title="不存在甲", kind="战甲"))
     body = " ".join(str(b.get("body") or "") for b in synthetic.get("blocks") or [])
@@ -90,7 +96,8 @@ def test_04_wiki_summary():
     # 找一条有 wiki 摘要、但本地没有结构化卡的目标
     picked = None
     for title, rec in idx.pages.items():
-        if str(rec.get("extract") or "") and not iw.build(title):
+        if (str(rec.get("extract") or "") and not iw.build(title)
+                and not rec.get("wiki_warframe")):
             picked = title
             break
     if picked:
