@@ -9,6 +9,7 @@ import importlib.util
 import os
 import sys
 import types
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -705,6 +706,39 @@ def test_20_wiki_howto_coverage():
         if "部件获取" in str(b.get("title") or ""):
             for r in (b.get("rows") or []):
                 check("来源列不超长", len(str(r[1])) <= 70, str(r[1])[:80])
+
+
+def test_21_howto_wiki_links():
+    """入手方法正文的蓝色 wiki 链接必须能跳到对应条目页（2026-12-11 用户甩图）。"""
+    lm = iw._wiki_howto_links()
+    check("wiki_howto_links 有数据", len(lm) >= 20, str(len(lm)))
+    volt = [list(x) for x in (lm.get("Volt") or [])]
+    check("Volt 蓝链目标未丢（Conclave）", ["武形秘仪", "Conclave"] in volt, str(volt))
+    check("Volt 蓝链含道场/Tenno实验室",
+          ["道场", "道场"] in volt and ["Tenno实验室", "Tenno实验室"] in volt, str(volt))
+    d = iw.build("Volt") or {}
+    hl = d.get("howto_links") or []
+    urls = [u for _lb, u in hl]
+    check("Volt 卡片带武形秘仪跳转按钮",
+          any(lb == "武形秘仪" and u.endswith("/wiki/Conclave") for lb, u in hl), str(hl))
+    check("蓝链直达条目页而非搜索页",
+          all("/wiki/" in u and "index.php?search=" not in u for u in urls), str(urls))
+    check("wiki_page_url 编码正确",
+          iw.wiki_page_url("Conclave") == "https://warframe.huijiwiki.com/wiki/Conclave",
+          iw.wiki_page_url("Conclave"))
+    # 接线：game_tools 组装必须把 howto_links 写进哨兵，且优先于其它按钮
+    src = (Path(__file__).resolve().parents[1] / "src" / "plugins" / "qq_bridge"
+           / "game_tools" / "__init__.py").read_text(encoding="utf-8")
+    check("按钮接线含 howto_links", 'data.get("howto_links")' in src, "")
+    check("正文蓝链排在来源按钮之前",
+          src.index('data.get("howto_links")') < src.index('data.get("links")'), "")
+    # 反证：把链接库清空后按钮必须消失（证明上面的断言不是空跑）
+    old = iw._wiki_howto_links
+    iw._wiki_howto_links = lambda: {}
+    try:
+        check("反例：链接库清空则无按钮", not (iw.build("Volt") or {}).get("howto_links"), "")
+    finally:
+        iw._wiki_howto_links = old
 
 
 def _run_all() -> int:

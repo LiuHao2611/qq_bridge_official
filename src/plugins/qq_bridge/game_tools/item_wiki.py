@@ -512,6 +512,21 @@ def _wiki_howto() -> dict[str, str]:
         return {}
 
 
+def _wiki_howto_links() -> dict[str, list[list[str]]]:
+    """``wiki_howto_links.json``：入手方法正文里的蓝色 wiki 链接（显示名, 目标页）。
+
+    2026-12-11 用户甩 Volt 官网截图：正文「在**武形秘仪**达到台风等级后」是蓝链，
+    点进去是 Conclave 页。旧抓取脚本把 `[[Conclave|武形秘仪]]` 压成「武形秘仪」，
+    目标丢了 ⇒ 卡片只能挂一个「官网」搜索按钮，复刻不了官网的蓝链跳转。
+    单独存一份，保持 ``wiki_howto.json`` 的「名字→字符串」契约不动。
+    """
+    p = Path(__file__).resolve().parent / "wiki_howto_links.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) or {}
+    except Exception:  # noqa: BLE001 — 缺文件只丢按钮，绝不能挂掉整张卡
+        return {}
+
+
 def _item_empty_note(entry: dict | None, name: str = "") -> str:
     """部件表整张为空时（整件蓝图类武器，如安培克斯）该写什么。
 
@@ -1412,6 +1427,7 @@ def _item_jump_links(blocks, kind: str, title: str = "") -> list[tuple[str, str]
 
 
 _WIKI_SEARCH = "https://warframe.huijiwiki.com/index.php?search="
+_WIKI_BASE = "https://warframe.huijiwiki.com"
 
 
 def wiki_search_url(name: str) -> str:
@@ -1419,6 +1435,13 @@ def wiki_search_url(name: str) -> str:
     from urllib.parse import quote
     nm = str(name or "").strip()
     return (_WIKI_SEARCH + quote(nm, safe="")) if nm else ""
+
+
+def wiki_page_url(target: str) -> str:
+    """入手方法正文里的蓝链 → 灰机 wiki 条目页（不是搜索页）。"""
+    from urllib.parse import quote
+    t = str(target or "").strip().replace(" ", "_")
+    return (_WIKI_BASE + "/wiki/" + quote(t, safe="_")) if t else ""
 
 
 def build(word: str) -> dict | None:
@@ -1432,10 +1455,28 @@ def build(word: str) -> dict | None:
     links = _source_links(payload.get("blocks") or [], _kind, payload.get("missions"))
     if links:
         data["links"] = links
-    # 卡内「别的物品」→ wk 互跳（对应官网正文的蓝色物品链）
+    # 卡内「别的物品」→ wk 互跳（对应官网表格里的蓝色物品链）
     jumps = _item_jump_links(payload.get("blocks") or [], _kind, _title)
     if jumps:
         data["item_links"] = jumps
+    # 入手方法正文里的蓝色 wiki 链 → 直达对应条目页（不是搜索页）。
+    # 2026-12-11 Volt 截图：`[[Conclave|武形秘仪]]` 必须出「武形秘仪」跳转按钮。
+    hw_links: list[tuple[str, str]] = []
+    seen_url: set[str] = set()
+    link_map = _wiki_howto_links()
+    for key in (str(word or "").strip(), _title,
+                str(payload.get("name") or ""), str(payload.get("en") or "")):
+        for pair in (link_map.get(key) or []):
+            if not isinstance(pair, (list, tuple)) or len(pair) < 2:
+                continue
+            label = str(pair[0] or "").strip()
+            url = wiki_page_url(str(pair[1] or ""))
+            if not label or not url or url in seen_url:
+                continue
+            seen_url.add(url)
+            hw_links.append((label[:10], url))
+    if hw_links:
+        data["howto_links"] = hw_links[:4]
     # 官网搜索跳转（每张卡一个，link 型按钮）
     _url = wiki_search_url(_title)
     if _url:

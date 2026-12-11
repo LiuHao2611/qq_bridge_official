@@ -1486,11 +1486,15 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     # 来源跳转按钮（2026-12-11）：来源能触发别的卡片就挂跳转按钮，多来源多按钮。
     # 用内部哨兵写进 ctx["keyboard_cmd"]，official.py::send 合并成 keyboard；
     # 按钮 cmd 由 qq_keyboard 逐条 _is_real 校验，非真实口令直接丢弃。
-    # 三类按钮合并成一条哨兵：
+    # 四类按钮合并成一条哨兵：
     #   cmd:  来源可触发的别的卡片（科研 / 裂隙 / 仲裁 …）
     #   wk:   卡内出现的别的物品（遗物奖励部件 → 所属整件；战甲部件 → 遗物）
-    #   link: 灰机 wiki 搜索页（对应官网正文里的物品超链接入口）
+    #   link: 入手方法正文里的蓝色 wiki 链（直达条目页，如 武形秘仪 → Conclave）
+    #   link: 灰机 wiki 搜索页（兜底入口）
     _parts = []
+    # 正文蓝链优先：这是官网原文里真实存在的跳转，玩家就是冲它来的
+    for lb, cm in (data.get("howto_links") or []):
+        _parts.append("link:%s=%s" % (lb, cm))
     for lb, cm in (data.get("links") or []):
         _parts.append("cmd:%s=%s" % (lb, cm))
     for lb, cm in (data.get("item_links") or []):
@@ -1498,8 +1502,10 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
     _wurl = str(data.get("wiki_url") or "")
     if _wurl:
         _parts.append("link:官网=%s" % _wurl)
+    # qq_keyboard._SRC_LINKS_MAX=9（两行）；这里先截，保证官网兜底不会被
+    # 后置的解析截断静默吞掉。优先级：正文蓝链 > 来源 > 互跳 > 官网兜底。
     if _parts:
-        ctx["keyboard_cmd"] = "__src_links__|" + ";".join(_parts)
+        ctx["keyboard_cmd"] = "__src_links__|" + ";".join(_parts[:9])
     try:
         png = await asyncio.wait_for(
             pic_mod.render(tpl, theme_name=None, card=str(data.get("card") or ""),

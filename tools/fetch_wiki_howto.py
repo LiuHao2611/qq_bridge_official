@@ -18,6 +18,7 @@
     py -3 tools/fetch_wiki_howto.py --all
     py -3 tools/fetch_wiki_howto.py --all --gap 1.2 --limit 50
     py -3 tools/fetch_wiki_howto.py --one "Volt"
+    py -3 tools/fetch_wiki_howto.py --links     # 只补正文里的蓝色 wiki 链接目标
 """
 from __future__ import annotations
 
@@ -31,6 +32,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src" / "plugins" / "qq_bridge" / "game_tools" / "wiki_howto.json"
+#: 2026-12-11 补：正文里的蓝色 wiki 链接目标。旧抓取把 `[[Conclave|武形秘仪]]`
+#: 压成「武形秘仪」，目标 Conclave 直接丢了 ⇒ 卡片没法复刻官网的蓝色跳转链接。
+#: 另存一个文件，避免改动 wiki_howto.json 的「名字→字符串」契约（169 条已核对）。
+OUT_LINKS = OUT.with_name("wiki_howto_links.json")
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -58,6 +63,36 @@ def clean(text: str) -> str:
     out = re.sub(r"\n+", " ", out)
     out = re.sub(r"\s+", " ", out)
     return out.strip(" ，。;；")
+
+
+#: `[[Conclave|武形秘仪]]` → (显示名, 目标页面)；`[[道场]]` → (道场, 道场)。
+WIKI_LINK = re.compile(r"\[\[([^\]|#]+?)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]")
+#: 不是物品页的命名空间：文件/模板/分类/帮助等，跳过去没有图鉴意义。
+_LINK_SKIP = re.compile(
+    r"^:?(File|Image|Template|Category|Help|MediaWiki|Module|分类|en|zh):", re.I)
+
+
+def extract_howto_links(wikitext: str) -> list[list[str]]:
+    """从「入手方法」正文抽蓝色 wiki 链接，返回 [[显示名, 目标页], …] 去重。"""
+    t = wikitext or ""
+    m = re.search(r"==+\s*入手方法[^=]*==+(.*?)(?=\n==[^=]|\Z)", t, re.S)
+    seg = m.group(1) if m else ""
+    if not seg:
+        # 没有「入手方法」章节时，和 extract_howto 的兜底口径保持一致：
+        # 只取正文前面那一段（模板之后、特性/附注之前）。
+        seg = re.split(r"==\s*(特性|附注|提示|小常识|漏洞|影音|更新历史|另见|引用)", t)[0]
+    out: list[list[str]] = []
+    seen: set[tuple[str, str]] = set()
+    for mo in WIKI_LINK.finditer(seg):
+        target = str(mo.group(1) or "").strip()
+        label = str(mo.group(2) or target).strip()
+        if not target or _LINK_SKIP.match(target) or len(label) < 2:
+            continue
+        key = (label, target)
+        if key not in seen:
+            seen.add(key)
+            out.append([label, target])
+    return out[:6]
 
 
 def extract_howto(wikitext: str) -> str:
@@ -175,15 +210,23 @@ class WikiApi:
         return None
 
 
-async def run(names: list[str], gap: float) -> None:
+async def run(names: list[str], gap: float, links_only: bool = False) -> None:
     have = {}
     if OUT.exists():
         try:
             have = json.loads(OUT.read_text(encoding="utf-8"))
         except Exception:
             have = {}
-    todo = [x for x in names if x and x not in have]
-    print(f"待抓 {len(todo)} 条（已有 {len(have)} 条）")
+    have_links = {}
+    if OUT_LINKS.exists():
+        try:
+            have_links = json.loads(OUT_LINKS.read_text(encoding="utf-8"))
+        except Exception:
+            have_links = {}
+    # 两种模式：默认抓「入手方法」正文；--links 只补已有 169 条的链接目标。
+    todo = [x for x in names if x and x not in (have_links if links_only else have)]
+    print(f"待抓 {len(todo)} 条（已有 {len(have_links if links_only else have)} 条"
+          f"{'，链接模式' if links_only else ''}）")
     if not todo:
         return
     ok = miss = 0
@@ -194,6 +237,7 @@ async def run(names: list[str], gap: float) -> None:
                      "&format=json&redirects=1" % _q(name))
                 data = await api.get_json(q)
                 got = ""
+                links: list[list[str]] = []
                 if data:
                     qd = data.get("query", {}) or {}
                     red = {r["from"]: r["to"] for r in (qd.get("redirects") or [])}
@@ -207,21 +251,35 @@ async def run(names: list[str], gap: float) -> None:
                         except Exception:
                             continue
                         got = extract_howto(txt)
+                        links = extract_howto_links(txt)
                         break
-                if got:
+                if links_only:
+                    if links:
+                        have_links[name] = links
+                        ok += 1
+                    else:
+                        miss += 1
+                elif got:
                     have[name] = got
+                    if links:
+                        have_links[name] = links
                     ok += 1
                 else:
                     miss += 1
-                print(f"[{i}/{len(todo)}] {name} -> {got[:64] or '(无)'}", flush=True)
+                print(f"[{i}/{len(todo)}] {name} -> "
+                      f"{links if links_only else (got[:64] or '(无)')}", flush=True)
                 if i % 10 == 0:
                     OUT.write_text(json.dumps(have, ensure_ascii=False, indent=1),
                                    encoding="utf-8")
+                    OUT_LINKS.write_text(json.dumps(have_links, ensure_ascii=False, indent=1),
+                                         encoding="utf-8")
             except Exception as e:  # noqa: BLE001 — 单页失败不影响整轮
                 miss += 1
                 print(f"[{i}/{len(todo)}] {name} !! {type(e).__name__}: {str(e)[:60]}", flush=True)
     OUT.write_text(json.dumps(have, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"完成：抓到 {ok}，未抓到 {miss}，累计 {len(have)} 条 -> {OUT}")
+    OUT_LINKS.write_text(json.dumps(have_links, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"完成：抓到 {ok}，未抓到 {miss}，正文 {len(have)} 条 -> {OUT}，"
+          f"链接 {len(have_links)} 条 -> {OUT_LINKS}")
 
 
 def main() -> int:
@@ -230,11 +288,20 @@ def main() -> int:
     ap.add_argument("--one", default="")
     ap.add_argument("--gap", type=float, default=1.1)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--links", action="store_true",
+                    help="只补已有正文的 wiki 蓝色链接目标（不重抓正文）")
     args = ap.parse_args()
-    names = [args.one] if args.one else targets()
+    if args.links:
+        # 只处理 wiki_howto.json 里已经逐字核对过的物品，避免引入没核对的新条目
+        try:
+            names = sorted(json.loads(OUT.read_text(encoding="utf-8")).keys())
+        except Exception:
+            names = []
+    else:
+        names = [args.one] if args.one else targets()
     if args.limit:
         names = names[: args.limit]
-    asyncio.run(run(names, args.gap))
+    asyncio.run(run(names, args.gap, links_only=args.links))
     return 0
 
 
