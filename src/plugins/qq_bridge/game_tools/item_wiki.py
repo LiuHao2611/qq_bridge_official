@@ -56,6 +56,20 @@ _DMG_ZH = {
 }
 
 #: 赋能类型英文 → 中文
+#: 武器「类型 / 扳机」——有限枚举，按中文客户端用词收（官方表里
+#: `SemiAutoFantasyModDesc=仅适用于半自动扳机` 等可佐证「半自动」这类叫法）。
+_WEAPON_TYPE_ZH = {
+    "rifle": "步枪", "shotgun": "霰弹枪", "pistol": "手枪",
+    "dual pistols": "双持手枪", "melee": "近战", "arch-gun": "曲翼枪械",
+    "throwing": "投掷", "companion weapon": "同伴武器",
+    "zaw component": "Zaw 组件", "primary": "主武器", "secondary": "副武器",
+}
+_TRIGGER_ZH = {
+    "auto": "自动", "auto burst": "自动点射", "burst": "点射",
+    "charge": "蓄力", "duplex": "双发", "held": "持续",
+    "semi": "半自动", "active": "主动",
+}
+
 _ARCANE_TYPE_ZH = {
     "warframe arcane": "战甲赋能", "primary arcane": "主武器赋能",
     "secondary arcane": "副武器赋能", "melee arcane": "近战赋能",
@@ -152,7 +166,47 @@ def _dict_zh() -> dict:
 
 
 #: DE 语言表里武器名/描述的目录（不同批次武器落在不同目录，按优先级试）
-_LANG_DIRS = ("Weapons", "Items", "Menu", "Primes", "Suits")
+#: 官方语言表里放武器名/描述的子目录。`ClanTech` 是实验室武器（如托里德
+#: `/ClanTech/ToridDesc = （英文：TORID）托里德能抛射出剧毒榴弹。`）——漏了它
+#: 这类武器的中文简介就永远取不到，卡片只显示英文 description（2026-12-11）。
+_LANG_DIRS = ("Weapons", "Items", "Menu", "Primes", "Suits", "ClanTech")
+
+
+#: 官方描述常自带「（英文：BRONCO）野马是可以单手操作的小型霰弹枪。」
+#: 用这个前缀建 英文名 → 中文描述 的索引，能覆盖 key 名不规律的武器
+#: （野马真 key 是 Items/HandCannonDesc，uniqueName 末段却叫 HandShotGun）。
+_EN_PREFIX = re.compile(r"^（英文[:：]\s*([^）]+)）\s*")
+
+
+@lru_cache(maxsize=1)
+def _desc_by_en_prefix() -> dict[str, str]:
+    out: dict[str, str] = {}
+    for v in _dict_zh().values():
+        s = str(v)
+        m = _EN_PREFIX.match(s)
+        if not m:
+            continue
+        key = re.sub(r"[^A-Za-z0-9]", "", m.group(1)).lower()
+        if key and key not in out and re.search(r"[一-鿿]", s):
+            out[key] = _EN_PREFIX.sub("", s).strip()
+    return out
+
+
+def _desc_by_en_name(en_name: str) -> str:
+    """按英文名查官方中文简介（uniqueName 推不出语言表 key 时的兜底）。
+
+    两条路：① 直接拼 ``/{Dir}/{Name}Desc``（托里德 = BioWeapon → ToridDesc）；
+    ② 用「（英文：XXX）」前缀索引（野马 = HandShotGun → HandCannonDesc）。
+    """
+    n = re.sub(r"[^A-Za-z0-9]", "", str(en_name or ""))
+    if not n:
+        return ""
+    d = _dict_zh()
+    for dr in _LANG_DIRS + ("ClanTech", "Weapons", "Items"):
+        v = d.get("/Lotus/Language/%s/%sDesc" % (dr, n))
+        if v and re.search(r"[一-鿿]", str(v)):
+            return _EN_PREFIX.sub("", str(v)).strip()
+    return _desc_by_en_prefix().get(n.lower(), "")
 
 
 @lru_cache(maxsize=1)
@@ -378,7 +432,12 @@ def _loc_label(kind: str, where: str, node: str, with_mode: bool = True) -> tupl
         return "节点", label
     base = re.sub(r"\s*\([^)]+\)\s*$", "", where).strip()
     if where in mw._enemy_names() or base in mw._enemy_names():
-        label = mw.zh_text(base or where)
+        # 先查 _OBJECTIVE_ZH（含夜灵兆/巨/水力使之类 boss 级敌人的确认译名），
+        # 查不到再走官方语言表 zh_text。否则 `Eidolon Hydrolyst` 这类有中文的
+        # boss 会原样留英文（2026-12-11 赋能充沛卡来源）。
+        label = mw.objective_zh(base or where)
+        if label == (base or where):
+            label = mw.zh_text(base or where)
         m = re.search(r"\(([^)]+)\)\s*$", where)
         if m and m.group(1).strip() in mw._MODE_ZH:
             label += "（%s）" % mw.mode_zh(m.group(1).strip())
@@ -504,7 +563,7 @@ def _warframe(word: str) -> dict | None:
         ("冲刺", _num(entry.get("sprintSpeed"), 2)),
         ("段位要求", _num(entry.get("masteryReq"))),
         ("极性", " ".join(mw.polarity(p)[0] for p in (entry.get("polarities") or [])) or "—"),
-        ("推出", str((entry.get("introduced") or {}).get("name") or "—")),
+        ("推出", re.sub(r"^Update\s*", "更新 ", str((entry.get("introduced") or {}).get("name") or "—"))),
     ]
     blocks: list[dict] = []
     desc = str(full.get("desc") or _clean(entry.get("description")))
@@ -545,6 +604,185 @@ def _warframe(word: str) -> dict | None:
 
 
 # ---------------------------------------------------------------- 赋能
+#: 官方文本里的颜色/格式标签：`<DT_RADIATION_COLOR>辐射异常</DT_RADIATION_COLOR>`
+_TAG_DT = re.compile(r"</?DT_[A-Z_]+>", re.I)
+#: 占位符 `|FREQ|` `|STAT|%` `|DURATION|` 等
+_PH_TOKEN = re.compile(r"\|[A-Z_0-9]+\|")
+#: 数字（含千分位 `1,200`）。纯 `\d+` 会把 `1,200` 拆成 1 和 200，
+#: 导致护甲/生命的数值替换错位（Arcane Tanker/Ultimatum 实测踩到）。
+_NUM_PAT = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
+_NUM_RE = re.compile(_NUM_PAT)
+#: 中文满级句尾常缀「赋能复活次数 +1」——英文该级未必有，比对数字前先剥掉
+_REVIVE_TAIL = re.compile(r"[，,;；]?\s*赋能复活次数\s*\+?\s*\d+\s*$")
+#: 英文同理：`… 15s cooldown, +1 Arcane Revive; +1 Arcane Revive`。
+#: 不剥掉它，单位类别会比中文多出若干计数，导致整行退化回英文（L3~L5 常见）。
+_REVIVE_EN = re.compile(
+    r"[，,;；]?\s*\+\s*(\d+)\s*Arcane Revive(?:\s*[；;]\s*\+\s*\d+\s*Arcane Revive)*",
+    re.I)
+
+
+def _arcane_desc_tpl(unique_name: str) -> str:
+    """赋能 → 官方中文效果模板（``/Lotus/Language/Arcanes/{末段}Desc``），没有返回空串。
+
+    只有较新的赋能才收录；老的（充沛 / 加速 / 神盾 …）没有，靠满级中文句兜底。
+    """
+    if not unique_name:
+        return ""
+    tail = str(unique_name).rstrip("/").split("/")[-1]
+    v = mw._dict_zh().get("/Lotus/Language/Arcanes/%sDesc" % tail)
+    return str(v) if v and re.search(r"[一-鿿]", str(v)) else ""
+
+
+#: 数值 + 单位 → 语义标签。中英顺序常常不同（「15 米内…恢复 150 能量」vs
+#: 「replenish 25 Energy … within 15m」），**绝不能按位置替换数字**，否则「15 米」
+#: 会被写成「25 米」、「150 能量」写成「15 能量」（2026-12-11 实测踩到）。
+#: 这里按单位把数值归类，再按类别对接。
+_UNIT_EN = (
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*%"), "pct"),
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*m\b", re.I), "dist"),
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:Energy|Health|Shield)\b", re.I), "res"),
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*Armou?r\b", re.I), "armor"),
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*s\b", re.I), "time"),
+)
+_UNIT_CN = (
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*%"), "pct"),
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*米"), "dist"),
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:的|战甲|同伴|护甲)*\s*(?:能量|生命值|生命|护盾|超宏防护)"), "res"),
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*护甲"), "armor"),
+    (re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*秒"), "time"),
+)
+
+
+def _tag_units(text: str, rules) -> list[tuple[int, int, str, str]]:
+    """把文本里的数值标注单位类别：``[(start, end, 值, 类别)]``，按出现顺序。
+
+    类别只有 pct / dist / res / time / other；不带已知单位的归 other。
+    """
+    out = []
+    for m in re.finditer(_NUM_PAT, text):
+        tag = "other"
+        for rx, name in rules:
+            mm = rx.match(text, m.start())
+            if mm and mm.start() == m.start():
+                tag = name
+                break
+        out.append((m.start(), m.end(), m.group(0), tag))
+    return out
+
+
+def _sub_units(cn_text: str, en_text: str) -> str | None:
+    """按**单位类别**把 ``en_text`` 的数值搬进 ``cn_text``；对不上就返回 None。
+
+    中英语序常常不同（「15 米内…恢复 150 能量」vs「replenish 25 Energy … 15m」），
+    按位置替换会把米/能量写反（实测踩过）。这里只认「类别与数量完全一致」的替换，
+    任何不确定一律 None → 上层保留英文原文，绝不输出错数值。
+    """
+    cn = _tag_units(cn_text, _UNIT_CN)
+    en = _tag_units(en_text, _UNIT_EN)
+    if not cn or len(cn) != len(en):
+        return None
+    if sorted(x[3] for x in cn) != sorted(x[3] for x in en):
+        return None
+    from collections import defaultdict, deque
+    pool: dict[str, deque] = defaultdict(deque)
+    for _, _, val, tag in en:
+        pool[tag].append(val)
+    res, last = [], 0
+    for start, end, val, tag in cn:
+        res.append(cn_text[last:start])
+        res.append(pool[tag].popleft() if pool[tag] else val)
+        last = end
+    res.append(cn_text[last:])
+    return "".join(res)
+
+
+def _sub_units_linewise(cn_text: str, en_text: str) -> str | None:
+    """按行对齐后逐行换数；行数/类别对不上就整体返回 None。
+
+    中英描述的分行结构基本一致（``On X:\\n效果``），按行比对齐整句更稳：
+    有些满级中文句比该级英文多出「满级附加效果」若干行，这里只取前 len(en) 行，
+    多出来的行属于满级追加，不该混进低等级。
+    """
+    # ⚠️ 数据里的换行常是**字面 `\n` 两个字符**（`"On Kill:\\n+5%…"`），不是真换行。
+    # 不规范化就拆不出一行行，行对齐永远失败（主要无情这类的根因）。
+    cn_text = str(cn_text).replace("\\n", "\n")
+    en_text = str(en_text).replace("\\n", "\n")
+    cn_lines = cn_text.split("\n")
+    en_lines = en_text.split("\n")
+    if not en_lines or len(en_lines) > len(cn_lines):
+        return None
+    out = []
+    for i, en_line in enumerate(en_lines):
+        cn_line = cn_lines[i]
+        got = _sub_units(cn_line, en_line)
+        if got is None:
+            # 该行两边都没数字 → 原样（如「On Kill:」/「击杀时：」）
+            if not _NUM_RE.search(en_line) and not _NUM_RE.search(cn_line):
+                got = cn_line
+            else:
+                return None
+        out.append(got)
+    return "\n".join(out)
+
+
+def _arcane_effects_zh(levels, full, unique_name: str) -> list[list[str]]:
+    """赋能等级效果表 → 每级中文（尽力翻，翻不动保留英文）。
+
+    三层策略（2026-12-11 用户「等级效果还是纯英文」）：
+    1. **官方模板 + 数值顺序填充**：``/{末段}Desc`` 有中文模板时，用该级英文里的数字
+       按顺序替换占位符，再剥掉颜色标签（``<DT_RADIATION_COLOR>``），最贴近官方措辞。
+    2. **满级中文句 + 数值替换**：用 ``arcane_full['max']`` 的中文满级描述当模板，
+       把其中数字按位替换成该级英文的数字（数字个数必须一致，否则不敢替换）。
+    3. 都不可用 → 保留英文原文（绝不硬译）。
+    """
+    tpl = _arcane_desc_tpl(unique_name)
+    # 🚨 对齐必须用**保留原始换行**的文本：_clean() 会把 \n 压成「，」，
+    # 行结构一旦丢掉，_sub_units_linewise 就永远配不上（主要无情等因此整片退化英文）。
+    # 两套形态都要：整句（_uniq 合并，替换成功率最高，主力）+ 原始换行（按行兜底，
+    # 救「满级句比该级多出附加效果行」这类）。单独用任何一个都会漏。
+    mx = _uniq((full or {}).get("max") or [])
+    mx_flat = "；".join(mx)
+    mx_flat_core = _REVIVE_TAIL.sub("", mx_flat).strip() if re.search(r"[一-鿿]", mx_flat) else ""
+    mx_lines = [str(x) for x in ((full or {}).get("max") or []) if str(x).strip()]
+    mx_raw = "\n".join(mx_lines)
+    if re.search(r"[一-鿿]", mx_raw):
+        keep = [ln for ln in mx_raw.split("\n")
+                if not re.fullmatch(r"\s*赋能复活次数\s*\+?\s*\d+\s*", ln)]
+        mx_raw_core = _REVIVE_TAIL.sub("", "\n".join(keep).strip()).strip()
+    else:
+        mx_raw_core = ""
+    rows = []
+    for r, ls in enumerate(levels or []):
+        en_raw = "\n".join(str(s) for s in (ls.get("stats") or []))
+        en = "；".join(_clean(s) for s in (ls.get("stats") or []))
+        zh = ""
+        if tpl and en:
+            tokens = _PH_TOKEN.findall(tpl)
+            nums = _NUM_RE.findall(en)
+            if tokens and nums:
+                # 模板占位符按顺序吃英文数字；个数不足就放弃（宁缺勿错）
+                if len(nums) >= len(tokens):
+                    it = iter(nums)
+                    zh = _TAG_DT.sub("", _PH_TOKEN.sub(lambda m: next(it), tpl))
+        if not zh and en_raw:
+            # 先剥掉英文里的「+1 Arcane Revive」尾缀再比对，否则单位类别对不上
+            # 会让 L3~L5 整行退化回英文；替换成功后按英文把中文尾缀补回去。
+            en_core = _REVIVE_EN.sub("", en_raw).strip()
+            revive = _REVIVE_EN.search(en_raw)
+            # 整句优先（成功率高），再试剥离 revive 后的整句，最后行对齐兜底
+            got = (_sub_units(mx_flat_core, en)
+                   or _sub_units(mx_flat_core, en_core)
+                   or (_sub_units_linewise(mx_raw_core, en_core) if mx_raw_core else "")
+                   or "")
+            if got:
+                got = _clean(got)
+                if revive:
+                    got = got.rstrip("。；;，, ") + "，赋能复活次数 +%s" % revive.group(1)
+                zh = got
+        rows.append([str(r), zh or en])
+    return rows
+
+
 def _arcane(word: str) -> dict | None:
     w = str(word or "").strip()
     raw = mw._norm(w).replace("·", "")
@@ -598,12 +836,14 @@ def _arcane(word: str) -> dict | None:
         blocks.append({"kind": "text", "title": "满级效果",
                        "body": "；".join(max_lines)})
     if max_rank:
-        rows = []
-        for r, ls in enumerate(levels):
-            eff = "；".join(_clean(s) for s in (ls.get("stats") or []))
-            rows.append([str(r), eff])
+        # 等级效果：优先官方中文（模板+数值 / 满级句换数），翻不动的保留英文原文
+        rows = _arcane_effects_zh(levels, full,
+                                  str(entry.get("uniqueName") or ""))
+        all_zh = all(re.search(r"[一-鿿]", row[1]) for row in rows) if rows else False
         blocks.append({
-            "kind": "table", "title": "等级效果（官方原文）",
+            "kind": "table",
+            # 全部翻成中文才敢去掉「官方原文」后缀，否则如实标注仍有原文
+            "title": "等级效果" if all_zh else "等级效果（含官方原文）",
             "cols": [("等级", 52), ("效果", 0)],
             "rows": rows, "wrap": 1, "empty": "",
         })
@@ -687,6 +927,10 @@ def _weapon(word: str) -> dict | None:
     cat, entry = hit
     name = str(entry.get("name") or key)
     zh_name, zh_desc = _weapon_lang().get(str(entry.get("uniqueName") or ""), ("", ""))
+    if not zh_desc:
+        # uniqueName 末段推不出语言表 key 的武器（托里德 = BioWeapon，真 key 叫
+        # ToridDesc），按英文名再查一刀，否则简介永远只有英文 description。
+        zh_desc = _desc_by_en_name(str(entry.get("name") or ""))
     if not zh_name:
         zh_name = _zh_by_en().get(_wkey(name), "")
     stats = [
@@ -699,8 +943,10 @@ def _weapon(word: str) -> dict | None:
         ("装填", (_num(entry.get("reloadTime"), 2) + "s") if entry.get("reloadTime") else "—"),
         ("段位要求", _num(entry.get("masteryReq"))),
         ("紫卡倾向", _num(RIVEN_DISPOSITION, 1)),
-        ("类型", str(entry.get("type") or cat)),
-        ("扳机", str(entry.get("trigger") or "—")),
+        ("类型", _WEAPON_TYPE_ZH.get(str(entry.get("type") or cat).strip().lower(),
+                                     str(entry.get("type") or cat))),
+        ("扳机", _TRIGGER_ZH.get(str(entry.get("trigger") or "").strip().lower(),
+                                 str(entry.get("trigger") or "—"))),
         ("可交易", "是" if entry.get("tradable") else "否"),
     ]
     blocks: list[dict] = []
@@ -729,7 +975,9 @@ def _weapon(word: str) -> dict | None:
             "rows": _component_rows(comps, zh_name), "wrap": 1,
             "empty": "官方掉落表里没有该武器的部件记录",
         })
-    sub_parts = ([name] if zh_name else []) + [cat, str(entry.get("type") or "")]
+    _ty = str(entry.get("type") or "")
+    sub_parts = (([name] if zh_name else [])
+                 + [cat, _WEAPON_TYPE_ZH.get(_ty.strip().lower(), _ty)])
     return {
         "card": CARD_TITLE, "kind": "武器",
         "title": zh_name or name,
@@ -844,8 +1092,19 @@ def _relic(word: str) -> dict | None:
     for r in rewards:
         item = r.get("item") or {}
         rarity = str(r.get("rarity") or "")
-        rows.append([_RARITY_ZH.get(rarity, rarity),
-                     str(item.get("name") or ""), _pct((r.get("chance") or 0) / 100.0)])
+        # 奖励物品名走官方语言表：Prime 部件（Akstiletto Prime Barrel →
+        # 史提托双枪 Prime 枪管）等都有官方中文，不翻就整列英文（2026-12-11）。
+        # 用 uniqueName 末段拼 key 命中率最高（与 _component_rows 同一套办法），
+        # 查不到退回显示名，再查不到保留英文。
+        iname = str(item.get("name") or "")
+        itail = str(item.get("uniqueName") or "").rstrip("/").split("/")[-1]
+        izh = mw.zh_text(itail) if itail else ""
+        if not izh or izh == itail:
+            izh = mw.zh_text(re.sub(r"[\s\-]", "", iname)) if iname else ""
+        if not izh or izh == re.sub(r"[\s\-]", "", iname):
+            izh = iname
+        rows.append([_RARITY_ZH.get(rarity, rarity), izh,
+                     _pct((r.get("chance") or 0) / 100.0)])
     places = _drop_index().get(name + " Relic") or []
     # 去重后是全量；表格只列几率最高的 12 处，标题里写清总处数（免得 20 条 vs 12 行对不上）
     all_srcs = _places_to_rows(places, limit=10 ** 6)

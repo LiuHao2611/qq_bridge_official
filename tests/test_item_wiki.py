@@ -119,7 +119,8 @@ def test_04_arcane():
     stats = dict(d["stats"])
     check("赋能有类型", stats.get("类型") == "战甲赋能", str(stats))
     check("赋能最高等级 5", stats.get("最高等级") == "5", str(stats))
-    tab = _table(d, "等级效果（官方原文）")
+    # 2026-12-11 起等级效果翻中文，标题为「等级效果」或「等级效果（含官方原文）」
+    tab = _table(d, "等级效果")
     check("等级表 6 行", len((tab or {}).get("rows") or []) == 6)
     eff = _table(d, "获取（官方掉落表）")
     check("赋能获取表非空", bool((eff or {}).get("rows")), str((eff or {}).get("rows"))[:80])
@@ -181,8 +182,8 @@ def test_07b_relic():
     tab = _table(d, "奖励（官方未精炼概率）")
     check("奖励 6 件", len((tab or {}).get("rows") or []) == 6, str(tab))
     rows = {r[1]: float(r[2].rstrip("%")) for r in (tab or {}).get("rows") or []}
-    check("奖励几率来自官方（Nikana Prime Blueprint 2%）",
-          abs(rows.get("Nikana Prime Blueprint", -1) - 2.0) < 1e-9, str(rows))
+    check("奖励几率来自官方（侍刃 Prime 蓝图 2%）",
+          abs(rows.get("侍刃 Prime 蓝图", -1) - 2.0) < 1e-9, str(rows))
     src = _table(d, "掉落地点（官方掉落表）")
     check("入库遗物允许没有掉落地点", bool(src), str(src))
     check("入库遗物地点为空", not (src or {}).get("rows"))
@@ -507,6 +508,40 @@ def test_14_alias_p_suffix_and_arcane_prefix():
     bare = iw.build("加速")
     check("裸「加速」仍走 MOD（未被赋能误吞）",
           (bare or {}).get("kind") == "MOD", str((bare or {}).get("kind")))
+
+
+def test_15_zh_effects_coverage():
+    """赋能等级效果中文覆盖率（2026-12-11 用户「效果描述还是纯英文」）。
+
+    官方中文来源有三层：① `/{末段}Desc` 模板；② `arcane_full['max']` 中文满级句
+    按单位换数；③ 都没有就保留英文。这里锁住整体覆盖率，防止将来退化。
+    """
+    import re as _re
+    full = iw._arcane_full()
+    total = zh = 0
+    leftovers = []
+    for a in iw._arcanes():
+        name = str(a.get("name") or "")
+        f = full.get(name.lower()) or {}
+        rows = iw._arcane_effects_zh(a.get("levelStats") or [], f,
+                                     str(a.get("uniqueName") or ""))
+        if not rows:
+            continue
+        total += 1
+        if all(_re.search(r"[一-鿿]", r[1]) for r in rows):
+            zh += 1
+        elif len(leftovers) < 6:
+            leftovers.append(name)
+    check("有等级表的赋能都被处理", total > 100, str(total))
+    check("等级效果中文覆盖率 ≥95%%", zh / max(total, 1) >= 0.95,
+          "%d/%d 未翻：%s" % (zh, total, leftovers))
+    # 数值绝不能错位：充沛 L0 必须是「15 米内 … 25 能量」（不是 25 米/15 能量）
+    d = iw.build("赋能充沛")
+    tab = _table(d, "等级效果")
+    row0 = (tab or {}).get("rows", [["", ""]])[0][1]
+    check("充沛 L0 数值正确（15 米 + 25 能量）",
+          "15 米" in row0 and "25 能量" in row0, row0)
+    check("充沛 L0 不是错位的 25 米", "25 米" not in row0, row0)
 
 
 def _run_all() -> int:

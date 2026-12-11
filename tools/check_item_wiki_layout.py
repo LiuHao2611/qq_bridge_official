@@ -133,7 +133,8 @@ def check_data(iw, d: dict) -> list[str]:
             want = max(len(levels) - 1, 0)
             if stats.get("最高等级") != str(want):
                 errs.append("最高等级 %s ≠ 官方 %d" % (stats.get("最高等级"), want))
-            tab = tables.get("等级效果（官方原文）")
+            # 2026-12-11 起等级效果翻中文，标题是「等级效果」或「等级效果（含官方原文）」
+            tab = tables.get("等级效果") or tables.get("等级效果（含官方原文）")
             if levels and not tab:
                 errs.append("有等级数据却没有等级表")
             elif tab and len(tab.get("rows") or []) != len(levels):
@@ -321,7 +322,8 @@ def main() -> int:
 
         d = iw.build("赋能·加速")
         d2 = copy.deepcopy(d)
-        tab = next(b for b in d2["blocks"] if b.get("title") == "等级效果（官方原文）")
+        tab = next(b for b in d2["blocks"]
+                   if str(b.get("title") or "").startswith("等级效果"))
         tab["rows"] = tab["rows"][:-1]
         if not any("等级行数" in e for e in check_data(iw, d2)):
             print("SELFTEST FAIL: 篡改等级行数没抓到")
