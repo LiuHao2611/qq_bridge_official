@@ -233,6 +233,15 @@ def buttons_for(text: str) -> tuple[Btn, ...]:
         label, cmd = _RIVEN_FULL_BTN
         return (Btn(label, cmd, False),)
 
+    # 物品卡来源跳转按钮（2026-12-11 用户「来源能触发别的卡片就加跳转按钮，
+    # 多个来源多个按钮」）：按卡片来源表逐条出按钮，非真实口令的条目丢弃。
+    if (text or "").strip().startswith(_SRC_LINKS_SENTINEL):
+        raw_payload = text.strip()[len(_SRC_LINKS_SENTINEL):].lstrip("|")
+        try:
+            return _parse_src_links(raw_payload)
+        except Exception:  # noqa: BLE001 — 按钮增强失败只当零按钮，绝不阻断发送
+            return ()
+
     raw = (text or "").strip()
 
     # 炼药卡翻页按钮（2026-11-16）：比卡片前缀更具体，先判。页码来自 per-task
@@ -330,6 +339,32 @@ def buttons_for(text: str) -> tuple[Btn, ...]:
 #: Btn.cmd 保持真实口令以通过零编造不变量，点击→预约→再发图→riven_full 完整卡。
 _RIVEN_ANALYSIS_SENTINEL = "__riven_analysis__"
 _RIVEN_FULL_BTN = ("全面分析", "全面分析")  # (label, cmd)，cmd∈inventory 真实口令
+
+# 物品卡「来源跳转」哨兵（2026-12-11）：格式
+#   __src_links__|<label>=<cmd>;<label>=<cmd>
+# 由 game_tools::_send_wiki_item 按卡片来源表生成，cmd 必须是 inventory 真实口令
+# （解析时逐条 _is_real 校验，不真实即丢弃 —— 零编造不变量）。
+_SRC_LINKS_SENTINEL = "__src_links__"
+_SRC_LINKS_MAX = 4
+
+
+def _parse_src_links(payload: str) -> tuple:
+    """``label=cmd;…`` → 按钮元组；任何一条不合法就丢该条，绝不放行假口令。"""
+    out = []
+    for part in (payload or "").split(";"):
+        part = part.strip()
+        if not part or "=" not in part:
+            continue
+        label, _, cmd = part.partition("=")
+        label, cmd = label.strip(), cmd.strip()
+        if not label or not _is_real(cmd):
+            continue
+        if any(b.cmd == cmd for b in out):
+            continue
+        out.append(Btn(label[:10], cmd, False))
+        if len(out) >= _SRC_LINKS_MAX:
+            break
+    return tuple(out)
 
 #: 按钮卡片引导 markdown：QQ 官方 msg_type=2 是唯一支持「消息按钮」的类型，
 #: 且要求同时有合法 markdown.content；纯 keyboard 会被平台以

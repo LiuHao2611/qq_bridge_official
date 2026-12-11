@@ -1218,7 +1218,84 @@ def build_mod(word: str, prefix: bool = True) -> dict | None:
             "title": str(data.get("zh") or ""), "mod": data}
 
 
+#: 来源 → 可跳转卡片的按钮规则：(正则, 按钮标签, 目标口令)。
+#: **只收语义严格一致、且目标口令真实存在**的来源（2026-12-11 全库统计 23341 条
+#: 来源记录后逐项核对）：
+#:   * 科研：时光科研/深层科研（Temporal/Deep Archimedea）+ 英择谛衰教室，同属科研体系
+#:   * 灵化：双衍王境无尽回廊 —— 「灵化」卡本身就含普通回廊战甲轮换，点了有用
+#:   * 信条：Sister Of Parvos（信条姐妹掉 Tenet 武器）
+#:   * 六人组赏金：霍勒瓦尼亚的赏金（Antivirus Bounty / WF1999 Bounty）
+#:   * 仲裁：Arbitrations
+#: 刻意**不映射**的（查过数据/口令语义，映射会错）：
+#:   * Kuva Lich（赤毒巫妖）：`赤毒` 裸口令没有对应卡片（只作市价前缀）
+#:   * 裂隙/入侵/突击/警报/电波/奸商：这些是**轮换活动**，根本不作为固定掉落地点
+#:     出现在物品掉落表里（全库 0 条），硬加就是编造来源
+#:   * 普通星图节点、夜灵之类敌人：没有对应卡片
+_LINK_RULES: tuple[tuple[str, str, str], ...] = (
+    (r"时光科研|深层科研|英择谛衰教室|Temporal Archimedea|Deep Archimedea|Netracell",
+     "科研", "科研"),
+    (r"无尽回廊|The Circuit", "灵化", "灵化"),
+    (r"Sister Of Parvos", "信条", "信条"),
+    (r"Antivirus Bounty|WF1999 Bounty|霍勒瓦尼亚.*赏金", "六人组赏金", "六人组赏金"),
+    # 各星球赏金（MOD 的 missions.mode 里是英文，如 `Level 50 - 70 Cetus Bounty`）
+    (r"Cetus Bounty|希图斯赏金|奥斯陆赏金", "地球赏金", "地球赏金"),
+    (r"Orb Vallis Bounty|福尔图娜赏金|索拉里斯赏金", "金星赏金", "金星赏金"),
+    (r"Cambion Drift Bounty|英择谛赏金|亡者之城赏金", "火卫二赏金", "火卫二赏金"),
+    (r"Arcana Isolation|扎里曼赏金|坚守者赏金", "扎里曼赏金", "扎里曼赏金"),
+    (r"^仲裁$|Arbitrations", "仲裁", "仲裁"),
+)
+
+#: 同一张卡最多挂几个跳转按钮（QQ 按钮行宽有限，多了会换行挤压）。
+_MAX_LINKS = 4
+
+
+def _source_links(blocks, kind: str = "", missions=None) -> list[tuple[str, str]]:
+    """从卡片的来源表里推「跳转别卡」按钮：[(标签, 口令)]，去重、限量。
+
+    只扫表格单元格文本，按 :data:`_LINK_RULES` 正则匹配。匹配不到的来源一律
+    不加按钮（宁可少，不可编造）。遗物额外补「裂隙」——遗物不是从裂隙掉，
+    但开封只能进裂隙任务，按钮是实用跳转而非伪造来源。
+    """
+    out: list[tuple[str, str]] = []
+    texts = []
+    # MOD 卡的来源是结构化 missions（`mode` 形如「无尽回廊」「Cetus Bounty」），
+    # 不在 blocks 表格里；遗物/武器等的来源在 blocks 表格行里。
+    for m in (missions or []):
+        texts.append(str(m.get("mode") or ""))
+        for nd in (m.get("nodes") or []):
+            texts.append("%s %s" % (nd.get("planet") or "", nd.get("node") or ""))
+    for b in blocks or []:
+        for r in (b.get("rows") or []):
+            texts.extend(str(c) for c in (r or []))
+        body = b.get("body")
+        if body:
+            texts.append(str(body))
+    for t in texts:
+        for pat, label, cmd in _LINK_RULES:
+            if re.search(pat, t, re.I) and (label, cmd) not in out:
+                out.append((label, cmd))
+    if kind == "遗物":
+        # 遗物 → 开图必经裂隙任务（放在最后，来源若有别的链接也保留）
+        if ("裂隙", "裂隙") not in out:
+            out.append(("裂隙", "裂隙"))
+    return out[:_MAX_LINKS]
+
+
 def build(word: str) -> dict | None:
+    """通用物品解析（对外入口）：在 :func:`_build_raw` 结果上补「来源跳转按钮」。"""
+    data = _build_raw(word)
+    if not data:
+        return None
+    payload = data["mod"] if data.get("mod") else data
+    links = _source_links(payload.get("blocks") or [],
+                          str(data.get("kind") or payload.get("kind") or ""),
+                          payload.get("missions"))
+    if links:
+        data["links"] = links
+    return data
+
+
+def _build_raw(word: str) -> dict | None:
     """通用物品解析：返回带 ``kind`` 的卡数据；查不到返回 ``None``。
 
     分类不是「等用户报菜名」——按本地数据快照里真实存在的集合逐个试：

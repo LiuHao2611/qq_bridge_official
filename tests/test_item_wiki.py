@@ -544,6 +544,57 @@ def test_15_zh_effects_coverage():
     check("充沛 L0 不是错位的 25 米", "25 米" not in row0, row0)
 
 
+def test_16_source_jump_links():
+    """来源跳转按钮（2026-12-11 用户「来源能触发别的卡片就加跳转按钮」）。
+
+    守三件事：① 该跳的跳对了；② 不该跳的绝不硬跳（编造）；③ 目标口令必须真实存在。
+    """
+    # 赋能辐照来源=时光科研 → 科研
+    d = iw.build("赋能辐照")
+    check("辐照带科研按钮", ("科研", "科研") in ((d or {}).get("links") or []),
+          str((d or {}).get("links")))
+    # 遗物 → 裂隙（遗物本身不是从裂隙掉，但开封只能进裂隙，属实用跳转）
+    r = iw.build("Axi A1")
+    check("遗物带裂隙按钮", ("裂隙", "裂隙") in ((r or {}).get("links") or []),
+          str((r or {}).get("links")))
+    # 赋能充沛来源只有夜灵 boss → 没有对应卡，必须零按钮（不许编）
+    e = iw.build("赋能充沛")
+    check("夜灵来源不硬造按钮", not ((e or {}).get("links") or []),
+          str((e or {}).get("links")))
+    # 普通星图节点武器 → 零按钮
+    t = iw.build("托里德")
+    check("普通节点不硬造按钮", not ((t or {}).get("links") or []),
+          str((t or {}).get("links")))
+    # 所有链接的目标口令必须是 inventory 真实口令（零编造）
+    from src.plugins.qq_bridge.channel.command_inventory import get_inventory
+    real = set(get_inventory().commands)
+    bad = []
+    for w in ("赋能辐照", "Axi A1", "膛线", "适应"):
+        for label, cmd in ((iw.build(w) or {}).get("links") or []):
+            if cmd not in real:
+                bad.append((w, label, cmd))
+    check("跳转口令全部真实存在", not bad, str(bad))
+    # 多来源必须多按钮：Amar's Contempt 同时有地球/金星赏金来源
+    a = iw.build("Amar's Contempt")
+    lk = (a or {}).get("links") or []
+    check("多来源出多按钮", len(lk) >= 2, str(lk))
+    # 按钮数上限（QQ 按钮行宽有限）
+    check("按钮数不超上限", all(len((iw.build(w) or {}).get("links") or []) <= 4
+                              for w in ("赋能辐照", "Axi A1", "膛线", "Amar's Contempt")))
+
+
+def test_17_source_link_keyboard_sentinel():
+    """哨兵 → 按钮解析：真口令通过、假口令丢弃（零编造不变量）。"""
+    from src.plugins.qq_bridge.channel import qq_keyboard as kb
+    got = kb.buttons_for("__src_links__|科研=科研;裂隙=裂隙")
+    check("哨兵解析出按钮", [b.cmd for b in got] == ["科研", "裂隙"],
+          str([b.cmd for b in got]))
+    fake = kb.buttons_for("__src_links__|瞎编=这个口令不存在")
+    check("假口令被丢弃（零编造）", fake == (), str(fake))
+    over = kb.buttons_for("__src_links__|裂隙=裂隙;灵化=灵化;仲裁=仲裁;信条=信条;科研=科研")
+    check("超上限截断到 4 个", len(over) == 4, str(len(over)))
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)

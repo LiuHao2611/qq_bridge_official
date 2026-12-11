@@ -270,8 +270,13 @@ async def send_pic(ctx: dict, data: bytes, at_user: bool = False) -> None:
     if _foreign_channel(ctx):
         from ..channel.base import Outgoing
 
-        # 自绘图是内存产物 → 直接给 bytes，由官方通道走本地文件上传
-        await _send_via_channel(ctx, Outgoing(images=[data], at_user=at_user))
+        # 自绘图是内存产物 → 直接给 bytes，由官方通道走本地文件上传。
+        # ctx["keyboard_cmd"] 必须带上：official.py::send 靠 out.keyboard_cmd 决定
+        # 这张图后面挂哪组按钮（2026-12-11 物品卡「来源跳转」按钮全链路断在这里，
+        # 之前只有文字消息能带按钮、图片走 Outgoing 时把字段丢了）。
+        await _send_via_channel(
+            ctx, Outgoing(images=[data], at_user=at_user,
+                          keyboard_cmd=str(ctx.get("keyboard_cmd") or "")))
         return
     payload = "base64://" + base64.b64encode(data).decode("ascii")
     await _send(ctx, str(MessageSegment.image(payload)), at_user=at_user)
