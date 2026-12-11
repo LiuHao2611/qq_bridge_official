@@ -1450,6 +1450,14 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
         from ..pic import weapon_icons as _icons  # noqa: PLC0415
 
         ref = _iw.icon_ref(data)
+        # 赋能卡：DE 导出里多数赋能的 textureLocation 指向 ArcaneProjectionXX
+        # （所有赋能共用的青色投影占位图，渲染出来是纯色块），拿到就是「图片拿错」。
+        # 宁可不显示图标，也不拿占位图冒充。其他类型不受影响。
+        if str(data.get("kind") or "") == "赋能":
+            de_url = str(_icons.de_icon_url(ref.get("un")) or "")
+            if "ArcaneProjection" in de_url:
+                logger.info("gt_wiki_icon_skip_arcane_placeholder: %s" % ref.get("en"))
+                ref = {}
         if ref.get("image") or ref.get("en"):
             fname = await asyncio.wait_for(
                 _icons.ensure_icon(ref.get("image"), ref.get("en"), timeout=8.0,

@@ -390,6 +390,31 @@ def test_12_act_source_zh():
           any("Jordas 魔像 刺杀" in r[1] for r in rows), str(rows[:4]))
 
 
+def test_13_arcane_source_and_icon():
+    """赋能卡来源中文 + 通用投影占位图不冒充真图标（2026-12-11 赋能辐照）。"""
+    d = iw.build("赋能辐照")
+    # 来源：Temporal Archimedea 三条奖励档 = 深层科研（conquest_zh.json 官方表）
+    tab = _table(d, "获取（官方掉落表）")
+    rows = tab["rows"] if tab else []
+    check("赋能来源是深层科研",
+          any("深层科研" in r[1] for r in rows), str(rows[:3]))
+    check("赋能来源无纯英文奖励档",
+          not any("Arcane Rewards" in r[1] or "Silver Rewards" in r[1]
+                  for r in rows), str(rows[:3]))
+    check("act_zh 三条奖励档",
+          mw.act_zh("Temporal Archimedea Arcane Rewards") == "深层科研·赋能奖励"
+          and mw.act_zh("Temporal Archimedea Gold Rewards") == "深层科研·黄金奖励")
+    # 图标：DE 对该赋能只给 ArcaneProjectionXX 占位图，渲染层必须识别并跳过，
+    # 不能拿通用符号冒充真图标。守 _send_wiki_item 里的拦截分支（源码契约），
+    # 真拦截效果由渲染截图核对（右上角不再有纯色方块）。
+    src = open(os.path.join(BASE, "game_tools", "__init__.py"), encoding="utf-8").read()
+    check("赋能占位图拦截分支存在",
+          'data.get("kind") or "") == "赋能"' in src
+          and "ArcaneProjection" in src
+          and "gt_wiki_icon_skip_arcane_placeholder" in src)
+    check("赋能名字官方确认", (d or {}).get("title") == "赋能·辐照")
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)

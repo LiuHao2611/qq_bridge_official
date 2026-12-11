@@ -127,6 +127,13 @@ _ACT_ZH = (
     ("Sorties", "仲裁"),
     ("Operational Supply", "行动补给"),
     ("Corrupted Vor", "腐化沃夫"),
+    # Temporal Archimedea = 深层科研（本仓库 conquest_zh.json 来自官方语言表：
+    # /Lotus/Language/Conquest/Conquest_EOMRewardLabel=深层科研奖励），
+    # 三条奖励档按其确认译名翻（2026-12-11 赋能辐照卡来源全英文）。
+    ("Temporal Archimedea Arcane Rewards", "深层科研·赋能奖励"),
+    ("Temporal Archimedea Silver Rewards", "深层科研·白银奖励"),
+    ("Temporal Archimedea Gold Rewards", "深层科研·黄金奖励"),
+    ("Temporal Archimedea", "深层科研"),
 )
 
 
