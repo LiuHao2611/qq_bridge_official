@@ -616,6 +616,17 @@ def test_18_item_jump_and_wiki_link():
     a = iw.build("牢大p")
     acmds = [c for _, c in ((a or {}).get("item_links") or [])]
     check("战甲部件跳遗物", any(c.startswith("wk 中纪 ") for c in acmds), str(acmds))
+    # 2026-12-12 用户口径：按钮必须带部件前缀 头/机/系/总，不能只写遗物名
+    alabels = [lb for lb, _ in ((a or {}).get("item_links") or [])]
+    check("P 甲按钮有头/机/系/总前缀",
+          all(any(lb.startswith(x + " ") for lb in alabels)
+              for x in ("头", "机", "系", "总")), str(alabels))
+    # 武器同样按部件前缀（P 武器是遗物来源，普通/特殊武器有来源时也不应丢前缀）
+    zw = iw.build("Zhuge Prime") or {}
+    zlabels = [lb for lb, _ in (zw.get("item_links") or [])]
+    check("P 武器按钮有部件前缀",
+          any(lb.startswith("枪管 ") for lb in zlabels)
+          and any(lb.startswith("总 ") for lb in zlabels), str(zlabels))
     # 每个互跳目标都必须真能出卡（不许死按钮）
     dead = [c for w in ("Axi A1", "牢大p")
             for _, c in ((iw.build(w) or {}).get("item_links") or [])

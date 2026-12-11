@@ -1395,6 +1395,28 @@ _RELIC_TOKEN = re.compile(
     r"(古纪|前纪|中纪|后纪|Lith|Meso|Neo|Axi)\s*([A-Z]{0,2}\d{1,2})", re.I)
 
 
+#: 部件行首 → 按钮短前缀（用户口径：头 / 机 / 系 / 总）
+_COMPONENT_SHORT = {
+    "蓝图": "总", "总图": "总", "头部": "头", "神经光元": "头",
+    "头部神经光元": "头", "机体": "机", "系统": "系",
+}
+
+
+def _component_short(name: str) -> str:
+    """部件名 → 按钮前缀；未知武器部件保留原名（枪管/枪托/弹匣…）。"""
+    s = re.sub(r"\s+", "", str(name or "")).strip()
+    if not s:
+        return ""
+    if s in _COMPONENT_SHORT:
+        return _COMPONENT_SHORT[s]
+    # 武器/双持部件可能带「左/右」等前缀，剥到末尾 2 字更好读
+    for suffix, short in (("神经光元", "头"), ("机体", "机"), ("系统", "系"),
+                          ("蓝图", "总")):
+        if s.endswith(suffix):
+            return short
+    return s[:2]
+
+
 def _item_jump_links(blocks, kind: str, title: str = "") -> list[tuple[str, str]]:
     """卡片里「别的物品」→ ``wk <名称>`` 跳转按钮（对应官网正文的蓝色物品链接）。
 
@@ -1403,20 +1425,22 @@ def _item_jump_links(blocks, kind: str, title: str = "") -> list[tuple[str, str]
 
     * 表标题含「奖励」：第 2 列是奖励物品（遗物卡）。
       部件名先按 :data:`_PART_SUFFIXES` 剥到整件，剥不出整件就跳过。
-    * 表标题含「部件获取」：第 2 列里带「XX 遗物」，提取遗物名直接跳遗物卡
-      （战甲/武器 → 遗物，正是玩家最需要的互跳）。
+    * 表标题含「部件获取」：每个部件行取**第一个**「XX 遗物」，
+      标签加行首短前缀：战甲 `头/机/系/总`，武器 `枪管/枪托/…`。
+      用户 2026-12-12：按钮必须让玩家一眼看出是哪个部件，不要四个都叫遗物名。
     * 只收 ``build()`` 真能查到卡的名字（链不过去就不加，绝不生成死按钮）。
     """
     out: list[tuple[str, str]] = []
 
-    def add(name: str) -> None:
+    def add(name: str, label: str = "") -> None:
         nm = str(name or "").strip()
         if not nm or nm == title or len(nm) < 2:
             return
-        if any(nm == cmd[3:] for _, cmd in out):
+        lb = (str(label or "").strip() or nm)[:10]
+        if any(lb == old_lb and nm == cmd[3:] for old_lb, cmd in out):
             return
         if _build_raw(nm):      # 必须真能出卡，否则就是死按钮
-            out.append((nm[:10], "wk " + nm))
+            out.append((lb, "wk " + nm))
 
     for b in blocks or []:
         ttl = str(b.get("title") or "")
@@ -1435,10 +1459,15 @@ def _item_jump_links(blocks, kind: str, title: str = "") -> list[tuple[str, str]
                         break
         elif "部件获取" in ttl:
             for r in rows:
+                comp = str(r[0]) if r else ""
                 src = " ".join(str(c) for c in r[1:])
-                for m in _RELIC_TOKEN.finditer(src):
-                    add("%s %s" % (m.group(1), m.group(2).upper()))
-    return out[:4]
+                m = _RELIC_TOKEN.search(src)
+                if not m:
+                    continue
+                relic = "%s %s" % (m.group(1), m.group(2).upper())
+                prefix = _component_short(comp)
+                add(relic, (prefix + " " + relic) if prefix else relic)
+    return out[:6]
 
 
 _WIKI_SEARCH = "https://warframe.huijiwiki.com/index.php?search="
