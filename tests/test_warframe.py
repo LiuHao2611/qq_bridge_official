@@ -127,6 +127,18 @@ def test_market_text_slow_wm_is_bounded(monkeypatch):
     assert r.startswith("Warframe.Market 暂时没响应"), "超时未走优雅降级提示"
 
 
+def test_market_text_404_is_not_network(monkeypatch):
+    """404 必须明确说「物品名不存在」，不能把名字错报成 WM 连不上。"""
+
+    async def _not_found(*args, **kwargs):
+        raise warframe.MarketNotFound("腐蚀扳机")
+
+    monkeypatch.setattr(warframe, "_market_get", _not_found)
+    r = asyncio.run(warframe.market_text("腐蚀扳机"))
+    assert "404" in r and "没找到" in r
+    assert "连不上" not in r and "暂时没响应" not in r
+
+
 def test_price_text_slow_wm_is_bounded(monkeypatch):
     """price_text 同样必须被硬超时约束，不能挂起整条命令。"""
     import time as _t

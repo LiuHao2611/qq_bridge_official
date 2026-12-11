@@ -57,6 +57,15 @@ _RETRY = 2
 # 让 WM 不可达时几秒内优雅降级为「暂时没响应」，而不是空等十几秒把整条命令
 # 拖到 NapCat 动作超时（表现为「返回超时」）。
 _MARKET_TIMEOUT = 5.0
+
+
+class MarketNotFound(Exception):
+    """WM 明确返回 404：物品/别名不存在，不是网络失败。"""
+
+    def __init__(self, url_name: str):
+        self.url_name = str(url_name or "")
+        super().__init__("market_item_not_found: %s" % self.url_name)
+
 _MARKET_RETRY = 1
 #: 市价查询整体硬上限：orders + statistics + 英文名 并发拉取的封顶。
 MARKET_HARD_TIMEOUT = 12.0
@@ -4036,6 +4045,16 @@ def categories_text() -> str:
     )
 
 
+def _market_not_found_msg(item: str, url_name: str) -> str:
+    """WM 404：名称不存在，不能再冒充「网络连不上」。"""
+    return (
+        "没找到「%s」这个物品。\n"
+        "Warframe.Market 返回 404（物品名不存在/别名不对），不是网络故障。\n"
+        "换个写法再试：wm 腐蚀投射｜或发「wm 分类」看可用分类。\n"
+        "英文名：%s" % (item, url_name)
+    )
+
+
 def _market_fail_msg(url_name: str) -> str:
     """WM 请求失败降级提示：url_name 是合法英文才拼官网链接，中文名不拼坏链接。"""
     _ok = url_name and all(ord(c) < 128 for c in url_name)
@@ -4054,6 +4073,8 @@ async def price_text(item: str) -> str:
             _market_get(f"{MARKET_BASE}/v2/orders/item/{url_name}"),
             timeout=MARKET_HARD_TIMEOUT,
         )
+    except MarketNotFound:
+        return _market_not_found_msg(item, url_name)
     except Exception:  # noqa: BLE001 — 超时或请求失败，统一优雅降级
         logger.warning("wf_price_query_timeout url_name=%s", url_name)
         return _market_fail_msg(url_name)
@@ -4137,6 +4158,20 @@ def _pad2(s: str, w: int) -> str:
     return s + " " * max(1, w - vis)
 
 
+async def _probe_market_404(url: str, headers: dict, timeout: float) -> None:
+    """`_fetch` 把 404 也吞成 None；这里补一次状态码探测，区分「名字错」和「网络坏」。"""
+    try:
+        async with httpx.AsyncClient(headers=headers, follow_redirects=True,
+                                     timeout=timeout, verify=False) as c:
+            r = await c.get(url)
+        if r.status_code == 404:
+            raise MarketNotFound(url)
+    except MarketNotFound:
+        raise
+    except Exception:  # noqa: BLE001 — 探测失败就维持原来的网络降级
+        return
+
+
 async def _market_get(url: str, params: str = "", *,
                       timeout: float = _MARKET_TIMEOUT, retry: int = _MARKET_RETRY) -> dict | None:
     """WM API 带 60s 缓存请求（风控期降低外呼频率）。
@@ -4155,6 +4190,9 @@ async def _market_get(url: str, params: str = "", *,
     d = await _fetch(full, verify_ssl=False, headers=hdrs, timeout=timeout, retry=retry)
     if d:
         _MARKET_CACHE.update({"key": full, "ts": now, "data": d})
+    else:
+        # 404 也走 None 分支；只做一次轻量探测，避免把「名字错」说成「WM 连不上」。
+        await _probe_market_404(full, hdrs, timeout)
     return d
 
 
@@ -4276,6 +4314,8 @@ async def market_text(item: str, page: int = 1) -> str:
         # 物品详情（图标/杜卡德/交易税/稀有度）复用 set 接口同一次响应（_market_en_name 已缓存），
         # 不再额外发请求——WM 公共限流 3 次/秒，多打一次会触发 429。
         item_detail = _MARKET_META_CACHE.get(url_name)
+    except MarketNotFound:
+        return _market_not_found_msg(clean_item, url_name)
     except Exception:  # noqa: BLE001 — 超时或任一请求抛错，统一优雅降级
         logger.warning("wf_market_query_timeout url_name=%s", url_name)
         return _market_fail_msg(url_name)
