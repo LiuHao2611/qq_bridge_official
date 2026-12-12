@@ -520,16 +520,25 @@ def _sync_mod_wiki_extras_from_docs(docs: dict[str, dict] | None = None) -> int:
         zh = str(zh_row.get("name") or "").strip()
         if not un or not en or not zh or un in base_refs:
             continue
+        typ = str(x.get("type") or "").upper()
+        # 占位/未启用项（type 空或 "---"，如 SampleAntiqueUpgrade）不是真 MOD；
+        # 架势（STANCE）也不进 MOD 图鉴。两者都排除，别把脏数据塞进卡片。
+        if not typ or typ in ("---", "STANCE"):
+            continue
         # 中文 levelStats 优先（英文导出里的 Corrosive 不能直接上中文卡面）
         levels = zh_row.get("levelStats") or x.get("levelStats") or []
-        if not isinstance(levels, list) or not levels:
-            continue
-        typ = str(x.get("type") or "").upper()
+        if not isinstance(levels, list):
+            levels = []
+        # 🚨 允许空 levels：功能型 MOD 本来就没有数值加成。
+        # 2026-12-12 用户查「扫描水生生命体」(LocateCreatures, COMMON/SENTINEL)
+        # 查不到，根因就是这里原来 `or not levels: continue` 把它当无效条目跳过。
         rarity = str(x.get("rarity") or "").upper()
         pol_sym, pol_name = _POL_ZH.get(str(x.get("polarity") or ""), ("", ""))
         drain = int(x.get("baseDrain") or 0)
         max_rank = int(x.get("fusionLimit") or 0)
-        max_stats = [_clean_stat_text(s) for s in ((levels[-1] or {}).get("stats") or [])]
+        # levels 可能为空（功能型 MOD 无数值），取末级前必须防越界
+        last_level = (levels[-1] or {}) if levels else {}
+        max_stats = [_clean_stat_text(s) for s in (last_level.get("stats") or [])]
         meta_key = en.lower()
         old = extra_by_un.get(un)
         rec = {
@@ -966,8 +975,11 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
         ns["last_icons"] = {"ok": icons[0], "fail": icons[1]}
         _write_state_unlocked(ns)  # 已持锁，必须用无锁版，否则自锁死（见其 docstring）
 
+    # export_docs 暴露「这轮到底有没有拿到 DE 导出」：0 个键说明 items_extra /
+    # mods_extra 的 0 只是「没比对」，不是「无新增」（2026-12-12 踩过这个歧义）。
     return {"ok": changed, "items_updated": items, "items_extra": items_extra,
             "items_catalog": catalog, "mods_extra": mods_extra,
+            "export_docs": len(_LAST_EXPORT_DOCS),
             "riven_updated": bool(riven),
             "riven_note": riven_note, "version": version, "mod_frames": frames,
             "wiki_modcards": wiki_note,
