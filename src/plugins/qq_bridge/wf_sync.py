@@ -977,9 +977,23 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
 
     # export_docs 暴露「这轮到底有没有拿到 DE 导出」：0 个键说明 items_extra /
     # mods_extra 的 0 只是「没比对」，不是「无新增」（2026-12-12 踩过这个歧义）。
+    # 阶段1：落 sqlite 单一真源（不动任何查询代码，JSON 仍是权威/回滚来源）。
+    # 只在有变化或首次建库时重建；任何失败都吞掉，绝不影响同步与出卡。
+    store_note = ""
+    try:
+        from . import wf_store as _store  # noqa: PLC0415
+        need_store = changed or not Path(_store.db_path()).exists()
+        if need_store:
+            _s = _store.rebuild_from_files()
+            store_note = "changed=%d,total=%d" % (_s["changed"], _s["total"])
+        else:
+            store_note = "skipped"
+    except Exception as e:  # noqa: BLE001 — sqlite 是增强，失败只记说明
+        store_note = "fail:%s" % type(e).__name__
+
     return {"ok": changed, "items_updated": items, "items_extra": items_extra,
             "items_catalog": catalog, "mods_extra": mods_extra,
-            "export_docs": len(_LAST_EXPORT_DOCS),
+            "export_docs": len(_LAST_EXPORT_DOCS), "store": store_note,
             "riven_updated": bool(riven),
             "riven_note": riven_note, "version": version, "mod_frames": frames,
             "wiki_modcards": wiki_note,
