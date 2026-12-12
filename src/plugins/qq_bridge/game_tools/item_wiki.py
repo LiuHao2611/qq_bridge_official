@@ -1110,7 +1110,24 @@ _ERA_ZH = {"Lith": "古纪", "Meso": "前纪", "Neo": "中纪", "Axi": "后纪"}
 _ERA_REV = {v: k for k, v in _ERA_ZH.items()}
 _RARITY_ZH = {"Common": "普通", "Uncommon": "罕见", "Rare": "稀有",
               "Legendary": "传说", "Uncommon ": "罕见"}
+# 官方语言表未收录、但中文维基/客户端已有稳定译名的专有名词。
+# 节点名（Formido / Plato 等）中文维基 nameZh 仍是原文，不在这里硬编。
+_DISPLAY_ZH = {
+    "Corrupted Vor": "堕落的Vor",
+    "Hallowed Flame Mission Caches": "圣焰任务缓存",
+    "Hallowed Flame Endurance Caches": "圣焰生存缓存",
+}
 _TAG_B = re.compile(r"</?b>", re.I)
+
+
+def _display_zh(text: str) -> str:
+    """显示名中文优先：专有名词表 → DE 官方译名 → 原文。"""
+    raw = str(text or "").strip()
+    if not raw:
+        return raw
+    if raw in _DISPLAY_ZH:
+        return _DISPLAY_ZH[raw]
+    return mw.zh_text(re.sub(r"[\s\-]", "", raw)) or raw
 
 
 @lru_cache(maxsize=1)
@@ -1159,6 +1176,7 @@ def _places_to_rows(entries, limit: int = 12) -> list[dict]:
         if not where:
             continue
         typ, label = _loc_label(kind, where, node)
+        label = _display_zh(label)
         key = (typ, label, rot, round(chance, 2))
         if key in seen:
             seen[key]["count"] += 1
@@ -1302,7 +1320,7 @@ def _special(word: str) -> dict | None:
             except (TypeError, ValueError):
                 continue
             enemies.append({
-                "name": str(e.get("enemyName") or ""),
+                "name": _display_zh(str(e.get("enemyName") or "")),
                 "table": t, "item": c, "total": t * c / 100.0,
                 "kill": (100.0 / (t * c / 100.0)) if t * c else 0.0,
             })

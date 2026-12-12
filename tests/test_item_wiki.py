@@ -877,6 +877,10 @@ def test_zh_special_item_lookup():
     en = iw.build("Argon Crystal") or {}
     check("中英同条资源一致", (en.get("kind"), en.get("title")) == ("特殊物品", "氩结晶"),
           str((en.get("kind"), en.get("title"))))
+    labels = [str(cell) for b in (en.get("blocks") or []) for row in (b.get("rows") or [])
+              for cell in (row[1:2] if len(row) > 1 else [])]
+    check("敌人中文名", any("堕落的Vor" in x for x in labels), str(labels[:6]))
+    check("活动缓存中文名", any("圣焰" in x for x in labels), str(labels[:6]))
 
 
 def _run_all() -> int:
