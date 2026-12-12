@@ -6372,14 +6372,22 @@ def _load_drop() -> None:
     _drop_idx = idx
     _cur_relics = cur
     try:
-        _relic_list = json.loads((_DROP_DIR / "Relics.json").read_text(encoding="utf-8"))
+        # ⚠️ 文件名是**小写** relics.json（warframe-relic-data 原始产物）。
+        # 这里曾写成 "Relics.json"：Windows 不区分大小写所以本地一直正常，
+        # 线上手机是 Linux —— 严格区分，于是永远 FileNotFoundError，
+        # `#wf 金垃圾` / `wm 垃圾` 在手机上从来就没成功过（2026-12-12 实测
+        # 手机日志 wf_relic_load_failed，而本地同一份数据跑得好好的）。
+        _rp = _DROP_DIR / "relics.json"
+        if not _rp.exists():
+            _rp = _DROP_DIR / "Relics.json"   # 兼容历史大写副本
+        _relic_list = json.loads(_rp.read_text(encoding="utf-8"))
         _relic_map = {}
         for r in _relic_list or []:
             nm = (r.get("name") or "").lower()
             if nm:
                 _relic_map[nm] = r
     except Exception as e:  # noqa: BLE001
-        logger.warning(f"wf_relic_load_failed Relics.json: {type(e).__name__}: {e}")
+        logger.warning(f"wf_relic_load_failed relics.json: {type(e).__name__}: {e}")
         _relic_map = _relic_map or {}
     # 中文 -> 英文 索引（掉落查询输入中文时用；并入官方全物品翻译表）
     if _ZH2EN is None:
