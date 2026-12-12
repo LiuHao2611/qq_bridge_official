@@ -245,12 +245,33 @@ def _read_json(name: str):
 
 @lru_cache(maxsize=1)
 def _mods() -> list[dict]:
-    return _read_json("Mods.json")
+    rows = list(_read_json("Mods.json"))
+    # wf_sync 从 DE 官方导出补的新 MOD；与主数据同样结构，不覆盖旧条目。
+    try:
+        extra = _read_json("Mods_extra.json")
+        if isinstance(extra, list):
+            rows.extend(x for x in extra if isinstance(x, dict))
+    except Exception:  # noqa: BLE001 — 旁路缺失/损坏不影响旧卡
+        pass
+    return rows
 
 
 @lru_cache(maxsize=1)
 def _mod_meta() -> dict:
-    return _read_json("mod_full.json").get("map") or {}
+    meta = dict(_read_json("mod_full.json").get("map") or {})
+    try:
+        extra = _read_json("mod_full_extra.json")
+        if isinstance(extra, dict):
+            meta.update(extra)
+    except Exception:  # noqa: BLE001 — 旁路缺失/损坏不影响旧卡
+        pass
+    return meta
+
+
+def reset_caches() -> None:
+    """同步新 MOD 后失效内存缓存（供 warframe.reset_warframe_caches 调用）。"""
+    _mods.cache_clear()
+    _mod_meta.cache_clear()
 
 
 @lru_cache(maxsize=1)

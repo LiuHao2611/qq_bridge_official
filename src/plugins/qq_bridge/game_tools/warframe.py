@@ -407,6 +407,12 @@ def reset_warframe_caches() -> None:
         _bf.reset_mod_index()
     except Exception:  # noqa: BLE001 — 该模块缺失/半初始化都不该影响主流程
         pass
+    # wk 的 MOD 卡也读 Mods.json/mod_full；新 MOD 旁路同步后必须清缓存
+    try:
+        from . import mod_wiki as _mw  # noqa: PLC0415
+        _mw.reset_caches()
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _resolve_weapon(q: str) -> dict | None:

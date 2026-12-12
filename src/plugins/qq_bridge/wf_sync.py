@@ -447,6 +447,119 @@ def _regen_riven_tables(export_path: Path) -> dict:
 # ---------------------------------------------------------------------------
 # 各数据源同步
 # ---------------------------------------------------------------------------
+_RARITY_ZH = {"COMMON": "普通", "UNCOMMON": "罕见", "RARE": "稀有",
+              "LEGENDARY": "传说", "RIVEN": "裂罅"}
+_TYPE_ZH = {"PRIMARY": "主武器MOD", "SECONDARY": "副武器MOD",
+            "WARFRAME": "战甲MOD", "MELEE": "近战MOD", "AURA": "光环MOD",
+            "ARCH-GUN": "曲翼枪械MOD", "ARCH-MELEE": "曲翼近战MOD",
+            "COMPANION": "同伴MOD", "PLEXUS": "航电MOD"}
+_POL_ZH = {"AP_ATTACK": ("V", "madurai"), "AP_TACTIC": ("—", "naramon"),
+           "AP_DEFENSE": ("D", "vazarin"), "AP_UMBRA": ("U", "umbra"),
+           "AP_WARD": ("U", "unairu"), "AP_PRECEPT": ("P", "penjaga")}
+
+
+def _clean_stat_text(value: object) -> str:
+    return re.sub(r"<[^>]+>", "", str(value or "")).strip()
+
+
+def _sync_mod_wiki_extras_from_docs(docs: dict[str, dict] | None = None) -> int:
+    """把 DE 官方 ExportUpgrades 里的新 MOD 补进 wk 的旁路数据。
+
+    ``wm`` 已用 WFM 目录，``wk`` 仍读 Mods.json/mod_full.json；不补的话会出现
+    「市场查得到、图鉴查不到」。这里按 uniqueName 去重，只追加新条目：
+    - ``Mods_extra.json``：完整 levelStats（wk 伤害/等级表）
+    - ``mod_full_extra.json``：中文名 / 类型 / 稀有度 / 满级效果
+    """
+    docs = docs or _LAST_EXPORT_DOCS
+    if not docs:
+        return 0
+    en_rows = _doc_rows((docs or {}).get("ExportUpgrades_en"))
+    zh_rows = _doc_rows((docs or {}).get("ExportUpgrades_zh"))
+    if not en_rows:
+        return 0
+    zh_by_un = {
+        str(x.get("uniqueName") or ""): {
+            "name": str(x.get("name") or ""),
+            "levelStats": x.get("levelStats") or [],
+        }
+        for x in zh_rows if x.get("uniqueName")
+    }
+    mods_path = _ITEMS_DIR / "Mods.json"
+    meta_path = _ITEMS_DIR / "mod_full.json"
+    extra_mods_path = _ITEMS_DIR / "Mods_extra.json"
+    extra_meta_path = _ITEMS_DIR / "mod_full_extra.json"
+    try:
+        base_mods = json.loads(mods_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        base_mods = []
+    try:
+        base_meta = json.loads(meta_path.read_text(encoding="utf-8")).get("map") or {}
+    except Exception:  # noqa: BLE001
+        base_meta = {}
+    try:
+        extra_mods = json.loads(extra_mods_path.read_text(encoding="utf-8"))
+        if not isinstance(extra_mods, list):
+            extra_mods = []
+    except Exception:  # noqa: BLE001
+        extra_mods = []
+    try:
+        extra_meta = json.loads(extra_meta_path.read_text(encoding="utf-8"))
+        if not isinstance(extra_meta, dict):
+            extra_meta = {}
+    except Exception:  # noqa: BLE001
+        extra_meta = {}
+    base_refs = {str(x.get("uniqueName") or "") for x in base_mods
+                 if isinstance(x, dict) and x.get("uniqueName")}
+    extra_by_un = {str(x.get("uniqueName") or ""): x for x in extra_mods
+                   if isinstance(x, dict) and x.get("uniqueName")}
+    changed = 0
+    for x in en_rows:
+        un = str(x.get("uniqueName") or "")
+        en = str(x.get("name") or "").strip()
+        zh_row = zh_by_un.get(un) or {}
+        zh = str(zh_row.get("name") or "").strip()
+        if not un or not en or not zh or un in base_refs:
+            continue
+        # 中文 levelStats 优先（英文导出里的 Corrosive 不能直接上中文卡面）
+        levels = zh_row.get("levelStats") or x.get("levelStats") or []
+        if not isinstance(levels, list) or not levels:
+            continue
+        typ = str(x.get("type") or "").upper()
+        rarity = str(x.get("rarity") or "").upper()
+        pol_sym, pol_name = _POL_ZH.get(str(x.get("polarity") or ""), ("", ""))
+        drain = int(x.get("baseDrain") or 0)
+        max_rank = int(x.get("fusionLimit") or 0)
+        max_stats = [_clean_stat_text(s) for s in ((levels[-1] or {}).get("stats") or [])]
+        meta_key = en.lower()
+        old = extra_by_un.get(un)
+        rec = {
+            "name": en, "uniqueName": un, "category": "Mods",
+            "compatName": str(x.get("compatName") or typ.title()),
+            "type": _TYPE_ZH.get(typ, "MOD"),
+            "polarity": pol_name or str(x.get("polarity") or "").lower(),
+            "rarity": _RARITY_ZH.get(rarity, rarity.title()),
+            "baseDrain": drain, "fusionLimit": max_rank,
+            "levelStats": levels, "tradable": True, "transmutable": False,
+        }
+        if old is None:
+            extra_mods.append(rec)
+            extra_by_un[un] = rec
+            changed += 1
+        elif old.get("levelStats") != levels:
+            old.update(rec)
+            changed += 1
+        extra_meta[meta_key] = {
+            "zh": zh, "name": en, "type": _TYPE_ZH.get(typ, "MOD"),
+            "rarity": _RARITY_ZH.get(rarity, rarity.title()),
+            "polarity": pol_sym, "drain": drain, "max": max_stats,
+        }
+    if not changed:
+        return 0
+    _replace_json(extra_mods_path, json.dumps(extra_mods, ensure_ascii=False).encode("utf-8"))
+    _replace_json(extra_meta_path, json.dumps(extra_meta, ensure_ascii=False).encode("utf-8"))
+    return changed
+
+
 def _sync_wf_items_catalog(timeout: float = 30.0) -> int:
     """拉 WFM 当前全量物品目录，用 DE 中文导出补缺失中文名，合并写回本地词典。
 
@@ -813,6 +926,11 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
                                               _LAST_EXPORT_DOCS)
     except Exception:  # noqa: BLE001 — 旁路词典失败不影响主同步
         items_extra = 0
+    try:
+        mods_extra = await asyncio.to_thread(_sync_mod_wiki_extras_from_docs,
+                                             _LAST_EXPORT_DOCS)
+    except Exception:  # noqa: BLE001 — wk 旁路失败不影响主同步
+        mods_extra = 0
     items, version = await _sync_item_files(timeout)
     frames = 0
     wiki_note = ""
@@ -829,7 +947,7 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
                     _s2["last_wiki_modcards"] = time.time()
                     _s2["last_wiki_modcards_note"] = wiki_note
                     _write_state_unlocked(_s2)
-    changed = items > 0 or riven or items_extra > 0 or catalog > 0
+    changed = items > 0 or riven or items_extra > 0 or catalog > 0 or mods_extra > 0
 
     icons = (0, 0)
     if changed:
@@ -849,7 +967,7 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
         _write_state_unlocked(ns)  # 已持锁，必须用无锁版，否则自锁死（见其 docstring）
 
     return {"ok": changed, "items_updated": items, "items_extra": items_extra,
-            "items_catalog": catalog,
+            "items_catalog": catalog, "mods_extra": mods_extra,
             "riven_updated": bool(riven),
             "riven_note": riven_note, "version": version, "mod_frames": frames,
             "wiki_modcards": wiki_note,

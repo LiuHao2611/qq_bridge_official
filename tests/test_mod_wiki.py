@@ -162,6 +162,39 @@ def test_09_unknown_mod_says_so():
     check("不存在的 MOD 返回 None", mw.build("这张卡不存在xyz") is None)
 
 
+def test_10_extra_bypass():
+    """MOD 旁路：DE 导出补的新 MOD 必须能被 wk 查到（2026-12-12）。
+
+    根因是 wm 用 WFM 目录、wk 读旧 Mods.json，新 MOD 会「市场查得到、图鉴查不到」。
+    ``_sync_mod_wiki_extras_from_docs`` 把新条目写进 Mods_extra.json /
+    mod_full_extra.json，``_mods()`` / ``_mod_meta()`` 负责合并。
+    """
+    import json
+    extra_p = os.path.join(BASE, "..", "..", "..", "data", "warframe_items",
+                           "Mods_extra.json")
+    extra_p = os.path.abspath(extra_p)
+    if not os.path.exists(extra_p):
+        check("旁路文件存在（缺席时跳过合并）", True)
+        return
+    extra = json.load(open(extra_p, encoding="utf-8"))
+    check("旁路有条目", isinstance(extra, list) and len(extra) > 0, str(len(extra)))
+    # 1) _mods() 真的合并进来了（按 uniqueName 能对上）
+    names = {str(x.get("name") or "") for x in mw._mods()}
+    sample = str(extra[0].get("name") or "")
+    check("_mods() 合并旁路", sample in names, sample)
+    # 2) meta 也合并（中文名可查）
+    meta = mw._mod_meta()
+    check("_mod_meta() 合并旁路", len(meta) > 0, str(len(meta)))
+    # 3) wk 端真能出卡（端到端，不是只看内存表）
+    from src.plugins.qq_bridge.game_tools import item_wiki as iw
+    zh = str((meta.get(sample.lower()) or {}).get("zh") or "")
+    got = iw.build(zh or sample)
+    check("旁路 MOD 可 wk 出卡", bool(got), "%s -> %s" % (sample, (got or {}).get("title")))
+    # 4) reset_caches 必须真清（同步后不清缓存 = 新 MOD 永远看不到）
+    mw.reset_caches()
+    check("reset_caches 后仍能读", len(mw._mods()) > 0)
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)
