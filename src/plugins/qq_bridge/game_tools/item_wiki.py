@@ -1120,13 +1120,25 @@ _DISPLAY_ZH = {
 _TAG_B = re.compile(r"</?b>", re.I)
 
 
+@lru_cache(maxsize=1)
+def _official_resource_names() -> dict[str, str]:
+    """DE 官方 ExportResources 全量英中对照（wf_sync 每日同步，数千条）。"""
+    try:
+        d = _read_json("resource_names.json")
+        return {str(k): str(v) for k, v in d.items() if k and v} if isinstance(d, dict) else {}
+    except Exception:  # noqa: BLE001 — 老部署没有这张表时退回旧译名通道
+        return {}
+
+
 def _display_zh(text: str) -> str:
-    """显示名中文优先：专有名词表 → DE 官方译名 → 原文。"""
+    """显示名中文优先：专有名词表 → DE 官方资源/语言表 → 原文。"""
     raw = str(text or "").strip()
     if not raw:
         return raw
     if raw in _DISPLAY_ZH:
         return _DISPLAY_ZH[raw]
+    if raw in _official_resource_names():
+        return _official_resource_names()[raw]
     return mw.zh_text(re.sub(r"[\s\-]", "", raw)) or raw
 
 
@@ -1288,7 +1300,7 @@ def _drop_zh_to_en() -> dict[str, str]:
         # 掉落表里资源常带数量前缀（10X Alloy Plate），中文玩家只会打「合金板」。
         core = re.sub(r"^\s*\d+\s*[xX]\s+", "", name)
         for source in (name, core):
-            zh = mw.zh_text(re.sub(r"[\s\-]", "", source))
+            zh = _display_zh(source)
             if zh:
                 out.setdefault(mw._norm(zh), name)
     return out
@@ -1332,7 +1344,7 @@ def _special(word: str) -> dict | None:
     # 官方表没有的原样保留英文，不硬译。
     # 掉落表里「750X Alloy Plate」这类带数量前缀的条目，卡面只显示物品本身
     name_core = re.sub(r"^\s*\d+\s*[xX]\s+", "", name)
-    name_zh = mw.zh_text(re.sub(r"[\s\-]", "", name_core))
+    name_zh = _display_zh(name_core)
     stats = [
         ("名称", name_zh),
         ("稀有度", _RARITY_ZH.get(rarity[0][0], rarity[0][0])
@@ -1849,8 +1861,10 @@ def _build_raw(word: str) -> dict | None:
         # 「充沛」这种只有赋能裸名、MOD 只有「充沛射击」的才会继续走赋能。
         if got and not build_mod(w, prefix=False):
             return got
+    # 双衍植物等「资源卡」有官方描述/真图/来源说明，必须先于通用特殊物品卡，
+    # 否则新增的全量资源反查会把它们抢成只有掉落表的普通特殊卡。
     for fn in (lambda s: build_mod(s, prefix=False), _warframe, _weapon,
-               _relic, _arcane, _special, _resource):
+               _relic, _arcane, _resource, _special):
         got = fn(w)
         if got:
             return got

@@ -631,6 +631,56 @@ def _sync_mod_wiki_extras_from_docs(docs: dict[str, dict] | None = None) -> int:
     return changed
 
 
+async def _sync_resource_names(timeout: float = 30.0) -> int:
+    """同步 DE 官方 ExportResources 中英对照（数千条材料/船饰，一次全量）。
+
+    旧 ``dict.zh.json`` 是历史快照，新资源（如 Aggristone/龙涎石）没有；
+    ``mw.zh_text`` 因此查不到，`wk 龙涎石` 整条 miss。官方 ExportResources_en/zh
+    按 uniqueName 一一对应，是这类词条的权威全量源。
+    """
+    async def _fetch() -> int:
+        idx = await _fetch_bytes(f"{_DE_BASE}index_en.txt.lzma", timeout)
+        text_en = await asyncio.to_thread(_unlzma_public_export, idx) if idx else None
+        idx_zh = await _fetch_bytes(f"{_DE_BASE}index_zh.txt.lzma", timeout)
+        text_zh = await asyncio.to_thread(_unlzma_public_export, idx_zh) if idx_zh else None
+        if not text_en or not text_zh:
+            return 0
+        rows: dict[str, dict[str, str]] = {}
+        for lang, blob in (("en", text_en), ("zh", text_zh)):
+            entry = _manifest_entry(blob.decode("utf-8"), "ExportResources", lang)
+            if not entry:
+                return 0
+            raw = None
+            for _ in range(3):  # 官方 CDN 偶发抖动，单源重试，不拖垮同步
+                raw = await _fetch_bytes(f"{_DE_BASE}Manifest/{entry}", timeout * 3)
+                if raw:
+                    break
+            if not raw:
+                return 0
+            try:
+                doc = json.loads(raw.decode("utf-8"))
+            except Exception:  # noqa: BLE001
+                return 0
+            items = doc.get("ExportResources") if isinstance(doc, dict) else doc
+            if not isinstance(items, list):
+                return 0
+            for x in items:
+                if not isinstance(x, dict):
+                    continue
+                un = str(x.get("uniqueName") or "")
+                name = str(x.get("name") or "").strip()
+                if un and name:
+                    rows.setdefault(un, {})[lang] = name
+        out = {v["en"]: v["zh"] for v in rows.values() if v.get("en") and v.get("zh")}
+        if not out:
+            return 0
+        _replace_json(_ITEMS_DIR / "resource_names.json",
+                      json.dumps(out, ensure_ascii=False).encode("utf-8"))
+        return len(out)
+
+    return await _fetch()
+
+
 def _sync_wf_items_catalog(timeout: float = 30.0) -> int:
     """拉 WFM 当前全量物品目录，用 DE 中文导出补缺失中文名，合并写回本地词典。
 
@@ -1034,6 +1084,10 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
         catalog = await asyncio.to_thread(_sync_wf_items_catalog, timeout)
     except Exception:  # noqa: BLE001 — 目录失败保留旧词典
         catalog = 0
+    try:
+        resources_named = await _sync_resource_names(timeout)
+    except Exception:  # noqa: BLE001 — 官方资源表失败保留旧快照
+        resources_named = 0
     # 🚨 兜底：即使本轮 DE 源全挂（_LAST_EXPORT_DOCS 残缺/为空），也要用
     # 本地已落盘的 Manifest 缓存重建旁路词典 —— 手机网络对该源极慢，
     # 2026-12-12 就因为下载失败导致新 MOD 词典永远生成不出来。
@@ -1074,7 +1128,8 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
                     _s2["last_wiki_modcards"] = time.time()
                     _s2["last_wiki_modcards_note"] = wiki_note
                     _write_state_unlocked(_s2)
-    changed = items > 0 or riven or items_extra > 0 or catalog > 0 or mods_extra > 0
+    changed = (items > 0 or riven or items_extra > 0 or catalog > 0
+               or mods_extra > 0 or resources_named > 0)
 
     icons = (0, 0)
     if changed:
@@ -1111,6 +1166,7 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
 
     return {"ok": changed, "items_updated": items, "items_extra": items_extra,
             "items_catalog": catalog, "mods_extra": mods_extra,
+            "resources_named": resources_named,
             "export_docs": len(_LAST_EXPORT_DOCS), "store": store_note,
             "riven_updated": bool(riven),
             "riven_note": riven_note, "version": version, "mod_frames": frames,

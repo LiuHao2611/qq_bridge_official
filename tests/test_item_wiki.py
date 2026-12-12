@@ -868,7 +868,7 @@ def test_24_duviri_resources():
 
 def test_zh_special_item_lookup():
     """官方掉落表里的中文资源名必须能反查出对应英文条目。"""
-    for word in ("氩结晶", "合金板"):
+    for word in ("氩结晶", "合金板", "龙涎石"):
         got = iw.build(word) or {}
         check("中文特殊物品可查:%s" % word,
               got.get("kind") == "特殊物品" and got.get("title")
