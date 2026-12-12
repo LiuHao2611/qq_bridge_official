@@ -93,6 +93,29 @@ def test_sync_result_exposes_export_docs():
     assert '"export_docs"' in src, "sync 返回值缺少 export_docs，0 会继续含义不清"
 
 
+def test_throttled_sync_still_first_build(tmp_path, monkeypatch):
+    """24h 节流跳过时，库不存在也必须建（否则新部署的手机永远没库）。"""
+    import asyncio
+    import inspect
+    src = inspect.getsource(w.sync_warframe_data)
+    # 静态锁：节流分支里必须触及 wf_store 与 db_path().exists
+    recent_branch = src.split("if not force and", 1)[1].split("riven, riven_note", 1)[0]
+    assert "wf_store" in recent_branch and "db_path()" in recent_branch, \
+        "节流分支直接 return，首次建库会被跳过"
+
+    # 动态验证：用临时库 + 伪造 state（last=now）调一次 force=False
+    import time
+    state = tmp_path / "_sync_state.json"
+    state.write_text(json.dumps({"last": time.time(), "version": "test"}), encoding="utf-8")
+    monkeypatch.setattr(w, "_STATE", state)
+    monkeypatch.setenv("WF_STORE_DB", str(tmp_path / "new.sqlite"))
+    monkeypatch.setenv("WF_MODCARDS_DISABLE", "1")
+    monkeypatch.setenv("WF_ICON_DISABLE", "1")
+    r = asyncio.run(w.sync_warframe_data(force=False, timeout=10.0))
+    assert r.get("skipped") == "recent"
+    assert (tmp_path / "new.sqlite").exists(), "节流时未首次建库"
+
+
 if __name__ == "__main__":
     import pytest
     raise SystemExit(pytest.main([__file__, "-q"]))

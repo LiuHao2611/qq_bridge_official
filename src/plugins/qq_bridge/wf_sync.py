@@ -922,7 +922,17 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
     st = _read_state()
     last = float(st.get("last", 0) or 0)
     if not force and (time.time() - last) < _SYNC_INTERVAL:
-        return {"ok": False, "skipped": "recent", "last": last}
+        # 24h 节流跳过时仍要**首次建库**：新部署的手机 last 是旧时间，
+        # 若这里直接 return，sqlite 会永远不存在（2026-12-12 实测踩到）。
+        store_note = "skipped(recent)"
+        try:
+            from . import wf_store as _store  # noqa: PLC0415
+            if not Path(_store.db_path()).exists():
+                _s = _store.rebuild_from_files()
+                store_note = "first_build:%d" % _s["total"]
+        except Exception as e:  # noqa: BLE001 — 建库是增强，失败不影响跳过
+            store_note = "fail:%s" % type(e).__name__
+        return {"ok": False, "skipped": "recent", "last": last, "store": store_note}
 
     riven, riven_note = await _sync_riven_export(timeout)
     # WFM 当前目录是 slug 权威源；DE 导出补中文名，随后生成旁路词典
