@@ -79,6 +79,59 @@ def test_07_command_routing():
     src = (ROOT / "src/plugins/qq_bridge/game_tools/__init__.py").read_text(encoding="utf-8")
     check("分发分支存在", 'cmd in ("译", "译词", "wf译", "WF译")' in src)
     check("帮助文案存在", "全词汇中英互译" in src)
+    # 🚨 2026-12-12 用户：「翻译结果输出要纯文本的，不要图片，不然不方便复制」
+    # 分发分支必须直接 bot.send(文本)，绝不能走 send_pic / render_sync。
+    import re
+    m = re.search(r'if cmd in \("译", "译词", "wf译", "WF译"\):(.*?)(?=\n        #)', src, re.S)
+    block = m.group(1) if m else ""
+    check("译文走纯文本 bot.send", "await bot.send(event" in block, block[:120])
+    check("译文不调用 send_pic", "send_pic" not in block and "render" not in block,
+          block[:120])
+    check("译文无图片渲染依赖", "pic" not in block, block[:120])
+
+
+def test_08_e2e_plain_text_only():
+    """端到端：译 口令只发一条纯文本消息，绝不触发图片渲染。"""
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, patch
+
+    from src.plugins.qq_bridge import game_tools as gt
+
+    class Seg:
+        def __init__(self, t, d):
+            self.type, self.data = t, d
+
+    class Bot:
+        def __init__(self):
+            self.sent = []
+
+        async def send(self, ev, msg=None, **kw):
+            self.sent.append(msg)
+            return {"message_id": 1}
+
+    def event(text):
+        s = [Seg("text", {"text": text})]
+        return SimpleNamespace(message_type="group", group_id=1, user_id=2,
+                               channel="napcat", original_message=s, message=s,
+                               get_matcher=lambda: SimpleNamespace(
+                                   stop_propagation=lambda: None))
+
+    async def run():
+        bot = Bot()
+        # 若走图片路径，这两个 mock 会被调用 → 断言失败
+        with patch("src.plugins.qq_bridge.media.send_pic",
+                   new=AsyncMock(side_effect=AssertionError("译文不该发图片"))) as pic, \
+             patch("src.plugins.qq_bridge.pic.render_sync",
+                   new=AsyncMock(side_effect=AssertionError("译文不该渲染图片"))) as rnd:
+            await gt._handle(bot, event("译 托里德"))
+        return bot.sent, pic, rnd
+
+    sent, pic, rnd = asyncio.run(run())
+    check("译 恰好发一条消息", len(sent) == 1, str(len(sent)))
+    check("译文是字符串（纯文本）", sent and isinstance(sent[0], str), str(sent)[:80])
+    check("译文含 Torid", sent and "Torid" in str(sent[0]), str(sent)[:80])
+    check("无图片渲染调用", not pic.called and not rnd.called)
 
 
 def _run_all() -> int:
