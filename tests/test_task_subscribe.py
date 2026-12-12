@@ -165,8 +165,35 @@ def test_push_capped_per_tick(tmp_path):
         current.append(_f(loc="Mars/Node%d" % i, end=1_800_000_000 + i))
     run(monitor._tick())
     assert store.get(sub["id"])["push_count"] == MAX_PUSH_PER_TICK
+    # 只把真正推送成功的键写 seen：超出的下一轮继续补推，不再永久吞掉
     run(monitor._tick())
-    assert store.get(sub["id"])["push_count"] == MAX_PUSH_PER_TICK
+    assert store.get(sub["id"])["push_count"] == 2 * MAX_PUSH_PER_TICK
+    run(monitor._tick())
+    assert store.get(sub["id"])["push_count"] == 2 * MAX_PUSH_PER_TICK
+
+
+def test_failed_push_is_retried(tmp_path):
+    """推送失败不能写进 seen，否则下一轮永远不会补推。"""
+    current = []
+    calls = []
+
+    async def fetch():
+        return list(current)
+
+    async def on_match(sub, f):
+        calls.append(f)
+        if len(calls) == 1:
+            raise RuntimeError("群主动消息被拒")
+
+    store = TaskSubscriptionStore(path=tmp_path / "subs.json")
+    sub = store.add(parse_condition("订阅 后纪 生存"), "group_1")
+    monitor = TaskSubscriptionMonitor(store=store, on_match=on_match, fetch=fetch)
+    assert run(monitor.prime(sub["id"])) == 0
+    current.append(_f(loc="Mars/Retry", end=1_800_010_000))
+    run(monitor._tick())
+    assert store.get(sub["id"])["push_count"] == 0
+    run(monitor._tick())
+    assert store.get(sub["id"])["push_count"] == 1
 
 
 def test_fetch_failure_does_not_kill_monitor(tmp_path):

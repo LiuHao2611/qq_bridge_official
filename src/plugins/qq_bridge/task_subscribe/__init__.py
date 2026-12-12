@@ -508,22 +508,33 @@ class TaskSubscriptionMonitor:
             primed = bool(sub.get("primed"))
             fresh = [f for f in hits if task_key(f) not in seen] if primed else []
             pushed = 0
+            pushed_keys: list[str] = []
             for f in fresh[:MAX_PUSH_PER_TICK]:
                 if self.on_match is None:
                     break
+                key = task_key(f)
                 try:
                     await self.on_match(sub, f)
                     pushed += 1
+                    # 🚨 只把「真正推送成功」的键写入 seen。旧代码把本轮全部命中
+                    # 都写进去，超过 MAX_PUSH_PER_TICK 的条目会被永久吞掉；
+                    # 发送失败的条目也不能记 seen，否则下轮永远不会补推。
+                    pushed_keys.append(key)
                 except Exception as e:  # noqa: BLE001 — 单条失败不阻其它订阅
                     log.warning(jlog("task_sub_notify_failed", sid=sub.get("id", ""),
-                                     error=type(e).__name__, detail=str(e)[:160]))
+                                     key=key[:60], error=type(e).__name__,
+                                     detail=str(e)[:160]))
             if len(fresh) > MAX_PUSH_PER_TICK:
                 log.info(jlog("task_sub_push_capped", sid=sub.get("id", ""),
                               dropped=len(fresh) - MAX_PUSH_PER_TICK))
             if pushed:
                 log.info(jlog("task_sub_pushed", sid=sub.get("id", ""), count=pushed))
-            # 首次 tick 只预热（不推），之后只推新键
-            self.store.mark_checked(sub["id"], keys, primed=True, pushed=pushed)
+            if hits or fresh:
+                log.info(jlog("task_sub_tick_hits", sid=sub.get("id", ""),
+                              hits=len(hits), fresh=len(fresh), pushed=pushed,
+                              seen=len(seen)))
+            # 首次 tick 只预热（不推），之后只推新键；旧 seen 由 mark_checked 合并保留
+            self.store.mark_checked(sub["id"], pushed_keys, primed=True, pushed=pushed)
 
     async def start(self) -> None:
         if self._task is not None and not self._task.done():

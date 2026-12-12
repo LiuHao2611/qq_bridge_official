@@ -2248,7 +2248,7 @@ async def _handle_task_sub(bot: Bot, event: MessageEvent,
 async def _task_sub_notify(sub: dict, f: dict) -> None:
     """monitor.on_match 回调：命中新任务 → 渲染单卡 → 推回订阅发起的会话。"""
     from .. import pic as pic_mod
-    from ..media import send_pic
+    from ..media import send_pic, send_text
     from ..task_subscribe import describe_task
     ctx = {
         "user_id": int(sub.get("user_id") or 0),
@@ -2271,32 +2271,32 @@ async def _task_sub_notify(sub: dict, f: dict) -> None:
                        task=task, sub_id=str(sub.get("id") or ""),
                        cond_label=str(sub.get("label") or "")),
         timeout=20.0)
-    # 官方群主动消息常被 40034105「群主未开机器人主动发言」拒绝。
-    # 原群发送失败 → 自动回落 C2C 私聊（用户已授权订阅，不能静默丢卡）。
-    sent_via = "napcat"
+    # 用户要求：命中提醒只发订阅所在群，并 @ 订阅人；不再回落私聊。
+    # 先发一条带 @ 的文字，再发任务卡；任一失败都显式抛错，由 monitor 记失败。
+    mention_text = "任务订阅命中：%s · %s（%s）" % (
+        task.get("title", "裂隙任务"), task.get("node", "—"), task.get("remain", "—"))
     if str(ctx.get("channel") or "") == "official":
+        if not str(ctx.get("group_key") or ""):
+            raise RuntimeError("task_sub_push_no_group_key")
         from ..channel import OFFICIAL, get_channel  # noqa: PLC0415
         from ..channel.base import Outgoing  # noqa: PLC0415
 
         ch = get_channel(OFFICIAL)
         ret = await asyncio.wait_for(
-            ch.send(ctx, Outgoing(images=[png])), timeout=20.0)
-        sent_via = "group"
-        if not ret.get("ok") and ctx.get("user_key"):
-            c2c = dict(ctx)
-            c2c["group_key"] = ""
-            c2c["group_id"] = 0
-            c2c["is_group"] = False
-            ret = await asyncio.wait_for(
-                ch.send(c2c, Outgoing(images=[png])), timeout=20.0)
-            sent_via = "c2c"
+            ch.send(ctx, Outgoing(text=mention_text, at_user=True)), timeout=20.0)
         if not ret.get("ok"):
-            raise RuntimeError("task_sub_push_rejected: %s"
+            raise RuntimeError("task_sub_mention_rejected: %s"
+                               % str(ret.get("reason", ""))[:160])
+        ret = await asyncio.wait_for(
+            ch.send(ctx, Outgoing(images=[png])), timeout=20.0)
+        if not ret.get("ok"):
+            raise RuntimeError("task_sub_card_rejected: %s"
                                % str(ret.get("reason", ""))[:160])
     else:
+        await asyncio.wait_for(send_text(ctx, mention_text, at_user=True), timeout=20.0)
         await asyncio.wait_for(send_pic(ctx, png), timeout=20.0)
     _flog.info(_jlog("gt_task_sub_pushed", sid=sub.get("id", ""),
-                     node=task.get("node", "")[:40], via=sent_via))
+                     node=task.get("node", "")[:40], via="group", at=True))
 
 
 async def _send_bounty(bot: Bot, event: MessageEvent, steel: bool = False) -> None:
