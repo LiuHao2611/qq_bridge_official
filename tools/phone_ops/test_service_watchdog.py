@@ -109,6 +109,64 @@ def t_watchdog_debounce_and_cooldown() -> None:
     assert "qq-service-restart-all" in code, "必须走全停全启唯一出口"
 
 
+def t_watchdog_watches_official_channel() -> None:
+    """2026-12-12 事故：进程活着但 official 一命不续，必须纳入判死。"""
+    code = "\n".join(_code_lines(WATCH))
+    assert "/api/qqo/status" in code, (
+        "假死判据必须读 /api/qqo/status，不能用顶层 /api/qq/status 的 NapCat online")
+    assert 'd.get("bots")' in code, "只看 online 不够：bots=[] 也算离线"
+    assert "WS_ROUNDS=6" in code and "WS_EVERY=3" in code, "假死必须连续 3min 才判死"
+
+
+def t_watchdog_probes_gateway_before_ws_restart() -> None:
+    """DNS 热 ≠ 射频醒：官方假死重启前必须先 TCP 探 gateway，不通不动手。"""
+    code = _code_lines(WATCH)
+    src = "\n".join(code)
+    assert "GATEWAY_HOST=api.sgroup.qq.com" in src
+    assert "nc -z -w5" in src, "必须用真实 TCP 探测，不能只看 getaddrinfo"
+    assert "network_ready" in src
+    i = next(i for i, l in enumerate(code) if l.startswith("restart_ws()"))
+    body = "\n".join(code[i:i + 16])
+    assert "network_ready" in body and "不重启" in body, (
+        "假死重启出口必须先过探网闸门，不通只记日志不耗冷却")
+
+
+def t_watchdog_verifies_after_restart() -> None:
+    """重启后必须复核 official 真连上；没恢复只记日志，冷却内不反复赌。"""
+    src = "\n".join(_code_lines(WATCH))
+    assert "ws_verify_at" in src and "重启后复核" in src
+    assert "\"$OFFICIAL_STATUS\"" in src
+
+
+def t_watchdog_sources_single_truth() -> None:
+    """部署源与测试源必须同一份；CRLF 会让 ash 直接失效（手册 §7 事故）。"""
+    canonical = (_HERE.parents[1] / "deploy" / "phone" / "qq-service-watchdogd")
+    raw = canonical.read_bytes()
+    assert raw == (_HERE / "qq-service-watchdogd").read_bytes(), (
+        "deploy/phone 与 tools/phone_ops 的看门狗脚本不一致，会部署错版本")
+    assert b"\r\n" not in raw, "看门狗必须是 LF，CRLF 会让 ash 失效"
+
+
+def t_watchdog_shell_syntax() -> None:
+    """真 sh -n，别让语法错把看门狗自己弄死。"""
+    import subprocess
+    r = subprocess.run(["sh", "-n", str(_HERE / "qq-service-watchdogd")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+
+def t_mutation_network_probe_turns_red() -> None:
+    """变异反证：删掉探网闸门，守门必须打红（证明检查不是空转）。"""
+    mutated = WATCH.replace("    if ! network_ready; then",
+                            "    if true; then")
+    assert mutated != WATCH, "变异锚点没找到"
+    code = "\n".join(_code_lines(mutated))
+    i = next(i for i, l in enumerate(_code_lines(mutated))
+             if l.startswith("restart_ws()"))
+    body = "\n".join(_code_lines(mutated)[i:i + 16])
+    assert "network_ready" not in body, "变异后假死出口应失去探网闸门"
+
+
 def t_init_script_sane() -> None:
     """红线⑧：OpenRC 服务定义首行 shebang + background + pidfile + depend 顺序。"""
     lines = INIT.splitlines()
@@ -140,6 +198,12 @@ CASES = (
     ("watchdog_never_touches_infra", t_watchdog_never_touches_infra),
     ("watchdog_judges_by_8081", t_watchdog_judges_by_8081),
     ("watchdog_debounce_and_cooldown", t_watchdog_debounce_and_cooldown),
+    ("watchdog_watches_official_channel", t_watchdog_watches_official_channel),
+    ("watchdog_probes_gateway_before_restart", t_watchdog_probes_gateway_before_ws_restart),
+    ("watchdog_verifies_after_restart", t_watchdog_verifies_after_restart),
+    ("watchdog_sources_single_truth", t_watchdog_sources_single_truth),
+    ("watchdog_shell_syntax", t_watchdog_shell_syntax),
+    ("mutation_network_probe_turns_red", t_mutation_network_probe_turns_red),
     ("init_script_sane", t_init_script_sane),
     ("mutation_restart_turns_red", t_mutation_restart_turns_red),
 )

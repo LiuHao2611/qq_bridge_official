@@ -1,32 +1,40 @@
 #!/bin/sh
-# qq-bridge 业务服务看门狗守护进程（2026-11-25，常驻巡检）
+# qq-bridge 业务服务看门狗守护进程（2026-11-25，常驻巡检；2026-12-12 增补官方通道）
 #
 # 用户原话：「给看门狗加上自动重启，服务只要掉了，就先强制关闭所有服务，
 #            然后启动，不要走单独启动，避免出现问题」
+# 2026-12-12 追加要求：「看门狗也要看着这个，别再出问题」——指官方 QQ 适配器
+#   `Failed to get gateway info` 后一命不续：进程活着、8081 在 LISTEN，但
+#   `/api/qqo/status` online=false、bots=[]，群消息全进不来。
 #
 # 和 wifi-watchdogd 的分工：
 #   * wifi-watchdogd 管链路（网关不通→nmcli up；wlan0 消失→reboot）
-#   * 本脚本管业务服务存活（8081 掉了→全停全启 qq-bridge + qq-doupo-agent）
+#   * 本脚本管业务服务存活（8081 掉了 → 全停全启；official 假死 → 探网后全停全启）
 #   两者互不越界：本脚本**绝不** nmcli / rebind / reboot / 动基础设施服务。
 #
-# 判死口径（2026-12-04 起两条，缺一不可）：
-#   ①端口：8081 不 LISTEN ⇒ 进程没了。
-#   ②假死：8081 在 LISTEN，但 /api/qq/status 的 official.online 连续 3min 为 false
-#     ⇒ 进程活着却收不到群消息。
-#   为什么补②：2026-12-04 12:52 开机启动时「Failed to get gateway info」，适配器
-#     失败一次后不再重试，bot 进程活了一小时、端口一直开着，但群消息全进不来；
-#     旧版只盯端口，完全看不到这种状态（脚本头注释里那句「进程活着假死时不动作」
-#     说的就是这个洞，这次真踩了）。
-#   重启动作统一走全停全启（qq-service-restart-all），两个服务一起重来保证状态一致。
-# 为什么不用 OpenRC 自带 respawn：command_background 的 respawn 只认进程死，
-#   且单服务 restart 在脚本坏掉时会失败（2026-11-25 Exec format error 事故）。
+# 判死口径（两条）：
+#   ①端口：8081 不 LISTEN ⇒ 进程没了（3×10s 连续）。
+#   ②假死：8081 在 LISTEN，但 /api/qqo/status 连续 6×30s=3min
+#     online=false 或 bots=[] ⇒ 进程活着却收不到群消息。
+#     2026-12-04 12:52 与 2026-12-12 19:00 都真踩过：nonebot QQ 适配器拉 gateway
+#     只试一次，失败就放弃；旧版只盯端口完全看不到这种状态。
 #
-# 防抖四件套（缺一不可，否则会重启风暴）：
+# 假死重启前必须先探网（2026-12-12 事故补强）：
+#   手册 §7.3.1 实证「DNS 热 ≠ 射频醒」：getaddrinfo 命中缓存 0ms，
+#   但第一发真实 TCP 报文会丢，导致 19:03 那次盲重启同样 gateway 失败，
+#   白等 15min 冷却。现在先 `nc -z -w5 api.sgroup.qq.com 443` 连探 3 次，
+#   不通就不重启（只记日志，下一轮再探），通了才走全停全启。
+#   重启后下一次巡检会核对 official 是否真恢复，没恢复也只记日志，冷却内不反复赌。
+#
+# 防抖五件套（缺一不可，否则会重启风暴）：
 #   1. 启动宽限：开机 sleep 90；任何一次重启后 120s 内不判假死（等 WS 连上）
 #   2. 连续多轮判死：端口 3×10s；假死 6×30s=3min。单次探测抖动不动手
 #   3. 重启冷却 15min：重启完还没恢复也不反复折腾，留日志交人工
 #   4. usb0 在线跳过：有人插 USB 救急操作时不打断
+#   5. 假死重启前探网：网络未热不动手，避免盲重启把 15min 冷却白耗掉
 #   另：假死探测拿不到结果（接口还没起 / 超时）按「未知」处理，不计入失败。
+#
+# 唯一重启出口仍是 qq-service-restart-all（全停全启，绝不单服务 restart）。
 
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 LOG="logger -t qq-svc-wd"
@@ -37,6 +45,9 @@ COOLDOWN=900                       # 15min
 LAST=/var/lib/qq-svc-wd.lastrestart
 RESTART=/usr/local/bin/qq-service-restart-all
 STATUS=http://127.0.0.1:8081/api/qq/status
+OFFICIAL_STATUS=http://127.0.0.1:8081/api/qqo/status
+GATEWAY_HOST=api.sgroup.qq.com
+NET_PROBE_TRIES=3
 WS_ROUNDS=6                        # 6×30s = 3min 连续未连上才判死
 WS_GRACE=120                       # 启动/重启后宽限 120s
 WS_EVERY=3                         # 每 3 个 tick（30s）探一次
@@ -45,19 +56,33 @@ port_open() {
     netstat -tln 2>/dev/null | grep -q ":$1 "
 }
 
-# 官方通道是否连上：打印 1=在线 0=未连 ?=探测失败（接口没起/超时）
+# 官方通道是否连上：打印 1=在线且有 bot 0=未连 ?=探测失败（接口没起/超时）
+# 判据用 /api/qqo/status 的 online + bots，不用 /api/qq/status 顶层 online：
+# 后者是 NapCat 主号聚合状态，手机上 NapCat 未启用，恒 false 会误杀。
 ws_state() {
     python3 -c 'import json, sys, urllib.request
 try:
     with urllib.request.urlopen(sys.argv[1], timeout=5) as r:
         d = json.load(r)
-    print("1" if (d.get("official") or {}).get("online") else "0")
+    ok = bool(d.get("online")) and bool(d.get("bots") or [])
+    print("1" if ok else "0")
 except Exception:
-    print("?")' "$STATUS" 2>/dev/null || echo '?'
+    print("?")' "$OFFICIAL_STATUS" 2>/dev/null || echo '?'
 }
 
-# 唯一重启出口：usb0 有人操作 / 冷却窗口内 → 跳过（返回 1），否则全停全启（返回 0）
-restart_all() {
+# 官方 gateway 首包是否真能出去（DNS 缓存命中不算，必须 TCP 握手成功）
+network_ready() {
+    i=0
+    while [ "$i" -lt "$NET_PROBE_TRIES" ]; do
+        nc -z -w5 "$GATEWAY_HOST" 443 >/dev/null 2>&1 && return 0
+        i=$((i + 1))
+        [ "$i" -lt "$NET_PROBE_TRIES" ] && sleep 2
+    done
+    return 1
+}
+
+# 重启前置守卫：usb0 有人操作 / 冷却窗口内 → 跳过（返回 1），否则放行（返回 0）
+restart_guard() {
     _why="$1"
     # usb0 在线的判据必须用「有来自 172.16.42.x 的活跃 SSH」——usb0 常态就有
     # 172.16.42.1/16 且 state UP（RNDIS 常驻配置），用 `ip addr | grep inet`
@@ -72,12 +97,37 @@ restart_all() {
         $LOG "$_why，但 15min 内已重启过（剩 $((COOLDOWN - (now - last)))s），跳过"
         return 1
     fi
+    return 0
+}
+
+# 真正执行全停全启并写冷却戳（唯一出口）
+restart_do() {
+    _why="$1"
     $LOG "$_why → 触发业务服务全停全启"
-    echo "$now" > "$LAST"
+    echo "$(date +%s)" > "$LAST"
     sync
     sh "$RESTART" >/dev/null 2>&1
-    $LOG "全停全启返回 rc=$?"
+    rc=$?
+    $LOG "全停全启返回 rc=$rc"
     return 0
+}
+
+# 端口掉了：直接全停全启
+restart_all() {
+    restart_guard "$1" || return 1
+    restart_do "$1"
+}
+
+# 官方假死：先探网，网络热了才重启；否则只记日志，下一轮再探，不耗冷却
+restart_ws() {
+    _why="$1"
+    restart_guard "$_why" || return 1
+    if ! network_ready; then
+        $LOG "$_why，但 $GATEWAY_HOST:443 连探 $NET_PROBE_TRIES 次不通（射频未醒），本轮不重启，等下一轮"
+        return 1
+    fi
+    $LOG "$_why，$GATEWAY_HOST:443 探通 → 可以重启"
+    restart_do "$_why"
 }
 
 # 开机宽限
@@ -87,6 +137,7 @@ WARMUP_UNTIL=$(( $(date +%s) + WS_GRACE ))
 fails=0
 ws_fails=0
 tick=0
+ws_verify_at=0
 while true; do
     tick=$((tick + 1))
 
@@ -95,6 +146,7 @@ while true; do
         if [ "$fails" -ge "$DEAD_ROUNDS" ]; then
             restart_all "8081 连续 $fails 轮不通"
             WARMUP_UNTIL=$(( $(date +%s) + WS_GRACE ))
+            ws_verify_at=$(( $(date +%s) + WS_GRACE + 30 ))
             fails=0
             ws_fails=0
         fi
@@ -106,6 +158,23 @@ while true; do
         $LOG "8081 已恢复（此前连续失败 $fails 轮）"
     fi
     fails=0
+
+    # ---- 重启后核对：official 是否真连上；没连上也只记日志，冷却内不反复赌 ----
+    if [ "$ws_verify_at" -gt 0 ] && [ "$(date +%s)" -ge "$ws_verify_at" ]; then
+        _after=$(ws_state)
+        case "$_after" in
+            1)
+                $LOG "重启后复核：official 已连上（bots 非空）"
+                ;;
+            0)
+                $LOG "重启后复核：official 仍未连上，冷却内不再重启（按手册交人工）"
+                ;;
+            *)
+                $LOG "重启后复核：状态探测失败，下一轮再看"
+                ;;
+        esac
+        ws_verify_at=0
+    fi
 
     # ---- 假死判定（端口通但 WS 没连）----
     if [ $((tick % WS_EVERY)) -eq 0 ] && [ "$(date +%s)" -ge "$WARMUP_UNTIL" ]; then
@@ -120,8 +189,11 @@ while true; do
             0)
                 ws_fails=$((ws_fails + 1))
                 if [ "$ws_fails" -ge "$WS_ROUNDS" ]; then
-                    restart_all "8081 在跑但 official.online=false 连续 $ws_fails 轮（约 $((ws_fails * INTERVAL * WS_EVERY / 60))min 未连）"
-                    WARMUP_UNTIL=$(( $(date +%s) + WS_GRACE ))
+                    _why="8081 在跑但 official.online=false/bots=[] 连续 $ws_fails 轮（约 $((ws_fails * INTERVAL * WS_EVERY / 60))min 未连）"
+                    restart_ws "$_why" && {
+                        WARMUP_UNTIL=$(( $(date +%s) + WS_GRACE ))
+                        ws_verify_at=$(( $(date +%s) + WS_GRACE + 30 ))
+                    }
                     ws_fails=0
                 fi
                 ;;
