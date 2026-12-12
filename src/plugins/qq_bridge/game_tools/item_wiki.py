@@ -1312,7 +1312,9 @@ def _special(word: str) -> dict | None:
     rarity = Counter(r[1] for r in entries if r[1]).most_common(1)
     # 物品名官方中文（Akstiletto Prime Barrel → 史提托双枪 Prime 枪管）；
     # 官方表没有的原样保留英文，不硬译。
-    name_zh = mw.zh_text(re.sub(r"[\s\-]", "", name))
+    # 掉落表里「750X Alloy Plate」这类带数量前缀的条目，卡面只显示物品本身
+    name_core = re.sub(r"^\s*\d+\s*[xX]\s+", "", name)
+    name_zh = mw.zh_text(re.sub(r"[\s\-]", "", name_core))
     stats = [
         ("名称", name_zh),
         ("稀有度", _RARITY_ZH.get(rarity[0][0], rarity[0][0])

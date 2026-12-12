@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import sys
 import types
 from pathlib import Path
@@ -870,7 +871,8 @@ def test_zh_special_item_lookup():
     for word in ("氩结晶", "合金板"):
         got = iw.build(word) or {}
         check("中文特殊物品可查:%s" % word,
-              got.get("kind") == "特殊物品" and got.get("title"),
+              got.get("kind") == "特殊物品" and got.get("title")
+              and not re.match(r"^\d+X", str(got.get("title") or "")),
               str((got.get("kind"), got.get("title"))))
     en = iw.build("Argon Crystal") or {}
     check("中英同条资源一致", (en.get("kind"), en.get("title")) == ("特殊物品", "氩结晶"),
