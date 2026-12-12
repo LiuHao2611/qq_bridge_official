@@ -238,9 +238,25 @@ _SLOT_ZH = {
 _NUM_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
 
 
+#: 随代码部署的词典资产：手机 data/ 不随部署推，新 MOD 词典若只落 data 会
+#: 造成「代码上线了、数据没上线」（2026-12-12 腐蚀扳机查不到的根因）。
+#: 这里让数据目录优先（同步可更新），包内资产兜底（开箱即用、断网也有）。
+_ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+_BUNDLED_EXTRA = {"Mods_extra.json", "mod_full_extra.json"}
+
+
 def _read_json(name: str):
-    with (_DATA_DIR / name).open("r", encoding="utf-8") as f:
-        return json.load(f)
+    candidates = [_DATA_DIR / name]
+    if name in _BUNDLED_EXTRA:
+        candidates.append(_ASSETS_DIR / name)
+    last = None
+    for p in candidates:
+        try:
+            with p.open("r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as e:  # noqa: BLE001 — 换下一个候选
+            last = e
+    raise last or FileNotFoundError(name)
 
 
 @lru_cache(maxsize=1)

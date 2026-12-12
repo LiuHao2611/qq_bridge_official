@@ -116,6 +116,29 @@ def test_throttled_sync_still_first_build(tmp_path, monkeypatch):
     assert (tmp_path / "new.sqlite").exists(), "节流时未首次建库"
 
 
+def test_manifest_cache_logic(tmp_path, monkeypatch):
+    """DE Manifest 缓存：hash 相同命中、hash 变化失效、无校验兜底可读陈旧缓存。"""
+    monkeypatch.setattr(w, "_MANIFEST_CACHE", tmp_path / "cache")
+    key = "ExportUpgrades_en"
+    doc = {"ExportUpgrades": [{"uniqueName": "/Lotus/Test"}]}
+    # 未建缓存 → None
+    assert w._load_manifest_cache(key, "hashA") is None
+    w._save_manifest_cache(key, "hashA", doc)
+    # hash 一致 → 命中
+    assert w._load_manifest_cache(key, "hashA") == doc
+    # hash 变了 → 失效（触发重下）
+    assert w._load_manifest_cache(key, "hashB") is None
+    # 下载失败兜底：不校验 hash，仍能读旧缓存
+    assert json.loads((tmp_path / "cache" / (key + ".json")).read_text(encoding="utf-8")) == doc
+
+
+def test_de_timeout_constants():
+    """慢源超时必须给足：manifest 150s（实测手机中文 3MB 要 64s），index 45s。"""
+    assert w._DE_MANIFEST_TIMEOUT >= 120, "manifest 超时太短，手机必失败"
+    assert w._DE_INDEX_TIMEOUT >= 30
+    assert w._DE_RETRIES >= 3
+
+
 if __name__ == "__main__":
     import pytest
     raise SystemExit(pytest.main([__file__, "-q"]))

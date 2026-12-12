@@ -195,6 +195,20 @@ def test_10_extra_bypass():
     check("reset_caches 后仍能读", len(mw._mods()) > 0)
 
 
+def test_11_bundled_extra_fallback():
+    """data/ 缺补充词典时，包内 assets 必须兜底（手机开箱即有、断网也有）。"""
+    import os
+    p = os.path.join(os.path.dirname(mw.__file__), "assets", "Mods_extra.json")
+    check("包内有 Mods_extra 资产", os.path.exists(p), p)
+    p2 = os.path.join(os.path.dirname(mw.__file__), "assets", "mod_full_extra.json")
+    check("包内有 mod_full_extra 资产", os.path.exists(p2), p2)
+    check("读取器登记了资产兜底", "Mods_extra.json" in mw._BUNDLED_EXTRA)
+    # 直接以包内路径读，必须能拿到真数据
+    import json
+    d = json.load(open(p, encoding="utf-8"))
+    check("资产内容非空", isinstance(d, list) and len(d) > 0, str(len(d)))
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)

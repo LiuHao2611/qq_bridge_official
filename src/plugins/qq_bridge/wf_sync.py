@@ -83,6 +83,12 @@ _DE_BASE = "https://content.warframe.com/PublicExport/"
 _RIVEN_ROOT = "/Lotus/Upgrades/Mods/Randomized/"
 #: 裁剪后的官方紫卡快照（gen_riven_data 的唯一输入）。
 _RIVEN_EXPORT = "riven-public-export.json"
+#: DE Manifest 本地缓存目录：手机网络对该源极慢（实测 en 3MB/26s、zh 3MB/64s），
+#: 每次同步都重下会超时 → 缓存 + 按 index 的 hash 判断新鲜度（2026-12-12 根治）。
+_MANIFEST_CACHE = _ITEMS_DIR / "manifest_cache"
+_DE_MANIFEST_TIMEOUT = 150.0   # 单份 3MB 慢源给足 150s（实测最慢 64s）
+_DE_INDEX_TIMEOUT = 45.0      # index 只有 500B，但慢 DNS 也要留余量
+_DE_RETRIES = 3
 #: 快照内保留的武器字段（与 koishi makeSnapshot 一致，其余字段不参与计算）。
 _RIVEN_WEAPON_FIELDS = ("uniqueName", "name", "productCategory",
                         "omegaAttenuation", "primeOmegaAttenuation", "slot")
@@ -139,6 +145,62 @@ def _urllib_get(url: str, timeout: float) -> bytes | None:
 
 async def _fetch_bytes(url: str, timeout: float) -> bytes | None:
     return await asyncio.to_thread(_urllib_get, url, timeout)
+
+
+def _stream_get(url: str, timeout: float) -> bytes | None:
+    """流式 GET（慢源专用）：分块读，避免大响应一次性 read 超时。
+
+    失败静默返 None，由上层重试 / 回退缓存。绝不让单个网络异常冒泡打断同步。
+    """
+    req = urllib.request.Request(
+        url, headers={"User-Agent": _UA, "Accept": "application/json,*/*;q=0.8"})
+    buf = bytearray()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            while True:
+                chunk = r.read(65536)
+                if not chunk:
+                    break
+                buf.extend(chunk)
+        return bytes(buf) if buf else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+async def _fetch_with_retry(url: str, timeout: float,
+                            retries: int = _DE_RETRIES) -> bytes | None:
+    """慢源下载：指数退避重试。失败返回 None，绝不抛。"""
+    for i in range(retries):
+        got = await asyncio.to_thread(_stream_get, url, timeout)
+        if got:
+            return got
+        if i < retries - 1:
+            await asyncio.sleep(2 ** i)
+    return None
+
+
+def _load_manifest_cache(key: str, entry: str):
+    """按 `<kind>_<lang>!<entry hash>` 读缓存；hash 变了就当失效。"""
+    try:
+        p = _MANIFEST_CACHE / (key + ".json")
+        meta = json.loads(p.with_suffix(".meta.json").read_text(encoding="utf-8"))
+        if str(meta.get("entry") or "") != entry:
+            return None
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 — 缓存缺失/损坏 == 未命中
+        return None
+
+
+def _save_manifest_cache(key: str, entry: str, doc: dict) -> None:
+    """原子写缓存；失败只影响下次命中率，绝不影响本轮出卡。"""
+    try:
+        _MANIFEST_CACHE.mkdir(parents=True, exist_ok=True)
+        p = _MANIFEST_CACHE / (key + ".json")
+        p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+        p.with_suffix(".meta.json").write_text(
+            json.dumps({"entry": entry, "saved": time.time()}), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _read_state() -> dict:
@@ -803,27 +865,59 @@ async def _sync_riven_export(timeout: float) -> tuple[bool, str]:
     for lang in _RIVEN_LANGS:
         name = f"index_{lang}"
         url = f"{_DE_BASE}{name}.txt.lzma"
-        blob = await _fetch_bytes(url, timeout)
+        blob = await _fetch_with_retry(url, _DE_INDEX_TIMEOUT)
         if not blob:
-            return False, f"{name} 下载失败"
+            # index 都拿不到 → 用缓存的 index（若有），否则才真失败
+            try:
+                blob = (_MANIFEST_CACHE / (name + ".txt.lzma")).read_bytes()
+            except Exception:
+                return False, f"{name} 下载失败"
         try:
             text = (await asyncio.to_thread(_unlzma_public_export, blob)).decode("utf-8")
         except Exception as exc:  # noqa: BLE001
             return False, f"{name} 解压失败：{type(exc).__name__} {exc}"
         sources[name] = {"url": url, "sha256": hashlib.sha256(blob).hexdigest(),
                          "bytes": len(blob)}
+        try:  # 缓存 index 本体，供下次 index 也超时时兜底
+            _MANIFEST_CACHE.mkdir(parents=True, exist_ok=True)
+            (_MANIFEST_CACHE / (name + ".txt.lzma")).write_bytes(blob)
+        except Exception:  # noqa: BLE001
+            pass
         for kind in _RIVEN_KINDS:
             entry = _manifest_entry(text, kind, lang)
             if not entry:
                 return False, f"{name} 缺少或重复 {kind} 清单条目"
+            key = f"{kind}_{lang}"
+            cached = _load_manifest_cache(key, entry)
+            if cached is not None:
+                docs[key] = cached
+                sources[key] = {"url": "cache:" + entry, "entry": entry,
+                                "from_cache": True}
+                continue
             man_url = f"{_DE_BASE}Manifest/{entry}"
-            raw = await _fetch_bytes(man_url, timeout * 2)
+            raw = await _fetch_with_retry(man_url, _DE_MANIFEST_TIMEOUT)
             if not raw:
-                return False, f"{kind}_{lang} 下载失败"
+                # 下载失败也不放弃：尝试旧缓存（hash 可能已变，但总比没有强）。
+                # 这里**不校验 hash**——正是网络失败时最需要陈旧数据顶上。
+                try:
+                    fallback = json.loads(
+                        (_MANIFEST_CACHE / (key + ".json")).read_text(encoding="utf-8"))
+                except Exception:  # noqa: BLE001
+                    fallback = None
+                if fallback is None:
+                    return False, f"{key} 下载失败且无缓存"
+                docs[key] = fallback
+                sources[key] = {"url": "stale-cache:" + entry, "from_cache": True,
+                                "stale": True}
+                continue
             try:
-                docs[f"{kind}_{lang}"] = json.loads(raw.decode("utf-8"))
+                doc = json.loads(raw.decode("utf-8"))
             except Exception as exc:  # noqa: BLE001
-                return False, f"{kind}_{lang} 解析失败：{type(exc).__name__}"
+                return False, f"{key} 解析失败：{type(exc).__name__}"
+            docs[key] = doc
+            _save_manifest_cache(key, entry, doc)
+            sources[key] = {"url": man_url, "sha256": hashlib.sha256(raw).hexdigest(),
+                            "bytes": len(raw)}
             sources[f"{kind}_{lang}"] = {"url": man_url,
                                          "sha256": hashlib.sha256(raw).hexdigest(),
                                          "bytes": len(raw)}
@@ -940,14 +1034,28 @@ async def sync_warframe_data(force: bool = False, timeout: float = 15.0) -> dict
         catalog = await asyncio.to_thread(_sync_wf_items_catalog, timeout)
     except Exception:  # noqa: BLE001 — 目录失败保留旧词典
         catalog = 0
+    # 🚨 兜底：即使本轮 DE 源全挂（_LAST_EXPORT_DOCS 残缺/为空），也要用
+    # 本地已落盘的 Manifest 缓存重建旁路词典 —— 手机网络对该源极慢，
+    # 2026-12-12 就因为下载失败导致新 MOD 词典永远生成不出来。
+    docs_for_extra = dict(_LAST_EXPORT_DOCS)
+    if not all(k in docs_for_extra for k in
+               ("ExportUpgrades_en", "ExportUpgrades_zh")):
+        for key in ("ExportUpgrades_en", "ExportUpgrades_zh",
+                    "ExportWeapons_en", "ExportWeapons_zh"):
+            try:
+                cached = json.loads(
+                    (_MANIFEST_CACHE / (key + ".json")).read_text(encoding="utf-8"))
+                docs_for_extra.setdefault(key, cached)
+            except Exception:  # noqa: BLE001
+                pass
     try:
         items_extra = await asyncio.to_thread(_sync_item_catalog_from_docs,
-                                              _LAST_EXPORT_DOCS)
+                                              docs_for_extra)
     except Exception:  # noqa: BLE001 — 旁路词典失败不影响主同步
         items_extra = 0
     try:
         mods_extra = await asyncio.to_thread(_sync_mod_wiki_extras_from_docs,
-                                             _LAST_EXPORT_DOCS)
+                                             docs_for_extra)
     except Exception:  # noqa: BLE001 — wk 旁路失败不影响主同步
         mods_extra = 0
     items, version = await _sync_item_files(timeout)
