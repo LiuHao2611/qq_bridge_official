@@ -58,7 +58,9 @@ class _URL:
             u = u / str(p)
         return u
 
-    def copy_add_query(self, **kw):
+    # 🚨 2026-12-12：手机 venv 的 yarl 只有 update_query，没有 copy_add_query。
+    # mock 必须复现这一真实行为，否则配额自愈的 AttributeError 会被假 API 掩盖。
+    def update_query(self, **kw):
         q = "&".join("%s=%s" % (k, v) for k, v in kw.items())
         return _URL(self.s + ("?" if "?" not in self.s else "&") + q)
 
@@ -200,6 +202,22 @@ def test_no_heal_when_cannot_free(monkeypatch=None):
         else:
             raise AssertionError("清不掉配额却假装上传成功（静默兜底）")
     assert bot.prepare_calls == 1, "没有可清素材时不该重试（重试必再失败）"
+
+
+def test_yarl_api_compatibility():
+    """2026-12-12 按钮丢失根因：手机 yarl 无 copy_add_query，翻页 AttributeError。
+
+    配额自愈一旦需要翻页就炸 → 无法清理官方素材 → 新图 prepare 撞 40035007
+    → image_only 降级丢按钮。锁死：mock 与生产代码都不得再出现 copy_add_query。
+    """
+    assert not hasattr(_URL("https://x/"), "copy_add_query"), \
+        "mock 不能假装旧 yarl 有 copy_add_query，否则掩盖真实 bug"
+    assert hasattr(_URL("https://x/"), "update_query")
+    src = open("src/plugins/qq_bridge/channel/media_asset.py", encoding="utf-8").read()
+    # 注释里提到旧名可以，但代码里不得调用
+    code = "\n".join(ln for ln in src.splitlines() if not ln.lstrip().startswith("#"))
+    assert "copy_add_query" not in code, "生产代码不得调用 yarl 不存在的 copy_add_query"
+    assert "update_query" in code
 
 
 def test_non_quota_error_does_not_heal():

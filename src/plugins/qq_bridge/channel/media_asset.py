@@ -553,7 +553,11 @@ async def _list_images(bot) -> list[dict]:
     out: list[dict] = []
     cursor = ""
     for _ in range(20):  # 100 张 / 每页通常 ≥50，20 页足够；硬上限防死循环
-        req = _new_request("GET", url if not cursor else url.copy_add_query(cursor=cursor))
+        # 🚨 2026-12-12：手机 venv 的 yarl 没有 `copy_add_query`（只有
+        # `update_query`），列表一翻页就 AttributeError → 配额自愈永远失败
+        # → 图片上传撞 40035007 → 按钮在 image_only 降级里全丢。
+        # 用 `update_query` 兼容（两种 yarl 都有），并转成 str 交给 Request。
+        req = _new_request("GET", str(url.update_query(cursor=cursor)) if cursor else str(url))
         ret = await bot._request(req)
         if not isinstance(ret, dict):
             raise MaterialUploadError("quota_list_bad_response")
