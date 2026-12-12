@@ -5338,34 +5338,56 @@ def translate_text(word: str) -> str:
     if en_low:
         info = _aliases[en_low]
         zh = info.get("zh") or info.get("en") or ""
+        en = info.get("en", "")
         aliases = info.get("aliases") or []
         lines = [f"【星际战甲 · 翻译】「{w}」", f"类型：{info.get('cat', '?')}"]
-        lines.append(f"中文名：{zh}")
-        lines.append(f"英文名：{info.get('en', '')}")
-        if aliases:
-            lines.append("外号：" + "、".join(aliases))
+        # 2026-12-12：词库有 108 条（旧 Prime 等）zh 与 en 是同一个英文串，
+        # 照旧会输出「中文名：Rubico Prime / 英文名：Rubico Prime」两行重复，
+        # 用户看到的观感就是「根本没翻译」。无中文名时不打该行，把社区叫法
+        # 顶上当中文通称（「绝路」这类才是玩家真正在用的中文）。
+        if zh and zh.lower() != en.lower():
+            lines.append(f"中文名：{zh}")
+            lines.append(f"英文名：{en}")
+            if aliases:
+                lines.append("外号：" + "、".join(aliases))
+        else:
+            lines.append(f"英文名：{en}")
+            if aliases:
+                lines.append("中文叫法：" + "、".join(aliases))
         return "\n".join(lines)
 
     # 2) 英文名直查（官方 i18n 表）
     if _zh_map is not None and low in _zh_map:
         info = _zh_map[low]
-        return (f"【星际战甲 · 翻译】「{w}」\n"
-                f"类型：{info.get('cat', '?')}\n"
-                f"中文名：{info.get('zh', '')}\n"
-                f"英文名：{info.get('en', '')}")
+        zh = info.get("zh", "")
+        en = info.get("en", "")
+        lines = [f"【星际战甲 · 翻译】「{w}」", f"类型：{info.get('cat', '?')}"]
+        if zh and zh.lower() != en.lower():
+            lines.append(f"中文名：{zh}")
+        lines.append(f"英文名：{en}")
+        return "\n".join(lines)
 
     # 3) 官方中文名反查英文
     if _zh_lookup is not None and w in _zh_lookup:
         ens = _zh_lookup[w][:3]
         cat = _zh_map.get(ens[0].lower(), {}).get("cat", "?") if ens and _zh_map else "?"
+        # 该中文条目若本就没有官方译名（zh==en），反查表里只是原样回显，
+        # 输出「英文名：Rubico Prime（同译：Rubico Prime）」同样是无用重复。
+        others = [e for e in ens[1:] if e and e.lower() != ens[0].lower()]
         return (f"【星际战甲 · 翻译】「{w}」\n"
                 f"类型：{cat}\n"
-                f"英文名：{ens[0]}" + (f"（同译：{ens[1]}）" if len(ens) > 1 else ""))
+                f"英文名：{ens[0]}" + (f"（同译：{'、'.join(others)}）" if others else ""))
 
-    # 4) 小词表兜底（赋能等非战甲/武器词）
+    # 4) 小词表兜底（赋能等非战甲/武器词）：统一成与上面一致的版式，
+    #    旧版只有一行「「充沛」→ Energize（赋能）」，嵌在卡片里看着像残缺。
     for k, v in TRANSLATE_WORDS.items():
         if k == w or k in w or w in k:
-            return f"「{w}」→ {v}"
+            m = re.match(r"^(.*?)（(.+)）$", v)
+            if m:
+                return (f"【星际战甲 · 翻译】「{w}」\n"
+                        f"类型：{m.group(2)}\n"
+                        f"英文名：{m.group(1).strip()}")
+            return f"【星际战甲 · 翻译】「{w}」\n英文名：{v}"
 
     import urllib.parse
     return (f"词表里没有「{w}」，去灰机 Wiki 查：\n"

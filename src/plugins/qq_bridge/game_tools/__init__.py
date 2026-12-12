@@ -151,7 +151,7 @@ HELP = """🛠 游戏工具箱（# 开头，或直接说口令）
 #紫卡全面 [武器] —— 655×1920 完整分析卡（数值/融合/评分/市价/击杀效率配卡；发截图走真实 OCR）
 #赤毒 <武器> / #信条 <武器> —— 赤毒/信条武器市价
 #wiki <词> —— 灰机 Wiki 搜索
-#翻译 <词> —— 全词汇中英互译（36k 官方词条：战甲/武器/MOD/赋能/遗物/节点/敌人/资源/伤害类型，含外号）
+#翻译 <词> —— 中英互译（战甲/武器 中文名 ↔ 英文名 ↔ 外号，纯文本可复制）
 #赏金 —— 赏金任务一览（各区 top + 轮换奖励）
 地球赏金 / 金星赏金 / 火卫二赏金 —— 该地点全部赏金 + 每个任务的完整奖励
 扎里曼赏金 / 圣所赏金 / 六人组赏金 —— 派系赏金（节点 + 挑战）
@@ -2804,12 +2804,12 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
                 _flog.info(_jlog("gt_help_yield_to_game", mode=_mode))
                 return
 
-        # 全词汇互译（2026-12-12）：纯文本直通，**绝不进通用 dispatch 的图片流程**
-        # ——用户明确要「纯文本方便复制」。dispatch 会先 render guide/text 两张图，
-        # 失败才降级文本，既慢又浪费（实测）。这里提前拦掉，直接发字符串。
+        # 翻译（2026-12-12 回退）：用户否决 wf_translate，明确要「用旧的 + 纯文本」。
+        # 保留纯文本直通（**绝不进通用 dispatch 的图片流程**——dispatch 会先 render
+        # guide/text 两张图，失败才降级文本，既慢又不方便复制），实现换回
+        # warframe.translate_text（战甲/武器中英名 + 外号 + 小词表）。
         if cmd in ("翻译",):
-            from . import wf_translate as _tr  # noqa: PLC0415
-            await bot.send(event, _tr.translate_text(arg))
+            await bot.send(event, warframe.translate_text(arg))
             return
 
         # 物品图鉴（2026-12-11）：wk <名称> 出属性 + 掉落数据卡（MOD / 战甲 / 赋能 / 武器）。
@@ -3162,9 +3162,7 @@ async def dispatch(cmd: str, arg: str, sk: str) -> str:
     if cmd in ("wiki",):
         return warframe.wiki_text(arg)
     if cmd in ("翻译",):
-        # 2026-12-12 用户要求：全词汇互译（36k 官方词条），旧小词表实现已覆盖。
-        from . import wf_translate as _tr  # noqa: PLC0415
-        return _tr.translate_text(arg)
+        return warframe.translate_text(arg)
     if cmd in ("金垃圾",):
         return await warframe.junk_text()
     if cmd in ("赏金",):
@@ -3576,9 +3574,7 @@ async def _wf_dispatch(arg: str) -> str:
     if sub in ("wiki", "维基"):
         return warframe.wiki_text(rest)
     if sub in ("翻译", "translate"):
-        # 同上：旧口令名保留、实现换成全词汇互译，不另开新口令。
-        from . import wf_translate as _tr  # noqa: PLC0415
-        return _tr.translate_text(rest)
+        return warframe.translate_text(rest)
     if sub in ("战甲", "frame", "warframe"):
         return await warframe.warframe_info_text(rest)
     if sub in ("mod", "卡", "卡片"):
