@@ -151,8 +151,7 @@ HELP = """🛠 游戏工具箱（# 开头，或直接说口令）
 #紫卡全面 [武器] —— 655×1920 完整分析卡（数值/融合/评分/市价/击杀效率配卡；发截图走真实 OCR）
 #赤毒 <武器> / #信条 <武器> —— 赤毒/信条武器市价
 #wiki <词> —— 灰机 Wiki 搜索
-#翻译 <词> —— 战甲/武器名+外号中英对照
-译 <词> / #wf 译 <词> —— 全词汇中英互译（36k 官方词条：战甲/武器/MOD/赋能/遗物/节点/敌人/资源/伤害类型，含外号）
+#翻译 <词> —— 全词汇中英互译（36k 官方词条：战甲/武器/MOD/赋能/遗物/节点/敌人/资源/伤害类型，含外号）
 #赏金 —— 赏金任务一览（各区 top + 轮换奖励）
 地球赏金 / 金星赏金 / 火卫二赏金 —— 该地点全部赏金 + 每个任务的完整奖励
 扎里曼赏金 / 圣所赏金 / 六人组赏金 —— 派系赏金（节点 + 挑战）
@@ -254,9 +253,6 @@ NATURAL_CMDS = (
     "扎里曼赏金", "坚守者赏金", "圣所赏金", "圣所研究所赏金",
     "六人组赏金", "科维兽赏金",
     "mod", "卡", "卡片", "赋能", "arcane", "配卡", "build", "配置",
-    # ---- 全词汇中英互译（2026-12-12 用户「自由中英文翻译各种词汇」）----
-    # 旧「翻译」口令只覆盖战甲/武器名+外号，这个覆盖 DE 全语言表 36k 条。
-    "译词", "wf译", "WF译", "译",
     # ---- MOD 图鉴卡（2026-12-11 用户新口令）：wk 膛线 ----
     "wk", "WK",
     "仓鼠运势", "黄历", "仓鼠黄历", "黄道吉日", "模拟开卡", "开卡", "金垃圾",
@@ -298,7 +294,6 @@ ZERO_ARG_OK = {
     "信条", "终幕", "coda", "tenet",
     "仓鼠运势", "黄历", "仓鼠黄历", "黄道吉日", "模拟开卡", "开卡", "金垃圾",
     "仲裁表", "wk", "WK",
-    "译词", "wf译", "WF译", "译",
     "任务订阅列表", "订阅列表", "我的订阅", "查看订阅", "订阅任务", "关注任务",
     "蹲任务",
     "执政官猎杀", "执刑官猎杀", "执行官猎杀", "执政官", "执刑官", "执行官",
@@ -2809,8 +2804,10 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
                 _flog.info(_jlog("gt_help_yield_to_game", mode=_mode))
                 return
 
-        # 全词汇中英互译（2026-12-12）：译 <词> / wf译 <词> —— 离线全语言表。
-        if cmd in ("译", "译词", "wf译", "WF译"):
+        # 全词汇互译（2026-12-12）：纯文本直通，**绝不进通用 dispatch 的图片流程**
+        # ——用户明确要「纯文本方便复制」。dispatch 会先 render guide/text 两张图，
+        # 失败才降级文本，既慢又浪费（实测）。这里提前拦掉，直接发字符串。
+        if cmd in ("翻译",):
             from . import wf_translate as _tr  # noqa: PLC0415
             await bot.send(event, _tr.translate_text(arg))
             return
@@ -3165,8 +3162,7 @@ async def dispatch(cmd: str, arg: str, sk: str) -> str:
     if cmd in ("wiki",):
         return warframe.wiki_text(arg)
     if cmd in ("翻译",):
-        return warframe.translate_text(arg)
-    if cmd in ("译", "译词", "wf译", "WF译"):
+        # 2026-12-12 用户要求：全词汇互译（36k 官方词条），旧小词表实现已覆盖。
         from . import wf_translate as _tr  # noqa: PLC0415
         return _tr.translate_text(arg)
     if cmd in ("金垃圾",):
@@ -3580,8 +3576,7 @@ async def _wf_dispatch(arg: str) -> str:
     if sub in ("wiki", "维基"):
         return warframe.wiki_text(rest)
     if sub in ("翻译", "translate"):
-        return warframe.translate_text(rest)
-    if sub in ("译", "译词", "wf译", "WF译"):
+        # 同上：旧口令名保留、实现换成全词汇互译，不另开新口令。
         from . import wf_translate as _tr  # noqa: PLC0415
         return _tr.translate_text(rest)
     if sub in ("战甲", "frame", "warframe"):

@@ -73,25 +73,36 @@ def test_06_near_and_fallback():
 
 
 def test_07_command_routing():
+    """用户要求：把旧的翻译口令覆盖掉，不要搞重复功能口令。
+
+    最终形态：只保留「翻译」/「translate」口令名，实现换成全词汇互译；
+    「译」/「wf译」/「译词」等新增口令全部撤掉，不留重复入口。
+    """
     from src.plugins.qq_bridge.game_tools import NATURAL_CMDS, ZERO_ARG_OK
-    check("口令已登记", "译" in NATURAL_CMDS and "wf译" in NATURAL_CMDS)
-    check("零参数白名单已登记", "译" in ZERO_ARG_OK)
+    check("旧口令仍在词表", "翻译" in NATURAL_CMDS)
+    check("零参数白名单保留旧口令", "翻译" in ZERO_ARG_OK)
+    for dup in ("译", "译词", "wf译", "WF译"):
+        check("无重复口令：" + dup,
+              dup not in NATURAL_CMDS and dup not in ZERO_ARG_OK)
     src = (ROOT / "src/plugins/qq_bridge/game_tools/__init__.py").read_text(encoding="utf-8")
-    check("分发分支存在", 'cmd in ("译", "译词", "wf译", "WF译")' in src)
-    check("帮助文案存在", "全词汇中英互译" in src)
-    # 🚨 2026-12-12 用户：「翻译结果输出要纯文本的，不要图片，不然不方便复制」
-    # 分发分支必须直接 bot.send(文本)，绝不能走 send_pic / render_sync。
+    check("帮助文案指向全词汇", "全词汇中英互译" in src)
+    check("无新口令分发分支", 'cmd in ("译", "译词"' not in src)
+    check("旧口令走新实现", src.count("wf_translate") >= 2, str(src.count("wf_translate")))
+    check("旧小词表实现不再被口令调用",
+          'if cmd in ("翻译",):\n        return warframe.translate_text' not in src)
+    # 纯文本契约：翻译分支直接返回字符串，不走 send_pic / render_sync
     import re
-    m = re.search(r'if cmd in \("译", "译词", "wf译", "WF译"\):(.*?)(?=\n        #)', src, re.S)
-    block = m.group(1) if m else ""
-    check("译文走纯文本 bot.send", "await bot.send(event" in block, block[:120])
-    check("译文不调用 send_pic", "send_pic" not in block and "render" not in block,
-          block[:120])
-    check("译文无图片渲染依赖", "pic" not in block, block[:120])
+    blocks = re.findall(r'if (?:cmd|sub) in \([^)]*翻译[^)]*\):(.*?)(?=\n    if |\n        #|\Z)',
+                        src, re.S)
+    check("找到两个翻译分发入口", len(blocks) >= 2, str(len(blocks)))
+    for b in blocks:
+        check("翻译分支是纯文本", "_tr.translate_text" in b
+              and "send_pic" not in b and "render" not in b, b[:120])
+
 
 
 def test_08_e2e_plain_text_only():
-    """端到端：译 口令只发一条纯文本消息，绝不触发图片渲染。"""
+    """端到端：翻译 口令只发一条纯文本消息，绝不触发图片渲染。"""
     import asyncio
     from types import SimpleNamespace
     from unittest.mock import AsyncMock, patch
@@ -124,11 +135,11 @@ def test_08_e2e_plain_text_only():
                    new=AsyncMock(side_effect=AssertionError("译文不该发图片"))) as pic, \
              patch("src.plugins.qq_bridge.pic.render_sync",
                    new=AsyncMock(side_effect=AssertionError("译文不该渲染图片"))) as rnd:
-            await gt._handle(bot, event("译 托里德"))
+            await gt._handle(bot, event("翻译 托里德"))
         return bot.sent, pic, rnd
 
     sent, pic, rnd = asyncio.run(run())
-    check("译 恰好发一条消息", len(sent) == 1, str(len(sent)))
+    check("翻译 恰好发一条消息", len(sent) == 1, str(len(sent)))
     check("译文是字符串（纯文本）", sent and isinstance(sent[0], str), str(sent)[:80])
     check("译文含 Torid", sent and "Torid" in str(sent[0]), str(sent)[:80])
     check("无图片渲染调用", not pic.called and not rnd.called)

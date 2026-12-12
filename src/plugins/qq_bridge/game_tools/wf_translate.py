@@ -216,7 +216,7 @@ def translate_text(word: str) -> str:
     """口令输出：全词汇双向互译（未命中给 Wiki 链接）。"""
     w = str(word or "").strip()
     if not w:
-        return ("格式：译 <词>（中英互译，例：译 托里德 / 译 Torid / 译 牢大 / 译 赋能加速）\n"
+        return ("格式：翻译 <词>（中英互译，例：翻译 托里德 / 翻译 Torid / 翻译 牢大 / 翻译 赋能加速）\n"
                 "覆盖：战甲·武器·MOD·赋能·遗物·节点·敌人·资源·伤害类型等官方词汇")
     r = lookup(w)
     hits = r["exact"] or r["near"]
