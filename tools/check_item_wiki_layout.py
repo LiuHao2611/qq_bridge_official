@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import copy
 import importlib.util
+import json
 import os
 import sys
 import types
@@ -246,8 +247,22 @@ def check_data(iw, d: dict) -> list[str]:
                              if b.get("kind") == "text"), ""))
             if body != hit[1].split("获取地点：")[0].strip():
                 errs.append("资源描述与语言表不一致: %s" % name)
-            if any((d.get("icon") or {}).values()):
-                errs.append("资源卡不得伪造图标: %s" % name)
+            # 2026-12-12「wk 缺图片」根治：资源卡必须带真 DE uniqueName，且该
+            # uniqueName 能在官方贴图映射表里解析到 textureLocation；同时禁止
+            # 伪造 image/en（资源没有 imageName/英文名，填了就是编的）。
+            icon = d.get("icon") or {}
+            un = str(icon.get("un") or "")
+            de_map_path = Path(_ROOT) / "data" / "warframe_icons" / "_de_weapon_map.json"
+            de_map = json.loads(de_map_path.read_text(encoding="utf-8"))
+            if not un or un not in de_map:
+                errs.append("资源卡缺真 DE 贴图 un: %s (%s)" % (name, un))
+            if icon.get("image") or icon.get("en"):
+                errs.append("资源卡不得伪造 image/en: %s" % name)
+            # 每张卡必须有来源说明与至少一个内部跳转按钮
+            if not str(d.get("footer") or "").strip():
+                errs.append("资源卡缺来源说明: %s" % name)
+            if not (d.get("item_links") or d.get("howto_links")):
+                errs.append("资源卡缺跳转按钮: %s" % name)
 
     else:
         errs.append("未知物品类型: %r" % kind)
@@ -356,6 +371,31 @@ def main() -> int:
         t4["rows"].append(["Orokin Cell", "官方掉落表无记录"])
         if not any("建造材料" in e for e in check_data(iw, d4)):
             print("SELFTEST FAIL: 建造材料混进部件表没抓到")
+            ok = False
+
+        # 2026-12-12「wk 缺图/缺来源/缺按钮」反例：把资源卡的真 un、来源、
+        # 按钮逐个抹掉，数据闸必须分别报错（证明这三道不是摆设）。
+        base_res = iw.build("龙旋根")
+        d5 = copy.deepcopy(base_res)
+        d5["icon"] = {"image": None, "en": None, "un": None}
+        if not any("缺真 DE 贴图" in e for e in check_data(iw, d5)):
+            print("SELFTEST FAIL: 资源卡抹掉真图 un 没抓到")
+            ok = False
+        d6 = copy.deepcopy(base_res)
+        d6["icon"]["un"] = "/Lotus/NotARealTexture"
+        if not any("缺真 DE 贴图" in e for e in check_data(iw, d6)):
+            print("SELFTEST FAIL: 资源卡假 un 没抓到")
+            ok = False
+        d7 = copy.deepcopy(base_res)
+        d7["footer"] = ""
+        if not any("缺来源说明" in e for e in check_data(iw, d7)):
+            print("SELFTEST FAIL: 资源卡抹掉来源说明没抓到")
+            ok = False
+        d8 = copy.deepcopy(base_res)
+        d8["item_links"] = []
+        d8["howto_links"] = []
+        if not any("缺跳转按钮" in e for e in check_data(iw, d8)):
+            print("SELFTEST FAIL: 资源卡抹掉跳转按钮没抓到")
             ok = False
 
         print("SELFTEST PASS" if ok else "SELFTEST FAIL")

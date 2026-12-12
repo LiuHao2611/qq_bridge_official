@@ -60,6 +60,25 @@ class PageContent:
     data: dict = field(default_factory=dict)
 
 
+#: 每类 wk 卡的来源说明：模板不再写死一套「官方掉落表」糊弄所有物品。
+#: 只描述数据实际来自哪份快照，不冒充实时查询。
+_FOOTER_BY_KIND = {
+    "资源": "数据：DE 官方语言表（双衍王境）+ 官方图标库 · 描述逐字取自客户端",
+    "遗物": "数据：官方遗物掉落表 + 本机物品快照 · 概率为未精炼（Intact）",
+    "赋能": "数据：官方赋能表 + 本机掉落表 · 效果按等级换算",
+    "战甲": "数据：官方战甲表 + 本机掉落快照 · 中文名以官方客户端为准",
+    "武器": "数据：官方武器表 + 本机掉落快照 · 中文名以官方客户端为准",
+    "特殊物品": "数据：官方掉落表 + 本机物品快照 · 中文名以官方客户端为准",
+    "wiki": "数据：灰机 Wiki 本地快照 · 正文逐字取自 wiki，点官网看最新译文",
+}
+
+
+def _footer_for(kind: str) -> str:
+    return _FOOTER_BY_KIND.get(
+        str(kind or ""),
+        "数据：官方掉落表 + 本机物品快照 · 中文名以官方客户端为准，未本地化的保留英文")
+
+
 def wiki_page_url(title: str) -> str:
     from urllib.parse import quote
     t = str(title or "").strip().replace(" ", "_")
@@ -370,6 +389,9 @@ def wiki_warframe_card(page: PageContent, spell: str = "") -> dict:
         "sub": " · ".join([x for x in (page.title, "战甲", "普通") if x]),
         "badge": "WIKI",
         "stats": stats, "blocks": blocks, "icon": {},
+        # kind 是「战甲」只为复用战甲卡版式，但数据来自 wiki 而非官方快照，
+        # 来源说明必须如实写 wiki（否则 _finalize_card 会按 kind 套「官方战甲表」）。
+        "footer": "数据：灰机 Wiki 本地快照 · 属性/技能逐字取自 wiki 页面",
         "wiki_url": page.url or wiki_page_url(page.title),
     }
     if howto_cards:
@@ -381,6 +403,42 @@ def wiki_warframe_card(page: PageContent, spell: str = "") -> dict:
         if p.exists():
             out["icon_file"] = str(p)
     return out
+
+
+def _finalize_card(data: dict, spell: str, index: WikiIndex | None = None) -> dict:
+    """给每张结构化 wk 卡补齐「来源说明」与「至少一个内部跳转按钮」。
+
+    2026-12-12 用户截图「wk 总是缺按钮缺来源说明缺图片」——三缺里前两缺都在这里
+    根治。所有出卡路径（精确 / 别名对齐 / wiki 卡）都必须过这一道，不能有漏网的
+    分支。只补真实 wiki 域名链接，不编口令、不伪造掉落来源。
+    """
+    # 每张 wk 卡都要有准确的来源说明。过去只有 item_wiki 模板里一句写死的
+    # 「官方掉落表 + 本机快照」，资源 / 遗物 / 赋能其实根本不是这个来源，
+    # 玩家看到的就是「缺来源说明」。这里按 kind 兜底，各 builder 可显式覆盖。
+    data.setdefault("footer", _footer_for(data.get("kind")))
+    # 结构化卡如果没有任何跳转按钮，补上该 wiki 页的入手蓝链；
+    # 已有来源/互跳/正文链接的卡不动，避免重复。
+    if not any(data.get(k) for k in
+               ("howto_links", "howto_cards", "links", "item_links")):
+        try:
+            idx0 = index or WikiIndex.load()
+            page = None
+            for key in (spell, data.get("title"), data.get("zh"), data.get("en")):
+                page = idx0.get_page(str(key)) if key else None
+                if page:
+                    break
+            links = page_howto_links(page) if page else []
+            if links:
+                data["howto_links"] = links[:6]
+        except Exception:
+            pass
+    # 仍没有任何内部跳转就补一个「条目页」链接（官网搜索按钮之外至少两个）。
+    if not any(data.get(k) for k in
+               ("howto_links", "howto_cards", "links", "item_links")):
+        title = str(data.get("title") or data.get("zh") or data.get("en") or "").strip()
+        if title:
+            data["howto_links"] = [(title[:10], wiki_page_url(title))]
+    return data
 
 
 def build(word: str, index: WikiIndex | None = None) -> dict | None:
@@ -395,23 +453,7 @@ def build(word: str, index: WikiIndex | None = None) -> dict | None:
     spell = str(word or "").strip()
     data = iw.build(spell)
     if data:
-        # 结构化卡如果没有任何跳转按钮，补上该 wiki 页的入手蓝链；
-        # 已有来源/互跳/正文链接的卡不动，避免重复。
-        if not any(data.get(k) for k in
-                   ("howto_links", "howto_cards", "links", "item_links")):
-            try:
-                idx0 = index or WikiIndex.load()
-                page = None
-                for key in (spell, data.get("title"), data.get("zh"), data.get("en")):
-                    page = idx0.get_page(str(key)) if key else None
-                    if page:
-                        break
-                links = page_howto_links(page) if page else []
-                if links:
-                    data["howto_links"] = links[:6]
-            except Exception:
-                pass
-        return data
+        return _finalize_card(data, spell, index)
     idx = index or WikiIndex.load()
     match = idx.lookup_name(spell)
     if not match:
@@ -419,13 +461,13 @@ def build(word: str, index: WikiIndex | None = None) -> dict | None:
         return None
     canonical = iw.build(match.title)
     if canonical:
-        return canonical
+        return _finalize_card(canonical, spell, index)
     page = idx.get_page(match.title)
     if page and page.data.get("wiki_warframe"):
-        return wiki_warframe_card(page, spell)
+        return _finalize_card(wiki_warframe_card(page, spell), spell, index)
     if page and (page.extract or page.data.get("infobox")):
-        return wiki_summary_card(page, spell)
-    return catalog_only_card(match, spell)
+        return _finalize_card(wiki_summary_card(page, spell), spell, index)
+    return _finalize_card(catalog_only_card(match, spell), spell, index)
 
 
 def coverage(index: WikiIndex | None = None) -> dict:

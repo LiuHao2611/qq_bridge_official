@@ -47,6 +47,8 @@ import os
 import re
 import threading
 import time
+from functools import lru_cache
+
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -79,6 +81,11 @@ _REPO_PATH = "/WFCD/warframe-items/{branch}/data/img/{name}.png"
 _REPO_BRANCHES = ("master", "development")
 #: raw.githubusercontent.com 的国内可达镜像前缀（按实测可用性排序）
 _MIRRORS = ("https://ghfast.top/", "https://gh-proxy.com/")
+#: Warframe.Market 静态图。WFM 目录快照 data/wf_items_v2.json 里每件物品都带
+#: ``i18n.en.icon``/``thumb``；DE uniqueName 缺失但 WFM 有条目时（Forma、部分
+#: 特殊物品），这是最后一条**官方合作站真图**链路，不再让 wk 卡面空一块。
+_WM_STATIC = "https://warframe.market/static/assets/"
+_WM_CATALOG = _CACHE_DIR.parent / "wf_items_v2.json"
 #: Warframe 官方图 CDN（warframestat）。注意正确路径是 `/img/<imageName>`（带 /img/ 前缀），
 #: 少写这级会导致 404。该 CDN 是本机网络（西安电信）被 Cloudflare 风控 403，但能通
 #: CDN 的机器上它是**全量源**（覆盖全部武器），故保留作兜底。
@@ -299,11 +306,34 @@ def de_icon_url(unique_name: str | None) -> str | None:
     return (_DE_BASE + tl) if tl else None
 
 
+@lru_cache(maxsize=1)
+def _wfm_icon_index() -> dict[str, str]:
+    """英文名(小写) → WFM 静态图相对路径；只读本地快照，零外呼。"""
+    try:
+        rows = json.loads(_WM_CATALOG.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out: dict[str, str] = {}
+    for row in rows:
+        en = str(((row.get("i18n") or {}).get("en") or {}).get("name") or "")
+        icon = str(((row.get("i18n") or {}).get("en") or {}).get("icon") or "")
+        if en and icon:
+            out.setdefault(en.strip().lower(), icon)
+    return out
+
+
+def wfm_icon_url(en_name: str | None) -> str | None:
+    """按英文名查 WFM 真图 URL；不在目录里返回 None（不猜 slug、不造 URL）。"""
+    key = str(en_name or "").strip().lower()
+    icon = _wfm_icon_index().get(key)
+    return (_WM_STATIC + icon) if icon else None
+
+
 def source_urls(image_name: str | None, en_name: str | None = None,
                 unique_name: str | None = None) -> list[str]:
     """给出该武器所有候选下载地址。
 
-    顺序：**DE 官方全量 CDN → warframestat CDN → WFCD 仓库镜像**。
+    顺序：**DE 官方全量 CDN → warframestat CDN → WFM 静态图 → WFCD 仓库镜像**。
     DE 官方 ``content.warframe.com/PublicExport/`` 与游戏客户端同源，本地 609 把武器
     实测 609/609 命中（含 WFCD 漏收的 Acceltra 等无后缀本体），是真正的全量源；
     warframestat CDN 在全量上等价但本机被 Cloudflare 403；WFCD 仓库镜像只覆盖约 2/3，
@@ -312,17 +342,21 @@ def source_urls(image_name: str | None, en_name: str | None = None,
     de_urls: list[str] = []
     cdn_urls: list[str] = []
     mirror_urls: list[str] = []
+    wfm_urls: list[str] = []
     de = de_icon_url(unique_name)
     if de:
         de_urls.append(de)
     if image_name:
         cdn_urls.append(_CDN + urllib.parse.quote(image_name, safe=""))
+    wfm = wfm_icon_url(en_name)
+    if wfm:
+        wfm_urls.append(wfm)
     for camel in camel_variants(en_name or ""):
         for branch in _REPO_BRANCHES:
             raw = "https://raw.githubusercontent.com" + _REPO_PATH.format(branch=branch, name=camel)
             for m in _mirrors():
                 mirror_urls.append(m + raw)
-    urls = de_urls + cdn_urls + mirror_urls
+    urls = de_urls + cdn_urls + wfm_urls + mirror_urls
     # 命中的图源前缀优先重排（省掉反复试错）；DE 全量源始终压在最前
     hint = _read_hint()
     if hint:
@@ -401,12 +435,29 @@ def _cache_name(image_name: str | None, en_name: str | None = None) -> str | Non
     return (cv[0] + ".png") if cv else None
 
 
-def icon_cache_path(image_name: str | None, en_name: str | None = None) -> Path | None:
-    """同步：仅当图标已缓存（文件存在且像样）时返回路径，否则 None。
+def _resolve_cache_name(image_name: str | None, en_name: str | None = None,
+                        unique_name: str | None = None) -> str | None:
+    """图片缓存名的唯一推导入口：imageName → 英文名 → uniqueName 末段。
 
-    供渲染线程使用——**绝不**发起网络请求。``image_name`` 缺省时按 ``en_name`` 推导。
+    2026-12-12「wk 缺图」根治：资源 / 船饰既没 imageName 也没英文名，只有 DE
+    ``uniqueName``。下载（:func:`ensure_icon`）与回读（:func:`icon_cache_path`）
+    必须共用这一个函数，否则前者用 uniqueName 末段落盘、后者按 image/en 找不回来。
     """
     name = _cache_name(image_name, en_name)
+    if not name and unique_name:
+        tail = re.sub(r"[^A-Za-z0-9_-]", "", str(unique_name).rstrip("/").split("/")[-1])
+        name = (tail + ".png") if tail else None
+    return name
+
+
+def icon_cache_path(image_name: str | None, en_name: str | None = None,
+                    unique_name: str | None = None) -> Path | None:
+    """同步：仅当图标已缓存（文件存在且像样）时返回路径，否则 None。
+
+    供渲染线程使用——**绝不**发起网络请求。缺省时依次按 ``en_name``、``unique_name``
+    推导缓存名（与 :func:`ensure_icon` 共用 :func:`_resolve_cache_name`）。
+    """
+    name = _resolve_cache_name(image_name, en_name, unique_name)
     if not name:
         return None
     p = _CACHE_DIR / name
@@ -474,10 +525,12 @@ async def ensure_icon(image_name: str | None, en_name: str | None = None,
     读盘（~30ms）拿到本武器的 ``textureLocation``；若尚未落盘，先走旧的 CDN/镜像，
     仍失败才拉一次 manifest 再补一刀 —— 既不拖慢首个卡片，也不让任何一把武器漏图。
     """
-    name = _cache_name(image_name, en_name)
+    # 下载与回读共用同一个缓存名推导（含 uniqueName-only 的资源/船饰），
+    # 否则会出现「下载成功却按另一个名字回读 → 卡面仍空」的隐形 bug。
+    name = _resolve_cache_name(image_name, en_name, unique_name)
     if not name:
         return None
-    if icon_cache_path(image_name, en_name) is not None:
+    if icon_cache_path(name, None) is not None:
         return name
     if (os.environ.get("WF_ICON_DISABLE") or "").strip() not in ("", "0", "false", "False"):
         return None  # 显式关闭外呼（测试/离线场景）：只吃缓存，不回源

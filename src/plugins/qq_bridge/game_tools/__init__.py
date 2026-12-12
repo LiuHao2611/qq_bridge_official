@@ -1466,12 +1466,18 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
         from ..pic import weapon_icons as _icons  # noqa: PLC0415
 
         ref = {} if icon_path else _iw.icon_ref(data)
-        if ref.get("image") or ref.get("en"):
+        # 🚨 判定必须把 uniqueName 算进去（2026-12-12「wk 缺图」真正的根因）：
+        # 资源卡 / 船饰只有 DE uniqueName，image 和 en 都是 None。旧条件
+        # `if ref.get("image") or ref.get("en")` 直接跳过 ensure_icon，于是
+        # 官方贴图明明在映射表里，卡面却永远空着。同理，回读缓存也要带 un，
+        # 否则 ensure_icon 用 uniqueName 末段落的盘、这里却按 image/en 找不回来。
+        if ref.get("image") or ref.get("en") or ref.get("un"):
             fname = await asyncio.wait_for(
                 _icons.ensure_icon(ref.get("image"), ref.get("en"), timeout=8.0,
                                    unique_name=ref.get("un")), timeout=12.0)
             if fname:
-                p = _icons.icon_cache_path(ref.get("image"), ref.get("en"))
+                p = _icons.icon_cache_path(ref.get("image"), ref.get("en"),
+                                           unique_name=ref.get("un"))
                 icon_path = str(p) if p else None
         # 赋能真图标 = 「稀有度底板 + 赋能符文」两层叠加，**尺寸/偏移照抄官方**
         # （Module:ArcaneInfobox：容器 512×328；底板 512px top:-41；

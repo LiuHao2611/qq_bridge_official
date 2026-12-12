@@ -63,9 +63,16 @@ def test_02_index():
 
 def test_03_resolve():
     idx = wc.WikiIndex.load()
-    # 老精确查询不能被三段式挡住
+    # 老精确查询不能被三段式挡住。2026-12-12 起 wc.build 会经 _finalize_card
+    # 补 footer/按钮，所以不能再用整字典严格相等；改为核对核心身份字段一致。
     old = iw.build("Volt")
-    check("老精确查询不变", bool(old) and wc.build("Volt", idx) == old, "")
+    got = wc.build("Volt", idx)
+    check("老精确查询不变",
+          bool(old) and bool(got)
+          and old.get("kind") == got.get("kind")
+          and old.get("title") == got.get("title")
+          and old.get("stats") == got.get("stats")
+          and old.get("blocks") == got.get("blocks"), "")
     # 蘑菇甲：别名表有、快照与 wiki 模块都还没有 Nokko → 必须出诚实兜底卡
     m = wc.resolve("蘑菇甲", idx)
     check("外号解析到正式名", bool(m) and m.title.lower() == "nokko", str(m))
@@ -189,6 +196,53 @@ def test_08_all_wiki_warframes():
     check("全部战甲 4 技能", not bad_skill, str(bad_skill[:10]))
     check("全部战甲有跳转按钮", not bad_link, str(bad_link[:10]))
     check("全部战甲有立绘", not bad_icon, str(bad_icon[:10]))
+
+
+def test_09_every_card_has_footer_and_button():
+    """回归（2026-12-12 用户「wk 总是缺按钮缺来源说明」）：每张 wk 卡都过 _finalize_card。
+
+    三缺根治要求所有出卡路径（精确 / 别名对齐 / wiki 卡）都补齐：
+      * footer 来源说明（按 kind，不能糊弄成「官方掉落表」）
+      * 至少一个内部跳转按钮（官网搜索按钮之外，指向真实 wiki 页或 wk 卡）
+    """
+    idx = wc.WikiIndex.load()
+    cases = {
+        "资源": "龙旋根", "遗物": "Axi A1", "战甲": "Ash",
+        "赋能": "赋能·加速", "武器": "Skana",
+        "特殊物品": "Forma", "wiki": "Volt",
+    }
+    btn_keys = ("howto_links", "howto_cards", "links", "item_links")
+    for kind, word in cases.items():
+        d = wc.build(word, idx)
+        check("%s 卡能出:%s" % (kind, word), bool(d), str(d))
+        if not d:
+            continue
+        check("%s 卡有来源说明" % kind, bool(str(d.get("footer") or "").strip()),
+              str(d.get("footer")))
+        check("%s 卡有内部跳转按钮" % kind,
+              any(d.get(k) for k in btn_keys),
+              "keys=%s" % [k for k in btn_keys if d.get(k)])
+        # 兜底按钮只能指向真实 wiki 域名，不编口令
+        for k in ("howto_links",):
+            for label, target in (d.get(k) or []):
+                if str(target).startswith("http"):
+                    check("%s 按钮指向灰机 wiki" % kind,
+                          "warframe.huijiwiki.com" in str(target), str(target))
+
+    # 别名对齐路径也必须补 footer/button（曾漏这条分支）
+    alias = wc.build("蘑菇甲", idx)  # 目录别名 → Nokko wiki 战甲卡
+    if alias:
+        check("别名对齐卡有来源说明", bool(str(alias.get("footer") or "").strip()),
+              str(alias.get("footer")))
+        check("别名对齐卡有跳转按钮", any(alias.get(k) for k in btn_keys), "")
+
+    # footer 按 kind 区分，不能全是同一句「官方掉落表」
+    footers = set()
+    for word in ("龙旋根", "Axi A1", "赋能·加速"):
+        d = wc.build(word, idx)
+        if d:
+            footers.add(str(d.get("footer") or ""))
+    check("不同 kind 的 footer 不同源", len(footers) >= 2, str(footers))
 
 
 def _run_all() -> int:

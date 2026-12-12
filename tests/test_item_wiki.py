@@ -311,6 +311,18 @@ def test_07h_send_icon_import():
     icons = _load("iwtest.pic.weapon_icons", os.path.join(BASE, "pic", "weapon_icons.py"))
     check("ensure_icon 存在", hasattr(icons, "ensure_icon"))
     check("icon_cache_path 存在", hasattr(icons, "icon_cache_path"))
+    # 2026-12-12「wk 缺图」真正的根因：取图判定漏了 uniqueName，导致资源卡
+    # （image/en 都为 None、只有 un）永远不下载；回读缓存也没传 un，下载成功
+    # 也找不回来。这行断言锁住两处，防止以后再退化成「官方有图却不出图」。
+    check("取图判定含 uniqueName", 'ref.get("image") or ref.get("en") or ref.get("un")' in src)
+    check("回读缓存含 uniqueName",
+          'icon_cache_path(ref.get("image"), ref.get("en"),\n'
+          '                                           unique_name=ref.get("un"))' in src)
+    check("缓存名推导单一入口", hasattr(icons, "_resolve_cache_name"))
+    un = "/Lotus/Types/Gameplay/Duviri/Resource/DuviriPlantItemF"
+    check("uniqueName 末段缓存名一致",
+          icons._resolve_cache_name(None, None, un) == "DuviriPlantItemF.png",
+          str(icons._resolve_cache_name(None, None, un)))
 
 
 def test_08_text_fallback():
@@ -834,7 +846,22 @@ def test_24_duviri_resources():
               for b in d.get("blocks") or []), str(d.get("blocks")))
     check("获取地点来自描述", any(k == "获取地点" and "双衍王境" in str(v)
                                 for k, v in d.get("stats") or []), str(d.get("stats")))
-    check("资源无图不伪造", not any((d.get("icon") or {}).values()), str(d.get("icon")))
+    # 2026-12-12「wk 总是缺图片」根治：资源卡必须带真 DE uniqueName（在官方
+    # 贴图映射表里能查到），不再「无图不伪造」——那等于主动放弃官方真图。
+    import json
+    from pathlib import Path as _Path
+    de_map = json.loads((_Path(iw.__file__).parents[4] / "data" / "warframe_icons"
+                         / "_de_weapon_map.json").read_text(encoding="utf-8"))
+    for word in ("龙旋根", "福烁草", "瑶丛"):
+        dd = iw.build(word) or {}
+        icon = dd.get("icon") or {}
+        check("资源带真图 un:%s" % word,
+              bool(icon.get("un")) and icon["un"] in de_map, str(icon))
+        check("资源未伪造 image/en:%s" % word,
+              not icon.get("image") and not icon.get("en"), str(icon))
+        check("资源卡带来源说明:%s" % word, bool(dd.get("footer")), str(dd.get("footer")))
+        check("资源卡带跳转按钮:%s" % word,
+              bool(dd.get("item_links") or dd.get("howto_links")), "")
     check("普通词不误判资源", not iw.build("不存在的资源名"), "")
 
 

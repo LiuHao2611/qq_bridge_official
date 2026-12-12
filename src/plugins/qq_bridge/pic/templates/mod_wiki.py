@@ -243,7 +243,8 @@ def build(t=None, data: dict | None = None, width: int | None = None,
 
     fy = H - 30
     c.rounded_rect((M, fy, M + INNER, fy + 1), radius=0, fill=LINE)
-    foot = "数据：官方掉落表 + 本机 MOD 快照 · 每级效果与消耗按官方等级数据换算"
+    foot = str(data.get("footer")
+               or "数据：官方掉落表 + 本机 MOD 快照 · 每级效果与消耗按官方等级数据换算")
     fw, fh = Canvas.text_size(foot, 10, "regular")
     c.text((M, fy + 16 + fh // 2), foot, size=10, color=SUB, role="regular", anchor="lm")
     if boxes is not None:

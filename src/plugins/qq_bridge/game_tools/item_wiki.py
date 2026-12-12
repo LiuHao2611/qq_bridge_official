@@ -33,6 +33,7 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import quote
 
 from . import mod_wiki as mw
 
@@ -1323,30 +1324,70 @@ _RESOURCE_ALIAS = {"旋龙根": "龙旋根"}
 
 
 @lru_cache(maxsize=1)
-def _resources() -> dict[str, tuple[str, str]]:
-    """双衍王境植物资源：官方中文名 → (中文名, 官方描述)。
+def _resource_names() -> dict[str, dict]:
+    """官方语言表里的双衍王境植物资源与对应船饰：标签 → 名字/描述/uniqueName。
 
-    真源 ``data/warframe_items/dict.zh.json`` 的
-    ``/Lotus/Language/Duviri/DuviriPlant*Name`` 与 ``...ItemDesc``：
-    官方语言表本来就有这些资源条目，只是 ``wiki_pages`` / 掉落表里没有
-    独立页面，所以旧分类（MOD/战甲/武器/赋能/遗物/特殊物品）全 miss。
-    只收录语言表里**真实存在**的条目，描述逐字照抄，不编造用途。
+    真源两处，全是客户端自带数据，不靠 wiki 页面：
+    * ``/Lotus/Language/Duviri/DuviriPlant[X]ContainerName`` + ``...ItemDesc``
+    * ``/Lotus/Language/Plants/LisetPropDUVxGardeningPlant[X]Grown(Desc)``
+    uniqueName 对应 ``data/warframe_icons/_de_weapon_map.json`` 里真实存在的
+    DE PublicExport 贴图（此前资源卡没图，就是没把这条链接上）。
     """
     d = _dict_zh()
-    named: dict[str, str] = {}
+    out: dict[str, dict] = {}
     for key, val in d.items():
-        m = re.fullmatch(r"/Lotus/Language/Duviri/(DuviriPlant[A-G])(?:ContainerName|ItemName)",
-                         str(key))
+        key = str(key)
+        name = str(val or "").strip()
+        if not re.search(r"[一-鿿]", name):
+            continue
+        m = re.fullmatch(
+            r"/Lotus/Language/Duviri/(DuviriPlant[A-G])(?:ContainerName|ItemName)", key)
+        if m:
+            tag = m.group(1)
+            desc = str(d.get("/Lotus/Language/Duviri/%sItemDesc" % tag) or "")
+            out.setdefault(tag, {}).update({
+                "name": name,
+                "desc": re.sub(r"\s+", " ", desc).replace("\r", "").strip(),
+                "un": "/Lotus/Types/Gameplay/Duviri/Resource/DuviriPlantItem%s" % tag[-1],
+            })
+            continue
+        m = re.fullmatch(
+            r"/Lotus/Language/Plants/(LisetPropDUVxGardeningPlant[A-G]Grown)", key)
         if not m:
             continue
-        name = str(val or "").strip()
-        if re.search(r"[一-鿿]", name):
-            named[m.group(1)] = name
+        plant = m.group(1)
+        tag = "DuviriPlant" + re.search(r"Plant([A-G])Grown", plant).group(1)
+        desc = str(d.get("/Lotus/Language/Plants/%sDesc" % plant) or "")
+        out.setdefault(tag, {})["decor"] = {
+            "name": name,
+            "desc": re.sub(r"\s+", " ", desc).replace("\r", "").strip(),
+            "un": "/Lotus/Types/Items/ShipDecos/Plants/%s" % plant,
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _resources() -> dict[str, tuple[str, str]]:
+    """官方中文名 → (中文名, 官方描述)；资源和对应船饰都能查。"""
     out: dict[str, tuple[str, str]] = {}
-    for tag, name in named.items():
-        desc = str(d.get("/Lotus/Language/Duviri/%sItemDesc" % tag) or "").strip()
-        desc = re.sub(r"\s+", " ", desc).replace("\r", "").strip()
-        out[mw._norm(name)] = (name, desc)
+    for info in _resource_names().values():
+        for kind in ("self", "decor"):
+            item = info if kind == "self" else info.get("decor")
+            if not item:
+                continue
+            out[mw._norm(item["name"])] = (item["name"], item.get("desc") or "")
+    return out
+
+
+@lru_cache(maxsize=1)
+def _resource_icons() -> dict[str, str]:
+    """官方中文名 → DE uniqueName（真贴图键，缺图时 sender 会显式报错而非画占位）。"""
+    out: dict[str, str] = {}
+    for info in _resource_names().values():
+        for kind in ("self", "decor"):
+            item = info if kind == "self" else info.get("decor")
+            if item and item.get("un"):
+                out[mw._norm(item["name"])] = item["un"]
     return out
 
 
@@ -1365,12 +1406,27 @@ def _resource(word: str) -> dict | None:
     stats = [("名称", name), ("类别", "双衍王境植物资源")]
     if place:
         stats.append(("获取地点", place))
+    # 资源卡过去既没图也没按钮：DE 贴图 uniqueName 其实就在官方映射表里，
+    # 关上这条链路就会变成「无图 + 只有官网按钮」（2026-12-12 用户截图）。
+    un = _resource_icons().get(key)
+    # 资源 ⇄ 船饰互跳：两个名字都来自官方语言表，不是编的关联。
+    item_links: list[tuple[str, str]] = []
+    other = name + "装饰" if not name.endswith("装饰") else name[:-2]
+    if other and mw._norm(other) in _resources() and mw._norm(other) != key:
+        item_links.append((other[:10], "wk " + other))
+    howto_links: list[tuple[str, str]] = []
+    if place:
+        howto_links.append((place[:10],
+                            "https://warframe.huijiwiki.com/wiki/"
+                            + quote(place.replace(" ", "_"), safe="()_',.&-")))
     return {
         "card": CARD_TITLE, "kind": "资源",
         "title": name, "sub": "资源 · 官方语言表",
         "badge": "", "stats": stats,
         "blocks": [{"kind": "text", "title": "官方描述", "body": body}],
-        "icon": {"image": None, "en": None, "un": None},
+        "icon": {"image": None, "en": None, "un": un},
+        "item_links": item_links, "howto_links": howto_links,
+        "footer": "数据：DE 官方语言表（双衍王境）+ 官方图标库 · 描述逐字取自客户端",
     }
 
 

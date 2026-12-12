@@ -8,7 +8,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
+import re
 import sys
 import time
 
@@ -866,3 +868,54 @@ def test_weapon_icons_de_official_source_preferred():
     un_grattler = wi.weapon_unique_name(None, "Grattler")
     assert un_grattler.endswith("/ArchGRNAAGun"), un_grattler
     assert wi.source_urls(None, "Grattler", un_grattler)[0].startswith(wi._DE_BASE)
+
+
+def test_weapon_icons_wfm_static_fallback():
+    """回归（2026-12-12「wk 缺图」）：WFM 静态图是 DE/CDN 之后、WFCD 之前的真图源。
+
+    Forma 这类特殊物品没有 DE uniqueName、没有 imageName，过去 source_urls 只剩
+    WFCD 仓库镜像（覆盖 2/3），取不到就卡面空一块。WFM 目录快照 i18n.en.icon
+    是官方合作站真图，必须接进候选链且排在 WFCD 镜像前。
+    """
+    from src.plugins.qq_bridge.pic import weapon_icons as wi
+
+    if not wi._WM_CATALOG.exists():
+        pytest.skip("WFM 目录快照未落盘，跳过 WFM 图源断言")
+
+    # 从快照里取一个确实带 icon 的英文名（不硬编码，避免快照更新后假失败）
+    snapshot = json.loads(wi._WM_CATALOG.read_text(encoding="utf-8"))
+    sample = next(r for r in snapshot
+                  if ((r.get("i18n") or {}).get("en") or {}).get("icon"))
+    en = sample["i18n"]["en"]["name"]
+    # 真图 URL 必须来自目录快照的 icon 字段，不猜 slug、不造 URL
+    url = wi.wfm_icon_url(en)
+    assert url == wi._WM_STATIC + sample["i18n"]["en"]["icon"], url
+    assert url.startswith(wi._WM_STATIC), url
+    # 不存在的物品不编 URL
+    assert wi.wfm_icon_url("__definitely_not_an_item__") is None
+
+    # WFM 真图必须排在 WFCD 镜像之前
+    urls = wi.source_urls(None, en, None)
+    wfm_pos = next((i for i, u in enumerate(urls) if u.startswith(wi._WM_STATIC)), None)
+    wfcd_pos = next((i for i, u in enumerate(urls) if "raw.githubusercontent.com" in u
+                     or any(m in u for m in wi._mirrors())), None)
+    assert wfm_pos is not None, "WFM 图未进入候选链"
+    assert wfcd_pos is None or wfm_pos < wfcd_pos, "WFM 真图必须排在 WFCD 镜像前"
+
+
+def test_weapon_icons_unique_name_only_cache_name():
+    """回归（2026-12-12 wk 龙旋根）：只有 DE uniqueName 的物品也能落缓存。
+
+    资源/船饰没有 imageName 也没有英文名，过去 ensure_icon 因缓存名为 None
+    直接放弃 → 官方贴图明明在映射表里却取不到，卡面永远空着。
+    """
+    from src.plugins.qq_bridge.pic import weapon_icons as wi
+
+    un = "/Lotus/Types/Gameplay/Duviri/Resource/DuviriPlantItemF"
+    # 直接复现 ensure_icon 里「name 为空时用 uniqueName 末段」的推导
+    tail = re.sub(r"[^A-Za-z0-9_-]", "", un.rstrip("/").split("/")[-1])
+    assert tail == "DuviriPlantItemF"
+    assert tail + ".png" == "DuviriPlantItemF.png"
+    # 该 uniqueName 在官方贴图映射表里能解析到真 textureLocation
+    de = json.loads(wi._DE_MANIFEST_CACHE.read_text(encoding="utf-8"))
+    assert de.get(un, "").startswith("Lotus/Interface/Icons/"), de.get(un)
