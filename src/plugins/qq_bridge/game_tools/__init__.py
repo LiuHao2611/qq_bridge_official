@@ -1435,6 +1435,11 @@ async def _send_wiki_item(bot: Bot, event: MessageEvent, word: str) -> None:
             hints = [h.title for h in _wc.WikiIndex.load().search(word, limit=5)]
         except Exception:
             hints = []
+        # 2026-12-12：这条「查不到」分支原来一行日志都没有，线上只能看到
+        # `official_sent kind=text`，完全无法判断是数据缺失、缓存坏掉还是
+        # 并发异常——17:37:20「wk 适应」就是这么变成一团迷雾的。补一条。
+        _flog.info(_jlog("gt_wiki_item_miss", word=str(word or ""),
+                         hints=len(hints)))
         tip = ("；相似条目：" + "、".join(hints)) if hints else ""
         await bot.send(event, f"wiki 目录里还没有「{word}」这个条目{tip}。"
                               f"可试 MOD 中文名（膛线 / 重锤射击）、英文名（serration），"
@@ -3130,6 +3135,12 @@ async def dispatch(cmd: str, arg: str, sk: str) -> str:
         _m = (arg or "").strip()
         if _m in ("分类", "类别", "category"):
             return warframe.categories_text()
+        # 「wm 垃圾 / wm 银垃圾 / wm 铜垃圾」不是 WFM 物品名，丢给 market_text
+        # 只会回「换个写法再试」（线上 17:40:39 / 17:41:04 实测）。分档查询在
+        # warframe.junk_text()，这里按关键词转过去。
+        _jk = warframe.parse_junk_kind(_m)
+        if _jk is not None:
+            return await warframe.junk_text(_jk)
         _pg = 1
         _mm = __import__("re").search(r"(.*?)\s*-\s*(\d+)\s*$", _m)
         if _mm:
@@ -3537,6 +3548,10 @@ async def _wf_dispatch(arg: str) -> str:
     if sub in ("价格", "市价", "price", "wm"):
         if (rest or "").strip() in ("分类", "类别", "category"):
             return warframe.categories_text()
+        # 同 wm 分支：垃圾/银垃圾/铜垃圾 走分档查询，不当物品名查市场
+        _jk = warframe.parse_junk_kind(rest)
+        if _jk is not None:
+            return await warframe.junk_text(_jk)
         _pg = 1
         _mm = __import__("re").search(r"(.*?)\s*-\s*(\d+)\s*$", rest or "")
         if _mm:

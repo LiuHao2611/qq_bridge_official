@@ -908,6 +908,13 @@ def _arcane(word: str) -> dict | None:
         if mw._norm(v).replace("·", "") == raw:
             en = str(k)
             break
+    # 裸名再试一次（2026-12-12）：「充沛」→「赋能·充沛」。
+    # 不做这层，`wk 充沛` 会被 MOD「充沛射击」抢走，`wk 壁垒` 直接查不到。
+    if not en:
+        for k, v in zh_map.items():
+            if mw._norm(str(v).split("·")[-1]).replace("·", "") == raw:
+                en = str(k)
+                break
     if not en and raw.startswith("赋能"):
         hit = zh2en.get(w) or zh2en.get(str(word or "").strip())
         if isinstance(hit, list) and hit:
@@ -1317,8 +1324,18 @@ def _looks_arcane(word: str) -> bool:
     if mw._norm(w).startswith("赋能"):
         return True
     zh_map = _arcane_zh().get("map") or {}
-    return any(mw._norm(v).replace("·", "") == mw._norm(w).replace("·", "")
-               for v in zh_map.values())
+    raw = mw._norm(w).replace("·", "")
+    for v in zh_map.values():
+        full = mw._norm(v).replace("·", "")
+        if full == raw:
+            return True
+        # 裸名（2026-12-12）：中文赋能名都是「前缀·名」，取末段。
+        # 玩家说「充沛」「壁垒」「神盾」要的是赋能，而 MOD 表里有同名的
+        # 「充沛射击」「神盾之风」，全名规则认不出裸名就会被 MOD 抢走，
+        # 实测 `wk 充沛` 出的是 MOD「充沛射击」（答非所问）。
+        if mw._norm(str(v).split("·")[-1]).replace("·", "") == raw:
+            return True
+    return False
 
 
 def build_mod(word: str, prefix: bool = True) -> dict | None:

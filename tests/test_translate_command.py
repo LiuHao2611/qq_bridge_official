@@ -106,3 +106,75 @@ def test_help_text_not_overselling():
     src = _src()
     assert "36k" not in src, "帮助文案仍写 36k 全词汇，与旧实现不符"
     assert warframe.help_text().count("翻译") >= 1
+
+
+# ---------------- 5. 物品表覆盖（2026-12-12 补齐） ----------------
+# 旧实现只认战甲/武器，用户实测「翻译 腐蚀投射」直接回「词表里没有」。
+@pytest.mark.parametrize("zh,en,cat", [
+    ("腐蚀投射", "Corrosive Projection", "战甲MOD"),
+    ("适应", "Adaptation", "战甲MOD"),
+    ("生命力", "Vitality", "战甲MOD"),
+    ("聚精会神", "Intensify", "战甲MOD"),
+])
+def test_mod_translate_zh2en(zh, en, cat):
+    out = warframe.translate_text(zh)
+    assert en in out, f"「{zh}」没翻出 {en}：{out!r}"
+    assert cat in out, f"「{zh}」缺类型 {cat}：{out!r}"
+
+
+def test_new_mod_extra_source():
+    """DE 新导出才有的卡（旁路 mod_full_extra），同步后不重启也要认得。"""
+    out = warframe.translate_text("腐蚀扳机")
+    assert "Caustic Induction" in out, out
+
+
+def test_mod_translate_en2zh():
+    out = warframe.translate_text("corrosive projection")
+    assert "腐蚀投射" in out, out
+
+
+def test_never_fake_english_from_internal_names():
+    """绝不能用 dict.zh.json 的内部效果名反推英文（上一版被否决的直接原因）。"""
+    out = warframe.translate_text("腐蚀投射")
+    assert "Enemy Armor Reduction Buff" not in out
+    out2 = warframe.translate_text("野马")
+    assert "Hand Cannon" not in out2, out2
+
+
+@pytest.mark.parametrize("bare,en", [
+    ("充沛", "Arcane Energize"),
+    ("壁垒", "Arcane Barrier"),
+    ("神盾", "Arcane Aegis"),
+    ("加速", "Arcane Acceleration"),
+])
+def test_arcane_bare_name(bare, en):
+    """裸名要能查：玩家不会去打「赋能·充沛」这种带点的全名。"""
+    out = warframe.translate_text(bare)
+    assert en in out, f"「{bare}」没翻出 {en}：{out!r}"
+
+
+def test_ability_translate():
+    assert "Shuriken" in warframe.translate_text("手里剑")
+    assert "Blade Storm" in warframe.translate_text("剑刃风暴")
+
+
+@pytest.mark.parametrize("zh,en", [
+    ("病毒", "Viral"), ("腐蚀", "Corrosive"), ("辐射", "Radiation"),
+    ("中纪", "Neo"), ("后纪", "Axi"),
+])
+def test_exact_terms(zh, en):
+    out = warframe.translate_text(zh)
+    assert en in out, f"「{zh}」没翻出 {en}：{out!r}"
+
+
+def test_exact_terms_reverse():
+    assert "后纪" in warframe.translate_text("Axi")
+    assert "病毒" in warframe.translate_text("viral")
+
+
+def test_no_false_hit_between_mod_and_element():
+    """「腐蚀投射」是 MOD，不能被「腐蚀」这个伤害类型子串吃掉；反过来说
+    「磁力」是战甲 Mag，不能被 Magnetic 抢走（上一版就栽在这里）。"""
+    assert "Corrosive Projection" in warframe.translate_text("腐蚀投射")
+    assert "Magnetic" not in warframe.translate_text("磁力")
+    assert "Mag" in warframe.translate_text("磁力")

@@ -177,12 +177,157 @@ TRANSLATE_WORDS: dict[str, str] = {
     "月神": "Soma Prime", "布拉玛": "Kuva Bramma", "死亡之眼": "Vectis Prime",
 }
 
+#: 精确匹配词表（2026-12-12）：遗物纪元 + 伤害/状态类型。
+# 这些是高频问法，但上面 TRANSLATE_WORDS 用的是子串命中（`k in w or w in k`），
+# 放进去会把「腐蚀投射」误吃成「腐蚀」、把「病毒子弹」误吃成「病毒」，
+# 所以单列一张只做整词相等的表。
+TRANSLATE_EXACT: dict[str, str] = {
+    # 遗物纪元（Axi 是最高一级，「后纪」）
+    "古纪": "Lith", "前纪": "Meso", "中纪": "Neo", "后纪": "Axi",
+    # 伤害类型
+    "冲击": "Impact", "穿刺": "Puncture", "切割": "Slash",
+    "冰冻": "Cold", "电击": "Electricity", "火焰": "Heat", "毒素": "Toxin",
+    "爆炸": "Blast", "辐射": "Radiation", "毒气": "Gas", "腐蚀": "Corrosive",
+    "病毒": "Viral", "虚空": "Void", "真实": "True",
+    # 异常状态
+    "流血": "Bleed", "燃烧": "Burning", "中毒": "Poison",
+}
+#: 英文 → 中文（玩家也会打 Axi / Viral 这类英文）
+TRANSLATE_EXACT_EN: dict[str, str] = {v.lower(): k for k, v in TRANSLATE_EXACT.items()}
+
 # ===========================================================================
 # 中英名/外号数据（官方 i18n 提取 + 社区黑话整理，离线内置）
 #   zh_names.json：686 个战甲/武器 官方中英名（WFCD warframe-items i18n 提取）
 #   aliases.json：96 个高频对象 多外号表（17173/NGA/B站 黑话整理）
 # ===========================================================================
 _DATA_DIR = Path(__file__).resolve().parents[4] / "data" / "warframe_items"
+
+# ===========================================================================
+# 物品中英互译索引（2026-12-12）
+# 「翻译」口令原来只认战甲/武器（zh_names 686 条 + aliases 106 条），
+# MOD / 赋能 / 技能一条都查不到——用户实测「翻译 腐蚀投射」直接回「词表里没有」。
+# 这三类恰恰是玩家查得最多的。
+#
+# 来源只取**权威中英对照源**：
+#   mod_full.json         map: 英文小写 → {zh,type,rarity,drain}，自带 zh2en 反查
+#   mod_full_extra.json   新 MOD 旁路（DE 新导出才有的卡），英文小写 → {...}
+#   arcane_zh.json        map: 英文小写 → 中文；zh2en: 中文 → [英文 Title Case]
+#   warframe_zh.json      战甲 → {zh, abilities:[{en,zh}]}，战甲技能中英名
+#
+# ⚠️ 绝不用 dict.zh.json 的 key 反推英文：那份表 36165 条的 key 是内部效果名
+# （/Lotus/Language/Items/EnemyArmorReductionBuffName = 腐蚀投射），反推会得到
+# 「Enemy Armor Reduction Buff」「Hand Cannon」这类玩家根本不认的假英文——
+# 这正是上一版翻译被用户否决的直接原因。
+# ===========================================================================
+_ITEM_XL: tuple[dict, dict] | None = None
+
+
+def _xl_read(name: str) -> dict:
+    """读 data/warframe_items 下的 json；缺失/损坏返回 {}（翻译是查询功能，不许抛）。"""
+    try:
+        return json.loads((_DATA_DIR / name).read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"wf_xl_read_failed: file={name} {type(e).__name__}: {e}")
+        return {}
+
+
+def _xl_display(en_low: str, info: dict | None = None) -> str:
+    """还原英文展示名：有 name 用它；传入本就是 Title Case 的原样；全小写的按词首大写。"""
+    name = str((info or {}).get("name") or "").strip()
+    if name:
+        return name
+    s = str(en_low or "").strip()
+    if not s:
+        return ""
+    if any(c.isupper() for c in s):
+        return s
+    return " ".join(w[:1].upper() + w[1:] for w in s.split())
+
+
+def _load_item_xlate() -> tuple[dict, dict]:
+    """返回 (中文 → [英文小写], 英文小写 → {zh,en,cat,rarity,drain})，懒加载一次。"""
+    global _ITEM_XL
+    if _ITEM_XL is not None:
+        return _ITEM_XL
+    zh2en: dict[str, list[str]] = {}
+    en2info: dict[str, dict] = {}
+
+    def _feed(en_raw: str, zh: str, cat: str = "",
+              rarity: str = "", drain=None, name: str = "") -> None:
+        en_low = str(en_raw or "").strip().lower()
+        zh = str(zh or "").strip()
+        if not en_low or not zh:
+            return
+        # 中文名等于英文名（DE 未译条目）不入索引，免得输出「中文名=英文名」
+        if zh.lower() == en_low:
+            return
+        en2info.setdefault(en_low, {
+            "zh": zh,
+            "en": _xl_display(en_raw, {"name": name}),
+            "cat": str(cat or ""),
+            "rarity": str(rarity or ""),
+            "drain": drain,
+        })
+        bucket = zh2en.setdefault(zh, [])
+        if en_low not in bucket:
+            bucket.append(en_low)
+
+    # ---- MOD：mod_full（map + zh2en 两份，取并集）----
+    try:
+        d = _xl_read("mod_full.json")
+        m = d.get("map") or {}
+        for en_low, info in m.items():
+            if isinstance(info, dict):
+                _feed(en_low, info.get("zh"), info.get("type"),
+                      info.get("rarity"), info.get("drain"), info.get("name"))
+        for zh, ens in (d.get("zh2en") or {}).items():
+            for en_low in (ens or []):
+                info = m.get(str(en_low).strip().lower()) or {}
+                _feed(en_low, info.get("zh") or zh, info.get("type"),
+                      info.get("rarity"), info.get("drain"), info.get("name"))
+    except Exception as e:  # noqa: BLE001 — 缺一张表不影响其余类目
+        logger.warning(f"wf_xl_mod_full_failed: {type(e).__name__}: {e}")
+
+    # ---- MOD：mod_full_extra（裸 dict，没有 map 包装）----
+    try:
+        for en_low, info in (_xl_read("mod_full_extra.json") or {}).items():
+            if isinstance(info, dict):
+                _feed(en_low, info.get("zh"), info.get("type"),
+                      info.get("rarity"), info.get("drain"), info.get("name"))
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"wf_xl_mod_extra_failed: {type(e).__name__}: {e}")
+
+    # ---- 赋能：arcane_zh（map 英→中 + zh2en 中→英，后者保住原始大小写）----
+    try:
+        a = _xl_read("arcane_zh.json")
+        amap = a.get("map") or {}
+        for en_low, zh in amap.items():
+            if isinstance(zh, str):
+                _feed(en_low, zh, "赋能")
+        for zh, ens in (a.get("zh2en") or {}).items():
+            for en_raw in (ens or []):
+                _feed(en_raw, zh, "赋能")
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"wf_xl_arcane_failed: {type(e).__name__}: {e}")
+
+    # ---- 战甲技能：warframe_zh 的 abilities ----
+    try:
+        for _wf, info in (_xl_read("warframe_zh.json") or {}).items():
+            for ab in ((info or {}).get("abilities") or []):
+                if isinstance(ab, dict):
+                    _feed(ab.get("en"), ab.get("zh"), "战甲技能")
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"wf_xl_ability_failed: {type(e).__name__}: {e}")
+
+    _ITEM_XL = (zh2en, en2info)
+    return _ITEM_XL
+
+
+def reset_item_xlate_cache() -> None:
+    """词库同步后清缓存（由 reset_warframe_caches 调用）。"""
+    global _ITEM_XL
+    _ITEM_XL = None
+
 
 # ===========================================================================
 # 集团卡（Augment MOD）：战甲 -> 对应技能强化卡（2026-09-16 新增）
@@ -401,6 +546,9 @@ def reset_warframe_caches() -> None:
     _WF_DICT = None
     _AUG_MAP = None
     _IMG_MAP = None
+    # 翻译的物品索引（MOD/赋能/技能）同样来自磁盘 JSON，同步新 MOD 后必须重建，
+    # 否则「翻译 腐蚀扳机」这类新卡要等进程重启才认得。
+    reset_item_xlate_cache()
     # 配卡抓取模块另有一份 Mods.json 索引（懒加载），同步新数据后一并失效
     try:
         from . import build_fetch as _bf
@@ -5354,6 +5502,20 @@ def translate_text(word: str) -> str:
             lines.append(f"英文名：{en}")
             if aliases:
                 lines.append("中文叫法：" + "、".join(aliases))
+        # 歧义补充（2026-12-12）：同一个词既是外号又是别的物品名时两条都给。
+        # 典型：「加速」既是 Nova 的外号，也是「赋能·加速」（Arcane Acceleration，
+        # 交易硬通货）。只给一个，另一拨玩家就会觉得「翻错了」。
+        try:
+            _z2e_a, _e2i_a = _load_item_xlate()
+            _cands = [(e, _e2i_a.get(e) or {}) for e in _z2e_a.get(w, [])]
+            _cands = [(e, i) for e, i in _cands if i and str(e) != str(en_low)]
+            # 赋能优先：同名词里「赋能·加速」比 MOD「加速」(Quickening) 常用得多
+            _cands.sort(key=lambda x: 0 if x[1].get("cat") == "赋能" else 1)
+            if _cands:
+                _i0 = _cands[0][1]
+                lines.append(f"另：{_i0.get('zh')}（{_i0.get('en')}）")
+        except Exception:  # noqa: BLE001 — 补充信息，失败不影响主答案
+            pass
         return "\n".join(lines)
 
     # 2) 英文名直查（官方 i18n 表）
@@ -5378,7 +5540,60 @@ def translate_text(word: str) -> str:
                 f"类型：{cat}\n"
                 f"英文名：{ens[0]}" + (f"（同译：{'、'.join(others)}）" if others else ""))
 
-    # 4) 小词表兜底（赋能等非战甲/武器词）：统一成与上面一致的版式，
+    # 4) 物品表（2026-12-12 补齐）：MOD + 赋能 + 战甲技能，约 1800 条权威中英名。
+    #    旧实现从头到尾只认战甲/武器，实测「翻译 腐蚀投射」直接回「词表里没有」，
+    #    而这三类正是玩家查得最多的。英文名只认权威表的英文侧，
+    #    绝不用 dict.zh.json 的内部效果名反推（那会得到 Enemy Armor Reduction Buff）。
+    _zh2en_i, _en2info_i = _load_item_xlate()
+    _ih = None
+    _icat = ""
+    if w in _zh2en_i:
+        _ih = _en2info_i.get(_zh2en_i[w][0])
+    elif low in _en2info_i:
+        _ih = _en2info_i[low]
+    if _ih:
+        _icat = str(_ih.get("cat") or "")
+        lines = [f"【星际战甲 · 翻译】「{w}」"]
+        if _icat:
+            lines.append(f"类型：{_icat}")
+        # 查的就是中文名时不重复打「中文名：」行（与上面战甲/武器口径一致）
+        if str(_ih.get("zh") or "").lower() != w.lower():
+            lines.append(f"中文名：{_ih['zh']}")
+        lines.append(f"英文名：{_ih['en']}")
+        _tag = []
+        if _ih.get("rarity"):
+            _tag.append(str(_ih["rarity"]))
+        _dr = _ih.get("drain")
+        # 光环卡在 DE 数据里 drain 是负数（它提供容量而非消耗），
+        # 照抄成「基础消耗 -2」玩家会看不懂，改成如实说「光环卡」。
+        if isinstance(_dr, (int, float)) and _dr:
+            if _dr > 0:
+                _tag.append("基础消耗 %g" % _dr)
+            else:
+                _tag.append("光环卡（+%g 容量）" % abs(_dr))
+        if _tag:
+            lines.append(" ｜ ".join(_tag))
+        # 一个中文名对应多张卡（同名不同版本）时把其余英文写法带出来，不吞掉
+        _more = [e for e in _zh2en_i.get(w, [])[1:]]
+        if _more:
+            lines.append("同名：" + "、".join(
+                _xl_display(e, _en2info_i.get(e) or {}) for e in _more))
+        return "\n".join(lines)
+
+    # 5) 精确词表（遗物纪元 / 伤害类型 / 异常状态）：整词相等，不做子串。
+    if w in TRANSLATE_EXACT:
+        _cat = "遗物纪元" if w in ("古纪", "前纪", "中纪", "后纪") else "伤害类型"
+        return (f"【星际战甲 · 翻译】「{w}」\n"
+                f"类型：{_cat}\n"
+                f"英文名：{TRANSLATE_EXACT[w]}")
+    _exact_zh = TRANSLATE_EXACT_EN.get(low)
+    if _exact_zh:
+        _cat = "遗物纪元" if _exact_zh in ("古纪", "前纪", "中纪", "后纪") else "伤害类型"
+        return (f"【星际战甲 · 翻译】「{w}」\n"
+                f"类型：{_cat}\n"
+                f"中文名：{_exact_zh}")
+
+    # 6) 小词表兜底（赋能等非战甲/武器词）：统一成与上面一致的版式，
     #    旧版只有一行「「充沛」→ Energize（赋能）」，嵌在卡片里看着像残缺。
     for k, v in TRANSLATE_WORDS.items():
         if k == w or k in w or w in k:
@@ -6409,9 +6624,28 @@ async def build_text(word: str) -> str:
     return f"没找到「{word}」的配卡资料。试试武器名（绝路/沙皇/信条·枢密）或战甲名（毒妈/咖喱棒）。"
 
 
-async def junk_text() -> str:
-    """金垃圾：按遗物稀有度 → 杜卡德价值分档（离线规则 Rare=100/Uncommon=45/Common=15）。
-    价格被 warframe.market 风控（403），杜卡德价值是游戏固定规则，仍可参考；具体价格发 #价格。"""
+def parse_junk_kind(text: str) -> str | None:
+    """识别垃圾类查询：「垃圾」→ ""（全三档）；「银垃圾」→ "银"；非垃圾词 → None。
+
+    wm 分支用：这些不是 WFM 物品名，交给 market_text 只会回「换个写法再试」。
+    """
+    t = str(text or "").strip().lower().replace(" ", "")
+    if not t or "垃圾" not in t:
+        return None
+    for k in ("金", "银", "铜"):
+        if k in t:
+            return k
+    return ""
+
+
+async def junk_text(kind: str = "") -> str:
+    """金/银/铜垃圾：按遗物稀有度 → 杜卡德价值分档（离线规则 Rare=100/Uncommon=45/Common=15）。
+
+    kind 为空出全三档；「金」/「银」/「铜」只看该档（``wm 银垃圾`` 只列 45 杜卡德那档）。
+
+    2026-12-12：用户实测 ``wm 垃圾`` / ``wm 银垃圾`` 回「换个写法再试」——wm 分支
+    把「垃圾」当成物品名丢给 WFM，自然查不到。本函数补上 kind 过滤供 wm 分支复用。
+    """
     _load_drop()
     if not _relic_list:
         return "遗物数据没加载好，稍后再试～"
@@ -6422,7 +6656,20 @@ async def junk_text() -> str:
             if not it or "forma" in it.lower():
                 continue
             rar = (rw.get("rarity") or "").lower()
-            d = {"common": 15, "uncommon": 45, "rare": 100}.get(rar)
+            # ⚠️ Relics.json 的 rarity 字段**不可信**：全库 773 个遗物只有
+            # Uncommon(3860) / Rare(780)，一个 Common 都没有，照它分档会让
+            # 「铜垃圾」档永远空着（实测 2026-12-12）。
+            # 遗物掉落结构是固定的 3 铜(25.33%) + 2 银(11%) + 1 金(2%)，
+            # 实测 chance 分布 2316 / 1544 / 772 条正好 3:2:1，按概率反推最准。
+            chance = _chance_num(rw.get("chance"))
+            if chance >= 20:
+                d = 15
+            elif chance >= 5:
+                d = 45
+            elif chance > 0:
+                d = 100
+            else:
+                d = {"common": 15, "uncommon": 45, "rare": 100}.get(rar)
             if d is None:
                 continue
             low = it.lower()
@@ -6437,8 +6684,15 @@ async def junk_text() -> str:
             buckets["银垃圾（45 杜卡德）"].append(zh)
         else:
             buckets["铜垃圾（15 杜卡德）"].append(zh)
-    lines = ["【Prime 垃圾 · 杜卡德价值分档】", "（杜卡德为遗物稀有度固定值；市场被风控，价格请发 #价格）"]
-    for label, items in buckets.items():
+    # 只要某一档时（wm 银垃圾），单独成表，标题直接写清楚
+    want = {"金": "金垃圾（100 杜卡德）", "银": "银垃圾（45 杜卡德）",
+            "铜": "铜垃圾（15 杜卡德）"}.get(str(kind or "").strip())
+    labels = [want] if want else list(buckets)
+    head = (f"【Prime {kind}垃圾 · 杜卡德 {({'金': 100, '银': 45, '铜': 15}[kind])}】"
+            if want else "【Prime 垃圾 · 杜卡德价值分档】")
+    lines = [head, "稀有度决定杜卡德（金 100 / 银 45 / 铜 15）；查某个部件白金价发 wm <部件名>"]
+    for label in labels:
+        items = buckets.get(label) or []
         if not items:
             continue
         lines.append(f"[{label}]")
