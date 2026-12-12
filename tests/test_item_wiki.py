@@ -881,6 +881,13 @@ def test_zh_special_item_lookup():
               for cell in (row[1:2] if len(row) > 1 else [])]
     check("敌人中文名", any("堕落的Vor" in x for x in labels), str(labels[:6]))
     check("活动缓存中文名", any("圣焰" in x for x in labels), str(labels[:6]))
+    icon_en = str(((en.get("icon") or {}).get("en") or ""))
+    check("图标名去掉数量前缀", icon_en == "Argon Crystal" and not icon_en[:1].isdigit(),
+          icon_en)
+    poly = iw.build("聚合物束") or {}
+    check("聚合物束图标走核心名",
+          (poly.get("icon") or {}).get("en") == "Polymer Bundle",
+          str((poly.get("icon") or {}).get("en")))
 
 
 def _run_all() -> int:

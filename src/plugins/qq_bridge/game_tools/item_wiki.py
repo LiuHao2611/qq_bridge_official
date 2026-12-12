@@ -1355,7 +1355,9 @@ def _special(word: str) -> dict | None:
         "card": CARD_TITLE, "kind": "特殊物品",
         "title": name_zh, "sub": "特殊物品 · 官方掉落表",
         "badge": "", "stats": stats, "blocks": blocks,
-        "icon": {"image": None, "en": name, "un": None},
+        # 图标必须去掉数量前缀：掉落表键是「240X Polymer Bundle」，
+        # 但 DE/WFCD 图标索引只认核心名「Polymer Bundle」。
+        "icon": {"image": None, "en": name_core, "un": None},
     }
 
 
