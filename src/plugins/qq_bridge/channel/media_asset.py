@@ -60,15 +60,39 @@ except (ImportError, ValueError):  # 单文件直载（离线单测）时兜底�
 
 log = get_logger()
 
-#: 单机器人素材上限 100 张，留 8 张安全余量
-MAX_MATERIALS = 92
+#: 官方素材库应长期维持的**水位**（张）。
+#:
+#: 为什么不再「撞 100 再清」（2026-12-12 用户：「素材配额仍是硬顶 100 张，
+#: 优化这个问题，不要再出现」）：
+#:   撞顶那次 ``prepare`` 必然先失败，接着全量 list + 逐条 DELETE，线上实测
+#:   清 16 张花了 10 秒（17:36:48 → 17:36:58），玩家当下那张卡直接降级成纯文字。
+#:   把水位压到 60（留 40 张余量）后，正常使用碰不到上限——同一时段的真实速率
+#:   是 10 分钟约 10 张卡，要撞顶得 5 分钟内涌入 40 张，不现实。
+#:
+#: 为什么不是更低（比如 24）：素材被删后，**历史消息里的图会失效**（官方素材
+#: 本身就有 90 天生命周期，删除只是提前）。水位太低等于把玩家一两天前的战报
+#: 卡图抹掉。60 张按当前速率约等于保留一天多，是「不撞顶」和「别删太狠」的折中。
+TARGET_KEEP = 60
+#: 本地缓存上限 = 水位。两者必须一致：本地 LRU 是「主动删」的驱动力，
+#: 若本地限 92 而水位 48，官方库会先被孤儿顶到 100，本地的淘汰永远慢一拍。
+MAX_MATERIALS = TARGET_KEEP
 #: 官方硬上限（bot.q.qq.com 素材管理文档：单机器人默认 100 张），prepare/complete
-#: 超限返回 40035007。本地 MAX_MATERIALS=92 只管「自己缓存的图」，管不到官方库里
+#: 超限返回 40035007。本地 MAX_MATERIALS 只管「自己缓存的图」，管不到官方库里
 #: 别的模块/历史遗留的孤儿素材——2026-11-18 实测官方 100/100（本地仅 42，58 张
 #: 孤儿无人清）导致所有新图 prepare 失败、降级成纯图片没按钮。故加配额自愈。
 OFFICIAL_QUOTA = 100
-#: 自愈清理后至少腾出的空位（避免清一张立刻又被并发上传填满）
+#: 撞顶自愈时至少腾出的空位（避免清一张立刻又被并发上传填满）。
+#: 撞顶是**已经出事**的兜底路径，要求快：只腾 16 个空位就重试，不在这儿清到水位——
+#: 水位清理交给后台巡检（`_sweep_loop`），那条路径慢一点没关系，不能卡住玩家。
 QUOTA_VACANCY_TARGET = 16
+#: 水位巡检间隔（秒）。首次调用必定巡检（`_last_sweep` 初值 0），之后每 5 分钟一次。
+#: 巡检自己是后台任务：`ensure_material` 只负责 kick，绝不等它。
+#: 5 分钟而不是更长：巡检间隔越长，两次巡检之间能攒的涨幅越大，余量就要留得越宽。
+_SWEEP_INTERVAL = 300.0
+#: 巡检批量删除的间隔（秒）。清几十张时给官方接口留喘息，避免触发限流反而全失败。
+_SWEEP_DELETE_GAP = 0.05
+_last_sweep = 0.0
+_sweep_task: "asyncio.Task | None" = None
 #: 服务端「图片数超限」错误码
 ERR_QUOTA_EXCEEDED = 40035007
 #: 全局并发锁：同一机器人多个并发 prepare 同时撞配额时，只允许一个在清理，
@@ -568,18 +592,25 @@ async def _list_images(bot) -> list[dict]:
     return out
 
 
-async def _quota_vacancy(bot) -> int:
-    """官方素材配额撞顶时释放空位，返回实际删除张数。
+async def _quota_vacancy(bot, keep_floor: int | None = None,
+                         gap: float = 0.0) -> int:
+    """释放官方素材库空间，返回实际删除张数。
 
     清理顺序（最安全优先）：
       1. 孤儿素材——官方库有、本地 media_assets.json 不记录的 image_id。它们
          对应的消息早已发出（平台已转存副本），且本地 LRU 永远不会删它们，
          是 2026-11-18 配额触顶的元凶；
-      2. 若孤儿不足以腾出 QUOTA_VACANCY_TARGET 个空位，再按 created_at 最旧
-         删本地缓存里的素材，并同步从 _store 移除（避免下次误引用已删的）。
+      2. 若孤儿不足以腾出目标空位，再按 created_at 最旧删本地缓存里的素材，
+         并同步从 _store 移除（避免下次误引用已删的）。
+
+    两种调用方式，目标不同（2026-12-12）：
+      * **撞顶兜底**（``keep_floor=None``）：只腾 QUOTA_VACANCY_TARGET 个空位就
+        收手。这条路径是玩家正卡着等图，必须快——线上实测清 16 张要 10 秒。
+      * **后台巡检**（``keep_floor=TARGET_KEEP``）：一路清回水位，慢一点无妨，
+        ``gap`` 给官方接口留喘息，避免批量 DELETE 触发限流反被全拒。
 
     全程持 _quota_lock（并发 prepare 同时撞顶时只清一次）。删除失败只记日志、
-    不阻断——删不掉就返回已删数，prepare 重试后仍 40035007 会如实抛错。
+    不阻断——删不掉就返回已删数。
     """
     async with _quota_lock:
         try:
@@ -594,7 +625,9 @@ async def _quota_vacancy(bot) -> int:
         locals_old = [im for im in reversed(images)
                       if str(im.get("image_id") or "") in keep]
         targets = orphans + locals_old
-        need = max(0, total - (OFFICIAL_QUOTA - QUOTA_VACANCY_TARGET))
+        target_total = (OFFICIAL_QUOTA - QUOTA_VACANCY_TARGET
+                        if keep_floor is None else max(0, int(keep_floor)))
+        need = max(0, total - target_total)
         deleted = 0
         for im in targets:
             if deleted >= need:
@@ -605,9 +638,50 @@ async def _quota_vacancy(bot) -> int:
             await _delete(bot, iid)
             deleted += 1
             _store.forget_image_id(iid)   # 本地缓存同步摘除，防误引用已删素材
+            if gap:
+                await asyncio.sleep(gap)
         log.info(jlog("quota_vacancy_done", before=total, need=need,
-                      deleted=deleted, orphans=len(orphans)))
+                      deleted=deleted, orphans=len(orphans),
+                      leave=total - deleted, target=target_total))
         return deleted
+
+
+async def _sweep_loop(bot) -> None:
+    """后台水位巡检：把官方库清回 TARGET_KEEP。失败只记日志，绝不影响发送。"""
+    try:
+        n = await _quota_vacancy(bot, keep_floor=TARGET_KEEP, gap=_SWEEP_DELETE_GAP)
+        if n:
+            log.info(jlog("material_sweep_done", deleted=n, keep=TARGET_KEEP))
+    except Exception as e:  # noqa: BLE001 — 巡检是维护动作，不许冒泡
+        log.warning(jlog("material_sweep_failed", error=type(e).__name__,
+                         detail=str(e)[:120]))
+
+
+def kick_sweep(bot) -> None:
+    """惰性触发水位巡检（节流 + 单飞），**立即返回**，不等巡检结果。
+
+    节流的意义：``ensure_material`` 每张图都会调到这里，实际巡检 10 分钟最多一次。
+    单飞的意义：巡检要 list + 批量 DELETE，跑几十秒；期间再有图进来不能叠第二个。
+    """
+    global _last_sweep, _sweep_task
+    now = time.time()
+    if now - _last_sweep < _SWEEP_INTERVAL:
+        return
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:      # 同步上下文（脚本/测试收尾）→ 跳过，下次再说
+        return
+    if _sweep_task is not None and not _sweep_task.done():
+        return
+    _last_sweep = now         # 先置位：起任务失败也不至于每次都重试
+    _sweep_task = loop.create_task(_sweep_loop(bot))
+
+
+def reset_sweep_state() -> None:
+    """清空巡检节流状态（仅供测试隔离）。"""
+    global _last_sweep, _sweep_task
+    _last_sweep = 0.0
+    _sweep_task = None
 
 
 #: 待删除的旧素材 image_id（进程内队列）。
@@ -669,6 +743,10 @@ async def ensure_material(bot, data: bytes, file_name: str = "card.png") -> dict
     """
     if not data:
         raise MaterialUploadError("empty_image_bytes")
+    # 水位巡检（2026-12-12）：每次进这里顺手看一眼要不要清（内部 10 分钟节流），
+    # 起的是后台任务，**不等它**，绝不给这张图加任何延迟。
+    # 放在缓存判定之前：一直发缓存图的日子同样需要巡检，否则孤儿照样堆积。
+    kick_sweep(bot)
     md5 = hashlib.md5(data).hexdigest()
     cached = _store.get(md5)
     if cached:
