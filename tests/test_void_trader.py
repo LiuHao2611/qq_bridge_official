@@ -187,9 +187,42 @@ def test_08_card_template_raises_on_missing_icon():
 def test_09_card_has_no_prediction_words():
     src = (ROOT / "src" / "plugins" / "qq_bridge" / "game_tools" /
            "void_trader.py").read_text(encoding="utf-8")
-    body = src.split('"""', 2)[-1]
+    # 只审「营业卡数据构造」这一段：未营业时的纯文本提示里出现「奸商 预测」
+    # 是合法的口令引导，不能因新增函数 docstring 改变 split 边界就误报。
+    body = src.split("async def card_data", 1)[-1]
     for bad in ("预测", "下期", "上次日期", "间隔", "概率"):
         assert bad not in body
+
+
+def test_11_community_notes_only_on_exact_name(monkeypatch):
+    """评分/标签/评价来自用户截图转录；名字不命中必须留空，不许编造。"""
+    st = {"active": True, "name": "Baro", "location": "水神中继站",
+          "start": 1000, "end": 2000}
+    payload = {"voidTrader": {"inventory": [
+        {"name": "低温弹头 Prime", "ducats": 350, "credits": 110000, "icon": "a"},
+        {"name": "完全陌生物品", "ducats": 10, "credits": 1000, "icon": "b"},
+    ]}}
+    monkeypatch.setattr(vt._wf, "_wfwiki_html", lambda: asyncio.sleep(0, result="x"))
+    monkeypatch.setattr(vt._wf, "_wfwiki_payload", lambda _h: payload)
+    monkeypatch.setattr(vt._wf, "_now", lambda: 1500)
+    monkeypatch.setattr(vt, "_icon_bytes", lambda u: asyncio.sleep(0, result=_png(1)))
+    data = asyncio.run(vt.card_data(st))
+    assert data is not None
+    hit, miss = data["items"]
+    assert hit["rating"] == 5 and "步枪冰" in hit["tags"] and "托里德" in hit["note"]
+    assert miss["rating"] is None and miss["tags"] == "" and miss["note"] == ""
+    assert abs(data["remain_ratio"] - 0.5) < 1e-6
+
+
+def test_12_notes_source_is_transcription():
+    notes = vt._notes()
+    assert len(notes) >= 20
+    assert notes[vt._note_key("低温弹头Prime")]["rating"] == 5
+    src = (ROOT / "src" / "plugins" / "qq_bridge" / "game_tools" /
+           "assets" / "void_trader_notes.json").read_text(encoding="utf-8")
+    assert "截图" in src and "不是官方数据" in src
+    assert vt._category("中纪 O1 遗物") == "遗物"
+    assert vt._category("虚空余货") == "加成器"
 
 
 def test_10_commands_keep_alias():

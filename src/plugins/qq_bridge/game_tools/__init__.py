@@ -1577,6 +1577,40 @@ async def _send_void_predict(bot: Bot, event: MessageEvent, page: int = 1) -> No
         await bot.send(event, "奸商预测数据暂时没同步，稍后再试～")
 
 
+async def _send_junk_card(bot: Bot, event: MessageEvent, arg: str) -> None:
+    """金银铜垃圾卡：只出随包 WFM 快照里真有的行，失败显式回文字表。
+
+    快照由 ``tools/build_junk_market_snapshot.py`` 生成并随包部署；这里绝不
+    联网现取、也绝不在缺数据时画空卡或编造价格。
+    """
+    from . import junk_market as _jm  # noqa: PLC0415
+    from .. import pic as pic_mod  # noqa: PLC0415
+    from ..media import send_pic  # noqa: PLC0415
+
+    kind, page = _jm.parse_query(arg)
+    if kind is None:
+        kind, page = "", 1
+    try:
+        data = _jm.query(kind, page)
+        ctx = {
+            "user_id": getattr(event, "user_id", 0),
+            "group_id": getattr(event, "group_id", 0),
+            "channel": getattr(event, "channel", "napcat"),
+        }
+        _t0 = asyncio.get_running_loop().time()
+        png = await asyncio.wait_for(
+            pic_mod.render("junk_market", theme_name=None,
+                           card="星际战甲·垃圾部件", data=data), timeout=20.0)
+        _flog.info(_jlog("gt_render_done", kind="junk_market", page=page,
+                         elapsed="%.2f" % (asyncio.get_running_loop().time() - _t0)))
+        await asyncio.wait_for(send_pic(ctx, png), timeout=60.0)
+        _flog.info(_jlog("gt_junk_card_sent", kind=kind or "all", page=page,
+                         rows=len(data["rows"])))
+    except Exception as e:  # noqa: BLE001 — 出图失败必须显式文本兜底
+        logger.warning("gt_junk_card_failed: %s: %s" % (type(e).__name__, e))
+        await bot.send(event, await warframe.junk_text(kind))
+
+
 async def _send_void_trader(bot: Bot, event: MessageEvent) -> None:
     """奸商口令：没来=纯文本；来了=官方当前货单卡（真实图标，缺图回文本）。
 
@@ -2820,6 +2854,14 @@ async def _handle(bot: Bot, event: MessageEvent) -> None:
         # 物品图鉴（2026-12-11）：wk <名称> 出属性 + 掉落数据卡（MOD / 战甲 / 赋能 / 武器）。
         if cmd in ("wk", "WK"):
             await _send_wiki_item(bot, event, arg)
+            return
+
+        # 垃圾部件性价比卡：wm 垃圾/银垃圾/铜垃圾 [-N]，裸「金垃圾」同入口。
+        # 必须在通用 dispatch 前拦下，否则会回旧纯文本表（用户 2026-12-12 要图）。
+        from . import junk_market as _jm  # noqa: PLC0415
+        if cmd in ("垃圾", "金垃圾", "银垃圾", "铜垃圾") or (
+                cmd in ("wm", "WM", "价格", "市价", "市场") and _jm.is_junk(arg)):
+            await _send_junk_card(bot, event, cmd if cmd.endswith("垃圾") else arg)
             return
 
         # 奸商（2026-12-11）：「奸商 预测 [-2]」出下期预测卡；裸口令仍是官方当前货单。

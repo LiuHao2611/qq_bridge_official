@@ -38,7 +38,7 @@ W = 760
 
 WORDS = ["Ash", "Rhino Prime", "赋能·加速", "赋能·神盾", "Acceltra", "Skana",
          "Kuva Bramma", "迅发电浆炮", "Axi A1", "Lith Q3", "Orokin Cell", "Forma",
-         "猴子", "轮椅", "托里德", "终极螺钉拐刃", "野马"]
+         "猴子", "轮椅", "托里德", "终极螺钉拐刃", "野马", "龙旋根"]
 
 
 def _load_standalone():
@@ -234,6 +234,20 @@ def check_data(iw, d: dict) -> list[str]:
         lookup = str((d.get("icon") or {}).get("en") or d.get("title") or "")
         if lookup not in idx:
             errs.append("特殊物品不在官方掉落表里: %s" % lookup)
+
+    elif kind == "资源":
+        # 真源闸：名字与描述必须逐字来自官方语言表，禁手写/编造用途。
+        name = str(d.get("title") or "").strip()
+        hit = iw._resources().get(iw.mw._norm(name))
+        if not hit:
+            errs.append("资源不在官方语言表里: %s" % name)
+        else:
+            body = str(next(((b.get("body") or "") for b in blocks
+                             if b.get("kind") == "text"), ""))
+            if body != hit[1].split("获取地点：")[0].strip():
+                errs.append("资源描述与语言表不一致: %s" % name)
+            if any((d.get("icon") or {}).values()):
+                errs.append("资源卡不得伪造图标: %s" % name)
 
     else:
         errs.append("未知物品类型: %r" % kind)

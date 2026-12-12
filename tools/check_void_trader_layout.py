@@ -32,7 +32,7 @@ from qq_bridge.pic.templates import void_trader as _tpl  # noqa: E402
 from qq_bridge.game_tools import void_trader as _vt  # noqa: E402
 
 MIN_GAP = 2
-CATS = ("MOD", "武器", "装饰", "外观", "造物", "其他")
+CATS = ("MOD", "武器", "遗物", "装饰", "外观", "造物", "加成器", "其他")
 
 #: 测试夹具：物品名 + 图标均来自 worldstate.wf.wiki 当前页面真实条目，
 #: 图标文件落盘在 tools/fixtures/void_trader_icons/（DE 官方 CDN / 站内真图），
@@ -129,11 +129,31 @@ def _semantics() -> list[str]:
         errs.append("真实图标 manifest 读不到：%s:%s" % (type(e).__name__, e))
     src = open(os.path.join(_ROOT, "src", "plugins", "qq_bridge", "game_tools",
                             "void_trader.py"), encoding="utf-8").read()
+    # 只审营业卡构造段：未营业纯文本里的口令引导不属于卡片数据。
+    card_src = src.split("async def card_data", 1)[-1]
     for bad in ("预测", "下期", "上次日期", "间隔", "概率"):
-        if bad in src.split('"""', 2)[-1]:
+        if bad in card_src:
             errs.append("数据源混入第三方预测字段：%s" % bad)
     if "reply_kind" not in src:
         errs.append("缺少 reply_kind 单一判据")
+    # 社区评分/标签必须来自用户截图转录夹具，且只在名字命中时才带出。
+    notes_path = os.path.join(_ROOT, "src", "plugins", "qq_bridge",
+                              "game_tools", "assets", "void_trader_notes.json")
+    try:
+        notes = json.loads(open(notes_path, encoding="utf-8").read())
+        if len(notes.get("items") or []) < 20:
+            errs.append("转录夹具不足 20 行")
+        if "截图" not in str(notes.get("source") or ""):
+            errs.append("转录夹具未标明来源")
+    except Exception as e:  # noqa: BLE001
+        errs.append("转录夹具读不到：%s:%s" % (type(e).__name__, e))
+    if "_notes().get(_note_key(name))" not in src:
+        errs.append("评分/标签未做精确名字匹配")
+    tpl_src = open(os.path.join(_ROOT, "src", "plugins", "qq_bridge", "pic",
+                                "templates", "void_trader.py"), encoding="utf-8").read()
+    for token in ("W = 913", "杜卡德金币&现金", "★", "row.%d.note"):
+        if token not in tpl_src:
+            errs.append("模板缺契约文案/宽度：%s" % token)
     st_active = {"active": True}
     st_inactive = {"active": False}
     if _vt.reply_kind(st_active) != "card" or _vt.reply_kind(st_inactive) != "text":

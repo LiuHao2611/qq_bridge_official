@@ -5,8 +5,8 @@
 """
 from . import (menu, progress, quota, doupo, doupo_menu, doupo_list, doupo_skills,  # noqa: F401
                doupo_faction, riven_analysis, void_trader, void_predict, mod_wiki,
-               item_wiki)
+               item_wiki, junk_market)
 
 __all__ = ["menu", "progress", "quota", "doupo", "doupo_menu", "doupo_list",
            "doupo_skills", "doupo_faction", "riven_analysis", "void_trader",
-           "void_predict", "mod_wiki", "item_wiki"]
+           "void_predict", "mod_wiki", "item_wiki", "junk_market"]

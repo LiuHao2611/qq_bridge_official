@@ -32,7 +32,7 @@ from . import theme as _theme_pkg  # noqa: F401
 from . import card_binds  # 卡片主题内置默认绑定（配置优先，随代码交付）
 from .cache import PicCache, make_key, pic_cache
 from .canvas import Canvas
-from .templates import (menu as _menu, progress as _progress, quota as _quota, text as _text, guide as _guide, hw as _hw, riven as _riven, riven_analysis as _riven_analysis, riven_recommend as _riven_recommend, netracell as _netracell, fissure as _fissure, bounty as _bounty, bounty_detail as _bounty_detail, tenet as _tenet, coda as _coda, incarnon as _incarnon, arbitration_table as _arbitration_table, xiuxian as _xiuxian, xiuxian_menu as _xiuxian_menu, xiuxian_help as _xiuxian_help, doupo as _doupo, doupo_menu as _doupo_menu, doupo_list as _doupo_list, doupo_skills as _doupo_skills, doupo_faction as _doupo_faction, doupo_roster as _doupo_roster, doupo_recipes as _doupo_recipes, doupo_help as _doupo_help, doupo_battle as _doupo_battle, doupo_puppet as _doupo_puppet, doupo_ruin as _doupo_ruin, doupo_craft as _doupo_craft, doupo_item as _doupo_item, aimenu as _aimenu, checkin as _checkin, plain as _plain, alerts as _alerts, task_alert as _task_alert, archon as _archon, riven_trend as _riven_trend, riven_fusion as _riven_fusion, riven_full as _riven_full, riven_rank as _riven_rank, wm_market as _wm_market, riven_stat_range as _riven_stat_range, hw_market as _hw_market, void_trader as _void_trader, void_predict as _void_predict, mod_wiki as _mod_wiki, item_wiki as _item_wiki)  # noqa: F401
+from .templates import (menu as _menu, progress as _progress, quota as _quota, text as _text, guide as _guide, hw as _hw, riven as _riven, riven_analysis as _riven_analysis, riven_recommend as _riven_recommend, netracell as _netracell, fissure as _fissure, bounty as _bounty, bounty_detail as _bounty_detail, tenet as _tenet, coda as _coda, incarnon as _incarnon, arbitration_table as _arbitration_table, xiuxian as _xiuxian, xiuxian_menu as _xiuxian_menu, xiuxian_help as _xiuxian_help, doupo as _doupo, doupo_menu as _doupo_menu, doupo_list as _doupo_list, doupo_skills as _doupo_skills, doupo_faction as _doupo_faction, doupo_roster as _doupo_roster, doupo_recipes as _doupo_recipes, doupo_help as _doupo_help, doupo_battle as _doupo_battle, doupo_puppet as _doupo_puppet, doupo_ruin as _doupo_ruin, doupo_craft as _doupo_craft, doupo_item as _doupo_item, aimenu as _aimenu, checkin as _checkin, plain as _plain, alerts as _alerts, task_alert as _task_alert, archon as _archon, riven_trend as _riven_trend, riven_fusion as _riven_fusion, riven_full as _riven_full, riven_rank as _riven_rank, wm_market as _wm_market, riven_stat_range as _riven_stat_range, hw_market as _hw_market, void_trader as _void_trader, void_predict as _void_predict, mod_wiki as _mod_wiki, item_wiki as _item_wiki, junk_market as _junk_market)  # noqa: F401
 from .theme import AUTO, LIGHT, NEON, Theme, resolve as resolve_theme
 
 __all__ = [
@@ -111,6 +111,7 @@ _TEMPLATES = {
     "void_predict": _void_predict.build,  # 奸商下期预测卡（五列浅色 + 截图真源图标）
     "mod_wiki": _mod_wiki.build,  # MOD 图鉴（wk 口令，深色数据卡）
     "item_wiki": _item_wiki.build,  # 通用物品卡（战甲 / 赋能 / 武器）
+    "junk_market": _junk_market.build,  # 金银铜垃圾性价比榜（WFM 快照，20 行/页）
 }
 
 #: 模板显示名（编辑器预览 tab 用中文，避免英文 key 直接暴露给用户）
@@ -165,6 +166,7 @@ TEMPLATE_LABELS: dict[str, str] = {
     "void_predict": "奸商下期预测卡",
     "mod_wiki": "MOD 图鉴卡",
     "item_wiki": "物品图鉴卡",
+    "junk_market": "垃圾部件性价比卡",
 }
 
 

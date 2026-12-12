@@ -822,6 +822,22 @@ def test_23_howto_links_full_coverage_and_shards():
           .read_text(encoding="utf-8"))) for i in range(iw.LINKS_SHARDS)) >= 1900, "")
 
 
+def test_24_duviri_resources():
+    """wk 龙旋根（2026-12-12 日志 miss）：官方语言表里的资源也要能出卡。"""
+    for word in ("龙旋根", "旋龙根", "福烁草", "瑶丛"):
+        d = iw.build(word)
+        check("资源可查:%s" % word, bool(d) and d.get("kind") == "资源", str(d))
+        check("资源官方名:%s" % word, bool(d) and bool(d.get("title")), str(d))
+    d = iw.build("龙旋根") or {}
+    check("描述逐字来自语言表",
+          any("魇龙幼体的主食" in str(b.get("body") or "")
+              for b in d.get("blocks") or []), str(d.get("blocks")))
+    check("获取地点来自描述", any(k == "获取地点" and "双衍王境" in str(v)
+                                for k, v in d.get("stats") or []), str(d.get("stats")))
+    check("资源无图不伪造", not any((d.get("icon") or {}).values()), str(d.get("icon")))
+    check("普通词不误判资源", not iw.build("不存在的资源名"), "")
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)

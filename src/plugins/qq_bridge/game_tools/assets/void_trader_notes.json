@@ -1,0 +1,25 @@
+{
+  "source": "用户提供的 Warframe.market Rabbit 卡片截图逐行转录（2026-12-12）；评分/标签/评价是社区主观资料，不是官方数据，仅按物品名命中才展示，未命中一律留空，绝不编造。",
+  "items": [
+    {"name": "低温弹头 Prime", "rating": 5, "tags": "中期|步枪冰", "note": "步枪必备卡 托里德必备"},
+    {"name": "火焰装填 Prime", "rating": 5, "tags": "中期|手枪火", "note": "手枪必备卡"},
+    {"name": "弹匣增幅 Prime", "rating": 4, "tags": "后期|用途较窄", "note": ""},
+    {"name": "非晶变压器 Prime", "rating": 5, "tags": "中期|空战强度", "note": "翅膀原来要强度吗"},
+    {"name": "破灭 Prime", "rating": 5, "tags": "必备|霰弹暴伤", "note": "霰弹常用卡 但霰弹放日常里不算常用"},
+    {"name": "串联弹匣 Prime", "rating": 4, "tags": "后期|用途较窄", "note": "阿利乌双枪专属卡"},
+    {"name": "战术上膛 Prime", "rating": 5, "tags": "后期|霰弹装填", "note": ""},
+    {"name": "皇家节奏", "rating": 3, "tags": "需要就买|主教土狼出", "note": "不如弧刃回天 且巨剑低人一等只有颜值"},
+    {"name": "连续冲击", "rating": 3, "tags": "需要就买|步枪冲击|夜灵出", "note": "现版本无用 等 Tau 版本增强"},
+    {"name": "炼狱轰击", "rating": 4, "tags": "前期|霰弹金火|间谍出", "note": "赤毒间谍有这卡 别浪费金币了"},
+    {"name": "奥提克光子枪 破坏者", "rating": 4, "tags": "中期|冲段用", "note": "段位经验没强度 / 也可通过热美亚裂缝累计100分获得"},
+    {"name": "棱晶 斩肉双刀", "rating": 3, "tags": "中期|冲段用", "note": "段位经验没强度 只能在此获取"},
+    {"name": "棱晶 空刃", "rating": 3, "tags": "中期|冲段用", "note": "近战T2 可以玩 只能在此获取"},
+    {"name": "中纪 O1 遗物", "rating": 4, "tags": "需要就买|电男&金翅", "note": ""},
+    {"name": "异星花基座装饰", "rating": null, "tags": "", "note": ""},
+    {"name": "Ki'Teer", "rating": 2, "tags": "喜欢就买", "note": ""},
+    {"name": "九重天 登录音乐", "rating": 1, "tags": "喜欢就买", "note": ""},
+    {"name": "Inaros 之沙 蓝图", "rating": 3, "tags": "新手用|刷完即可", "note": ""},
+    {"name": "破晓者 登录音乐", "rating": 1, "tags": "喜欢就买", "note": ""},
+    {"name": "虚空余货", "rating": 5, "tags": "抽抽抽!", "note": ""}
+  ]
+}

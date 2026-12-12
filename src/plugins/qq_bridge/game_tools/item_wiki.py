@@ -1317,6 +1317,63 @@ def _special(word: str) -> dict | None:
 
 
 # ---------------------------------------------------------------- 入口
+#: 玩家手打常见的顺序颠倒（日志 2026-12-12 18:16/18:25 两种写法都出现过）。
+#: 只做这一条确定的别名，不扩成模糊匹配，避免吞掉别的物品名。
+_RESOURCE_ALIAS = {"旋龙根": "龙旋根"}
+
+
+@lru_cache(maxsize=1)
+def _resources() -> dict[str, tuple[str, str]]:
+    """双衍王境植物资源：官方中文名 → (中文名, 官方描述)。
+
+    真源 ``data/warframe_items/dict.zh.json`` 的
+    ``/Lotus/Language/Duviri/DuviriPlant*Name`` 与 ``...ItemDesc``：
+    官方语言表本来就有这些资源条目，只是 ``wiki_pages`` / 掉落表里没有
+    独立页面，所以旧分类（MOD/战甲/武器/赋能/遗物/特殊物品）全 miss。
+    只收录语言表里**真实存在**的条目，描述逐字照抄，不编造用途。
+    """
+    d = _dict_zh()
+    named: dict[str, str] = {}
+    for key, val in d.items():
+        m = re.fullmatch(r"/Lotus/Language/Duviri/(DuviriPlant[A-G])(?:ContainerName|ItemName)",
+                         str(key))
+        if not m:
+            continue
+        name = str(val or "").strip()
+        if re.search(r"[一-鿿]", name):
+            named[m.group(1)] = name
+    out: dict[str, tuple[str, str]] = {}
+    for tag, name in named.items():
+        desc = str(d.get("/Lotus/Language/Duviri/%sItemDesc" % tag) or "").strip()
+        desc = re.sub(r"\s+", " ", desc).replace("\r", "").strip()
+        out[mw._norm(name)] = (name, desc)
+    return out
+
+
+def _resource(word: str) -> dict | None:
+    """资源卡（先只覆盖官方语言表里的双衍王境植物，缺图不画占位）。"""
+    w = str(word or "").strip()
+    if not w:
+        return None
+    key = mw._norm(_RESOURCE_ALIAS.get(w, w))
+    hit = _resources().get(key)
+    if not hit:
+        return None
+    name, desc = hit
+    place = "双衍王境" if "双衍王境" in desc else ""
+    body = re.sub(r"\s*获取地点：.*$", "", desc).strip() or desc
+    stats = [("名称", name), ("类别", "双衍王境植物资源")]
+    if place:
+        stats.append(("获取地点", place))
+    return {
+        "card": CARD_TITLE, "kind": "资源",
+        "title": name, "sub": "资源 · 官方语言表",
+        "badge": "", "stats": stats,
+        "blocks": [{"kind": "text", "title": "官方描述", "body": body}],
+        "icon": {"image": None, "en": None, "un": None},
+    }
+
+
 def _looks_arcane(word: str) -> bool:
     w = str(word or "").strip()
     if not w:
@@ -1677,7 +1734,8 @@ def _build_raw(word: str) -> dict | None:
 
     两轮匹配（顺序很重要）：
 
-    1. **精确轮**：赋能全名 → MOD 精确 → 战甲 → 武器 → 遗物 → 特殊物品。
+    1. **精确轮**：赋能全名 → MOD 精确 → 战甲 → 武器 → 遗物 → 特殊物品
+       → 资源（官方语言表里的双衍王境植物，如「龙旋根」）。
        精确轮里 MOD 排在战甲前，因为 ``wk 膛线`` 是最常用问法；
        但只认精确，否则「Ash」会被 MOD 前缀兜底拽到占位条目 ``ashensetmod``。
     2. **前缀轮**：只剩 MOD（玩家常打半截中文名，如 ``wk 聚精``）。
@@ -1690,7 +1748,7 @@ def _build_raw(word: str) -> dict | None:
         if got:
             return got
     for fn in (lambda s: build_mod(s, prefix=False), _warframe, _weapon,
-               _relic, _arcane, _special):
+               _relic, _arcane, _special, _resource):
         got = fn(w)
         if got:
             return got

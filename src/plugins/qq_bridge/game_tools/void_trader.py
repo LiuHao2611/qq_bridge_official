@@ -20,8 +20,11 @@ from __future__ import annotations
 import asyncio
 import html as _html
 import io
+import json
 import logging
 import re
+from functools import lru_cache
+from pathlib import Path
 from urllib.parse import urljoin
 
 import httpx
@@ -37,7 +40,8 @@ CARD_TITLE = "星际战甲·虚空商人"
 _CAT_DECOR = ("摇头娃娃", "半身铜像", "悬浮蜡烛", "卡牌", "摆件", "挂饰", "雕像")
 _CAT_SKIN = ("护甲", "面具", "面罩", "头盔", "披饰", "头部", "外观", "徽章", "护服",
              "翅膀", "尾饰", "护腕", "腿甲", "肩甲", "胸甲")
-_CAT_RELIC = ("造物", "遗物", "强化剂", "经验加成", "资源加成")
+_CAT_BOOST = ("虚空余货", "加成器", "强化剂", "经验加成器", "资源加成器")
+_CAT_RELIC = ("造物", "遗物", "经验加成", "资源加成")
 _CAT_WEAPON = ("棱晶", "破坏者", "亡魂", "改造", "舍杜", "武", "枪", "刀", "剑",
                "炮", "弓", "杖", "锤", "矛", "刃", "霰弹", "步枪", "手枪")
 _CAT_MOD_HINT = ("Prime", "弹头", "弹药转换", "歧视", "暴击", "触发", "装填")
@@ -56,6 +60,10 @@ def _category(name: str) -> str:
         return "装饰"
     if any(k in n for k in _CAT_SKIN):
         return "外观"
+    if any(k in n for k in _CAT_BOOST):
+        return "加成器"
+    if "遗物" in n:
+        return "遗物"
     if any(k in n for k in _CAT_RELIC):
         return "造物"
     if any(k in n for k in _CAT_WEAPON):
@@ -75,6 +83,25 @@ def _num(v) -> int:
         return max(0, int(v or 0))
     except (TypeError, ValueError):
         return 0
+
+
+_NOTES_FILE = Path(__file__).resolve().parent / "assets" / "void_trader_notes.json"
+
+
+def _note_key(s: str) -> str:
+    """物品名匹配键：去空白与间隔点，避免官方译名里的空格差异造成漏配。"""
+    return re.sub(r"[\s·・•･‧]", "", str(s or "")).lower()
+
+
+@lru_cache(maxsize=1)
+def _notes() -> dict:
+    """用户截图转录的社区评分/标签/评价；缺文件就返回空，绝不猜内容。"""
+    try:
+        raw = json.loads(_NOTES_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {_note_key(r.get("name")): r for r in raw.get("items") or []
+            if isinstance(r, dict) and r.get("name")}
 
 
 async def status() -> dict:
@@ -102,7 +129,8 @@ async def status() -> dict:
     if not active:
         # 未营业只回文本，顺手给出下期预测入口（不刷屏、不额外发卡）
         text += "\n想看下期大概带什么：发「奸商 预测」"
-    return {"active": active, "text": text, "name": name, "location": loc, "end": end}
+    return {"active": active, "text": text, "name": name, "location": loc,
+            "start": start, "end": end}
 
 
 async def _icon_bytes(url: str) -> bytes | None:
@@ -175,9 +203,14 @@ async def card_data(st: dict | None = None) -> dict | None:
         name = _wf._zh_text(str(raw.get("name") or "")).strip()
         if not name:
             continue
+        note = _notes().get(_note_key(name)) or {}
         items.append({
             "name": name,
             "category": _category(name),
+            # 社区转录只在名字精确命中时带出；没有就是空，不编造。
+            "rating": note.get("rating"),
+            "tags": str(note.get("tags") or ""),
+            "note": str(note.get("note") or ""),
             # 兼容 wf.wiki 两种字段名：当前页用 ducats/credits，官方 raw manifest
             # 用 PrimePrice/RegularPrice；缺字段记 0，绝不猜价。
             "ducats": _num(raw.get("ducats") or raw.get("PrimePrice")),
@@ -206,11 +239,17 @@ async def card_data(st: dict | None = None) -> dict | None:
     counts: dict[str, int] = {}
     for it in items:
         counts[it["category"]] = counts.get(it["category"], 0) + 1
-    remain = _wf._fmt_dur(_num(st.get("end")) - _wf._now()) if st.get("end") else "营业中"
+    now, end = _wf._now(), _num(st.get("end"))
+    remain = _wf._fmt_dur(end - now) if end else "营业中"
+    start = _num(st.get("start"))
+    ratio = 0.0
+    if start > 0 and end > start:
+        ratio = min(1.0, max(0.0, (now - start) / float(end - start)))
     return {
         "title": str(st.get("name") or "Baro Ki'Teer"),
         "location": str(st.get("location") or ""),
         "remain": remain,
+        "remain_ratio": ratio,
         "items": items,
         "counts": counts,
         "source": "官方世界状态 + wf.wiki 当前货单",
