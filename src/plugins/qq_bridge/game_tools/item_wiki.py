@@ -1257,6 +1257,25 @@ def _relic(word: str) -> dict | None:
     }
 
 
+@lru_cache(maxsize=1)
+def _drop_zh_to_en() -> dict[str, str]:
+    """官方掉落表的「中文官方名 → 英文 item 名」反查索引。
+
+    `_special()` 原来只认英文名：`wk Argon Crystal` 能出卡，`wk 氩结晶` 却 miss。
+    中文译名本来就由同一张 DE 官方语言表给出（`mw.zh_text`），这里从掉落表
+    真源动态派生反查，不写死任何词条；新增资源只要进了掉落表就自动能查。
+    """
+    out: dict[str, str] = {}
+    for name in _drop_index():
+        # 掉落表里资源常带数量前缀（10X Alloy Plate），中文玩家只会打「合金板」。
+        core = re.sub(r"^\s*\d+\s*[xX]\s+", "", name)
+        for source in (name, core):
+            zh = mw.zh_text(re.sub(r"[\s\-]", "", source))
+            if zh:
+                out.setdefault(mw._norm(zh), name)
+    return out
+
+
 def _special(word: str) -> dict | None:
     """特殊物品卡：官方掉落表里出现的任何非 MOD / 装备物品（材料 / 消耗品 / 蓝图 / 现金匣 …）。"""
     w = str(word or "").strip()
@@ -1265,6 +1284,9 @@ def _special(word: str) -> dict | None:
     idx = _drop_index()
     key = mw._norm(w)
     name = next((k for k in idx if mw._norm(k) == key), None)
+    if not name:
+        # 中文官方名 → 英文原名（氩结晶 → Argon Crystal / 合金板 → Alloy Plate）
+        name = _drop_zh_to_en().get(key)
     if not name:
         return None
     entries = idx.get(name) or []
@@ -1801,7 +1823,9 @@ def _build_raw(word: str) -> dict | None:
         return None
     if _looks_arcane(w):
         got = _arcane(w)
-        if got:
+        # 裸名歧义：赋能「加速」与 MOD「加速」同名时，MOD 精确命中优先；
+        # 「充沛」这种只有赋能裸名、MOD 只有「充沛射击」的才会继续走赋能。
+        if got and not build_mod(w, prefix=False):
             return got
     for fn in (lambda s: build_mod(s, prefix=False), _warframe, _weapon,
                _relic, _arcane, _special, _resource):

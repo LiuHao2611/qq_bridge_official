@@ -865,6 +865,18 @@ def test_24_duviri_resources():
     check("普通词不误判资源", not iw.build("不存在的资源名"), "")
 
 
+def test_zh_special_item_lookup():
+    """官方掉落表里的中文资源名必须能反查出对应英文条目。"""
+    for word in ("氩结晶", "合金板"):
+        got = iw.build(word) or {}
+        check("中文特殊物品可查:%s" % word,
+              got.get("kind") == "特殊物品" and got.get("title"),
+              str((got.get("kind"), got.get("title"))))
+    en = iw.build("Argon Crystal") or {}
+    check("中英同条资源一致", (en.get("kind"), en.get("title")) == ("特殊物品", "氩结晶"),
+          str((en.get("kind"), en.get("title"))))
+
+
 def _run_all() -> int:
     fns = sorted((v for k, v in globals().items()
                   if k.startswith("test_") and callable(v)), key=lambda f: f.__name__)
