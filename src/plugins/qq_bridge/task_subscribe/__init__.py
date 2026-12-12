@@ -490,6 +490,7 @@ class TaskSubscriptionMonitor:
         return len(keys)
 
     async def _tick(self) -> None:
+        global _idle_ticks
         subs = self.store.all_enabled()
         if not subs:
             return
@@ -530,9 +531,15 @@ class TaskSubscriptionMonitor:
             if pushed:
                 log.info(jlog("task_sub_pushed", sid=sub.get("id", ""), count=pushed))
             if hits or fresh:
+                _idle_ticks = 0
                 log.info(jlog("task_sub_tick_hits", sid=sub.get("id", ""),
                               hits=len(hits), fresh=len(fresh), pushed=pushed,
                               seen=len(seen)))
+            else:
+                _idle_ticks += 1
+                if _idle_ticks % 10 == 0:
+                    log.info(jlog("task_sub_tick_idle", idle_ticks=_idle_ticks,
+                                  interval=INTERVAL))
             # 首次 tick 只预热（不推），之后只推新键；旧 seen 由 mark_checked 合并保留
             self.store.mark_checked(sub["id"], pushed_keys, primed=True, pushed=pushed)
 
@@ -566,6 +573,9 @@ class TaskSubscriptionMonitor:
                                  detail=str(e)[:160]))
             await asyncio.sleep(INTERVAL)
 
+
+#: 连续无命中的扫描轮数；每 10 轮（约 10 分钟）记一次心跳，证明定时器还活着
+_idle_ticks = 0
 
 task_subscription_monitor = TaskSubscriptionMonitor()
 
