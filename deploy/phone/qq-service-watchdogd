@@ -81,6 +81,28 @@ network_ready() {
     return 1
 }
 
+# qq-bridge 运行进程是否早于最后一次部署（2026-12-13 事故缺口）：
+# 旧进程占着 8081、official 也可能在线，端口/WS 两条都判不出来，但新代码根本
+# 没进内存。用 pidfile → /proc/<pid>/stat 启动时刻 对 .deployed mtime 比对，
+# 早于部署戳就说明进程没换代，必须全停全启。
+proc_start_epoch() {
+    _pid=$(cat /run/qq-bridge.pid 2>/dev/null)
+    [ -n "$_pid" ] && [ -r "/proc/$_pid/stat" ] || return 1
+    _ticks=$(sed 's/^.*) //' "/proc/$_pid/stat" 2>/dev/null | awk '{print $20}')
+    [ -n "$_ticks" ] && [ "$_ticks" -ge 0 ] 2>/dev/null || return 1
+    _hz=$(getconf CLK_TCK 2>/dev/null || echo 100)
+    _up=$(cut -d' ' -f1 /proc/uptime 2>/dev/null)
+    [ -n "$_up" ] || return 1
+    echo $(( $(date +%s) - ${_up%.*} + _ticks / _hz ))
+}
+
+pid_stale() {
+    _start=$(proc_start_epoch) || return 1
+    _stamp=$(stat -c %Y /home/pmos/qq_bridge/.deployed 2>/dev/null || echo 0)
+    [ "$_stamp" -gt 0 ] 2>/dev/null || return 1
+    [ "$_start" -lt "$_stamp" ] 2>/dev/null
+}
+
 # 重启前置守卫：usb0 有人操作 / 冷却窗口内 → 跳过（返回 1），否则放行（返回 0）
 restart_guard() {
     _why="$1"
@@ -136,6 +158,7 @@ WARMUP_UNTIL=$(( $(date +%s) + WS_GRACE ))
 
 fails=0
 ws_fails=0
+stale_fails=0
 tick=0
 ws_verify_at=0
 while true; do
@@ -158,6 +181,21 @@ while true; do
         $LOG "8081 已恢复（此前连续失败 $fails 轮）"
     fi
     fails=0
+
+    # ---- 部署戳判旧进程：新代码已落盘、但 qq-bridge 进程比部署戳还老 ----
+    if pid_stale; then
+        stale_fails=$((stale_fails + 1))
+        if [ "$stale_fails" -ge 2 ]; then
+            _why="qq-bridge 进程启动早于 .deployed 部署戳（新代码未生效，连续 $stale_fails 轮）"
+            restart_all "$_why" && {
+                WARMUP_UNTIL=$(( $(date +%s) + WS_GRACE ))
+                ws_verify_at=$(( $(date +%s) + WS_GRACE + 30 ))
+            }
+            stale_fails=0
+        fi
+    else
+        stale_fails=0
+    fi
 
     # ---- 重启后核对：official 是否真连上；没连上也只记日志，冷却内不反复赌 ----
     if [ "$ws_verify_at" -gt 0 ] && [ "$(date +%s)" -ge "$ws_verify_at" ]; then

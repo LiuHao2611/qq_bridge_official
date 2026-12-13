@@ -90,6 +90,17 @@ def t_restart_requires_pid_rotation() -> None:
     assert "进程换代" in RESTART, "成功日志必须写明已换代"
 
 
+def t_watchdog_detects_stale_process() -> None:
+    """2026-12-13：端口/WS 都在线但进程比部署戳旧，看门狗必须能抓到。"""
+    code = "\n".join(_code_lines(WATCH))
+    assert "proc_start_epoch()" in code
+    assert "/proc/$_pid/stat" in code
+    assert "/home/pmos/qq_bridge/.deployed" in code
+    assert "pid_stale" in code
+    assert "qq-bridge 进程启动早于 .deployed 部署戳" in WATCH
+    assert "restart_all" in code, "抓到旧进程后必须走全停全启"
+
+
 def t_watchdog_never_touches_infra() -> None:
     """红线⑤：看门狗绝不 reboot / nmcli / rebind / 停基础设施服务。"""
     code = "\n".join(_code_lines(WATCH))
@@ -208,6 +219,7 @@ CASES = (
     ("port_verification", t_port_verification),
     ("restart_requires_pid_rotation", t_restart_requires_pid_rotation),
     ("watchdog_never_touches_infra", t_watchdog_never_touches_infra),
+    ("watchdog_detects_stale_process", t_watchdog_detects_stale_process),
     ("watchdog_judges_by_8081", t_watchdog_judges_by_8081),
     ("watchdog_debounce_and_cooldown", t_watchdog_debounce_and_cooldown),
     ("watchdog_watches_official_channel", t_watchdog_watches_official_channel),

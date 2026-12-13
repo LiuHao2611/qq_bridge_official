@@ -229,6 +229,11 @@ def write_deployed(commit: str, files: list[str], md5s: dict[str, str]) -> None:
     cp = ssh(f"cat > {REMOTE_ROOT}/.deployed", input_text=payload)
     if cp.returncode != 0:
         raise GateFail(f"写 .deployed 失败: {cp.stderr.strip()[:200]}")
+    # 🚨 2026-12-13 事故：此前多次 push 显示成功，但线上 .deployed 仍停在
+    # 19:51 的旧 commit，看门狗没有可靠部署戳可判。写完必须回读确认。
+    back = ssh(f"cat {REMOTE_ROOT}/.deployed 2>/dev/null || true")
+    if f"commit={commit}" not in back.stdout:
+        raise GateFail(f".deployed 回读不符（期望 commit={commit}）")
 
 
 def cmd_push(files: list[str], grep: str | None, no_restart: bool) -> int:
