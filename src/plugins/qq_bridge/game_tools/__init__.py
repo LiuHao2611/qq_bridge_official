@@ -2280,8 +2280,21 @@ async def _task_sub_notify(sub: dict, f: dict) -> None:
             raise RuntimeError("task_sub_push_no_group_key")
         from ..channel import OFFICIAL, get_channel  # noqa: PLC0415
         from ..channel.base import Outgoing  # noqa: PLC0415
+        from ..channel.official import last_group_ref  # noqa: PLC0415
 
         ch = get_channel(OFFICIAL)
+        # 平台群主动消息若仍是 40034105，借用户最近在群里发言的 msg_id 走
+        # 被动回复（群 60min / 每条最多 5 次；这里留 1 次给两条消息=文字+卡）。
+        # 只对同一群生效，刷新的是订阅 ctx 的 reply_ref，绝不改成私聊。
+        ref = last_group_ref(str(ctx.get("group_key") or ""))
+        if ref:
+            first_ts = float(ref.setdefault("_first_ts", float(ref.get("ts") or 0)))
+            seq = int(ref.get("msg_seq") or 1)
+            if time.time() - first_ts < 3600.0 and seq <= 4:
+                ref["ts"] = time.time()  # 本地时效口径：60min 内都算可被动
+                ctx["reply_ref"] = ref
+                _flog.info(_jlog("gt_task_sub_passive_ref", sid=sub.get("id", ""),
+                                 age=int(time.time() - first_ts), seq=seq))
         ret = await asyncio.wait_for(
             ch.send(ctx, Outgoing(text=mention_text, at_user=True)), timeout=20.0)
         if not ret.get("ok"):

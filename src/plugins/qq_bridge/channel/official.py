@@ -38,6 +38,20 @@ from .passive_seq import next_msg_seq, peek_msg_seq
 
 log = get_logger()
 
+#: 每个群最近一条入站消息的 reply_ref（2026-12-13）。
+#: 订阅这类**主动推送**在平台未开群主动消息（40034105）时，可借用户最近发言的
+#: msg_id 走被动回复（群 60min / 每条最多 5 次）。不缓存就只能撞 40034105。
+_GROUP_REF_CACHE: dict[str, dict] = {}
+
+
+def last_group_ref(group_key: str) -> dict | None:
+    """取该群最近一次入站消息的可复用 reply_ref（订阅推送走被动回复用）。"""
+    ref = _GROUP_REF_CACHE.get(str(group_key) or "")
+    if not isinstance(ref, dict):
+        return None
+    return ref
+
+
 #: 图片+按钮合并成一条（2026-11-11 用户「图片要和按钮一起发」）。
 #: 默认开；设 OFFICIAL_IMAGE_BUTTON_MERGE=false 可一键回退到「图片条+按钮条」两条。
 _IMAGE_BUTTON_MERGE = os.getenv("OFFICIAL_IMAGE_BUTTON_MERGE", "true").strip().lower() not in (
@@ -402,6 +416,13 @@ class OfficialChannel(Channel):
             log.warning(jlog("official_no_openid", event_type=type(event).__name__))
             return None
 
+        ref = {"msg_id": str(getattr(event, "id", "") or ""),
+               "msg_seq": 1, "ts": time.time(),
+               "ref_idx": _extract_ref_idx(event)}
+        if is_group and group_key and ref["msg_id"]:
+            # 订阅推送要用同一个 dict：next_msg_seq 会在其上跨 send 递增，
+            # 不能复制，否则同一 msg_id 的 msg_seq 会重复 → 40054005。
+            _GROUP_REF_CACHE[group_key] = ref
         return make_ctx(
             self.name,
             user_key=USER_PREFIX + user_openid,
@@ -413,9 +434,7 @@ class OfficialChannel(Channel):
             at_bot=at_bot,
             trace_id=trace_id,
             # ts 用于判断是否还能被动回复（平台硬限 5 分钟）
-            reply_ref={"msg_id": str(getattr(event, "id", "") or ""),
-                       "msg_seq": 1, "ts": time.time(),
-                       "ref_idx": _extract_ref_idx(event)},  # 引用回复：用户引用了哪条消息
+            reply_ref=ref,
         )
 
     async def to_legacy_event(self, event: Any, self_id: str = "", trace_id: str = "") -> Any:
