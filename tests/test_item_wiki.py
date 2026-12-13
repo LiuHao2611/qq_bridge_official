@@ -888,6 +888,13 @@ def test_zh_special_item_lookup():
     check("聚合物束图标走核心名",
           (poly.get("icon") or {}).get("en") == "Polymer Bundle",
           str((poly.get("icon") or {}).get("en")))
+    check("同名变体不抢正式图标",
+          (poly.get("icon") or {}).get("un") == "/Lotus/Types/Items/MiscItems/PolymerBundle",
+          str((poly.get("icon") or {}).get("un")))
+    dragon = iw.build("龙涎石") or {}
+    check("新资源图标走官方 uniqueName",
+          (dragon.get("icon") or {}).get("un") == "/Lotus/Types/Gameplay/Duviri/Resource/DuviriRockItem",
+          str((dragon.get("icon") or {}).get("un")))
 
 
 def _run_all() -> int:

@@ -1121,13 +1121,26 @@ _TAG_B = re.compile(r"</?b>", re.I)
 
 
 @lru_cache(maxsize=1)
-def _official_resource_names() -> dict[str, str]:
-    """DE 官方 ExportResources 全量英中对照（wf_sync 每日同步，数千条）。"""
+def _official_resource_names() -> dict[str, dict]:
+    """DE 官方 ExportResources 全量英中对照 + uniqueName（wf_sync 每日同步）。"""
     try:
         d = _read_json("resource_names.json")
-        return {str(k): str(v) for k, v in d.items() if k and v} if isinstance(d, dict) else {}
+        if not isinstance(d, dict):
+            return {}
+        out: dict[str, dict] = {}
+        for k, v in d.items():
+            if not k:
+                continue
+            # 兼容旧格式（值直接是中文字符串）
+            out[str(k)] = {"zh": str(v), "un": ""} if isinstance(v, str) else dict(v or {})
+        return out
     except Exception:  # noqa: BLE001 — 老部署没有这张表时退回旧译名通道
         return {}
+
+
+def _resource_unique_name(en: str) -> str:
+    """官方资源英文名 → DE uniqueName（给图标直连全量贴图用）。"""
+    return str((_official_resource_names().get(str(en) or "") or {}).get("un") or "")
 
 
 def _display_zh(text: str) -> str:
@@ -1137,8 +1150,9 @@ def _display_zh(text: str) -> str:
         return raw
     if raw in _DISPLAY_ZH:
         return _DISPLAY_ZH[raw]
-    if raw in _official_resource_names():
-        return _official_resource_names()[raw]
+    zh = str((_official_resource_names().get(raw) or {}).get("zh") or "")
+    if zh:
+        return zh
     return mw.zh_text(re.sub(r"[\s\-]", "", raw)) or raw
 
 
@@ -1368,8 +1382,10 @@ def _special(word: str) -> dict | None:
         "title": name_zh, "sub": "特殊物品 · 官方掉落表",
         "badge": "", "stats": stats, "blocks": blocks,
         # 图标必须去掉数量前缀：掉落表键是「240X Polymer Bundle」，
-        # 但 DE/WFCD 图标索引只认核心名「Polymer Bundle」。
-        "icon": {"image": None, "en": name_core, "un": None},
+        # 但 DE/WFCD 图标索引只认核心名「Polymer Bundle」；再带官方
+        # uniqueName，Aggristone 这类不在本地武器库的新资源也能直连 DE 贴图。
+        "icon": {"image": None, "en": name_core,
+                 "un": _resource_unique_name(name_core) or None},
     }
 
 

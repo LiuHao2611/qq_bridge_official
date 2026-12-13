@@ -671,7 +671,21 @@ async def _sync_resource_names(timeout: float = 30.0) -> int:
                 name = str(x.get("name") or "").strip()
                 if un and name:
                     rows.setdefault(un, {})[lang] = name
-        out = {v["en"]: v["zh"] for v in rows.values() if v.get("en") and v.get("zh")}
+        # 同时落 uniqueName：图标不能只靠英文名反查（Aggristone 就不在本地武器库里），
+        # 直接给 ensure_icon(un=...) 命中 DE 全量贴图。
+        def _rank(u: str) -> tuple[int, int]:
+            # 正式条目优先于 Tutorial/Quest/Deco 变体（PolymerBundle 有三种 un）
+            bad = any(k in u for k in ("Tutorial", "Quest", "Deco", "Container"))
+            return (1 if bad else 0, len(u))
+
+        out: dict[str, dict] = {}
+        for un, v in rows.items():
+            en = v.get("en")
+            if not en or not v.get("zh"):
+                continue
+            old = out.get(en)
+            if old is None or _rank(un) < _rank(str(old.get("un") or "")):
+                out[en] = {"zh": v["zh"], "un": un}
         if not out:
             return 0
         _replace_json(_ITEMS_DIR / "resource_names.json",
