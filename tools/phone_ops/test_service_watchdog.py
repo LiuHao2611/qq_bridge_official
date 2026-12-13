@@ -79,6 +79,17 @@ def t_port_verification() -> None:
     assert "exit 0" in code and "exit 1" in code, "要有明确的成功/失败返回"
 
 
+def t_restart_requires_pid_rotation() -> None:
+    """2026-12-13 事故：端口 LISTEN 不能证明换代，必须核对 pidfile 换了 PID。"""
+    code = "\n".join(_code_lines(RESTART))
+    assert "BRIDGE_PID_OLD=$(cat /run/qq-bridge.pid" in code
+    assert "AGENT_PID_OLD=$(cat /run/qq-doupo-agent.pid" in code
+    assert "pid_fresh()" in code
+    assert "pid_fresh /run/qq-bridge.pid" in code
+    assert "pid_fresh /run/qq-doupo-agent.pid" in code
+    assert "进程换代" in RESTART, "成功日志必须写明已换代"
+
+
 def t_watchdog_never_touches_infra() -> None:
     """红线⑤：看门狗绝不 reboot / nmcli / rebind / 停基础设施服务。"""
     code = "\n".join(_code_lines(WATCH))
@@ -195,6 +206,7 @@ CASES = (
     ("stop_reverse_start_forward", t_stop_reverse_start_forward),
     ("hard_kill_and_root_guard", t_hard_kill_and_root_guard),
     ("port_verification", t_port_verification),
+    ("restart_requires_pid_rotation", t_restart_requires_pid_rotation),
     ("watchdog_never_touches_infra", t_watchdog_never_touches_infra),
     ("watchdog_judges_by_8081", t_watchdog_judges_by_8081),
     ("watchdog_debounce_and_cooldown", t_watchdog_debounce_and_cooldown),
