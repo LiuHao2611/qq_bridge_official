@@ -222,8 +222,9 @@ def test_send_group_uses_send_to_group(patched):
     kind, target, msg, msg_id, msg_seq = bot.calls[0]
     assert kind == "group" and target == "grp-openid-1"
     assert msg_id == "msg-2" and msg_seq == 1          # 被动回复引用
-    assert ("mention_user", "member-openid-1") in msg   # at_user
-    assert ("text", "你好") in msg
+    # 🚨 2026-12-13：官方已弃用 <@openid>，真 @ 必须用 markdown 新语法
+    assert ("markdown", '<qqbot-at-user id="member-openid-1" />\n你好') in msg
+    assert not any(seg[0] in ("mention_user", "text") for seg in msg if isinstance(seg, tuple))
 
 
 def test_plain_text_uses_markdown_not_text(patched):
@@ -231,9 +232,9 @@ def test_plain_text_uses_markdown_not_text(patched):
 
     官方群机器人 ``msg_type=0`` 纯文本**平台接受（200 + 回 msg_id）但客户端不下发**：
     日志只有 ``official_sent kind=text``，没有 ``channel_send_failed``，用户端一片空白。
-    同一机器人 ``msg_type=2`` markdown 的卡片每次都到 → 普通文本（不带 @）必须发
-    markdown 段，否则等于静默丢消息。带 @ 的场景仍用 text 段（markdown 的 @ 语法
-    与适配器 mention 段不通用）。
+    同一机器人 ``msg_type=2`` markdown 的卡片每次都到 → 普通文本必须发 markdown。
+    2026-12-13 官方新语法确认：带 @ 也必须用 markdown 的
+    ``<qqbot-at-user id="member_openid" />``；旧 ``<@openid>`` 客户端只显示原文。
     """
     bot = FakeBot()
     patched["bot"] = bot
@@ -248,10 +249,11 @@ def test_plain_text_uses_markdown_not_text(patched):
     assert not any(seg[0] == "text" for seg in msg if isinstance(seg, tuple)), \
         "不得再混入 text 段（会让整条退化成 msg_type=0）"
 
-    # 2) 带 @ 的文本：保持 mention + text（老行为）
+    # 2) 带 @ 的文本：markdown 新语法，不产生旧 mention_user/text 段
     asyncio.run(get_channel(OFFICIAL).send(ctx, Outgoing(text="你好", at_user=True)))
     msg2 = bot.calls[-1][2]
-    assert ("mention_user", "member-openid-1") in msg2 and ("text", "你好") in msg2
+    assert ("markdown", '<qqbot-at-user id="member-openid-1" />\n你好') in msg2
+    assert not any(seg[0] in ("mention_user", "text") for seg in msg2 if isinstance(seg, tuple))
 
 
 def test_plain_text_carries_keyboard_from_fallback(patched):

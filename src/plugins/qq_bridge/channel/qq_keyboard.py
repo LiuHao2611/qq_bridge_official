@@ -496,6 +496,38 @@ def make_single_button_keyboard(label: str, cmd: str):
         rows=[InlineKeyboardRow(buttons=[btn])]))
 
 
+def subscription_button_specs(sid: str) -> list[tuple[str, str]]:
+    """订阅命中卡底部按钮的纯数据规格（可在无 nonebot 环境单测）。"""
+    sid = str(sid or "").strip()
+    return [
+        ("取消订阅", "取消订阅 %s" % sid if sid else "取消订阅"),
+        ("订阅列表", "订阅列表"),
+        ("普通裂隙", "普通裂隙"),
+        ("钢铁裂隙", "钢铁裂隙"),
+    ]
+
+
+def make_subscription_keyboard(sid: str):
+    """订阅命中卡的专属键盘：取消本条 / 订阅列表 / 两类裂隙快捷订阅。"""
+    from nonebot.adapters.qq.models.common import (  # noqa: PLC0415
+        Action, Button, InlineKeyboard, InlineKeyboardRow, MessageKeyboard,
+        Permission, RenderData,
+    )
+
+    items = subscription_button_specs(sid)
+    buttons = []
+    for i, (label, cmd) in enumerate(items):
+        buttons.append(Button(
+            id="qb_sub_%d" % i,
+            render_data=RenderData(label=label, visited_label=label, style=0),
+            action=Action(type=1, permission=Permission(type=2), data=cmd,
+                          reply=False, enter=False),
+        ))
+    return MessageKeyboard(content=InlineKeyboard(rows=[InlineKeyboardRow(buttons=buttons)])), [
+        label for label, _ in items
+    ]
+
+
 def make_keyboard(text: str):
     """根据当前口令文本构造 ``MessageKeyboard``（供 official.py::send 调用）。
 

@@ -75,6 +75,10 @@ class Outgoing:
     # 在图片/文本卡片后追加一条「快捷命令按钮」消息；NapCat 通道忽略此字段。
     # 存口令字符串而非模型对象，保持通道抽象层不 import 具体适配器类型。
     keyboard_cmd: str = ""
+    # 业务层自定义键盘模型（官方通道专用，NapCat 忽略）：订阅卡需要
+    # 「取消订阅 <sid> / 订阅列表」这种带参按钮，buttons_for() 的口令表覆盖不了。
+    keyboard_model: Any = None
+    keyboard_labels: list[str] = field(default_factory=list)  # 仅日志/守门用
 
 
 class Channel(ABC):

@@ -2298,15 +2298,17 @@ async def _task_sub_notify(sub: dict, f: dict) -> None:
                 ctx["reply_ref"] = ref
                 _flog.info(_jlog("gt_task_sub_passive_ref", sid=sub.get("id", ""),
                                  age=int(time.time() - first_ts), seq=seq))
+        # 2026-12-13 用户要求：@文字 + 任务卡 + 底部按钮 **一条消息**。
+        # 官方新语法 <qqbot-at-user id="..."/> 由 official.py 在 markdown 段注入；
+        # 自定义键盘带「取消订阅 <sid> / 订阅列表 / 普通裂隙 / 钢铁裂隙」。
+        from ..channel.qq_keyboard import make_subscription_keyboard  # noqa: PLC0415
+        kb, kb_labels = make_subscription_keyboard(str(sub.get("id") or ""))
         ret = await asyncio.wait_for(
-            ch.send(ctx, Outgoing(text=mention_text, at_user=True)), timeout=20.0)
+            ch.send(ctx, Outgoing(text=mention_text, images=[png], at_user=True,
+                                  keyboard_model=kb, keyboard_labels=kb_labels)),
+            timeout=20.0)
         if not ret.get("ok"):
-            raise RuntimeError("task_sub_mention_rejected: %s"
-                               % str(ret.get("reason", ""))[:160])
-        ret = await asyncio.wait_for(
-            ch.send(ctx, Outgoing(images=[png])), timeout=20.0)
-        if not ret.get("ok"):
-            raise RuntimeError("task_sub_card_rejected: %s"
+            raise RuntimeError("task_sub_push_rejected: %s"
                                % str(ret.get("reason", ""))[:160])
     else:
         await asyncio.wait_for(send_text(ctx, mention_text, at_user=True), timeout=20.0)

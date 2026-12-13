@@ -203,7 +203,9 @@ def _build_button_segment(cmd: str, _QQMessage, _QQSegment):
 
 
 async def _build_merged_card_segment(bot, image_datas: list[bytes],
-                                     cmd: str, _QQMessage, _QQSegment):
+                                     cmd: str, _QQMessage, _QQSegment,
+                                     *, keyboard_model=None, labels=None,
+                                     prefix_text: str = ""):
     """把「一张图 + 多个按钮」合成**一条** msg_type=2 markdown 消息。
 
     图片字节先经素材管理 API 换成 ``qqbot-media://`` 引用，内嵌进 markdown
@@ -221,7 +223,13 @@ async def _build_merged_card_segment(bot, image_datas: list[bytes],
     from .media_asset import ensure_material, markdown_image  # noqa: PLC0415
     from .qq_keyboard import make_keyboard  # noqa: PLC0415
 
-    kb_model, btns = make_keyboard(cmd)
+    if keyboard_model is not None:
+        kb_model = keyboard_model
+        btns = [str(x) for x in (labels or [])]
+    else:
+        kb_model, kb_btns = make_keyboard(cmd)
+        btns = [b.label for b in kb_btns]
+    btn_labels = btns
     # 2026-11-18 引用卡片识别：把 card_key 编进图片 alt，让用户引用本卡发
     # 「按钮设置 买 血灵草 2」时能反解出是哪张卡。只认 doupo:<key> 且是合法卡；
     # 失败一律用默认 alt（不影响出图，仅是「引用识别不了」而已，绝不阻断）。
@@ -262,11 +270,13 @@ async def _build_merged_card_segment(bot, image_datas: list[bytes],
     ])
     parts = [markdown_image(m["url"], m["width"], m["height"], alt=img_alt)
              for m in mats]
+    if prefix_text:                                # @文字与图片同条消息
+        parts.insert(0, prefix_text)
     seg = _QQMessage()
-    seg += _QQSegment.markdown("\n".join(parts))  # 合法 markdown content（图片）
+    seg += _QQSegment.markdown("\n".join(parts))  # 合法 markdown content（文字+图片）
     if kb_model is not None and btns:              # 有按钮才挂，零按钮绝不发空 keyboard
         seg += _QQSegment.keyboard(kb_model)       # 同段挂按钮，平台 msg_type=2
-    return seg, [b.label for b in btns]
+    return seg, btns
 
 
 def pseudo_id(key: str) -> int:
@@ -533,38 +543,35 @@ class OfficialChannel(Channel):
         # 市价裸口令去掉自己+主菜单后是**零按钮**——此时绝不能走「图片+按钮合并」
         # （会上传素材换 qqbot-media 却挂空 keyboard，或下发空 rows 被 40034011 拒）。
         # 零按钮直接走下面的图片独立段（msg_type=7 富媒体），用户只看到干净的图片卡。
+        custom_kb = getattr(out, "keyboard_model", None)
         try:
             from .qq_keyboard import buttons_for as _buttons_for  # noqa: PLC0415
-            has_buttons = bool(btn_cmd) and bool(_buttons_for(btn_cmd))
+            has_buttons = bool(custom_kb) or (bool(btn_cmd) and bool(_buttons_for(btn_cmd)))
         except Exception as e:  # noqa: BLE001 — 判不出就当无按钮，宁可少发按钮不阻断图片
             log.warning(jlog("official_has_buttons_failed", error=type(e).__name__,
                              cmd=btn_cmd))
-            has_buttons = False
+            has_buttons = bool(custom_kb)
 
+        text_seg = None
         if out.text:
             seg = QQMessage()
             seg_kind = "text"
-            # 🚨 2026-11-25「打字没反应」根因（实测证据在 logs/service.log）：
-            # 官方群机器人 **msg_type=0 纯文本「API 200 + 返回 msg_id，但客户端一条不见」**。
-            # 指纹：`official_sent kind=text msg_seq=1` 有、`channel_send_failed` 没有、
-            # 用户端空白。同一机器人用 msg_type=2 markdown 发的卡片（含内嵌图片、零按钮
-            # 也发过）**全部正常到达** → 纯文本一律改走 markdown，文本内容原样塞进 content。
-            # 需要 @ 人时仍用传统 text 段（markdown 里 @ 的语法与适配器段不通用，别赌）。
+            # 🚨 2026-11-25「打字没反应」根因：官方群 msg_type=0 纯文本 API 200
+            # 但客户端不见；markdown(msg_type=2) 全部正常 → 文本一律走 markdown。
+            # 🚨 2026-12-13：@ 必须用官方新语法 <qqbot-at-user id="member_openid" />，
+            # 适配器 MentionUser 生成的旧语法 <@openid> 客户端只显示原文，不算真 @。
+            content = str(out.text)
             if out.at_user and is_group:
                 openid = str(ctx.get("user_key", "")).replace(USER_PREFIX, "")
                 if openid:
-                    seg += QQSegment.mention_user(openid)
-                seg += QQSegment.text(out.text)
+                    content = '<qqbot-at-user id="%s" />\n%s' % (openid, content)
+            seg += QQSegment.markdown(content)
+            # 自定义键盘优先（订阅卡带参按钮）；其余保持原口令表逻辑。
+            if custom_kb is not None and is_group:
+                seg += QQSegment.keyboard(custom_kb)
+                seg_kind = "text_card"
+                text_has_kb = True
             else:
-                seg += QQSegment.markdown(out.text)
-                # 🚨 2026-11-25 第四轮（01:34:53 / 01:35:02 两条纯 markdown 仍空白）：
-                # 「卡片到达、文本不到」的真正分界不是 msg_type，而是**有没有 keyboard**——
-                # 到达的每一条都带 keyboard（merged_card / keyboard 段），不带的每一条都空。
-                # 故纯文本也必须与卡片**同形**：markdown + keyboard 同段（msg_type=2）。
-                # 键盘口令优先用当前口令（有按钮就挂它），否则用 ctx 给的兜底
-                # （`_channel_send_text` 按玩家当前模式注入，目前只有 doupo:menu）。
-                # 只对**群**生效：私聊文本在挂键盘之前一直是活的，别为了修群聊把私聊
-                # 搭进去（C2C 对 keyboard 的兼容性没有实测样本）。
                 kb_key = ""
                 if is_group:
                     kb_key = btn_cmd if has_buttons else str(ctx.get("kb_fallback") or "")
@@ -579,17 +586,17 @@ class OfficialChannel(Channel):
                         if kb_model is not None:
                             btn_labels = [b.label for b in kb_btns]
                         elif is_group and fb_btn:
-                            # 没有按钮表的模式（修仙）：造单按钮兜底键盘
                             kb_model = _mk_btn_kb(str(fb_btn[0]), str(fb_btn[1]))
                             btn_labels = [str(fb_btn[0])]
                         if kb_model is not None:
                             seg += QQSegment.keyboard(kb_model)
                             seg_kind = "text_card"
                             text_has_kb = True
-                    except Exception as e:  # noqa: BLE001 — 挂键盘失败只退回纯文本，绝不阻断
+                    except Exception as e:  # noqa: BLE001 — 挂键盘失败只退回纯文本
                         log.warning(jlog("official_text_keyboard_failed",
                                          error=type(e).__name__, cmd=kb_key))
-            segments.append((seg, seg_kind))
+            text_seg = (seg, seg_kind)
+            segments.append(text_seg)
 
         # 先把所有图片字节收齐（不再逐个 append file_image 段，交给合并逻辑决定）
         image_datas: list[bytes] = []
@@ -643,8 +650,15 @@ class OfficialChannel(Channel):
             try:
                 merged_seg, btn_labels = await _build_merged_card_segment(
                     bot, image_datas, btn_cmd, QQMessage, QQSegment,
+                    keyboard_model=custom_kb,
+                    labels=getattr(out, "keyboard_labels", None),
+                    prefix_text=(content if out.text else ""),
                 )
                 segments.append((merged_seg, "merged_card"))
+                # 文字已并入 merged_card 的 markdown，原文本段必须移除，
+                # 否则用户端会看到「@文字一条 + 卡片一条」（2026-12-13 反馈）。
+                if text_seg is not None and text_seg in segments:
+                    segments.remove(text_seg)
                 merged_done = True
                 log.info(jlog("official_image_button_merged", images=len(image_datas),
                               cmd=btn_cmd, trace_id=ctx.get("trace_id", "")))

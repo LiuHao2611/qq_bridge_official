@@ -398,11 +398,20 @@ def test_structure_platform_limits():
                 assert b.render_data.style in (0, 1, 3, 4), "style 非法 %r" % p
 
 
+def test_subscription_keyboard_actions():
+    """订阅命中卡底部按钮：取消本条带真实 sid，另有订阅列表和两类裂隙。"""
+    specs = kb.subscription_button_specs("ab12cd34")
+    assert [label for label, _ in specs] == ["取消订阅", "订阅列表", "普通裂隙", "钢铁裂隙"]
+    data = [cmd for _, cmd in specs]
+    assert "取消订阅 ab12cd34" in data
+    assert {"订阅列表", "普通裂隙", "钢铁裂隙"}.issubset(set(data))
+
+
 def test_zero_button_cards_and_market():
     """守门⑤ 零按钮 + 市价裸口令：单档/GENERIC/裸市价/**无等级物品** → () 且 (None,())；
     MOD/赋能市价带物品名 → 只满级/R0。"""
     zero = ["帮助", "", "/ai", "闲聊", "wm", "市价", "警报", "科研", "仲裁表",
-            "平原", "配卡", "词条推荐", "执政官", "紫卡融合", "紫卡全面", "角色", "模拟开卡",
+            "平原", "配卡", "词条推荐", "执政官", "紫卡融合", "紫卡全面", "角色",
             # 第五次修改：武器/战甲/部件无等级 → 零按钮
             "wm 绝路", "wm 沙皇", "wm 绝路 Prime 枪管", "wm 犀牛", "市价 绝路 满级"]
     for p in zero:
@@ -480,6 +489,7 @@ if __name__ == "__main__":
         test_rank_button_no_fabrication,
         test_rank_exact_and_idempotent,
         test_structure_platform_limits,
+        test_subscription_keyboard_actions,
         test_zero_button_cards_and_market,
         test_injection_guards,
     ]

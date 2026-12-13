@@ -51,6 +51,7 @@ import asyncio
 import importlib.util
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[1]
@@ -124,7 +125,7 @@ class _Ev:
 
 
 def _ack_from(src: str):
-    return _extract_fn(src, "_ack_interaction", {})
+    return _extract_fn(src, "_ack_interaction", {"time": time, "asyncio": asyncio})
 
 
 def test_ack_calls_put_interaction_with_code_zero():
@@ -140,7 +141,7 @@ def test_ack_calls_put_interaction_with_code_zero():
 
 def _guard_ack_code(src: str):
     """结构守门：_ack_interaction 内 put_interaction 调用必须含 code=0 关键字。"""
-    fn = _extract_fn(src, "_ack_interaction", {})
+    fn = _extract_fn(src, "_ack_interaction", {"time": time, "asyncio": asyncio})
     bot = _StrictAckBot()
     try:
         asyncio.run(fn(bot, _Ev()))
