@@ -507,25 +507,45 @@ def subscription_button_specs(sid: str) -> list[tuple[str, str]]:
     ]
 
 
+def subscription_button_specs_rows(sid: str) -> tuple[tuple[Btn, ...], ...]:
+    """订阅命中卡按钮的**纯数据分行结果**（不 import nonebot，宿主可单测）。
+
+    2026-12-13 用户「按钮多了就显示两排，别挤在一行」：订阅卡 4 个按钮都是
+    4 字中文（各宽 8），旧实现塞进单行 → 客户端挤不下把 label 截成
+    「取消…/订阅…/普通…/钢铁…」。复用 :func:`wrap_button_rows` 按显示宽度切行
+    （单行≤宽 16）→ 正好 2+2 两排；按钮数以后增加也自动续行，不写死行数。
+    """
+    items = subscription_button_specs(sid)
+    # 订阅按钮的 cmd 是带 sid 的具体口令（如「取消订阅 7854d53」），不要求在
+    # inventory.commands 里；这里只借 Btn 承载 (label, cmd)，wrap 只按 label
+    # 宽度分行，不做零编造校验（那条守门只约束 buttons_for 的档位按钮）。
+    btns = tuple(Btn(label, cmd) for label, cmd in items)
+    return wrap_button_rows(btns)
+
+
 def make_subscription_keyboard(sid: str):
-    """订阅命中卡的专属键盘：取消本条 / 订阅列表 / 两类裂隙快捷订阅。"""
+    """订阅命中卡的专属键盘：取消本条 / 订阅列表 / 两类裂隙快捷订阅（按宽度分行）。"""
     from nonebot.adapters.qq.models.common import (  # noqa: PLC0415
         Action, Button, InlineKeyboard, InlineKeyboardRow, MessageKeyboard,
         Permission, RenderData,
     )
 
-    items = subscription_button_specs(sid)
-    buttons = []
-    for i, (label, cmd) in enumerate(items):
-        buttons.append(Button(
-            id="qb_sub_%d" % i,
-            render_data=RenderData(label=label, visited_label=label, style=0),
-            action=Action(type=1, permission=Permission(type=2), data=cmd,
-                          reply=False, enter=False),
-        ))
-    return MessageKeyboard(content=InlineKeyboard(rows=[InlineKeyboardRow(buttons=buttons)])), [
-        label for label, _ in items
-    ]
+    rows: list = []
+    labels: list[str] = []
+    seq = 0
+    for row in subscription_button_specs_rows(sid):
+        row_buttons = []
+        for b in row:
+            labels.append(b.label)
+            row_buttons.append(Button(
+                id="qb_sub_%d" % seq,
+                render_data=RenderData(label=b.label, visited_label=b.label, style=0),
+                action=Action(type=1, permission=Permission(type=2), data=b.cmd,
+                              reply=False, enter=False),
+            ))
+            seq += 1
+        rows.append(InlineKeyboardRow(buttons=row_buttons))
+    return MessageKeyboard(content=InlineKeyboard(rows=rows)), labels
 
 
 def make_keyboard(text: str):

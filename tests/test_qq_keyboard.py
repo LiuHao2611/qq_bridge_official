@@ -461,6 +461,39 @@ def test_wrap_button_rows_by_width():
     assert all(len(r) <= 5 for r in rows), "某行超过平台 5 个上限"
 
 
+def test_subscription_keyboard_wraps_two_rows():
+    """2026-12-13 用户「按钮多了就显示两排，别挤在一行」。
+
+    订阅命中卡 4 个按钮（取消订阅/订阅列表/普通裂隙/钢铁裂隙）各宽 8，
+    必须被 wrap_button_rows 切成 2+2 两排；按钮不丢、label 完整不截断。
+    反例：若把实现改回单行（rows=[row(all)]），本用例必 FAIL —— 证明守门有效。
+    """
+    rows = kb.subscription_button_specs_rows("7854d53")
+    flat = tuple(b for r in rows for b in r)
+    # 四个按钮一个不少、顺序不变
+    assert [(b.label, b.cmd) for b in flat] == [
+        ("取消订阅", "取消订阅 7854d53"),
+        ("订阅列表", "订阅列表"),
+        ("普通裂隙", "普通裂隙"),
+        ("钢铁裂隙", "钢铁裂隙"),
+    ], flat
+    # 关键：挤在一行是 bug，必须拆成 2 排（每排 2 个）
+    assert len(rows) == 2, "订阅卡 4 按钮必须 2+2 两排，不该挤成 %d 排" % len(rows)
+    assert all(len(r) == 2 for r in rows), "每排 2 个：%s" % [len(r) for r in rows]
+    # label 未被截断（截断成「取消…」是本次要修的报错现象）
+    assert all("…" not in b.label and len(b.label) == 4 for b in flat), flat
+
+
+def test_subscription_keyboard_rows_scale():
+    """按钮以后增加也能自动续行，不写死 2 排；始终守恒、≤5 行、每行≤5。"""
+    B = kb.Btn
+    many = tuple(B("按钮%d" % i, "c%d" % i) for i in range(9))
+    rows = kb.wrap_button_rows(many)
+    assert tuple(b for r in rows for b in r) == many, "换行不能丢按钮"
+    assert 2 <= len(rows) <= 5, "9 个按钮应自动续行且≤5：%s" % [len(r) for r in rows]
+    assert all(len(r) <= 5 for r in rows)
+
+
 if __name__ == "__main__":
     import traceback
     tests = [
@@ -473,6 +506,8 @@ if __name__ == "__main__":
         test_zero_button_makes_none_keyboard,
         test_injection_guards,
         test_wrap_button_rows_by_width,
+        test_subscription_keyboard_wraps_two_rows,
+        test_subscription_keyboard_rows_scale,
     ]
     passed = failed = 0
     for t in tests:
